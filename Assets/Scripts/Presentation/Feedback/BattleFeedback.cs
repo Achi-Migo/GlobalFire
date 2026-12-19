@@ -3,14 +3,14 @@ using UnityEngine;
 
 namespace GlobalFire.Presentation
 {
-    // Frame-driven combat feedback. Selection ring and HP stay on the selected token.
+    // Frame-driven combat feedback. Floating HP bar stays on the primary selected token
+    // (selection dial rendering is owned by PlayerController to avoid duplicate rings).
     // Hits, deaths and captures are inferred from consecutive PresentationFrame snapshots.
     [DefaultExecutionOrder(20)]
     public sealed class BattleFeedback : MonoBehaviour
     {
         public static bool MuteSounds = true;
 
-        static readonly Color Ring = new Color32(96, 255, 160, 230);
         static readonly Color HpBack = new Color32(20, 26, 24, 220);
         static readonly Color HpFill = new Color32(120, 230, 120, 255);
         static readonly Color HpLow = new Color32(255, 120, 90, 255);
@@ -20,8 +20,8 @@ namespace GlobalFire.Presentation
 
         const int MaxFx = 24;
 
-        GameObject _ring, _hpBack, _hpFill;
-        Material _ringMat, _hpBackMat, _hpFillMat;
+        GameObject _hpBack, _hpFill;
+        Material _hpBackMat, _hpFillMat;
         readonly List<Material> _owned = new();
         readonly Stack<Fx> _idle = new();
         readonly List<Fx> _live = new();
@@ -44,15 +44,15 @@ namespace GlobalFire.Presentation
 
         void Awake()
         {
-            _ring = MakeFlat("SelectRing", Ring, out _ringMat);
             _hpBack = MakeBar("HpBack", HpBack, out _hpBackMat);
             _hpFill = MakeBar("HpFill", HpFill, out _hpFillMat);
             SetChrome(false);
-            if (!MuteSounds) ArmAudio();
+            if (!MuteSounds) EnsureAudio();
         }
 
-        void ArmAudio()
+        void EnsureAudio()
         {
+            if (_audio != null) return;
             _audio = gameObject.AddComponent<AudioSource>();
             _audio.playOnAwake = false;
             _audio.spatialBlend = 0f;
@@ -75,19 +75,6 @@ namespace GlobalFire.Presentation
             var clip = AudioClip.Create("fx-" + hz, n, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
-        }
-
-        GameObject MakeFlat(string name, Color color, out Material mat)
-        {
-            var go = new GameObject(name);
-            var mesh = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            mesh.transform.SetParent(go.transform, false);
-            mesh.transform.localPosition = Vector3.zero;
-            mesh.transform.localScale = new Vector3(6f, 0.15f, 6f);
-            Destroy(mesh.GetComponent<Collider>());
-            mat = Unlit(name, color);
-            mesh.GetComponent<Renderer>().sharedMaterial = mat;
-            return go;
         }
 
         GameObject MakeBar(string name, Color color, out Material mat)
@@ -129,10 +116,17 @@ namespace GlobalFire.Presentation
         void LateUpdate()
         {
             var f = BattleView.Frame;
+            if (!MuteSounds) EnsureAudio();
             UpdateSelection(f);
             if (f == null) return;
             if (f.Tick != _lastTick)
             {
+                if (f.Tick < _lastTick)
+                {
+                    _hp.Clear();
+                    _pos.Clear();
+                    _owners.Clear();
+                }
                 Diff(f);
                 _lastTick = f.Tick;
             }
@@ -150,9 +144,6 @@ namespace GlobalFire.Presentation
             if (!found) { SetChrome(false); return; }
 
             var pos = new Vector3(target.Position.x, 0f, target.Position.y);
-            _ring.transform.position = pos + Vector3.up * 0.2f;
-            _ring.transform.rotation = Quaternion.identity;
-
             float frac = target.MaxHp > 0f ? Mathf.Clamp01(target.Hp / target.MaxHp) : 1f;
             var barPos = pos + Vector3.up * (target.IsBuilding ? 40f : 24f);
             _hpBack.transform.position = barPos;
@@ -193,7 +184,14 @@ namespace GlobalFire.Presentation
             {
                 var p = f.Points[i];
                 if (_owners.TryGetValue(p.Id, out var prev) && prev != p.OwnerId && p.OwnerId >= 0)
+                {
                     Burst(p.Position, CaptureTint, 0.55f, 22f, _captureClip);
+                    string who = p.OwnerId == f.PlayerId ? "我方" : "敌方";
+                    string kind = p.Kind == Economy.StructureKind.OilRig ? "超级油井"
+                                : p.Kind == Economy.StructureKind.Beacon ? "胜利信标"
+                                : "分矿点";
+                    BattleView.PushNotice($"{who}占领 {kind}");
+                }
                 _owners[p.Id] = p.OwnerId;
             }
         }
@@ -260,13 +258,14 @@ namespace GlobalFire.Presentation
 
         void SetChrome(bool on)
         {
-            if (_ring) _ring.SetActive(on);
             if (_hpBack) _hpBack.SetActive(on);
             if (_hpFill) _hpFill.SetActive(on);
         }
 
         void OnDestroy()
         {
+            if (_hpBack) Destroy(_hpBack);
+            if (_hpFill) Destroy(_hpFill);
             for (int i = 0; i < _owned.Count; i++)
                 if (_owned[i]) Destroy(_owned[i]);
             if (_hitClip) Destroy(_hitClip);

@@ -1,0 +1,6 @@
+[core]
+project_name = "GlobalFire"
+output_folder = "{project-root}/_bmad-output"
+
+[modules.method]
+repo_topology = "monorepo"

@@ -95,6 +95,13 @@ namespace GlobalFire.Tests.Visual
             var layout = new HudRenderer.Layout(1280f, 720f);
             Assert.Greater(layout.Train.width, 0f);
             Assert.Greater(layout.Map.width, 0f);
+            Assert.Greater(layout.Tactical.width, 0f);
+            Assert.Greater(layout.Controls.width, 0f);
+
+            var compact = new HudRenderer.Layout(800f, 450f);
+            Assert.False(compact.Map.Overlaps(compact.Info), "800x450 下小地图与信息栏不应重叠");
+            Assert.False(compact.Info.Overlaps(compact.Orders), "800x450 下信息栏与生产栏不应重叠");
+            Assert.False(compact.Tactical.Overlaps(compact.Orders), "战术条与生产栏不应重叠");
             Object.DestroyImmediate(camGo);
         }
     }

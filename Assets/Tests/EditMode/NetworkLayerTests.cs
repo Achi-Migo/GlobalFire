@@ -316,6 +316,55 @@ namespace GlobalFire.Tests
             Assert.Greater(enemy.StunUntil, w.Clock.Now, "敌方应被眩晕");
         }
 
+        [Test]
+        public void 显式移动指令清除旧目标实现撤退()
+        {
+            var w = NewWorld();
+            var mine = w.Combat.Spawn("rifle", 0, Vector2.zero);
+            var enemy = w.Combat.Spawn("rifle", 1, new Vector2(5, 0));
+            mine.TargetUnitId = enemy.Id;
+
+            var exec = new CommandExecutor(w);
+            var cmd = CommandCodec.FromMove(new MoveCommand
+            {
+                PlayerId = 0, Tick = w.Tick, UnitId = mine.Id, TargetX = -30f, TargetY = -30f
+            });
+
+            Assert.IsTrue(exec.Execute(cmd));
+            Assert.AreEqual(-1, mine.TargetUnitId, "显式移动撤退应解除旧接敌锁定");
+            Assert.IsTrue(mine.HasMoveOrder);
+        }
+
+        [Test]
+        public void 集火攻击指令锁定敌方目标()
+        {
+            var w = NewWorld();
+            var mine = w.Combat.Spawn("tank", 0, Vector2.zero);
+            var enemy = w.Combat.Spawn("tank", 1, new Vector2(20, 20));
+            var exec = new CommandExecutor(w);
+
+            var cmd = new PlayerCommand
+            {
+                Kind = CommandKind.Move, PlayerId = 0, Tick = w.Tick,
+                IntA = mine.Id, StrA = $"atk:{enemy.Id}", X = enemy.Position.x, Y = enemy.Position.y
+            };
+
+            Assert.IsTrue(exec.Execute(cmd));
+            Assert.AreEqual(enemy.Id, mine.TargetUnitId, "集火指令应锁定敌方单位");
+        }
+
+        [Test]
+        public void 未知兵种训练指令安全拒绝不抛异常()
+        {
+            var w = NewWorld();
+            var exec = new CommandExecutor(w);
+            var cmd = CommandCodec.FromTrain(new TrainCommand
+            {
+                PlayerId = 0, Tick = w.Tick, DefId = "nonexistent_unit", SpawnX = 0f, SpawnY = 0f
+            });
+            Assert.IsFalse(exec.Execute(cmd));
+        }
+
         static GameWorld NewWorld()
         {
             var data = new DataManager(TestPaths.DataDir);

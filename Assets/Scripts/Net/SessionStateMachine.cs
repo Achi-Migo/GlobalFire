@@ -140,17 +140,32 @@ namespace GlobalFire.Net
                     var u = _world.Combat.FindById(cmd.IntA);
                     if (u == null || u.IsDead) return false;
                     if (u.OwnerId != cmd.PlayerId) return false;   // 越权保护
+                    if (!string.IsNullOrEmpty(cmd.StrA) && cmd.StrA.StartsWith("atk:") &&
+                        int.TryParse(cmd.StrA.Substring(4), out int enemyId))
+                    {
+                        var enemy = _world.Combat.FindById(enemyId);
+                        if (enemy != null && !enemy.IsDead && enemy.OwnerId != cmd.PlayerId)
+                        {
+                            u.TargetUnitId = enemy.Id;
+                            u.HasMoveOrder = true;
+                            u.MoveTarget = enemy.Position;
+                            return true;
+                        }
+                    }
+                    u.TargetUnitId = -1;
                     u.HasMoveOrder = true;
                     u.MoveTarget = new Vector2(cmd.X, cmd.Y);
                     return true;
                 }
                 case CommandKind.Train:
                 {
+                    if (string.IsNullOrEmpty(cmd.StrA) || !_world.Data.Units.ContainsKey(cmd.StrA)) return false;
                     return _world.TrainUnit(cmd.PlayerId, cmd.StrA,
                         new Vector2(cmd.X, cmd.Y)) != null;
                 }
                 case CommandKind.Build:
                 {
+                    if (string.IsNullOrEmpty(cmd.StrA) || !_world.Data.Units.ContainsKey(cmd.StrA)) return false;
                     return _world.BuildStructure(cmd.PlayerId, cmd.StrA,
                         new Vector2(cmd.X, cmd.Y)) != null;
                 }

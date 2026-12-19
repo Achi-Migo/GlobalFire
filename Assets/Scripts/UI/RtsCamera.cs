@@ -40,7 +40,7 @@ namespace GlobalFire.UI
         // Reserve room for the command bar below and the status strip above.
         float HudLift => Mathf.Min(0.13f, 42f / Mathf.Max(1, Cam.pixelHeight)) * 2f * Cam.orthographicSize / Tilt;
 
-        void Home()
+        public void Home()
         {
             _overview = false;
             int player = BattleView.Frame?.PlayerId ?? 0;

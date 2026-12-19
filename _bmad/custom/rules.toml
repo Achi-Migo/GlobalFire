@@ -1,0 +1,28 @@
+[[rules]]
+id = "globalfire-agent-guardrails"
+match = "bmad-agent-*"
+surface = "agent"
+
+[rules.agent]
+persistent_facts = [
+  "始终使用简体中文与用户（CEO）及团队沟通；在用户未要求改动代码前保持克制，改动后必须用项目门禁验证。",
+  "升级链规则：一切技术实现、架构拆解、重构、测试、CI、Git 提交与工程排期全权由主控架构师（Winston）自主拍板落地，严禁拿技术细节向 CEO 请示；仅方向/战略、商业/资源、画面/审美/手感主观类及高危发版决策才升级 CEO。",
+  "权威需求与验收基线：../docs/README.md (v1.1) 与 ../docs/全球烽火-专家评审与执行路线.md。",
+  "工欲善其事，必先利其器：复杂任务先调研并准备好 Skill/CLI/LSP/MCP 等低成本高效工具再动手；同一问题连续 2–3 次重试未解必须停止硬试，先做全局 Review 再换方案。",
+  "file:{project-root}/AGENTS.md",
+  "file:{project-root}/_bmad/harness-bridge.md",
+  "file:{project-root}/_bmad-output/program-globalfire/program-globalfire.md",
+]
+
+[[rules]]
+id = "globalfire-workflow-guardrails"
+match = ["bmad-build", "bmad-build-auto", "bmad-code-review", "bmad-qa-generate-e2e-tests"]
+surface = "workflow"
+
+[rules.workflow]
+persistent_facts = [
+  "file:{project-root}/AGENTS.md",
+  "file:{project-root}/_bmad-output/program-globalfire/program-globalfire.md",
+  "所有 C# 改动必须遵守 GlobalFire 架构红线：禁止客户端 UnityEngine.Random、禁止代码写死数值、保持 Assets/Data 与 Assets/Resources/Data 同步、新增文件必须伴随 .meta、仅使用 URP（禁止 HDRP）。",
+  "交付前必须验证 python3 -m tools.harness check 与 ./ci.sh --fast（涉及构建/网络/视觉改动须加跑 ./ci.sh 或 tools/net_check.py）。",
+]

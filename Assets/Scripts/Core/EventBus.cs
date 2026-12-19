@@ -9,30 +9,43 @@ namespace GlobalFire.Core
     /// </summary>
     public static class EventBus
     {
+        static readonly object Gate = new();
         static readonly Dictionary<Type, object> Handlers = new();
         static readonly List<string> DebugLog = new();
         public static bool EnableDebug { get; set; }
 
         public static void Subscribe<T>(Action<T> handler) where T : struct
         {
-            if (Handlers.TryGetValue(typeof(T), out var list))
-                ((List<Action<T>>)list).Add(handler);
-            else
-                Handlers[typeof(T)] = new List<Action<T>> { handler };
+            if (handler == null) return;
+            lock (Gate)
+            {
+                if (Handlers.TryGetValue(typeof(T), out var list))
+                    ((List<Action<T>>)list).Add(handler);
+                else
+                    Handlers[typeof(T)] = new List<Action<T>> { handler };
+            }
         }
 
         public static void Unsubscribe<T>(Action<T> handler) where T : struct
         {
-            if (Handlers.TryGetValue(typeof(T), out var list))
-                ((List<Action<T>>)list).Remove(handler);
+            if (handler == null) return;
+            lock (Gate)
+            {
+                if (Handlers.TryGetValue(typeof(T), out var list))
+                    ((List<Action<T>>)list).Remove(handler);
+            }
         }
 
         public static void Publish<T>(T evt) where T : struct
         {
-            if (EnableDebug) DebugLog.Add($"{DateTime.UtcNow:HH:mm:ss.fff} {typeof(T).Name}");
-            if (!Handlers.TryGetValue(typeof(T), out var list)) return;
-            // 拷贝，允许处理器内订阅/取消
-            var handlers = ((List<Action<T>>)list).ToArray();
+            Action<T>[] handlers = null;
+            lock (Gate)
+            {
+                if (EnableDebug) DebugLog.Add($"{DateTime.UtcNow:HH:mm:ss.fff} {typeof(T).Name}");
+                if (Handlers.TryGetValue(typeof(T), out var list))
+                    handlers = ((List<Action<T>>)list).ToArray();
+            }
+            if (handlers == null) return;
             foreach (var h in handlers)
             {
                 try { h(evt); }
@@ -45,15 +58,29 @@ namespace GlobalFire.Core
             }
         }
 
-        public static int HandlerCount<T>() where T : struct =>
-            Handlers.TryGetValue(typeof(T), out var l) ? ((List<Action<T>>)l).Count : 0;
+        public static int HandlerCount<T>() where T : struct
+        {
+            lock (Gate)
+            {
+                return Handlers.TryGetValue(typeof(T), out var l) ? ((List<Action<T>>)l).Count : 0;
+            }
+        }
 
-        public static IReadOnlyList<string> RecentDebug => DebugLog;
+        public static IReadOnlyList<string> RecentDebug
+        {
+            get
+            {
+                lock (Gate) return DebugLog.ToArray();
+            }
+        }
 
         public static void Clear()
         {
-            Handlers.Clear();
-            DebugLog.Clear();
+            lock (Gate)
+            {
+                Handlers.Clear();
+                DebugLog.Clear();
+            }
         }
     }
 

@@ -104,9 +104,9 @@ namespace GlobalFire
         {
             var p = FindPlayer(ownerId);
             if (p == null) return null;
+            if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
             var def = Data.Unit(defId);
             if (!Economy.TrySpend(ownerId, def.cost, 0)) return null;
-            if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
 
             return Combat.Spawn(defId, ownerId, pos, p.HpBonus);
         }
@@ -124,11 +124,12 @@ namespace GlobalFire
 
         public void UpdateMiner(UnitRuntime miner, CapturePoint mine, Vector2 refineryPos)
         {
-            if (miner.IsDead) { miner.State = UnitState.Dead; return; }
+            if (miner.IsDead) { miner.State = UnitState.Dead; miner.Velocity = Vector2.zero; return; }
 
             const float arriveDist = 1.5f;
             const int carryCapacity = 20;
             const float mineRate = 2f;      // 每秒采 2
+            var prevPos = miner.Position;
 
             switch (miner.State)
             {
@@ -163,10 +164,24 @@ namespace GlobalFire
                         miner.CarryAmount = 0;
                         miner.CarryFraction = 0f;
                         miner.State = UnitState.MoveToMine;
+                        miner.HasMoveOrder = true;
                         miner.MoveTarget = mine.Position;
                     }
                     break;
+
+                case UnitState.MoveToMine:
+                    if ((miner.Position - mine.Position).magnitude <= arriveDist ||
+                        MoveStep(miner, mine.Position, arriveDist))
+                    {
+                        miner.CarryAmount = 0;
+                        miner.CarryFraction = 0f;
+                        miner.HasMoveOrder = false;
+                        miner.State = UnitState.Mining;
+                    }
+                    break;
             }
+
+            miner.Velocity = (miner.Position - prevPos) / Clock.FixedStep;
         }
 
         /// <summary>朝目标移动；到达返回 true</summary>
@@ -264,6 +279,8 @@ namespace GlobalFire
                     }
                 }
 
+                var prevPos = u.Position;
+
                 // 移动
                 if (u.HasMoveOrder && u.TargetUnitId < 0)
                 {
@@ -280,6 +297,8 @@ namespace GlobalFire
                             MoveStep(u, t.Position, u.Def.range);
                     }
                 }
+
+                u.Velocity = u.IsBuilding ? Vector2.zero : (u.Position - prevPos) / dt;
             }
 
             // 2. 经济与占点

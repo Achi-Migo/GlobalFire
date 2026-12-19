@@ -67,6 +67,13 @@ namespace GlobalFire.Runtime
             Debug.Log(msg);
         }
 
+        volatile bool _player0AiAssist = true;
+        volatile bool _userSetSpeed;
+        volatile bool _clearCaptureAssignPending;
+        volatile bool _pendingRestart;
+        volatile float _simSpeed = 4f;
+        int _matchCounter;
+
         void Awake()
         {
             NetworkGateOpen = false;
@@ -84,8 +91,12 @@ namespace GlobalFire.Runtime
             {
                 if (args[i] == "-pause") AutoPlay = false;
                 if (args[i] == "-speed" && float.TryParse(args[i + 1], out var sp))
+                {
                     GameSpeedBonus = Mathf.Clamp(sp, 0.5f, 32f);
+                    _userSetSpeed = true;
+                }
             }
+            _simSpeed = GameSpeedBonus;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -101,6 +112,7 @@ namespace GlobalFire.Runtime
                 Application.runInBackground = true;
                 _moveProbe = new MoveProbe();
                 GameSpeedBonus = 1f;
+                _simSpeed = 1f;
             }
             Trace($"BOOTSTRAP_AWAKE autoplay={AutoPlay} speed={GameSpeedBonus} net={_netMode}");
             Application.targetFrameRate = 60;
@@ -352,18 +364,139 @@ namespace GlobalFire.Runtime
 
             var hudGo = new GameObject("HUD");
             var hud = hudGo.AddComponent<HudRenderer>();
-            hud.World = World;
-            _hud=hud;
+            _hud = hud;
 
             var inputGo = new GameObject("PlayerController");
             var pc = inputGo.AddComponent<PlayerController>();
-            pc.World = World;
             pc.Cam = cam;
 
             _player = pc;
+
+            if (_netMode == NetMode.None && _scene == null)
+            {
+                BattleView.CanControlMatch = true;
+                BattleView.IsPaused = !AutoPlay;
+                BattleView.SimSpeed = _simSpeed;
+                BattleView.AiAssist = _player0AiAssist;
+                BattleView.SoundEnabled = !BattleFeedback.MuteSounds;
+                BattleView.TogglePause = TogglePause;
+                BattleView.SetSpeed = SetSimSpeed;
+                BattleView.ToggleAiAssist = ToggleAiAssist;
+                BattleView.ToggleSound = ToggleSound;
+                BattleView.RestartMatch = RequestRestart;
+                BattleView.NotifyHumanInput = OnHumanInput;
+            }
             Trace("UI_READY hud=true controller=true camera=" + (cam != null));
         }
         PlayerController _player;
+
+        void OnHumanInput()
+        {
+            if (_netMode != NetMode.None || _scene != null || Application.isBatchMode) return;
+            if (_player0AiAssist)
+            {
+                _player0AiAssist = false;
+                _clearCaptureAssignPending = true;
+                BattleView.AiAssist = false;
+                if (!_userSetSpeed)
+                {
+                    _simSpeed = 1f;
+                    GameSpeedBonus = 1f;
+                    BattleView.SimSpeed = 1f;
+                }
+                BattleView.PushNotice("指挥权已手动接管（1x 战术速率）");
+            }
+        }
+
+        void TogglePause()
+        {
+            if (_netMode != NetMode.None || _scene != null) return;
+            AutoPlay = !AutoPlay;
+            BattleView.IsPaused = !AutoPlay;
+            BattleView.PushNotice(AutoPlay ? "战局继续推进" : "战局已暂停");
+        }
+
+        void SetSimSpeed(float speed)
+        {
+            if (_netMode != NetMode.None || _scene != null) return;
+            _userSetSpeed = true;
+            _simSpeed = Mathf.Clamp(speed, 0.5f, 16f);
+            GameSpeedBonus = _simSpeed;
+            BattleView.SimSpeed = _simSpeed;
+        }
+
+        void ToggleAiAssist()
+        {
+            if (_netMode != NetMode.None || _scene != null) return;
+            _player0AiAssist = !_player0AiAssist;
+            if (!_player0AiAssist) _clearCaptureAssignPending = true;
+            BattleView.AiAssist = _player0AiAssist;
+            BattleView.PushNotice(_player0AiAssist ? "已开启 AI 辅助托管" : "已切换为纯手动指挥");
+        }
+
+        void ToggleSound()
+        {
+            BattleFeedback.MuteSounds = !BattleFeedback.MuteSounds;
+            BattleView.SoundEnabled = !BattleFeedback.MuteSounds;
+        }
+
+        void RequestRestart()
+        {
+            if (_netMode != NetMode.None || _scene != null) return;
+            _pendingRestart = true;
+        }
+
+        void RestartSinglePlayerMatch()
+        {
+            _pendingRestart = false;
+            _logicRun = false;
+            _logicThread?.Join(1000);
+            while (_local.TryDequeue(out _)) { }
+            _captureAssign.Clear();
+            _clearCaptureAssignPending = false;
+            _miners.Clear();
+            _netExecutor = null;
+
+            foreach (var pair in _visuals)
+            {
+                if (!pair.Value) continue;
+                if (_pool != null) _pool.Release(pair.Value);
+                else Destroy(pair.Value.gameObject);
+            }
+            _visuals.Clear();
+
+            UnitRuntime.ResetIds();
+            _matchCounter++;
+            var data = DataManager.Instance ?? DataManager.Boot(null, useResources: true);
+            World = new GameWorld(data, 20261211UL + (ulong)_matchCounter);
+            World.AddPlayer(0, "china", "PlayerA", isAi: false);
+            World.AddPlayer(1, "italy", "PlayerB", isAi: true);
+            SetupStandardWorld();
+
+            foreach (var u in World.Combat.Units)
+                if (!u.IsDead) CreateVisual(u.Id, u.DefId, u.OwnerId);
+
+            BattleView.SelectedId = -1;
+            BattleView.SelectedIds.Clear();
+            BattleView.PendingCardId = null;
+            BattleView.Notices.Clear();
+
+            AutoPlay = true;
+            _player0AiAssist = false;
+            _userSetSpeed = true;
+            _simSpeed = 1f;
+            GameSpeedBonus = 1f;
+            BattleView.IsPaused = false;
+            BattleView.AiAssist = false;
+            BattleView.SimSpeed = 1f;
+
+            PublishFrame();
+            BattleView.Frame = _exchange.Read();
+            _cameraRig?.Home();
+            BattleView.PushNotice("新战局已展开，请指挥官部署");
+            StartLogicThread();
+            Trace($"WORLD_RESTARTED match={_matchCounter} units={World.Combat.Units.Count}");
+        }
 
         /// <summary>
         /// 简化占点 AI：每方在有敌人接战时优先作战；否则派员去占最近的未占领信标。
@@ -373,8 +506,14 @@ namespace GlobalFire.Runtime
 
         void SugarRushAI()
         {
+            if (_clearCaptureAssignPending)
+            {
+                _captureAssign.Clear();
+                _clearCaptureAssignPending = false;
+            }
             for (int owner = 0; owner < 2; owner++)
             {
+                if (owner == 0 && !_player0AiAssist) continue;
                 CapturePoint best = null;
                 float bestDist = float.MaxValue;
                 foreach (var p in World.Economy.Points)
@@ -434,10 +573,12 @@ namespace GlobalFire.Runtime
 
         void LogicLoop()
         {
-            const int msPerStep = 8;    // 每步 8ms 挂钟 → 约 12x 加速，便于快速看完整局
             int n = 0;
             while (_logicRun)
             {
+                int stepMs = _netMode != NetMode.None
+                    ? 8
+                    : Mathf.Clamp(Mathf.RoundToInt(100f / Mathf.Max(0.5f, _simSpeed)), 8, 200);
                 try
                 {
                     if (World == null || World.IsOver) { Thread.Sleep(20); continue; }
@@ -461,15 +602,16 @@ namespace GlobalFire.Runtime
                     ProcessLocal();
                     if (!AutoPlay) { Thread.Sleep(50); continue; }
 
-                    // 矿车状态机（在逻辑步推进之前更新）
+                    // 矿车状态机（包含玩家新造矿车，在逻辑步推进之前更新）
                     var rigPoint = World.Economy.FindPoint(StructureKind.OilRig);
                     if (rigPoint != null)
                     {
-                        for (int i = 0; i < _miners.Count; i++)
+                        var units = World.Combat.Units;
+                        for (int i = 0; i < units.Count; i++)
                         {
-                            var (owner, u) = _miners[i];
-                            if (u.IsDead) continue;
-                            World.UpdateMiner(u, rigPoint, owner == 0 ? _refinery0 : _refinery1);
+                            var u = units[i];
+                            if (u.IsDead || u.DefId != "miner") continue;
+                            World.UpdateMiner(u, rigPoint, u.OwnerId == 0 ? _refinery0 : _refinery1);
                         }
                     }
 
@@ -483,9 +625,14 @@ namespace GlobalFire.Runtime
                     if (n % 400 == 0)
                     {
                         var rig2 = World.Economy.FindPoint(StructureKind.OilRig);
-                        int aliveMiners = 0;
-                        foreach (var mm in _miners) if (!mm.unit.IsDead) aliveMiners++;
-                        Trace($"ECON rigOwner={rig2?.OwnerId} minersAlive={aliveMiners}/{_miners.Count}");
+                        int aliveMiners = 0, totalMiners = 0;
+                        foreach (var u in World.Combat.Units)
+                        {
+                            if (u.DefId != "miner") continue;
+                            totalMiners++;
+                            if (!u.IsDead) aliveMiners++;
+                        }
+                        Trace($"ECON rigOwner={rig2?.OwnerId} minersAlive={aliveMiners}/{totalMiners}");
                     }
                     if (n % 200 == 0)
                         Trace($"TICK tick={World.Tick} t={World.Time:F1}s alive={World.Combat.CountAlive(0)}v{World.Combat.CountAlive(1)} res0={World.Economy.Resources[0]}");
@@ -495,7 +642,7 @@ namespace GlobalFire.Runtime
                     Trace($"LOGIC_THREAD_ERROR {e.GetType().Name}: {e.Message}");
                     _logicRun = false;
                 }
-                Thread.Sleep(msPerStep);
+                Thread.Sleep(stepMs);
             }
         }
 
@@ -605,6 +752,11 @@ namespace GlobalFire.Runtime
         void Update()
         {
             if (World == null) return;
+            if (_pendingRestart)
+            {
+                RestartSinglePlayerMatch();
+                return;
+            }
 
             if (_moveProbe != null)
             {
@@ -626,7 +778,7 @@ namespace GlobalFire.Runtime
             SyncVisuals();   // 仅同步表现，不推进逻辑
 
         }
-        [Range(0.5f, 16f)] public float GameSpeedBonus = 8f;
+        [Range(0.5f, 16f)] public float GameSpeedBonus = 4f;
         void SyncVisuals()
         {
             var frame = BattleView.Frame = _exchange.Read();

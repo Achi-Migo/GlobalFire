@@ -1,7 +1,33 @@
-# GlobalFire P1.5
+# GlobalFire 工程协作与架构规范
 
-仅在 GlobalFire 工程工作。按 harness/tasks.json 的 id 和独占范围领取任务；会话板 list/get/claim 后才编辑，交接写 harness/handoffs/ID.md（变更、验证、接口、风险），Lead 检查并标记完成。Lead 单写持久清单、共享契约、场景、项目配置，独占 Unity、CI、构建与网络运行；勿杀其他进程、删锁、提交、覆盖并发修改或存储凭据。新资源 .meta 属同一模块。只读其他模块；缺接口联系 Lead。检查当前技能与工具目录，按任务使用匹配工具。写前先读，文件查找 glob，内容 grep/read。无 Git，按摘要对比改动。
+仅在 `GlobalFire` 工程工作。产品总纲与阶段路线见 `_bmad-output/program-globalfire/program-globalfire.md`，权威需求与验收基线见 `../docs/README.md` (v1.1) 与 `../docs/全球烽火-专家评审与执行路线.md`。
 
-表现只读 PresentationFrame（纯值视图），主线程处理 Unity / HUD / 输入，不让美术随机消耗模拟 RNG，不更改地图、经济、AI 或协议。统一风格：原创低多边形战术桌游；灰绿地面、暖沙道路、石墨蓝黑面板、象牙文字、琥珀强调，蓝红队色；中文简明。场景特写优先。所有表现类在 GlobalFire.Presentation，UI 继续 GlobalFire.UI。Unity 2022.3 C#9，URP，避免额外包。
+## 升级链规则（CEO 仅拍板重大方向/资源/审美，技术实现零打扰）
 
-从工程根执行 python3 -m tools.harness doctor / tasks / check / baseline / diff / test / build / net / capture / verify / report。证据放 Reports/harness/<run-id>/。原始测试 111+5，必须保留；验收分别记录实际运行、静态检查、未测试。详见持久任务与交接。
+- **主控架构师（Winston）全权自主域（禁止向 CEO 请示或提问）**：一切技术架构拆解、代码重构、Bug 修复、数据表定义与校验、接口契约、测试用例设计、CI/门禁调优、Git 提交与基线锁定、工程排期与任务推进顺序，全部由架构师直接拍板并落地交付。
+- **仅允许升级至 CEO 的四类决策**：
+  1. **方向性 / 战略性决策**：核心玩法变更、产品定位调整、里程碑重大方向或发售范围取舍。
+  2. **商业 / 资源类决策**：付费外部资产或第三方服务采购、预算/人力/成本投入。
+  3. **画面 / 审美 / 体验主观类决策**：美术风格基调、UI 视觉风格、音效配乐基调、战斗手感与节奏偏好。
+  4. **不可逆高危业务决策**：商业合规、密钥策略、对外正式发版拍板。
+
+## 工程红线（自动门禁 + Git Hook 强制检查）
+
+- **Git 与资产规范**：已启用 `.githooks/`（`pre-commit` / `pre-push`）。`Assets/` 下任何新增或变更资源/目录必须伴随 `.meta`；`Assets/Data/*.json` 必须与 `Assets/Resources/Data/*.json` 保持完全同步；严禁提交 Photon AppId / 密钥 / `Library/` / `Build/` / `Reports/`。
+- **确定性与模拟隔离**：`GameWorld` 在逻辑线程按固定步长运行，使用 `DeterministicRandom` 与 `GameClock`。表现层（`GlobalFire.Presentation`）只读 `PresentationFrame`，UI（`GlobalFire.UI`）只读 `PresentationFrame` 与只读配置 `DataManager`，禁止持活动世界或触发模拟 RNG。
+- **权威随机与数据驱动**：凡玩法随机判定（情报真假、卡牌反噬、阵营概率）只能在服务端/权威逻辑白名单文件执行，禁止客户端使用 `UnityEngine.Random` / `Random.Range`；禁止在脚本中写死单位/卡牌/经济战斗数值。
+- **渲染与平台**：Unity `2022.3.62f1`（C#9 / URP），禁止 HDRP API 或未包含的内置着色器；跨平台构建（Linux / Windows / macOS）与对象池/材质复用受预算约束。
+
+## 工程执行铁律（工欲善其事，必先利其器）
+
+- **工具调研与前置准备**：非简单任务严禁“上来就硬干”。先盘点并优先调用确定性、低成本的本地高效工具（`rg`/`fd`/`jq`/AST/LSP/Skill/MCP/CLI），明确工具链路与前置条件后再执行；简单指令与结构化检索尽量不靠大模型硬拼。
+- **止损与全局 Review（2–3 次阈值）**：复杂问题连续尝试 **2–3 次未解决**，必须立即停止盲目试错，回退全局视角重新做根因分析、检查工具链盲区或换架构方案，再行推进。
+
+## 常用验证与编排命令
+
+- 静态与基线检查：`python3 -m tools.harness check && python3 -m tools.harness selftest`
+- 快速 CI（门禁 + EditMode + PlayMode）：`./ci.sh --fast`（原基线 111+5 必须保留，当前 121+6）
+- 全量 CI（含三平台构建与 Linux 实跑）：`./ci.sh`
+- 双进程云端联机验收：`python3 tools/net_check.py` / `python3 tools/net_check.py --mixed`
+- 视觉回归截图与性能采集：`python3 -m tools.harness capture --run <id> --size 1280x720`
+- 多 Agent 编排工作流：`/gf-architect-team <需求>`、`/gf-arch-review`

@@ -125,5 +125,60 @@ namespace GlobalFire.Tests
             Assert.LessOrEqual((u.Position - new Vector2(0, 20)).magnitude, 3f,
                 $"单位应到达目标，实际在 {u.Position}");
         }
+
+        [Test]
+        public void 矿车卸货后返回矿区继续二次采集()
+        {
+            var w = NewWorld(8, (0, "china"));
+            var mine = new CapturePoint { Id = 99, Kind = StructureKind.Expansion, Position = new Vector2(0, 25), CaptureRadius = 10f };
+            var refinery = Vector2.zero;
+            var miner = w.Combat.Spawn("miner", 0, mine.Position);
+            miner.State = UnitState.Mining;
+
+            int deliveries = 0;
+            int lastRes = w.Economy.Resources[0];
+            bool sawReturnToMine = false;
+
+            for (int i = 0; i < 600; i++)
+            {
+                w.UpdateMiner(miner, mine, refinery);
+                if (miner.State == UnitState.MoveToMine) sawReturnToMine = true;
+                w.Step();
+                if (w.Economy.Resources[0] > lastRes)
+                {
+                    deliveries++;
+                    lastRes = w.Economy.Resources[0];
+                }
+            }
+
+            Assert.IsTrue(sawReturnToMine, "卸货后应进入 MoveToMine 状态");
+            Assert.GreaterOrEqual(deliveries, 2, $"应真实完成至少 2 次矿车卸货，实际 {deliveries}");
+        }
+
+        [Test]
+        public void 人口上限时造兵不扣费()
+        {
+            var w = NewWorld(9, (0, "china"));
+            w.Players[0].UnitCap = 1;
+            Assert.IsNotNull(w.TrainUnit(0, "rifle", Vector2.zero));
+            int before = w.Economy.Resources[0];
+
+            var blocked = w.TrainUnit(0, "tank", Vector2.zero);
+            Assert.IsNull(blocked, "达到人口上限应拒绝造兵");
+            Assert.AreEqual(before, w.Economy.Resources[0], "拒绝造兵绝不能扣除玩家资源");
+        }
+
+        [Test]
+        public void 移动时速度向量同步更新用于朝向()
+        {
+            var w = NewWorld(10, (0, "china"));
+            var u = w.Combat.Spawn("tank", 0, Vector2.zero);
+            u.HasMoveOrder = true;
+            u.MoveTarget = new Vector2(0, 30);
+
+            w.Step();
+            Assert.Greater(u.Velocity.y, 0.5f, "向北移动时速度向量应指向 +Y");
+            Assert.AreEqual(0f, u.Velocity.x, 0.01f);
+        }
     }
 }
