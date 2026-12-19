@@ -1,0 +1,97 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using GlobalFire.Presentation;
+using GlobalFire.UI;
+using GlobalFire.Net;
+
+namespace GlobalFire.Runtime
+{
+    public partial class GameBootstrap
+    {
+        string _scene;
+        HudRenderer _hud;
+        RtsCamera _cameraRig;
+        UnitPool _pool;
+        bool _legacy;
+
+        void ConfigureCapture(string[] args)
+        {
+            _legacy = Array.IndexOf(args, "-gflegacy") >= 0 || _moveProbe != null || Application.isBatchMode;
+            int at = Array.IndexOf(args, "-gfvisual");
+            if (_netMode != NetMode.None || at < 0 || at + 1 >= args.Length || _legacy) return;
+            _scene = args[at+1];
+            Application.runInBackground = true;
+            AutoPlay = _scene == "end";
+            if (_scene == "perf")
+            {
+                // Synthetic rendering fixture, never enabled in a normal match.
+                for (int i=0;i<40;i++)
+                    World.Combat.Spawn(i%2==0 ? "rifle" : "tank", i/20,
+                        new Vector2((i%8-3.5f)*36f, (i/8-2)*40f));
+            }
+        }
+
+        IEnumerator VisualRun()
+        {
+            for(int i=0;i<8;i++) yield return new WaitForEndOfFrame();
+            if(_scene=="center" || _scene=="perf") _cameraRig.Focus(Vector2.zero);
+            if(_scene=="end") while (!BattleView.Frame.IsOver) yield return null;
+            var cam=Camera.main;
+            var unit = FindTestUnit(cam);
+            if(_scene=="move")
+            {
+                _player.SelectUnit(unit.Id);
+                _player.OrderMove(new Vector2(-85,-720));
+            }
+            if(_scene=="production")
+            {
+                var pos=MapBuilder.PlayerSpawn(0);
+                SubmitIntent(new PlayerCommand{Kind=CommandKind.Train,StrA="rifle",X=pos.x,Y=pos.y});
+                while(BattleView.Frame.Resources==800) yield return null;
+            }
+            for(int i=0;i<3;i++) yield return new WaitForEndOfFrame();
+            var f=BattleView.Frame;
+            var xy=cam.WorldToScreenPoint(new Vector3(unit.Position.x,6,unit.Position.y));
+            var train = _hud.TrainRect.center;
+            var map = _hud.MapRect.center;
+            if(train == Vector2.zero || map==Vector2.zero) { Debug.LogError("VISUAL_FAIL missing layout"); yield break; }
+            Trace($"VISUAL_INPUT unitX={Mathf.RoundToInt(xy.x)} unitY={Mathf.RoundToInt(Screen.height-xy.y)} trainX={Mathf.RoundToInt(train.x)} trainY={Mathf.RoundToInt(train.y)} mapX={Mathf.RoundToInt(map.x)} mapY={Mathf.RoundToInt(map.y)}");
+            Trace($"VISUAL_READY scene={_scene} tick={f.Tick} width={Screen.width} height={Screen.height} hud=1");
+            if (_scene!="perf") yield break;
+            var durations=new List<float>(8192);
+            var start=Time.realtimeSinceStartupAsDouble;
+            var gc=GC.CollectionCount(0);
+            int mats=Resources.FindObjectsOfTypeAll<Material>().Length;
+            int onScreen=0;
+            foreach(var u in f.Units)
+            {
+                var v=cam.WorldToViewportPoint(new Vector3(u.Position.x,1,u.Position.y));
+                if(v.z>0 && v.x>=0 && v.y>=0 && v.x<=1 && v.y<=1) onScreen++;
+            }
+            while(Time.realtimeSinceStartupAsDouble-start < 60)
+            {
+                yield return null;
+                durations.Add(Time.unscaledDeltaTime*1000f);
+            }
+            var seconds=Time.realtimeSinceStartupAsDouble-start;
+            durations.Sort();
+            int n=durations.Count;
+            Trace(FormattableString.Invariant($"VISUAL_PERF seconds={seconds:F2} visible={onScreen} frames={n} fps={n/seconds:F2} p50ms={durations[n/2]:F2} p95ms={durations[n*95/100]:F2} p99ms={durations[n*99/100]:F2} gc0={GC.CollectionCount(0)-gc} materialsStart={mats} materialsEnd={Resources.FindObjectsOfTypeAll<Material>().Length} poolPeak={_pool.Peak} gpu={SystemInfo.graphicsDeviceName}"));
+        }
+        static UnitView FindTestUnit(Camera cam)
+        {
+            UnitView best=default;
+            float dist=float.MaxValue;
+            foreach(var u in BattleView.Frame.Units)
+            {
+                if(u.OwnerId!=0 || u.DefId!="tank") continue;
+                var v=cam.WorldToViewportPoint(new Vector3(u.Position.x,0,u.Position.y));
+                float d=Vector2.Distance(new Vector2(v.x,v.y),new Vector2(.40f,.59f));
+                if(d<dist) {best=u;dist=d;}
+            }
+            return best;
+        }
+    }
+}

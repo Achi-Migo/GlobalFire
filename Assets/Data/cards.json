@@ -1,0 +1,18 @@
+[
+  {"id":"french_salute","name":"法国军礼","type":"debuff","cost":200,"castRange":20,"radius":6,
+   "effect":"目标单位停止攻击2秒","judge_mode":"pure_stat","server_roll":false,"judgeParam":0},
+  {"id":"pasta_slip","name":"意面打滑","type":"debuff","cost":200,"castRange":18,"radius":6,
+   "effect":"目标单位移速-60%，持续3秒","judge_mode":"pure_stat","server_roll":false,"judgeParam":0},
+  {"id":"tea_time","name":"红茶时间","type":"buff","cost":250,"castRange":0,"radius":8,
+   "effect":"己方单位护甲临时提升，持续4秒","judge_mode":"pure_stat","server_roll":false,"judgeParam":0},
+  {"id":"emergency_repair","name":"紧急维修","type":"buff","cost":300,"castRange":16,"radius":5,
+   "effect":"己方建筑恢复40%生命","judge_mode":"pure_stat","server_roll":false,"judgeParam":0},
+  {"id":"heat_scan","name":"热力图扫描","type":"intel","cost":300,"castRange":0,"radius":0,
+   "effect":"揭示敌方单位分布10秒","judge_mode":"server_roll","server_roll":true,"judgeParam":0.10},
+  {"id":"spy_satellite","name":"间谍卫星","type":"intel","cost":600,"castRange":0,"radius":0,
+   "effect":"揭示敌方全图单位15秒","judge_mode":"server_roll","server_roll":true,"judgeParam":0.20},
+  {"id":"god_view","name":"上帝视角","type":"intel","cost":1000,"castRange":0,"radius":0,
+   "effect":"揭示敌方全部信息20秒","judge_mode":"server_roll","server_roll":true,"judgeParam":0.30},
+  {"id":"mis_fire","name":"乌龙炮火","type":"debuff","cost":350,"castRange":22,"radius":5,
+   "effect":"对范围内单位造成伤害，20%概率误伤己方","judge_mode":"server_roll","server_roll":true,"judgeParam":0.20}
+]

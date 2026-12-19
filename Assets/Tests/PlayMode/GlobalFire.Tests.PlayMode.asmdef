@@ -1,0 +1,22 @@
+{
+    "name": "GlobalFire.Tests.PlayMode",
+    "rootNamespace": "GlobalFire.Tests.Play",
+    "references": [
+        "GlobalFire",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineVersion": 1,
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || UNITY_INCLUDE_TESTS"
+    ]
+}

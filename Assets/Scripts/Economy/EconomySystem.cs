@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using GlobalFire.Core;
+using GlobalFire.Units;
+
+namespace GlobalFire.Economy
+{
+    public enum StructureKind
+    {
+        OilRig,     // 超级油井：中央争夺点，资源+战术点
+        Beacon,     // 信标：计分点
+        HQ,         // 主基地
+        Expansion   // 扩张资源点：红警式分矿，产出资源但不计分
+    }
+
+    /// <summary>可占领地块：超级油井、胜利信标、主基地</summary>
+    public class CapturePoint
+    {
+        public int Id;
+        public StructureKind Kind;
+        public Vector2 Position;
+        public float CaptureRadius;
+        public int OwnerId = -1;            // -1 = 中立
+        public float CaptureProgress;       // 0..1，仅对当前争夺方有效
+        public int ContestedBy = -1;
+        public float ScoreWeight;           // 信标计分权重
+        public float TacticalRate;          // 油井：每秒战术点
+        public float ResourceRate;          // 油井：每秒资源
+        public bool Destroyed;
+        public int LinkedUnitId = -1;       // 建筑被摧毁则失效
+
+        public bool IsNeutral => OwnerId < 0;
+        public bool IsCapturedBy(int player) => OwnerId == player;
+    }
+
+    /// <summary>经济与占点系统</summary>
+    public class EconomySystem
+    {
+        readonly DataManager _data;
+
+        public Dictionary<int, int> Resources { get; } = new();
+        public Dictionary<int, int> TacticalPoints { get; } = new();
+        public List<CapturePoint> Points { get; } = new();
+
+        public float BeaconScorePerSecond { get; set; } = 20f;
+        public Dictionary<int, float> Score { get; } = new();
+
+        readonly List<(int owner, int pointId)> _captureEvents = new();
+        public IReadOnlyList<(int owner, int pointId)> CaptureEvents => _captureEvents;
+
+        public EconomySystem(DataManager data)
+        {
+            _data = data;
+        }
+
+        public void RegisterPlayer(int playerId, int startResources, int startTactical)
+        {
+            Resources[playerId] = startResources;
+            TacticalPoints[playerId] = startTactical;
+            Score[playerId] = 0f;
+        }
+
+        public void AddResource(int playerId, int amount)
+        {
+            if (!Resources.ContainsKey(playerId)) return;
+            Resources[playerId] = Mathf.Max(0, Resources[playerId] + amount);
+            EventBus.Publish(new ResourceChanged
+            {
+                OwnerId = playerId,
+                Amount = Resources[playerId],
+                TacticalPoints = TacticalPoints.TryGetValue(playerId, out var t) ? t : 0
+            });
+        }
+
+        public void AddTactical(int playerId, int amount)
+        {
+            if (!TacticalPoints.ContainsKey(playerId)) return;
+            TacticalPoints[playerId] = Mathf.Max(0, TacticalPoints[playerId] + amount);
+        }
+
+        public bool TrySpend(int playerId, int resource, int tactical)
+        {
+            if (Resources.TryGetValue(playerId, out var r) && r < resource) return false;
+            if (TacticalPoints.TryGetValue(playerId, out var t) && t < tactical) return false;
+            Resources[playerId] -= resource;
+            TacticalPoints[playerId] -= tactical;
+            return true;
+        }
+
+        public CapturePoint AddPoint(StructureKind kind, Vector2 pos, float radius)
+        {
+            var p = new CapturePoint
+            {
+                Id = Points.Count,
+                Kind = kind,
+                Position = pos,
+                CaptureRadius = radius
+            };
+
+            switch (kind)
+            {
+                case StructureKind.OilRig:
+                    p.TacticalRate = 4f;
+                    p.ResourceRate = 15f;
+                    break;
+                case StructureKind.Beacon:
+                    p.ScoreWeight = 1f;
+                    break;
+                case StructureKind.Expansion:
+                    // 扩张点只产资源，不计分（对应红警的分矿）
+                    p.ResourceRate = 8f;
+                    break;
+            }
+
+            Points.Add(p);
+            return p;
+        }
+
+        /// <summary>每 tick 推进占领与产出</summary>
+        public void Tick(GameClock clock, IReadOnlyList<UnitRuntime> units)
+        {
+            foreach (var p in Points)
+            {
+                if (p.Destroyed) continue;
+
+                // 统计持有范围内的各阵营单位
+                int[] presence = new int[16];
+                float[] strength = new float[16];
+
+                foreach (var u in units)
+                {
+                    if (u.IsDead || u.IsBuilding) continue;
+                    if ((u.Position - p.Position).magnitude > p.CaptureRadius) continue;
+                    if (u.OwnerId < 0 || u.OwnerId >= presence.Length) continue;
+                    presence[u.OwnerId]++;
+                    strength[u.OwnerId] += u.Hp;
+                }
+
+                // 找出唯一在场方
+                int sole = -1;
+                int presentCount = 0;
+                for (int i = 0; i < presence.Length; i++)
+                {
+                    if (presence[i] > 0) { presentCount++; sole = i; }
+                }
+
+                if (presentCount == 1 && sole != p.OwnerId)
+                {
+                    p.ContestedBy = sole;
+                    p.CaptureProgress += clock.FixedStep * 0.15f; // ~6.7 秒占满
+                    if (p.CaptureProgress >= 1f)
+                    {
+                        p.OwnerId = sole;
+                        p.CaptureProgress = 0f;
+                        p.ContestedBy = -1;
+                        _captureEvents.Add((sole, p.Id));
+                        EventBus.Publish(new StructureCaptured
+                        {
+                            StructureId = p.Id,
+                            OwnerId = sole,
+                            Kind = p.Kind.ToString()
+                        });
+                    }
+                }
+                else if (presentCount > 1)
+                {
+                    // 双方争夺：进度冻结
+                    p.ContestedBy = -2;
+                }
+                else if (presentCount == 0)
+                {
+                    p.ContestedBy = -1;
+                }
+
+                // 产出与计分
+                if (!p.IsNeutral)
+                {
+                    if (p.Kind == StructureKind.OilRig || p.Kind == StructureKind.Expansion)
+                    {
+                        AddResource(p.OwnerId, Mathf.RoundToInt(p.ResourceRate * clock.FixedStep));
+                        if (Mathf.Approximately(p.TacticalRate * clock.FixedStep, 0f) ||
+                            clock.Tick % 10 == 0)
+                            AddTactical(p.OwnerId, Mathf.RoundToInt(p.TacticalRate * clock.FixedStep * 10f));
+                    }
+                    else if (p.Kind == StructureKind.Beacon)
+                    {
+                        AddScore(p.OwnerId, BeaconScorePerSecond * p.ScoreWeight * clock.FixedStep);
+                    }
+                }
+            }
+        }
+
+        public void AddScore(int playerId, float amount)
+        {
+            if (!Score.ContainsKey(playerId)) Score[playerId] = 0f;
+            Score[playerId] += amount;
+        }
+
+        public int CountControlled(int playerId, StructureKind kind)
+        {
+            int n = 0;
+            foreach (var p in Points)
+                if (!p.Destroyed && p.OwnerId == playerId &&
+                    (kind == StructureKind.Beacon ? p.Kind == StructureKind.Beacon : true)) n++;
+            return n;
+        }
+
+        public CapturePoint FindPoint(StructureKind kind, Func<CapturePoint, bool> pred = null)
+        {
+            foreach (var p in Points)
+                if (p.Kind == kind && (pred == null || pred(p))) return p;
+            return null;
+        }
+    }
+}

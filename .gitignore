@@ -1,0 +1,26 @@
+# Unity
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+*.csproj
+*.sln
+*.user
+
+# 测试与 CI 产物
+Reports/
+
+# Photon 密钥（绝不入库）
+photon_appid.txt
+*.local.json
+
+# Fusion IVT patch 工具的本地编译产物（源码 PatchIvt.cs 入库，exe 由脚本生成）
+tools/ivt/PatchIvt.exe
+tools/ivt/*.mdb
+
+# Python
+__pycache__/
+*.py[cod]

@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GlobalFire.Net
+{
+    /// <summary>
+    /// 联机会话状态。刻意与 Photon SDK 解耦：
+    /// 状态机本身不 import 任何 Photon 类型，因此可以脱离真实网络做单元测试。
+    /// </summary>
+    public enum SessionState
+    {
+        Offline,        // 单机
+        Lobby,          // 已启动，等待创建/加入房间
+        Connecting,     // 正在连接
+        InMatch,        // 对局中
+        Disconnected,   // 掉线
+        Ended           // 对局结束
+    }
+
+    /// <summary>
+    /// 玩家指令。设计文档要求"指令层走 Rpc，状态层低频同步"，
+    /// 因此所有玩家操作都必须序列化成这些结构再传输。
+    /// </summary>
+    [Serializable]
+    public struct MoveCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public int UnitId;
+        public float TargetX;
+        public float TargetY;
+
+        public Vector2 Target => new Vector2(TargetX, TargetY);
+    }
+
+    [Serializable]
+    public struct TrainCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public string DefId;
+        public float SpawnX;
+        public float SpawnY;
+    }
+
+    [Serializable]
+    public struct BuildCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public string DefId;
+        public float PosX;
+        public float PosY;
+    }
+
+    [Serializable]
+    public struct CardCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public string CardId;
+        public float TargetX;
+        public float TargetY;
+    }
+
+    /// <summary>指令种类标记，用于统一传输与校验。</summary>
+    public enum CommandKind { Move, Train, Build, Card }
+
+    /// <summary>
+    /// 统一指令载体。实际传输时序列化为这个结构，
+    /// 服务端收到后按 Kind 分派。
+    /// </summary>
+    [Serializable]
+    public struct PlayerCommand
+    {
+        public CommandKind Kind;
+        public int PlayerId;
+        public int Tick;
+
+        // 通用字段（避免装箱，按 Kind 解释）
+        public int IntA;        // 单位 id / 无用
+        public string StrA;     // DefId / CardId
+        public float X;
+        public float Y;
+    }
+
+    /// <summary>
+    /// 指令工厂：把具体指令结构转成 PlayerCommand，便于统一传输。
+    /// 反向转换在服务端做，保证客户端无法篡改语义。
+    /// </summary>
+    public static class CommandCodec
+    {
+        public static PlayerCommand FromMove(MoveCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.Move, PlayerId = c.PlayerId, Tick = c.Tick,
+            IntA = c.UnitId, X = c.TargetX, Y = c.TargetY
+        };
+
+        public static PlayerCommand FromTrain(TrainCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.Train, PlayerId = c.PlayerId, Tick = c.Tick,
+            StrA = c.DefId, X = c.SpawnX, Y = c.SpawnY
+        };
+
+        public static PlayerCommand FromBuild(BuildCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.Build, PlayerId = c.PlayerId, Tick = c.Tick,
+            StrA = c.DefId, X = c.PosX, Y = c.PosY
+        };
+
+        public static PlayerCommand FromCard(CardCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.Card, PlayerId = c.PlayerId, Tick = c.Tick,
+            StrA = c.CardId, X = c.TargetX, Y = c.TargetY
+        };
+
+        /// <summary>把通用指令还原为具体结构，供服务端执行。</summary>
+        public static MoveCommand ToMove(PlayerCommand c) => new MoveCommand
+        {
+            PlayerId = c.PlayerId, Tick = c.Tick,
+            UnitId = c.IntA, TargetX = c.X, TargetY = c.Y
+        };
+    }
+}

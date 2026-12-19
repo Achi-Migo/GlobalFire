@@ -1,0 +1,18 @@
+[
+  {"id":"china","name":"中国","archetype":"heavy","hpBonus":0.20,"speedBonus":-0.10,
+   "signatureUnit":"bunker","passive":"批量生产：步兵造价-15%","activeSkill":"fortify"},
+  {"id":"italy","name":"意大利","archetype":"joke","hpBonus":0.0,"speedBonus":0.10,
+   "signatureUnit":"rifle","passive":"故障概率：射击有8%概率卡壳1.5秒","activeSkill":"mis_fire"},
+  {"id":"france","name":"法国","archetype":"heavy","hpBonus":0.15,"speedBonus":-0.05,
+   "signatureUnit":"tank","passive":"工事加成：建筑护甲+1档","activeSkill":"white_flag"},
+  {"id":"germany","name":"德国","archetype":"tech","hpBonus":0.05,"speedBonus":0.0,
+   "signatureUnit":"tank","passive":"精密工艺：装填时间-12%","activeSkill":"blitz"},
+  {"id":"usa","name":"美国","archetype":"tech","hpBonus":0.0,"speedBonus":0.05,
+   "signatureUnit":"rifle","passive":"后勤充沛：资源采集+10%","activeSkill":"airlift"},
+  {"id":"russia","name":"俄国","archetype":"heavy","hpBonus":0.25,"speedBonus":-0.15,
+   "signatureUnit":"tank","passive":"人海战术：单位上限+10","activeSkill":"human_wave"},
+  {"id":"japan","name":"日本","archetype":"joke","hpBonus":-0.05,"speedBonus":0.15,
+   "signatureUnit":"sniper","passive":"玉碎：生命低于20%时伤害+30%","activeSkill":"banzai"},
+  {"id":"uk","name":"英国","archetype":"tech","hpBonus":0.05,"speedBonus":0.0,
+   "signatureUnit":"sniper","passive":"红茶时间：受击间隔延长","activeSkill":"tea_time"}
+]

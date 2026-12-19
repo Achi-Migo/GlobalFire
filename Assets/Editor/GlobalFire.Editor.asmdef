@@ -1,0 +1,25 @@
+{
+    "name": "GlobalFire.Editor",
+    "rootNamespace": "GlobalFire.EditorTools",
+    "references": [
+        "GlobalFire",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": true,
+    "defineVersion": 1,
+    "versionDefines": [],
+    "noEngineReferences": false
+}

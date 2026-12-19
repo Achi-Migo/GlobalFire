@@ -1,0 +1,4 @@
+{"rifle":{"light":1.0,"medium":0.75,"heavy":0.5,"building":0.4},
+ "ap":{"light":0.8,"medium":1.5,"heavy":0.9,"building":0.6},
+ "he":{"light":1.2,"medium":0.9,"heavy":0.5,"building":1.8},
+ "default":{"light":1.0,"medium":1.0,"heavy":1.0,"building":1.0}}

@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Fusion;
+
+namespace GlobalFire.Net
+{
+    /// <summary>
+    /// 指令中继：真正做网络收发的 NetworkBehaviour。
+    ///
+    /// 部署方式：作为"场景对象"直接放进 Main.unity（见 SceneBuilder），
+    /// 不通过 runner.Spawn 动态创建，因此不需要进 PrefabTable。
+    /// Runner 启动并接管场景时自动注册：Host 端拿到 StateAuthority，
+    /// Client 端是 proxy，两端是同一个网络对象。
+    ///
+    /// 权威指令中继 + 全网广播模型（Move/Train/Build/Card 统一走这条链路）：
+    /// 1. 任意端的玩家意图都经 SendCommand → RpcSubmit 上报到 Host（StateAuthority）。
+    /// 2. Host 在主线程对 _inbox 做权威校验，通过的指令调 RpcBroadcast 广播全网。
+    /// 3. 两端（含 Host 自己）都通过 RpcBroadcast 收到"已确认指令"入 _confirmed，
+    ///    各自的确定性逻辑线程再 DrainConfirmed 应用到本地 GameWorld。
+    /// 这样两端执行完全相同的已确认指令序列，确定性模拟下结果一致，
+    /// 被 Host 拒绝的指令不广播，两端都不会执行。
+    ///
+    /// 线程模型：RpcSubmit/RpcBroadcast 在 Fusion 回调线程写队列，
+    /// Host 校验在 Unity 主线程（读 _inbox、发 Rpc 都在主线程，避免跨线程调 Rpc），
+    /// 逻辑线程只读 _confirmed。两个队列共用 _queueLock 串行化。
+    ///
+    /// 之所以做成单例汇聚点而不是每个单位一个 NetworkObject：
+    /// 100 单位的移动若各自带 NetworkObject，同步带宽会爆炸；
+    /// 汇聚成指令流后，一 tick 最多几十条指令，完全可控。
+    /// </summary>
+    public class CommandRelay : NetworkBehaviour
+    {
+        /// <summary>全局实例。volatile 保证逻辑线程能看到主线程 Spawned 的赋值。</summary>
+        static volatile CommandRelay _instance;
+        public static CommandRelay Instance => _instance;
+
+        /// <summary>Host 收到的待校验原始指令（仅 Host 主线程消费）。</summary>
+        readonly List<PlayerCommand> _inbox = new();
+
+        /// <summary>Host 校验通过并全网广播的已确认指令（两端逻辑线程消费）。</summary>
+        readonly List<PlayerCommand> _confirmed = new();
+        readonly object _queueLock = new();
+
+        /// <summary>本端玩家号。Host 为 0，Client 为 1。</summary>
+        public int LocalPlayerId { get; private set; }
+
+        /// <summary>
+        /// 是否为本局 Host（状态权威方）。在主线程 Spawned 时从 Fusion 的
+        /// HasStateAuthority 缓存成普通 bool，供逻辑线程安全读取——
+        /// Fusion 的 NetworkBehaviour 属性不是线程安全的，跨线程直接读可能取到 false。
+        /// </summary>
+        public bool IsHost { get; private set; }
+
+        /// <summary>
+        /// 当前房间内活跃玩家数。由 FixedUpdateNetwork 在 Fusion 仿真线程更新，
+        /// 逻辑线程读 volatile 缓存（不直接碰 Runner 的非线程安全集合）。
+        /// Host 自己算 1，Client 加入后变 2。
+        /// </summary>
+        volatile int _connectedPlayers;
+        public int ConnectedPlayers => _connectedPlayers;
+
+        public override void Spawned()
+        {
+            _instance = this;
+            IsHost = HasStateAuthority;
+            // 游戏槽位与 Fusion PlayerRef 解耦：Fusion Host 的 Actor/AsIndex 从 1 起，
+            // 而玩法逻辑用 0/1。2 人 Host 模式下角色固定——StateAuthority 方即玩家 0，
+            // 加入的客户端即玩家 1。
+            LocalPlayerId = IsHost ? 0 : 1;
+            Debug.Log($"[Relay] 就绪 gamePlayer={LocalPlayerId} isHost={IsHost} authority={HasStateAuthority} fusionLocal={Runner.LocalPlayer.AsIndex}");
+        }
+
+        public override void FixedUpdateNetwork()
+        {
+            // 在 Fusion 仿真线程（主线程）统计活跃玩家，供逻辑线程做开局门控
+            int count = 0;
+            foreach (var _ in Runner.ActivePlayers) count++;
+            _connectedPlayers = count;
+        }
+
+        public override void Despawned(NetworkRunner runner, bool hasState)
+        {
+            if (_instance == this) _instance = null;
+        }
+
+        /// <summary>
+        /// 玩家指令统一入口：无论 Host 还是 Client 都通过 RpcSubmit 上报到 Host，
+        /// 保证 Host 是唯一校验入口、单一事实来源。Host 本地调用时该 Rpc 本地回调。
+        /// </summary>
+        public void SendCommand(PlayerCommand cmd)
+        {
+            // claimedPlayerId 仅保留协议兼容；身份只取 Fusion 来源。
+            RpcSubmit(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.IntA, cmd.StrA ?? "", cmd.X, cmd.Y);
+        }
+
+        /// <summary>
+        /// 所有端 → Host（StateAuthority）。Host 端把指令入待校验队列。
+        /// 安全要点：不信任客户端自报的 PlayerId，一律以 Fusion 注入的
+        /// RpcInfo.Source（真实连接的 PlayerRef）为准，防止客户端冒充对手。
+        /// 末尾 RpcInfo 参数由 weaver 自动注入，调用方无需传递。
+        /// </summary>
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RpcSubmit(CommandKind kind, int claimedPlayerId, int tick,
+                              int intA, string strA, float x, float y, RpcInfo info = default)
+        {
+            // 只有 Host 会执行到这里（RpcTargets.StateAuthority）。
+            if (!info.Source.IsValid || !Runner.IsPlayerValid(info.Source))
+            {
+                Debug.LogWarning("NET_CMD_REJECT invalid_source");
+                return;
+            }
+            int sender = info.Source == Runner.LocalPlayer ? 0 : 1;
+
+            var cmd = new PlayerCommand
+            {
+                Kind = kind,
+                PlayerId = sender,
+                Tick = tick,
+                IntA = intA,
+                StrA = strA,
+                X = x,
+                Y = y
+            };
+
+            int countAfter;
+            lock (_queueLock)
+            {
+                _inbox.Add(cmd);
+                countAfter = _inbox.Count;
+            }
+
+            Debug.Log($"[Relay] 收到来自 gamePlayer={sender} (fusionActor={info.Source.AsIndex}) 的 {kind} 指令 tick={tick}（inbox={countAfter}）");
+        }
+
+        /// <summary>
+        /// Host（StateAuthority）→ 全网。仅 Host 校验通过后调用。
+        /// 两端（含 Host 自己）都把指令入已确认队列，由各自逻辑线程确定性执行。
+        /// 指令的 PlayerId 已是 Host 定好的权威值，客户端无法篡改。
+        /// </summary>
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RpcBroadcast(CommandKind kind, int playerId, int tick,
+                                 int intA, string strA, float x, float y, RpcInfo info = default)
+        {
+            var cmd = new PlayerCommand
+            {
+                Kind = kind,
+                PlayerId = playerId,
+                Tick = tick,
+                IntA = intA,
+                StrA = strA,
+                X = x,
+                Y = y
+            };
+
+            lock (_queueLock) _confirmed.Add(cmd);
+        }
+
+        // 仅 P1 测试：回调和消费都在主线程；只保留最新权威帧。
+        internal int PositionTick { get; private set; }
+        internal int[] PositionIds { get; private set; }
+        internal Vector2[] Positions { get; private set; }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All, InvokeLocal = false)]
+        public void RpcMovePositions(int tick, int[] ids, Vector2[] positions)
+        {
+            if (tick <= PositionTick || ids.Length != NetRpcSelfTest.MoveCommands ||
+                ids.Length != positions.Length) return;
+            PositionIds = ids;
+            Positions = positions;
+            PositionTick = tick;
+        }
+
+        /// <summary>Host 主线程：校验通过后调用，把权威指令广播给全网（含自己）。</summary>
+        public void Broadcast(PlayerCommand cmd)
+        {
+            RpcBroadcast(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.IntA, cmd.StrA ?? "", cmd.X, cmd.Y);
+        }
+
+        /// <summary>Host 主线程取出待校验指令。线程安全。</summary>
+        public List<PlayerCommand> DrainInbox()
+        {
+            lock (_queueLock)
+            {
+                if (_inbox.Count == 0) return null;
+                var copy = new List<PlayerCommand>(_inbox);
+                _inbox.Clear();
+                return copy;
+            }
+        }
+
+        /// <summary>两端逻辑线程取出已确认指令执行。线程安全。</summary>
+        public List<PlayerCommand> DrainConfirmed()
+        {
+            lock (_queueLock)
+            {
+                if (_confirmed.Count == 0) return null;
+                var copy = new List<PlayerCommand>(_confirmed);
+                _confirmed.Clear();
+                return copy;
+            }
+        }
+
+        public int InboxCount { get { lock (_queueLock) return _inbox.Count; } }
+        public int ConfirmedCount { get { lock (_queueLock) return _confirmed.Count; } }
+
+        /// <summary>是否有活跃的中继（即处于联机对局中）。</summary>
+        public static bool IsActive => _instance != null;
+    }
+}

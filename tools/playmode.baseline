@@ -1,0 +1,5 @@
+GlobalFire.Tests.Play.RuntimeSceneTests.URP管线已配置且无HDRP
+GlobalFire.Tests.Play.RuntimeSceneTests.主场景文件存在
+GlobalFire.Tests.Play.RuntimeSceneTests.场景可加载且数据从Resources读取
+GlobalFire.Tests.Play.RuntimeSceneTests.场景含GameBootstrap并成功启动世界
+GlobalFire.Tests.Play.RuntimeSceneTests.运行时逻辑随时间推进

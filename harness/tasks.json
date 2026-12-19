@@ -1,0 +1,243 @@
+{
+  "tasks": [
+    {
+      "id": "H00",
+      "boardId": "task-1",
+      "owner": "lead",
+      "title": "基线与协作契约",
+      "dependsOn": [],
+      "writeScopes": [
+        "AGENTS.md",
+        "harness/tasks.json",
+        "harness/handoffs/H00.md"
+      ],
+      "acceptance": "归档与任务依赖可复查",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/H00.md"
+      ]
+    },
+    {
+      "id": "H01",
+      "boardId": "task-2",
+      "owner": "harness",
+      "title": "工程工具",
+      "dependsOn": [
+        "H00"
+      ],
+      "writeScopes": [
+        "tools/harness",
+        "harness/handoffs/H01.md"
+      ],
+      "acceptance": "自检和报告可运行",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/H01.md",
+        "tools/harness/__main__.py",
+        "tools/harness/test_cli.py"
+      ]
+    },
+    {
+      "id": "H02",
+      "boardId": "task-3",
+      "owner": "lead",
+      "title": "表现桥",
+      "dependsOn": [
+        "H00"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Runtime",
+        "Assets/Scripts/Presentation/Contracts",
+        "harness/handoffs/H02.md"
+      ],
+      "acceptance": "模拟线程与显示隔离",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/H02.md",
+        "Reports/ci-20261214-200615/SUMMARY.md"
+      ]
+    },
+    {
+      "id": "V10",
+      "boardId": "task-4",
+      "owner": "input",
+      "title": "摄像机与输入",
+      "dependsOn": [
+        "H02"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/UI/RtsCamera.cs",
+        "Assets/Scripts/UI/PlayerController.cs",
+        "Assets/Scripts/Presentation/Input",
+        "harness/handoffs/V10.md"
+      ],
+      "acceptance": "保持缩放及HUD拦截",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/V10.md",
+        "Assets/Scripts/UI/RtsCamera.cs",
+        "Assets/Scripts/UI/PlayerController.cs"
+      ]
+    },
+    {
+      "id": "V11",
+      "boardId": "task-5",
+      "owner": "terrain",
+      "title": "地形与据点",
+      "dependsOn": [
+        "H02"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Presentation/Terrain",
+        "Assets/Art/Terrain",
+        "harness/handoffs/V11.md"
+      ],
+      "acceptance": "地貌与逻辑点位一致",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/V11.md",
+        "Assets/Scripts/Presentation/Terrain/TerrainView.cs",
+        "Assets/Art/Terrain/README.txt"
+      ]
+    },
+    {
+      "id": "V12",
+      "boardId": "task-6",
+      "owner": "units",
+      "title": "单位模型",
+      "dependsOn": [
+        "H02"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Presentation/Units",
+        "Assets/Art/Units",
+        "harness/handoffs/V12.md"
+      ],
+      "acceptance": "六类可辨识模型",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/V12.md",
+        "Assets/Scripts/Presentation/Units/TokenMesh.cs",
+        "Assets/Scripts/Presentation/Units/UnitPool.cs",
+        "Assets/Art/Units/README.txt"
+      ]
+    },
+    {
+      "id": "V13",
+      "boardId": "task-7",
+      "owner": "hud",
+      "title": "指挥界面",
+      "dependsOn": [
+        "H02"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/UI/HudModel.cs",
+        "Assets/Scripts/UI/HudRenderer.cs",
+        "Assets/Scripts/Presentation/Hud",
+        "Assets/Art/Hud",
+        "harness/handoffs/V13.md"
+      ],
+      "acceptance": "自适应布局和小地图",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/V13.md",
+        "Assets/Scripts/UI/HudRenderer.cs",
+        "Assets/Scripts/UI/HudModel.cs"
+      ]
+    },
+    {
+      "id": "Q10",
+      "boardId": "task-8",
+      "owner": "qa",
+      "title": "独立测试",
+      "dependsOn": [
+        "H01",
+        "H02"
+      ],
+      "writeScopes": [
+        "Assets/Tests/EditMode/Visual",
+        "Assets/Tests/PlayMode/Visual",
+        "harness/scenarios",
+        "harness/handoffs/Q10.md"
+      ],
+      "acceptance": "新增布局与运行断言",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/Q10.md",
+        "Assets/Tests/EditMode/Visual/PresentationLayoutTests.cs",
+        "Assets/Tests/PlayMode/Visual/TerrainAttachedTests.cs",
+        "harness/scenarios/p15-visual.md"
+      ]
+    },
+    {
+      "id": "V14",
+      "boardId": "task-9",
+      "owner": "feedback",
+      "title": "反馈与声音",
+      "dependsOn": [
+        "V12"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Presentation/Feedback",
+        "Assets/Art/Feedback",
+        "harness/handoffs/V14.md"
+      ],
+      "acceptance": "状态驱动反馈",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/V14.md",
+        "Assets/Scripts/Presentation/Feedback/BattleFeedback.cs",
+        "Assets/Art/Feedback/README.txt"
+      ]
+    },
+    {
+      "id": "I20",
+      "boardId": "task-10",
+      "owner": "lead",
+      "title": "集成回归",
+      "dependsOn": [
+        "H01",
+        "V10",
+        "V11",
+        "V12",
+        "V13",
+        "Q10",
+        "V14"
+      ],
+      "writeScopes": [
+        "Assets/Editor",
+        "ci.sh",
+        "Assets/Scenes",
+        "Assets/Resources",
+        "Assets/Settings",
+        "harness/handoffs/I20.md"
+      ],
+      "acceptance": "构建及双进程与截图",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/I20.md",
+        "Reports/ci-20261219-021824/SUMMARY.md",
+        "Reports/harness/i20-20261219/REPORT.md"
+      ]
+    },
+    {
+      "id": "R21",
+      "boardId": "task-11",
+      "owner": "lead",
+      "title": "验收记录",
+      "dependsOn": [
+        "I20"
+      ],
+      "writeScopes": [
+        "docs",
+        "harness/handoffs/R21.md"
+      ],
+      "acceptance": "独立复核与交付",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/R21.md",
+        "docs/全球烽火-P1.5-验收记录.md"
+      ]
+    }
+  ]
+}
