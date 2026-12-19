@@ -31,7 +31,7 @@ namespace GlobalFire.Presentation
         public IReadOnlyList<PointView> Points => points;
         public int Tick, PlayerId, Resources, TacticalPoints, WinnerId, UnitCap;
         public float Time, Score, EnemyScore, WinScore;
-        public string EndReason;
+        public string EndReason, LocalFactionId;
         public bool IsOver;
         public void Capture(GameWorld w, int player)
         {
@@ -39,7 +39,9 @@ namespace GlobalFire.Presentation
             TacticalPoints = w.Economy.TacticalPoints[player]; Score = w.Economy.Score[player];
             EnemyScore = w.Economy.Score[1 - player]; WinScore = w.BeaconWinScore;
             WinnerId = w.WinnerId; IsOver = w.IsOver; EndReason = w.EndReason;
-            UnitCap = w.FindPlayer(player)?.UnitCap ?? 60;
+            var pState = w.FindPlayer(player);
+            UnitCap = pState?.UnitCap ?? 60;
+            LocalFactionId = pState?.FactionId ?? "china";
             units.Clear(); points.Clear();
             foreach (var u in w.Combat.Units)
                 if (!u.IsDead) units.Add(new UnitView
@@ -80,21 +82,42 @@ namespace GlobalFire.Presentation
         public static int SelectedId = -1;
         public static readonly List<int> SelectedIds = new();
         public static string PendingCardId;
+        public static string PendingBuildId;
 
         public static bool CanControlMatch;
         public static bool IsPaused;
         public static float SimSpeed = 1f;
         public static bool AiAssist = true;
         public static bool SoundEnabled;
+        public static bool ShowLobby;
+        public static string LobbySessionName = "GlobalFireMatch";
+        public static string LobbyFactionId = "china";
+        public static bool LobbyHuman10Hz = true;
+        public static string LobbyStatusText = "";
         public static System.Action TogglePause;
         public static System.Action<float> SetSpeed;
         public static System.Action ToggleAiAssist;
         public static System.Action ToggleSound;
         public static System.Action RestartMatch;
         public static System.Action NotifyHumanInput;
+        public static System.Action<int, string, string, bool> ApplyLobbyConfig;
 
         public static readonly List<string> Notices = new();
         const int MaxNotices = 5;
+
+        public static bool CanPlaceBuilding(PresentationFrame frame, Vector2 pos)
+        {
+            if (frame == null || !MapBuilder.IsBuildSpotClear(pos)) return false;
+            for (int i = 0; i < frame.Points.Count; i++)
+                if ((frame.Points[i].Position - pos).sqrMagnitude < 24f * 24f) return false;
+            for (int i = 0; i < frame.Units.Count; i++)
+            {
+                var u = frame.Units[i];
+                if (!u.IsBuilding || u.Hp <= 0f) continue;
+                if ((u.Position - pos).sqrMagnitude < 28f * 28f) return false;
+            }
+            return true;
+        }
 
         public static void PushNotice(string msg)
         {
@@ -111,17 +134,21 @@ namespace GlobalFire.Presentation
             SelectedId = -1;
             SelectedIds.Clear();
             PendingCardId = null;
+            PendingBuildId = null;
             CanControlMatch = false;
             IsPaused = false;
             SimSpeed = 1f;
             AiAssist = true;
             SoundEnabled = false;
+            ShowLobby = false;
+            LobbyStatusText = "";
             TogglePause = null;
             SetSpeed = null;
             ToggleAiAssist = null;
             ToggleSound = null;
             RestartMatch = null;
             NotifyHumanInput = null;
+            ApplyLobbyConfig = null;
             Notices.Clear();
         }
     }

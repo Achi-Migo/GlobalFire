@@ -180,5 +180,25 @@ namespace GlobalFire.Tests
             Assert.Greater(u.Velocity.y, 0.5f, "向北移动时速度向量应指向 +Y");
             Assert.AreEqual(0f, u.Velocity.x, 0.01f);
         }
+
+        [Test]
+        public void 建造非法落位拦截且不扣费()
+        {
+            var w = NewWorld(11, (0, "china"), (1, "italy"));
+            MapBuilder.BuildWithNav(w, out _);
+            w.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+            w.Economy.Resources[0] = 2000;
+
+            int before = w.Economy.Resources[0];
+            Assert.IsNull(w.BuildStructure(0, "bunker", new Vector2(-260f, 260f)), "障碍内不得建造");
+            Assert.IsNull(w.BuildStructure(0, "bunker", MapBuilder.PlayerHq(0)), "不得与主基地重叠");
+            Assert.IsNull(w.BuildStructure(0, "bunker", new Vector2(MapBuilder.Half + 50f, 0f)), "越界不得建造");
+            Assert.AreEqual(before, w.Economy.Resources[0], "非法落位绝对不能扣费");
+
+            var okPos = new Vector2(-180f, -680f);
+            var built = w.BuildStructure(0, "bunker", okPos);
+            Assert.IsNotNull(built, "空旷合法位置应成功建造地堡");
+            Assert.Less(w.Economy.Resources[0], before);
+        }
     }
 }

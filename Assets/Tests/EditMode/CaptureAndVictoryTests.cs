@@ -157,5 +157,46 @@ namespace GlobalFire.Tests
             Assert.IsTrue(w.IsOver, "唯一单位死亡后应判负");
             Assert.AreEqual(0, w.WinnerId);
         }
+
+        [Test]
+        public void 主基地被毁即使仍有残兵也立即秒败()
+        {
+            var w = NewWorld(19, (0, "china"), (1, "italy"));
+            w.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+            var hq1 = w.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
+            var survivor = w.Combat.Spawn("tank", 1, Vector2.zero);
+            Assert.IsFalse(survivor.IsDead);
+
+            hq1.ApplyDamage(hq1.MaxHp * 2f);
+            w.Step();
+
+            Assert.IsTrue(w.IsOver, "主基地被毁后即使仍有存活战斗单位也应立即结束");
+            Assert.AreEqual(0, w.WinnerId);
+            Assert.AreEqual("hq_destroyed", w.EndReason);
+        }
+
+        [Test]
+        public void 同帧双主基地被毁或同分达标判平局()
+        {
+            var w1 = NewWorld(20, (0, "china"), (1, "italy"));
+            var hq0 = w1.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+            var hq1 = w1.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
+            hq0.ApplyDamage(hq0.MaxHp * 2f);
+            hq1.ApplyDamage(hq1.MaxHp * 2f);
+            w1.Step();
+            Assert.IsTrue(w1.IsOver);
+            Assert.AreEqual(-1, w1.WinnerId);
+            Assert.AreEqual("hq_draw", w1.EndReason);
+
+            var w2 = NewWorld(21, (0, "china"), (1, "italy"));
+            w2.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+            w2.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
+            w2.Economy.Score[0] = w2.BeaconWinScore;
+            w2.Economy.Score[1] = w2.BeaconWinScore;
+            w2.Step();
+            Assert.IsTrue(w2.IsOver);
+            Assert.AreEqual(-1, w2.WinnerId);
+            Assert.AreEqual("beacon_draw", w2.EndReason);
+        }
     }
 }

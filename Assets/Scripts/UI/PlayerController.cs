@@ -19,8 +19,10 @@ namespace GlobalFire.UI
         readonly List<Transform> _rings = new();
         readonly List<int> _scratch = new();
         Transform _destination;
+        Transform _buildGhost;
         Mesh _dial;
-        Material _selectInk, _orderInk, _attackInk;
+        Mesh _ghostCube;
+        Material _selectInk, _orderInk, _attackInk, _buildOkInk, _buildBadInk;
         float _orderTime = -10f;
         bool _orderIsAttack;
 
@@ -38,7 +40,10 @@ namespace GlobalFire.UI
             _selectInk = Ink(shader, new Color(0.28f, 0.95f, 0.88f));
             _orderInk = Ink(shader, new Color(1f, 0.69f, 0.21f));
             _attackInk = Ink(shader, new Color(1f, 0.36f, 0.28f));
+            _buildOkInk = Ink(shader, new Color(0.22f, 0.95f, 0.56f));
+            _buildBadInk = Ink(shader, new Color(1f, 0.25f, 0.22f));
             _destination = Marker("Move target", _orderInk);
+            _buildGhost = BuildGhostMarker(_buildOkInk);
         }
 
         void Update()
@@ -48,16 +53,27 @@ namespace GlobalFire.UI
             {
                 _dragging = false;
                 BattleView.PendingCardId = null;
+                BattleView.PendingBuildId = null;
                 ClearSelection();
                 return;
             }
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (!string.IsNullOrEmpty(BattleView.PendingCardId))
+                if (BattleView.ShowLobby)
+                    BattleView.ShowLobby = false;
+                else if (!string.IsNullOrEmpty(BattleView.PendingBuildId))
+                    BattleView.PendingBuildId = null;
+                else if (!string.IsNullOrEmpty(BattleView.PendingCardId))
                     BattleView.PendingCardId = null;
                 else
                     ClearSelection();
+            }
+
+            if (BattleView.ShowLobby)
+            {
+                _dragging = false;
+                return;
             }
 
             if (BattleView.CanControlMatch && Input.GetKeyDown(KeyCode.P))
@@ -69,9 +85,18 @@ namespace GlobalFire.UI
             Vector2 pixel = Input.mousePosition;
             bool inside = Cam.pixelRect.Contains(pixel) && BattleView.OverHud?.Invoke(pixel) != true;
 
-            // Left button: card cast OR click/double-click/box-select
+            // Left button: build placement OR card cast OR click/double-click/box-select
             if (Input.GetMouseButtonDown(0) && inside)
             {
+                if (!string.IsNullOrEmpty(BattleView.PendingBuildId))
+                {
+                    if (TryGround(pixel, out var buildPos))
+                    {
+                        BattleView.NotifyHumanInput?.Invoke();
+                        PlaceBuilding(frame, BattleView.PendingBuildId, buildPos);
+                    }
+                    return;
+                }
                 if (!string.IsNullOrEmpty(BattleView.PendingCardId))
                 {
                     if (TryGround(pixel, out var cardTarget))
@@ -100,9 +125,14 @@ namespace GlobalFire.UI
                 }
             }
 
-            // Right button: cancel card targeting OR issue move / attack order
+            // Right button: cancel build/card targeting OR issue move / attack order
             if (Input.GetMouseButtonDown(1) && inside)
             {
+                if (!string.IsNullOrEmpty(BattleView.PendingBuildId))
+                {
+                    BattleView.PendingBuildId = null;
+                    return;
+                }
                 if (!string.IsNullOrEmpty(BattleView.PendingCardId))
                 {
                     BattleView.PendingCardId = null;
@@ -120,6 +150,12 @@ namespace GlobalFire.UI
         void HandleHotkeys(PresentationFrame frame)
         {
             if (BattleView.Submit == null || DataManager.Instance == null) return;
+            if (Input.GetKeyDown(KeyCode.B))
+            {
+                BattleView.PendingCardId = null;
+                BattleView.PendingBuildId = BattleView.PendingBuildId == "bunker" ? null : "bunker";
+                return;
+            }
             string trainId = null;
             if (Input.GetKeyDown(KeyCode.Alpha1)) trainId = "rifle";
             else if (Input.GetKeyDown(KeyCode.Alpha2)) trainId = "tank";
@@ -139,6 +175,34 @@ namespace GlobalFire.UI
                 X = spawn.x,
                 Y = spawn.y
             });
+        }
+
+        void PlaceBuilding(PresentationFrame frame, string buildId, Vector2 pos)
+        {
+            if (BattleView.Submit == null || DataManager.Instance == null) return;
+            if (!BattleView.CanPlaceBuilding(frame, pos))
+            {
+                BattleView.PushNotice("此处无法建造（障碍、建筑重叠或越界）");
+                return;
+            }
+            var def = DataManager.Instance.Unit(buildId);
+            if (frame.Resources < def.cost)
+            {
+                BattleView.PushNotice($"资源不足：建造{def.name}需要 {def.cost}");
+                BattleView.PendingBuildId = null;
+                return;
+            }
+            BattleView.Submit(new PlayerCommand
+            {
+                Kind = CommandKind.Build,
+                PlayerId = frame.PlayerId,
+                StrA = buildId,
+                X = pos.x,
+                Y = pos.y
+            });
+            BattleView.PushNotice($"下达建造指令：{def.name}");
+            ShowOrderMarker(pos, isAttack: false);
+            BattleView.PendingBuildId = null;
         }
 
         void HandleSingleOrDoubleClick(PresentationFrame frame, Vector2 pixel)
@@ -429,6 +493,8 @@ namespace GlobalFire.UI
             for (int i = activeRings; i < _rings.Count; i++)
                 _rings[i].gameObject.SetActive(false);
 
+            UpdateBuildGhost(minSize);
+
             if (_destination == null) return;
             float age = (Time.unscaledTime - _orderTime) / 1.25f;
             bool showOrder = age >= 0f && age < 1f && BattleView.Frame != null && !BattleView.Frame.IsOver;
@@ -516,16 +582,63 @@ namespace GlobalFire.UI
             return mesh;
         }
 
+        void UpdateBuildGhost(float minSize)
+        {
+            if (_buildGhost == null) return;
+            var frame = BattleView.Frame;
+            bool active = !BattleView.ShowLobby && frame != null && !frame.IsOver &&
+                          !string.IsNullOrEmpty(BattleView.PendingBuildId) && Cam != null;
+            if (!active)
+            {
+                _buildGhost.gameObject.SetActive(false);
+                return;
+            }
+            Vector2 pixel = Input.mousePosition;
+            if (!TryGround(pixel, out var groundPos))
+            {
+                _buildGhost.gameObject.SetActive(false);
+                return;
+            }
+            bool valid = BattleView.CanPlaceBuilding(frame, groundPos);
+            if (DataManager.Instance != null && DataManager.Instance.Units.TryGetValue(BattleView.PendingBuildId, out var def))
+                valid = valid && frame.Resources >= def.cost;
+            _buildGhost.gameObject.SetActive(true);
+            _buildGhost.position = new Vector3(groundPos.x, 4f, groundPos.y);
+            _buildGhost.localScale = new Vector3(Mathf.Max(minSize, 22f), 8f, Mathf.Max(minSize, 22f));
+            var rend = _buildGhost.GetComponent<MeshRenderer>();
+            if (rend != null) rend.sharedMaterial = valid ? _buildOkInk : _buildBadInk;
+        }
+
+        Transform BuildGhostMarker(Material ink)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "BuildGhost";
+            go.transform.SetParent(transform, false);
+            var col = go.GetComponent<Collider>();
+            if (col) Destroy(col);
+            _ghostCube = go.GetComponent<MeshFilter>().sharedMesh;
+            var rend = go.GetComponent<MeshRenderer>();
+            rend.sharedMaterial = ink;
+            rend.shadowCastingMode = ShadowCastingMode.Off;
+            rend.receiveShadows = false;
+            go.transform.localScale = new Vector3(22f, 10f, 22f);
+            go.SetActive(false);
+            return go.transform;
+        }
+
         void OnDisable() => ClearSelection();
         void OnDestroy()
         {
             for (int i = 0; i < _rings.Count; i++)
                 if (_rings[i] != null) Destroy(_rings[i].gameObject);
             if (_destination != null) Destroy(_destination.gameObject);
+            if (_buildGhost != null) Destroy(_buildGhost.gameObject);
             if (_dial != null) Destroy(_dial);
             if (_selectInk != null) Destroy(_selectInk);
             if (_orderInk != null) Destroy(_orderInk);
             if (_attackInk != null) Destroy(_attackInk);
+            if (_buildOkInk != null) Destroy(_buildOkInk);
+            if (_buildBadInk != null) Destroy(_buildBadInk);
         }
     }
 }

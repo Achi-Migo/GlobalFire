@@ -55,7 +55,7 @@ namespace GlobalFire.Net
         }
 
         /// <summary>启动 Host（本机既是服务端也是客户端）。</summary>
-        public async void StartHost()
+        public async void StartHost(string sessionOverride = null)
         {
             var err = CheckReady();
             if (err != null)
@@ -66,11 +66,11 @@ namespace GlobalFire.Net
             }
 
             LocalPlayerId = 0;
-            await StartRunner(GameMode.Host);
+            await StartRunner(GameMode.Host, sessionOverride);
         }
 
         /// <summary>加入已有 Host 的房间。</summary>
-        public async void StartClient()
+        public async void StartClient(string sessionOverride = null)
         {
             var err = CheckReady();
             if (err != null)
@@ -81,10 +81,10 @@ namespace GlobalFire.Net
             }
 
             LocalPlayerId = 1;
-            await StartRunner(GameMode.Client);
+            await StartRunner(GameMode.Client, sessionOverride);
         }
 
-        async System.Threading.Tasks.Task StartRunner(GameMode mode)
+        async System.Threading.Tasks.Task StartRunner(GameMode mode, string sessionOverride = null)
         {
             // 注入 AppId 到 Photon 全局设置。
             // 资产 PhotonAppSettings.asset 里的 AppIdFusion 故意留空（不进版本库），
@@ -111,7 +111,9 @@ namespace GlobalFire.Net
 
             try
             {
-                var session = Environment.GetEnvironmentVariable("GF_SESSION")?.Trim();
+                var session = !string.IsNullOrWhiteSpace(sessionOverride)
+                    ? sessionOverride.Trim()
+                    : Environment.GetEnvironmentVariable("GF_SESSION")?.Trim();
                 if (string.IsNullOrEmpty(session)) session = "GlobalFireMatch";
                 Debug.Log($"[Photon] session={session} mode={mode}");
                 var result = await _runner.StartGame(new StartGameArgs

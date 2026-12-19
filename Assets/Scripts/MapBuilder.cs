@@ -41,18 +41,23 @@ namespace GlobalFire
                     new Vector2(s * 60f, s * -760f), 10f);
             }
 
-            // 三路信标（上/中/下），关于原点对称
-            // 上路
-            eco.AddPoint(StructureKind.Beacon, new Vector2(-120f, 520f), 12f);
-            eco.AddPoint(StructureKind.Beacon, new Vector2(120f, -520f), 12f);
-            // 中路
-            eco.AddPoint(StructureKind.Beacon, new Vector2(0f, 480f), 12f);
-            eco.AddPoint(StructureKind.Beacon, new Vector2(0f, -480f), 12f);
-            // 下路
-            eco.AddPoint(StructureKind.Beacon, new Vector2(130f, 500f), 12f);
-            eco.AddPoint(StructureKind.Beacon, new Vector2(-130f, -500f), 12f);
+            // 三路信标（西路/中路南北/东路），错开中央油井且严格关于原点 180° 旋转对称
+            // 西路高地信标 & 东路废墟信标（互补对称）
+            eco.AddPoint(StructureKind.Beacon, new Vector2(-320f, -120f), 12f);
+            eco.AddPoint(StructureKind.Beacon, new Vector2(320f, 120f), 12f);
+            // 中路平原信标（南北分立，错开中央超级油井）
+            eco.AddPoint(StructureKind.Beacon, new Vector2(0f, -340f), 12f);
+            eco.AddPoint(StructureKind.Beacon, new Vector2(0f, 340f), 12f);
 
             return eco.Points;
+        }
+
+        /// <summary>建造落位空间初筛（边界与静态障碍检查，供逻辑与 UI 预览复用）。</summary>
+        public static bool IsBuildSpotClear(Vector2 pos)
+        {
+            if (Mathf.Abs(pos.x) > Half - 24f || Mathf.Abs(pos.y) > Half - 24f)
+                return false;
+            return !PointBlockedByObstacle(pos, 14f);
         }
 
         /// <summary>180 度旋转对称校验：每个点必须存在关于原点对称的同类点位。</summary>

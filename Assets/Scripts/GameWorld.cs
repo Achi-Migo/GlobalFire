@@ -111,10 +111,29 @@ namespace GlobalFire
             return Combat.Spawn(defId, ownerId, pos, p.HpBonus);
         }
 
-        public UnitRuntime BuildStructure(int ownerId, string defId, Vector2 pos)
+        public bool CanBuildAt(int ownerId, string defId, Vector2 pos)
         {
             var p = FindPlayer(ownerId);
-            if (p == null) return null;
+            if (p == null || string.IsNullOrEmpty(defId)) return false;
+            if (!Data.Units.TryGetValue(defId, out var def) || def.armor != "building") return false;
+            if (!MapBuilder.IsBuildSpotClear(pos)) return false;
+            if (Nav != null && !Nav.IsWorldWalkable(pos)) return false;
+
+            foreach (var pt in Economy.Points)
+                if ((pt.Position - pos).sqrMagnitude < 24f * 24f) return false;
+
+            foreach (var u in Combat.Units)
+            {
+                if (u.IsDead || !u.IsBuilding) continue;
+                if ((u.Position - pos).sqrMagnitude < 28f * 28f) return false;
+            }
+            return true;
+        }
+
+        public UnitRuntime BuildStructure(int ownerId, string defId, Vector2 pos)
+        {
+            if (!CanBuildAt(ownerId, defId, pos)) return null;
+            var p = FindPlayer(ownerId);
             var def = Data.Unit(defId);
             if (!Economy.TrySpend(ownerId, def.cost, 0)) return null;
             return Combat.Spawn(defId, ownerId, pos, p.HpBonus);
@@ -313,47 +332,67 @@ namespace GlobalFire
 
         void CheckEndConditions()
         {
-            // 摧毁主基地
+            // 1. 主基地被毁即刻判负（无主基地的轻量测试世界沿用全灭兜底）；同帧双失按平局
+            var defeated = new List<int>(2);
             foreach (var p in Players)
             {
-                var hqAlive = false;
+                bool hqSpawned = false;
+                bool hqAlive = false;
                 foreach (var u in Combat.Units)
                 {
-                    if (u.IsDead) continue;
-                    if (u.OwnerId == p.Id && u.DefId == "hq") { hqAlive = true; break; }
+                    if (u.OwnerId != p.Id || u.DefId != "hq") continue;
+                    hqSpawned = true;
+                    if (!u.IsDead) { hqAlive = true; break; }
                 }
 
-                if (!hqAlive)
-                {
-                    // 该玩家所有单位都没了才算灭
-                    if (Combat.CountAlive(p.Id, includeBuildings: true) == 0)
-                    {
-                        End(1 - p.Id, "hq_destroyed");
-                        return;
-                    }
-                }
+                bool lost = hqSpawned ? !hqAlive : Combat.CountAlive(p.Id, includeBuildings: true) == 0;
+                if (lost) defeated.Add(p.Id);
             }
 
-            // 信标分数
+            if (defeated.Count >= Players.Count && Players.Count >= 2)
+            {
+                End(-1, "hq_draw");
+                return;
+            }
+            if (defeated.Count == 1 && Players.Count >= 2)
+            {
+                int loser = defeated[0];
+                int winner = Players[0].Id == loser ? Players[1].Id : Players[0].Id;
+                End(winner, "hq_destroyed");
+                return;
+            }
+
+            // 2. 信标分数达标；同帧双达标按平局
+            var scoreWinners = new List<int>(2);
             foreach (var p in Players)
             {
                 if (Economy.Score.TryGetValue(p.Id, out var s) && s >= BeaconWinScore)
-                {
-                    End(p.Id, "beacon_score");
-                    return;
-                }
+                    scoreWinners.Add(p.Id);
+            }
+            if (scoreWinners.Count >= 2)
+            {
+                End(-1, "beacon_draw");
+                return;
+            }
+            if (scoreWinners.Count == 1)
+            {
+                End(scoreWinners[0], "beacon_score");
+                return;
             }
 
-            // 时间上限
+            // 3. 时间上限按分数结算；平分判平局
             if (Clock.Elapsed >= MatchTimeLimit)
             {
                 int bestId = -1;
                 float best = float.MinValue;
+                bool tied = false;
                 foreach (var p in Players)
                 {
-                    if (Economy.Score.TryGetValue(p.Id, out var s) && s > best) { best = s; bestId = p.Id; }
+                    var s = Economy.Score.TryGetValue(p.Id, out var val) ? val : 0f;
+                    if (s > best + 0.01f) { best = s; bestId = p.Id; tied = false; }
+                    else if (Mathf.Abs(s - best) <= 0.01f) { tied = true; }
                 }
-                End(bestId, "time_limit");
+                End(tied ? -1 : bestId, "time_limit");
             }
         }
 

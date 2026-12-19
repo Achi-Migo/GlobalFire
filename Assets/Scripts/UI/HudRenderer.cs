@@ -27,7 +27,7 @@ namespace GlobalFire.UI
                 Info = new Rect(Map.xMax + 20, h - 114, Mathf.Min(410, Orders.x - Map.xMax - 32), 100);
                 Top = new Rect(14, 12, w - 28, 48);
                 Tactical = new Rect(Orders.x, Orders.y - 42, Orders.width, 36);
-                float ctrlW = Mathf.Min(388f, w - 28f);
+                float ctrlW = Mathf.Min(446f, w - 28f);
                 Controls = new Rect(w - 14 - ctrlW, Top.yMax + 6, ctrlW, 28);
             }
         }
@@ -52,6 +52,10 @@ namespace GlobalFire.UI
         PresentationFrame f;
         bool _inspectField;
         int _lastTickChecked = -1;
+        int _lobbyModeChoice;
+        string _lobbyRoomDraft = "GlobalFireMatch";
+        string _lobbyFactionDraft = "china";
+        bool _lobbyHuman10HzDraft = true;
 
         void OnEnable() { BattleView.OverHud = Over; }
         void OnDisable() { if (BattleView.OverHud == Over) BattleView.OverHud = null; }
@@ -72,7 +76,7 @@ namespace GlobalFire.UI
         bool Over(Vector2 screen)
         {
             var p = new Vector2(screen.x, Screen.height - screen.y);
-            if (Model.IsOver && !_inspectField) return true;
+            if (BattleView.ShowLobby || (Model.IsOver && !_inspectField)) return true;
             if (layout.Top.Contains(p) || layout.Info.Contains(p) || layout.Orders.Contains(p) ||
                 layout.Map.Contains(p) || layout.Tactical.Contains(p))
                 return true;
@@ -140,7 +144,14 @@ namespace GlobalFire.UI
             DrawOrders(data);
             DrawTacticalStrip(data);
 
-            if (!string.IsNullOrEmpty(BattleView.PendingCardId) && data.Cards.TryGetValue(BattleView.PendingCardId, out var pending))
+            if (!string.IsNullOrEmpty(BattleView.PendingBuildId) && data.Units.TryGetValue(BattleView.PendingBuildId, out var pendingBuild))
+            {
+                var banner = new Rect(layout.Info.x, layout.Info.y - 30, layout.Info.width, 24);
+                Panel(banner, Teal);
+                Text(banner.x + 10, banner.y + 3, banner.width - 20,
+                    $"建造定位 [{pendingBuild.name}]：左键落位 · 右键或 ESC 取消", Teal, 12, true);
+            }
+            else if (!string.IsNullOrEmpty(BattleView.PendingCardId) && data.Cards.TryGetValue(BattleView.PendingCardId, out var pending))
             {
                 var banner = new Rect(layout.Info.x, layout.Info.y - 30, layout.Info.width, 24);
                 Panel(banner, Gold);
@@ -148,7 +159,9 @@ namespace GlobalFire.UI
                     $"瞄准 [{pending.name}]：左键点击战场施放 · 右键或 ESC 取消", Gold, 12, true);
             }
 
-            if (f.IsOver)
+            if (BattleView.ShowLobby)
+                DrawLobbyModal(data);
+            else if (f.IsOver)
             {
                 if (!_inspectField) DrawResult();
                 else DrawInspectReturnBar();
@@ -190,6 +203,15 @@ namespace GlobalFire.UI
 
             if (Pill(new Rect(x, y, 56, h), "重开", false, Cream))
                 BattleView.RestartMatch?.Invoke();
+            x += 60;
+
+            if (Pill(new Rect(x, y, 52, h), "大厅", BattleView.ShowLobby, Gold))
+            {
+                _lobbyRoomDraft = string.IsNullOrEmpty(BattleView.LobbySessionName) ? "GlobalFireMatch" : BattleView.LobbySessionName;
+                _lobbyFactionDraft = string.IsNullOrEmpty(BattleView.LobbyFactionId) ? "china" : BattleView.LobbyFactionId;
+                _lobbyHuman10HzDraft = BattleView.LobbyHuman10Hz;
+                BattleView.ShowLobby = !BattleView.ShowLobby;
+            }
         }
 
         bool Pill(Rect b, string caption, bool active, Color accent)
@@ -341,8 +363,8 @@ namespace GlobalFire.UI
         {
             var r = layout.Tactical;
             Panel(r, Teal);
-            float pad = 6f;
-            int totalSlots = 5; // 1 miner + 4 tactical cards
+            float pad = 5f;
+            int totalSlots = 6; // miner + bunker + 4 tactical cards
             float slotW = (r.width - pad * (totalSlots + 1)) / totalSlots;
             float slotH = r.height - 8f;
             float y = r.y + 4f;
@@ -357,17 +379,29 @@ namespace GlobalFire.UI
                 BattleView.Submit?.Invoke(new PlayerCommand { Kind = CommandKind.Train, PlayerId = f.PlayerId, StrA = "miner", X = p.x, Y = p.y });
             }
 
-            // Slots 1..4: Tactical cards
+            // Slot 1: Bunker placement
+            var bunkerDef = data.Unit("bunker");
+            bool canBunker = !f.IsOver && f.Resources >= bunkerDef.cost;
+            bool buildArmed = BattleView.PendingBuildId == "bunker";
+            if (Pill(new Rect(r.x + pad + (slotW + pad), y, slotW, slotH), $"地堡 {bunkerDef.cost}", buildArmed || canBunker, buildArmed ? Teal : Cream) && canBunker)
+            {
+                BattleView.NotifyHumanInput?.Invoke();
+                BattleView.PendingCardId = null;
+                BattleView.PendingBuildId = buildArmed ? null : "bunker";
+            }
+
+            // Slots 2..5: Tactical cards
             for (int i = 0; i < cardIds.Length; i++)
             {
                 string cid = cardIds[i];
                 if (!data.Cards.TryGetValue(cid, out var card)) continue;
                 bool canCast = !f.IsOver && f.TacticalPoints >= card.cost;
                 bool armed = BattleView.PendingCardId == cid;
-                var bx = r.x + pad + (i + 1) * (slotW + pad);
+                var bx = r.x + pad + (i + 2) * (slotW + pad);
                 if (Pill(new Rect(bx, y, slotW, slotH), $"{cardLabels[i]} {card.cost}", armed || canCast, armed ? Red : Gold) && canCast)
                 {
                     BattleView.NotifyHumanInput?.Invoke();
+                    BattleView.PendingBuildId = null;
                     if (cid == "tea_time")
                     {
                         var anchor = FindFriendlyCenter(f);
@@ -408,20 +442,83 @@ namespace GlobalFire.UI
             Panel(r, Gold);
             Text(r.x, r.y + 17, r.width, "战  斗  简  报      /      AFTER ACTION", Gold, 14, true, true);
             Text(r.x, r.y + 49, r.width, Result(f.WinnerId, f.PlayerId), Cream, 40, true, true);
-            string reason = f.EndReason switch { "beacon_score" => "信标积分达标", "time_limit" => "对局时间结束", "hq_destroyed" => "主基地被摧毁", _ => "战斗结束" };
+            string reason = f.EndReason switch
+            {
+                "beacon_score" => "信标积分达标",
+                "beacon_draw" => "信标同帧达标（平局）",
+                "time_limit" => f.WinnerId < 0 ? "对局时间结束（平局）" : "对局时间结束",
+                "hq_destroyed" => "主基地被摧毁",
+                "hq_draw" => "双方主基地同帧摧毁（平局）",
+                _ => "战斗结束"
+            };
             Text(r.x, r.y + 111, r.width, reason + "     ·     " + Model.TimeText, Dim, 15, false, true);
             Box(new Rect(r.x + 44, r.y + 151, r.width - 88, 1), Rule);
             Text(r.x, r.y + 166, r.width, $"我方  {f.Score:0}      :      {f.EnemyScore:0}  敌方", Cream, 20, true, true);
 
             if (canAct)
             {
-                var restartRect = new Rect(r.x + 56, r.y + 210, 152, 38);
-                var inspectRect = new Rect(r.xMax - 208, r.y + 210, 152, 38);
-                if (Pill(restartRect, "再来一局  /  RESTART", true, Gold))
+                var restartRect = new Rect(r.x + 28, r.y + 210, 124, 38);
+                var lobbyRect = new Rect(r.x + 160, r.y + 210, 120, 38);
+                var inspectRect = new Rect(r.xMax - 152, r.y + 210, 124, 38);
+                if (Pill(restartRect, "再来一局", true, Gold))
                     BattleView.RestartMatch?.Invoke();
-                if (Pill(inspectRect, "复盘战场  /  INSPECT", false, Teal))
+                if (Pill(lobbyRect, "大厅 / 选边", false, Cream))
+                    BattleView.ShowLobby = true;
+                if (Pill(inspectRect, "复盘战场", false, Teal))
                     _inspectField = true;
             }
+        }
+
+        void DrawLobbyModal(DataManager data)
+        {
+            Box(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, .52f));
+            var r = new Rect(Screen.width / 2 - 250, Screen.height / 2 - 190, 500, 380);
+            Panel(r, Gold);
+            Text(r.x + 20, r.y + 16, r.width - 40, "作战大厅   /   1v1 对战与房间部署", Gold, 16, true);
+            Text(r.x + 20, r.y + 44, r.width - 40,
+                string.IsNullOrEmpty(BattleView.LobbyStatusText) ? "选择对局模式、阵营与 10Hz 真人指挥参数" : BattleView.LobbyStatusText,
+                Dim, 12);
+
+            float y = r.y + 78;
+            Text(r.x + 20, y, 100, "对战模式", Cream, 13, true);
+            string[] modes = { "单机 1v1 AI", "联机建房 Host", "加入房间 Client" };
+            for (int i = 0; i < 3; i++)
+            {
+                if (Pill(new Rect(r.x + 120 + i * 118, y - 2, 112, 26), modes[i], _lobbyModeChoice == i, Gold))
+                    _lobbyModeChoice = i;
+            }
+
+            y += 44;
+            Text(r.x + 20, y, 100, "房间代号", Cream, 13, true);
+            _lobbyRoomDraft = GUI.TextField(new Rect(r.x + 120, y - 2, 220, 24), _lobbyRoomDraft ?? "GlobalFireMatch", 32);
+
+            y += 44;
+            Text(r.x + 20, y, 100, "我方阵营", Cream, 13, true);
+            string[] fIds = { "china", "italy" };
+            for (int i = 0; i < fIds.Length; i++)
+            {
+                var fd = data.Faction(fIds[i]);
+                if (Pill(new Rect(r.x + 120 + i * 176, y - 2, 168, 26), $"{fd.name} ({fd.archetype})", _lobbyFactionDraft == fIds[i], Teal))
+                    _lobbyFactionDraft = fIds[i];
+            }
+            var chosen = data.Faction(_lobbyFactionDraft);
+            Text(r.x + 120, y + 30, 355, $"被动：{chosen.passive}", Dim, 11);
+
+            y += 66;
+            Text(r.x + 20, y, 100, "操控节拍", Cream, 13, true);
+            if (Pill(new Rect(r.x + 120, y - 2, 230, 26),
+                _lobbyHuman10HzDraft ? "10Hz 纯真人模式（禁用 AI 抢操作）" : "AI 辅助托管模式",
+                _lobbyHuman10HzDraft, Teal))
+                _lobbyHuman10HzDraft = !_lobbyHuman10HzDraft;
+
+            y += 56;
+            if (Pill(new Rect(r.x + 60, y, 180, 38), _lobbyModeChoice == 0 ? "立即开战" : "连接并准备开战", true, Gold))
+            {
+                BattleView.ShowLobby = false;
+                BattleView.ApplyLobbyConfig?.Invoke(_lobbyModeChoice, _lobbyRoomDraft, _lobbyFactionDraft, _lobbyHuman10HzDraft);
+            }
+            if (Pill(new Rect(r.x + 260, y, 180, 38), "返回战场", false, Cream))
+                BattleView.ShowLobby = false;
         }
 
         void DrawInspectReturnBar()
