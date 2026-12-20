@@ -175,5 +175,61 @@ namespace GlobalFire.Tests
             w.Cards.TryCast(0, "french_salute", Vector2.zero, w.Clock);
             Assert.IsTrue(fired);
         }
+
+        [Test]
+        public void 红茶时间真实降低受到伤害()
+        {
+            var w = NewWorld(32, (0, "china"), (1, "italy"));
+            w.Economy.TacticalPoints[0] = 1000;
+            var defender = w.Combat.Spawn("tank", 0, Vector2.zero);
+            var attacker = w.Combat.Spawn("tank", 1, new Vector2(5, 0));
+
+            float beforePlain = defender.Hp;
+            w.Combat.PerformAttack(attacker, defender, w.Clock);
+            float plainDmg = beforePlain - defender.Hp;
+
+            Assert.IsTrue(w.Cards.TryCast(0, "tea_time", Vector2.zero, w.Clock));
+            float beforeBuffed = defender.Hp;
+            w.Combat.PerformAttack(attacker, defender, w.Clock);
+            float buffedDmg = beforeBuffed - defender.Hp;
+
+            Assert.Less(buffedDmg, plainDmg * 0.75f, "红茶时间护甲加成应显著降低实受伤害");
+        }
+
+        [Test]
+        public void 黑市三档情报指令执行与私有视图裁剪换边盲测()
+        {
+            var w = NewWorld(33, (0, "china"), (1, "italy"));
+            w.Combat.Spawn("rifle", 0, new Vector2(-40, -40));
+            w.Combat.Spawn("tank", 1, new Vector2(40, 40));
+            w.Economy.TacticalPoints[0] = 2000;
+            w.Economy.TacticalPoints[1] = 2000;
+            var exec = new GlobalFire.Net.CommandExecutor(w);
+
+            // 玩家0购买热力图(300)、间谍卫星(600)
+            Assert.IsTrue(exec.Execute(new GlobalFire.Net.PlayerCommand { Kind = GlobalFire.Net.CommandKind.Card, PlayerId = 0, StrA = "heat_scan" }));
+            Assert.AreEqual(1700, w.Economy.TacticalPoints[0]);
+            Assert.IsTrue(exec.Execute(new GlobalFire.Net.PlayerCommand { Kind = GlobalFire.Net.CommandKind.Card, PlayerId = 0, StrA = "spy_satellite" }));
+            Assert.AreEqual(1100, w.Economy.TacticalPoints[0]);
+
+            var f0 = new GlobalFire.Presentation.PresentationFrame();
+            var f1 = new GlobalFire.Presentation.PresentationFrame();
+            f0.Capture(w, 0);
+            f1.Capture(w, 1);
+
+            Assert.AreEqual("spy_satellite", f0.ActiveIntelCardId);
+            Assert.IsTrue(f0.ActiveIntelVerified);
+            Assert.Greater(f0.IntelBlips.Count, 0);
+            Assert.IsNull(f1.ActiveIntelCardId, "玩家1视图绝不能收到玩家0的黑市情报");
+            Assert.AreEqual(0, f1.IntelBlips.Count);
+
+            // 换边：玩家1购买上帝视角(1000)
+            Assert.IsTrue(exec.Execute(new GlobalFire.Net.PlayerCommand { Kind = GlobalFire.Net.CommandKind.Card, PlayerId = 1, StrA = "god_view" }));
+            Assert.AreEqual(1000, w.Economy.TacticalPoints[1]);
+            f1.Capture(w, 1);
+            Assert.AreEqual("god_view", f1.ActiveIntelCardId);
+            Assert.IsTrue(f1.ActiveIntelVerified);
+            Assert.Greater(f1.IntelBlips.Count, 0);
+        }
     }
 }

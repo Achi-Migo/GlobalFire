@@ -10,6 +10,9 @@ namespace GlobalFire.Runtime
 {
     public partial class GameBootstrap
     {
+        // Visual comparison presets for capture Only: 0=baseline, 1=classic HD, 2=perspective 2.5D, 3=cinematic realistic.
+        public static int CaptureStyle = 0;
+
         string _scene;
         HudRenderer _hud;
         RtsCamera _cameraRig;
@@ -18,6 +21,24 @@ namespace GlobalFire.Runtime
 
         void ConfigureCapture(string[] args)
         {
+            int styleAt = Array.IndexOf(args, "-gfstyle");
+            if (styleAt >= 0 && styleAt + 1 < args.Length)
+                int.TryParse(args[styleAt + 1], out CaptureStyle);
+            string styleEnv = Environment.GetEnvironmentVariable("GFSTYLE");
+            if (!string.IsNullOrEmpty(styleEnv)) int.TryParse(styleEnv, out CaptureStyle);
+            int mapAt = Array.IndexOf(args, "-gfmap");
+            if (mapAt >= 0 && mapAt + 1 < args.Length)
+            {
+                var mp = MapWeatherCatalog.GetMap(args[mapAt + 1]);
+                BattleView.ActiveMapId = mp.MapId;
+                BattleView.ActiveWeatherId = mp.DefaultWeatherId;
+            }
+            int weatherAt = Array.IndexOf(args, "-gfweather");
+            if (weatherAt >= 0 && weatherAt + 1 < args.Length)
+            {
+                BattleView.ActiveWeatherId = MapWeatherCatalog.GetWeather(args[weatherAt + 1]).Id;
+            }
+
             _legacy = Array.IndexOf(args, "-gflegacy") >= 0 || _moveProbe != null || Application.isBatchMode;
             int at = Array.IndexOf(args, "-gfvisual");
             if (_netMode != NetMode.None || at < 0 || at + 1 >= args.Length || _legacy) return;

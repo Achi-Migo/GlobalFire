@@ -238,6 +238,166 @@
         "harness/handoffs/R21.md",
         "docs/全球烽火-P1.5-验收记录.md"
       ]
+    },
+    {
+      "id": "A00",
+      "boardId": "task-12",
+      "owner": "architect-lead",
+      "title": "视觉防漂移契约与门禁固化",
+      "dependsOn": [
+        "R21"
+      ],
+      "writeScopes": [
+        "AGENTS.md",
+        "_bmad/harness-bridge.md",
+        "_bmad/custom/rules.toml",
+        "_bmad-output/program-globalfire/program-globalfire.md",
+        "harness/tasks.json",
+        "harness/visual-contract.json",
+        "harness/visual-anchors",
+        "tools/harness",
+        "harness/handoffs/A00.md"
+      ],
+      "acceptance": "原版单位锚点 SHA-256 固化、防漂移契约接入 tools.harness check 与 Git Hook 自动化拦截",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/A00.md",
+        "harness/visual-contract.json",
+        "tools/harness/visual_gate.py"
+      ]
+    },
+    {
+      "id": "A01",
+      "boardId": "task-13",
+      "owner": "ra2-archivist",
+      "title": "原版红警单位考据与结构契约库补全",
+      "dependsOn": [
+        "A00"
+      ],
+      "writeScopes": [
+        "harness/visual-anchors/ra2_originals",
+        "harness/visual-contract.json",
+        "harness/handoffs/A01.md"
+      ],
+      "acceptance": "全量核心单位与标志建筑原版多视角基准图与结构不可变特征表齐备并通过 SHA-256 门禁",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/A01.md",
+        "harness/visual-contract.json"
+      ]
+    },
+    {
+      "id": "A02",
+      "boardId": "task-14",
+      "owner": "unit-remaster",
+      "title": "黄金切片：核心单位 1:1 原版对照高清重置与 CEO 验货",
+      "dependsOn": [
+        "A01"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Presentation/Units",
+        "Assets/Art/Units",
+        "harness/visual-anchors/approved_slices",
+        "harness/visual-contract.json",
+        "harness/handoffs/A02.md"
+      ],
+      "acceptance": "提交【原版 vs 1:1 高清重置】并排对照板并获 CEO 一眼识别签收，sideBySideEvidence 落盘通过门禁",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/A02.md",
+        "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg",
+        "harness/visual-anchors/approved_slices/style_A_sunlit_units_vfx_master.jpg"
+      ]
+    },
+    {
+      "id": "A03",
+      "boardId": "task-15",
+      "owner": "terrain-atmosphere",
+      "title": "HBK08 级写实环境/水体/光影 URP 落地",
+      "dependsOn": [
+        "A02"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Presentation/Terrain",
+        "Assets/Art/Terrain",
+        "harness/handoffs/A03.md"
+      ],
+      "acceptance": "45度等距湿润地表、弹坑积水、水面反射与晴/阴/雨电影光影在 URP 达标 60FPS",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/A03.md",
+        "Assets/Scripts/Presentation/Terrain/MapWeatherProfile.cs",
+        "Assets/Scripts/Presentation/Terrain/TerrainTextures.cs",
+        "Assets/Scripts/Presentation/Terrain/TerrainView.cs",
+        "Assets/Settings/GlobalFireURP.asset"
+      ]
+    },
+    {
+      "id": "A04",
+      "boardId": "task-16",
+      "owner": "vfx-feedback",
+      "title": "原版弹道定位特效与战损状态落地",
+      "dependsOn": [
+        "A02"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/Presentation/Feedback",
+        "Assets/Art/Feedback",
+        "harness/handoffs/A04.md"
+      ],
+      "acceptance": "导弹浓烟弧线、光棱聚焦束、磁暴分叉电弧、炮火冲击波与50%/25%战损严格对齐物理炮口",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/A04.md",
+        "Assets/Scripts/Presentation/Feedback/BattleFeedback.cs",
+        "Assets/Scripts/Presentation/Units/TokenMesh.Shapes.cs",
+        "Assets/Scripts/Presentation/Units/UnitPool.cs"
+      ]
+    },
+    {
+      "id": "A05",
+      "boardId": "task-17",
+      "owner": "ui-hud",
+      "title": "经典原版红警2高清保形右侧指挥边栏 UI 优化",
+      "dependsOn": [
+        "A00"
+      ],
+      "writeScopes": [
+        "Assets/Scripts/UI/HudRenderer.cs",
+        "Assets/Scripts/UI/HudModel.cs",
+        "Assets/Art/Hud",
+        "harness/handoffs/A05.md"
+      ],
+      "acceptance": "与原版红警2右侧指挥边栏基本一致、提高清晰度与立体微优化（银灰拉丝钢框/蓝框资金与雷达/快捷按键/竖向绿黄红电力条/4蓝光页签/2列高清建造格）零重叠无乱码",
+      "status": "completed",
+      "evidence": [
+        "harness/handoffs/A05.md",
+        "Assets/Scripts/UI/HudRenderer.cs",
+        "Assets/Tests/EditMode/Visual/PresentationLayoutTests.cs",
+        "harness/visual-anchors/ui_sidebar/classic_ra2_hd_sidebar_reference.jpg",
+        "Reports/ci-20261219-201058/SUMMARY.md"
+      ]
+    },
+    {
+      "id": "A06",
+      "boardId": "task-18",
+      "owner": "qa-anti-drift",
+      "title": "独立 QA 反漂移盲测与 60FPS 实机回归",
+      "dependsOn": [
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "writeScopes": [
+        "tools/harness",
+        "Assets/Tests/EditMode/Visual",
+        "Assets/Tests/PlayMode/Visual",
+        "harness/handoffs/A06.md"
+      ],
+      "acceptance": "原版一眼识别复核、visual-check/ci.sh/实机截屏全绿、集显低画质 1080p 60FPS 达标",
+      "status": "pending",
+      "evidence": []
     }
   ]
 }

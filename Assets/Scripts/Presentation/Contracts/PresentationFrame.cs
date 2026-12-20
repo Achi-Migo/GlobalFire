@@ -22,17 +22,25 @@ namespace GlobalFire.Presentation
         public Vector2 Position;
         public float CaptureProgress;
     }
+    public struct IntelBlipView
+    {
+        public int UnitId;
+        public Vector2 Position;
+        public string DefId;
+    }
     // Borrowed for the current render frame only. Consumers copy individual values, not collections.
     public sealed class PresentationFrame
     {
         readonly List<UnitView> units = new(128);
         readonly List<PointView> points = new(16);
+        readonly List<IntelBlipView> intelBlips = new(64);
         public IReadOnlyList<UnitView> Units => units;
         public IReadOnlyList<PointView> Points => points;
+        public IReadOnlyList<IntelBlipView> IntelBlips => intelBlips;
         public int Tick, PlayerId, Resources, TacticalPoints, WinnerId, UnitCap;
-        public float Time, Score, EnemyScore, WinScore;
-        public string EndReason, LocalFactionId;
-        public bool IsOver;
+        public float Time, Score, EnemyScore, WinScore, ActiveIntelExpiresAt;
+        public string EndReason, LocalFactionId, ActiveIntelCardId;
+        public bool IsOver, ActiveIntelIsFake, ActiveIntelVerified;
         public void Capture(GameWorld w, int player)
         {
             Tick = w.Tick; Time = w.Time; PlayerId = player; Resources = w.Economy.Resources[player];
@@ -42,7 +50,8 @@ namespace GlobalFire.Presentation
             var pState = w.FindPlayer(player);
             UnitCap = pState?.UnitCap ?? 60;
             LocalFactionId = pState?.FactionId ?? "china";
-            units.Clear(); points.Clear();
+            units.Clear(); points.Clear(); intelBlips.Clear();
+            ActiveIntelCardId = null; ActiveIntelExpiresAt = 0f; ActiveIntelIsFake = false; ActiveIntelVerified = false;
             foreach (var u in w.Combat.Units)
                 if (!u.IsDead) units.Add(new UnitView
                 {
@@ -56,6 +65,28 @@ namespace GlobalFire.Presentation
                     Id = p.Id, OwnerId = p.OwnerId, Kind = p.Kind, Position = p.Position,
                     ContestedBy = p.ContestedBy, CaptureProgress = p.CaptureProgress
                 });
+
+            // 严格私有视图裁剪：只下发归属当前 player 的最新未过期且签名校验通过的情报包
+            var issued = w.Intel.Issued;
+            for (int i = issued.Count - 1; i >= 0; i--)
+            {
+                var pkg = issued[i];
+                if (pkg.OwnerId != player || pkg.ExpiresAt <= w.Time) continue;
+                bool verified = Intel.IntelSystem.VerifySignature(pkg);
+                ActiveIntelCardId = pkg.CardId;
+                ActiveIntelExpiresAt = pkg.ExpiresAt;
+                ActiveIntelIsFake = pkg.IsFake;
+                ActiveIntelVerified = verified;
+                if (verified)
+                {
+                    for (int j = 0; j < pkg.Contacts.Count; j++)
+                    {
+                        var c = pkg.Contacts[j];
+                        intelBlips.Add(new IntelBlipView { UnitId = c.UnitId, Position = c.ReportedPosition, DefId = c.ReportedDefId });
+                    }
+                }
+                break;
+            }
         }
     }
     public sealed class FrameExchange
@@ -94,6 +125,8 @@ namespace GlobalFire.Presentation
         public static string LobbyFactionId = "china";
         public static bool LobbyHuman10Hz = true;
         public static string LobbyStatusText = "";
+        public static string ActiveMapId = "mediterranean_sun";
+        public static string ActiveWeatherId = "sunny_coast";
         public static System.Action TogglePause;
         public static System.Action<float> SetSpeed;
         public static System.Action ToggleAiAssist;
@@ -142,6 +175,8 @@ namespace GlobalFire.Presentation
             SoundEnabled = false;
             ShowLobby = false;
             LobbyStatusText = "";
+            ActiveMapId = "mediterranean_sun";
+            ActiveWeatherId = "sunny_coast";
             TogglePause = null;
             SetSpeed = null;
             ToggleAiAssist = null;

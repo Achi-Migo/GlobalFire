@@ -1,0 +1,40 @@
+资产ID,类别,名称,数量,面数预算_低_中_高_三角面,贴图分辨率_低_中_高,PBR通道,需要LOD,需要法线贴图,需要遮蔽贴图,需要动画,RA2原版对应锚点,契约remasterStatus,验收方式,推荐获取路径,阶段
+U1,单位,miner 武装矿车,1网格+3阵营涂装,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM(AO/Roughness/Metallic)+Emission,是(LOD1/LOD2),是,是,否(静态),ra2_originals/war_miner.png + chrono_miner.png,ceo_approved,A02并排对照+轮廓特征逐条核对,外包,阶段2
+U2,单位,rifle 步枪兵,1网格+骨骼+4动画+3涂装,1500/2500/4000,256/512/1024,BaseColor+Normal+ARM+Emission,是,是,是,是(idle/walk/shoot/die),ra2_originals/chrono_legionnaire.png(母本缺口:无GI/动员兵独立原图),pending_golden_slice,A02并排对照+动作可读性,外包,阶段2
+U3,单位,sniper 狙击手,1网格+骨骼+4动画+3涂装,1500/2500/4000,256/512/1024,BaseColor+Normal+ARM+Emission,是,是,是,是(idle/walk/shoot/die),ra2_originals/chrono_legionnaire.png(母本缺口:无英国狙击手独立原图),pending_golden_slice,A02并排对照+长枪管特征,外包,阶段2
+U4,单位,tank 主战坦克,1网格(炮塔需独立可旋转子网格)+3涂装,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,是(炮塔旋转),ra2_originals/rhino_tank.png + grizzly_tank.png,ceo_approved,A02并排对照(已有CEO签收板)+炮塔旋转实机验证,外包,阶段1(管线验证)
+U5,建筑,bunker 地堡,1网格+3涂装,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,否,ra2_originals/prism_tower.png(契约允许碉堡或光棱塔两种轮廓,需CEO定案),pending_golden_slice,A02并排对照,外包,阶段2
+U6,建筑,hq 主基地,1网格+吊臂动画+建造展开动画+3涂装,5000/8000/12000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,是(吊臂/建造展开),hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg,pending_golden_slice,A02并排对照,外包,阶段2
+U7,建筑,oilrig 超级油井,1网格+抽油机动画+火苗,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,是(抽油机往复),hbk08_atmosphere/hbk08_2026_0706_BV1ThTD66EuC.jpg,pending_golden_slice,A02并排对照(实机现为3个立方体),外包,阶段2(最高优先级)
+U8,建筑,beacon 胜利信标,1网格+雷达旋转+旗帜,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,是(雷达旋转),hbk08_atmosphere/hbk08_2026_0701_BV1PBT865ECk.jpg,pending_golden_slice,A02并排对照(实机现为3个原始体),外包,阶段2(最高优先级)
+U9,建筑,Expansion 矿点,1网格,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM,是,是,是,否,契约未锁定(units.json无对应def,visual_gate不校验),未纳入契约,需先补契约条目再走A02,外包,阶段2
+U10,单位,apocalypse_tank 天启坦克,1网格,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,是(炮塔旋转),ra2_originals/apocalypse_tank.png(gameUnitId=null,游戏未实装),ceo_approved,A02并排对照,外包,阶段3
+U11,建筑,tesla_coil 磁暴线圈,1网格,3000/5000/8000,512/1024/2048,BaseColor+Normal+ARM+Emission,是,是,是,否,ra2_originals/tesla_coil_ingame.png(gameUnitId=null),pending_golden_slice,A02并排对照,外包,阶段3
+E1,地表,地表PBR贴图套件,8-10组(现6组),不适用,512/1024/2048,BaseColor+Normal+ARM+Height,是(无),是,是(AO),否,无(环境类不受轮廓锁定),不适用,与master地表区域并排对照+tiling重复感目视检查,采购现成包+内部调色,阶段1(1组验证)+阶段2(全量)
+E2,地表,真实地形起伏(替换Unity Plane),1,待定(受地形混合层数2/3/4约束),不适用,Height+混合遮罩,不适用,是,是,否,无,不适用,与master地形并排对照,自建,阶段2
+E3,植被,乔木,3-5种(含棕榈),800/300/billboard,512/1024,BaseColor+Normal+Alpha,是(LOD1/LOD2/impostor),是,否,是(风动),无,不适用,与master植被密度对照+集显60FPS实测,采购现成包,阶段1(1种验证)+阶段2(全量)
+E4,植被,灌木,2-3种,400/150/billboard,512/1024,BaseColor+Normal+Alpha,是,是,否,是(风动),无,不适用,同上,采购现成包,阶段2
+E5,植被,草丛与碎石decal,2-3种,不适用,512/1024,BaseColor+Normal+Alpha,否,是,否,是(风动),无,不适用,同上,采购现成包,阶段2
+E6,植被,岩石,2-3种,500/200/100,512/1024,BaseColor+Normal+ARM,是,是,是,否,无,不适用,同上,采购现成包,阶段2
+E7,水面,海面网格+URP水面shader,1,不适用(大平面),512/1024(法线滚动双层),Normal+泡沫贴图+深度渐变,否,是,否,是(法线滚动),无,不适用,与master右上角海面并排对照,采购shader资产+内部集成,阶段1
+E8,水面,沙滩湿沙过渡带,1,不适用,512/1024,BaseColor+Normal+ARM+Height,否,是,是,否,无,不适用,同上,采购现成包,阶段2
+E9,水面,岸边泡沫,1,不适用,512/1024,BaseColor+Alpha+Normal,否,是,否,是(UV滚动),无,不适用,同上,自建,阶段2
+W1,天气,天空盒,4套(对应4个天气预设),不适用,1024/2048,HDR立方体贴图,否,否,否,否,hbk08_atmosphere/*(氛围锚点),不适用,与对应天气锚点并排对照,采购+内部调色,阶段2
+W2,天气,云影贴图,1,不适用,512/1024,灰度投影贴图,否,否,否,是(滚动),无,不适用,同上,自建,阶段3
+W3,天气,雨溅decal,1,不适用,256/512,BaseColor+Alpha+Normal,否,是,否,是(序列),无,不适用,同上,采购现成包,阶段2
+W4,天气,体积雾/高度雾,1,不适用,不适用,着色器参数,否,否,否,否,无,不适用,同上,自建,阶段3
+W5,天气,风暴海浪参数,1,不适用,不适用,着色器参数,否,否,否,是,hbk08_atmosphere/ceo_storm_naval_air_battle.png,不适用,同上,自建,阶段3
+F1,特效,导弹尾烟flipbook,1,不适用,512/1024,序列贴图+软粒子,否,否,否,是(序列),style_A_sunlit_units_vfx_master.jpg,不适用,与master并排对照,采购flipbook包,阶段2
+F2,特效,爆炸flipbook,1(配合现有三段式死亡爆炸),不适用,512/1024,序列贴图+软粒子,否,否,否,是(序列),同上,不适用,同上,采购flipbook包,阶段2
+F3,特效,炮口焰,1,不适用,256/512,序列贴图+加色,否,否,否,是(序列),同上,不适用,同上,采购flipbook包,阶段2
+F4,特效,冲击波扰动(distortion),1,不适用,256/512,法线扰动贴图,否,是,否,是,同上,不适用,同上,采购flipbook包,阶段3
+F5,特效,光棱束材质,1,不适用,256/512,加色贴图,否,否,否,是(流动),同上,不适用,同上,自建,阶段2
+F6,特效,磁暴电弧,1,不适用,256/512,加色贴图,否,否,否,是(抖动),hbk08_atmosphere/ceo_storm_ground_battle.png,不适用,同上,自建,阶段3
+F7,特效,战损烟与火,2(50%黄血烟/25%红血火),不适用,512/1024,序列贴图+软粒子,否,否,否,是(序列),同上,不适用,同上,采购flipbook包,阶段2
+H1,UI,建造头像(高清重绘),8个(现6个,缺油井/信标/矿点),不适用,192x128或256x170(现96x64),BaseColor+Alpha,否,否,否,否,ui_sidebar/classic_ra2_hd_sidebar_reference.jpg,不适用,与UI参考图并排对照+PresentationLayoutTests零重叠断言,外包,阶段1
+H2,UI,边栏九宫格钢板贴图,1套,不适用,512/1024,BaseColor+Normal+ARM,否,是,是,否,同上,不适用,同上,自建+采购,阶段2
+H3,UI,深海蓝电光资金框与雷达框,1套,不适用,512/1024,BaseColor+Emission,否,否,否,否,同上,不适用,同上,自建,阶段2
+H4,UI,经典金属快捷按键,3个,不适用,256/512,BaseColor+Normal+ARM,否,是,是,否,同上,不适用,同上,自建,阶段2
+H5,UI,竖向绿黄红分段电力条,1,不适用,256/512,BaseColor+Emission,否,否,否,否,同上,不适用,同上,自建,阶段2
+H6,UI,4蓝光分类页签,4个,不适用,256/512,BaseColor+Emission,否,否,否,否,同上,不适用,同上,自建,阶段2
+H7,UI,中文高清字体资产,1套,不适用,矢量,TTF/OTF,否,否,否,否,无(契约forbidGarbledSmallLabels=true),不适用,零乱码目视检查,采购(需确认商用授权),阶段1

@@ -17,6 +17,7 @@
 - **确定性与模拟隔离**：`GameWorld` 在逻辑线程按固定步长运行，使用 `DeterministicRandom` 与 `GameClock`。表现层（`GlobalFire.Presentation`）只读 `PresentationFrame`，UI（`GlobalFire.UI`）只读 `PresentationFrame` 与只读配置 `DataManager`，禁止持活动世界或触发模拟 RNG。
 - **权威随机与数据驱动**：凡玩法随机判定（情报真假、卡牌反噬、阵营概率）只能在服务端/权威逻辑白名单文件执行，禁止客户端使用 `UnityEngine.Random` / `Random.Range`；禁止在脚本中写死单位/卡牌/经济战斗数值。
 - **渲染与平台**：Unity `2022.3.62f1`（C#9 / URP），禁止 HDRP API 或未包含的内置着色器；跨平台构建（Linux / Windows / macOS）与对象池/材质复用受预算约束。
+- **视觉与需求防漂移（自动门禁锁定）**：所有美术与 UI 变更受 `harness/visual-contract.json` 与 `tools/harness/visual_gate.py` 强制校验——**作战单位与标志建筑 100% 锁定老红警 2 原版轮廓（只做 1:1 高清写实 PBR 重置，严禁替换造型或混入科幻机甲）；地图/环境/天气/水面/弹道特效按方案 A 明快日光次时代写实（及 `hbk08_atmosphere/` 恶劣天气预设）升级；UI 保持与老版红警 2 原版右侧银灰钢甲×深海蓝指挥边栏基本一致、仅做高清清晰度提升与微优化；严禁跳过 A02 单兵原版对照验货**。
 
 ## 工程执行铁律（工欲善其事，必先利其器）
 
@@ -25,7 +26,7 @@
 
 ## 常用验证与编排命令
 
-- 静态与基线检查：`python3 -m tools.harness check && python3 -m tools.harness selftest`
+- 静态与防漂移基线检查：`python3 -m tools.harness check && python3 -m tools.harness visual-check && python3 -m tools.harness selftest`
 - 快速 CI（门禁 + EditMode + PlayMode）：`./ci.sh --fast`（原基线 111+5 必须保留，当前 121+6）
 - 全量 CI（含三平台构建与 Linux 实跑）：`./ci.sh`
 - 双进程云端联机验收：`python3 tools/net_check.py` / `python3 tools/net_check.py --mixed`

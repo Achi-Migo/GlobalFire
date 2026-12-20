@@ -40,11 +40,30 @@ namespace GlobalFire.Intel
         /// <summary>情报档位：0=基础 1=高级 2=终极</summary>
         static readonly string[] TierCards = { "heat_scan", "spy_satellite", "god_view" };
 
+        public static int TierForCard(string cardId) => cardId switch
+        {
+            "heat_scan" => 0,
+            "spy_satellite" => 1,
+            "god_view" => 2,
+            _ => -1
+        };
+
+        public static bool VerifySignature(IntelPackage pkg) =>
+            pkg != null && Hash(pkg) == pkg.PayloadHash;
+
         public IntelSystem(DataManager data, DeterministicRandom serverRng, CombatSystem combat)
         {
             _data = data;
             _rng = serverRng;
             _combat = combat;
+        }
+
+        public bool TryPurchase(int ownerId, string cardId, Economy.EconomySystem economy, GameClock clock)
+        {
+            int tier = TierForCard(cardId);
+            if (tier < 0 || !_data.Cards.TryGetValue(cardId, out var card)) return false;
+            if (!economy.TrySpend(ownerId, 0, card.cost)) return false;
+            return Purchase(ownerId, tier, clock) != null;
         }
 
         /// <summary>

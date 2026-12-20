@@ -97,12 +97,41 @@ namespace GlobalFire.Tests.Visual
             Assert.Greater(layout.Map.width, 0f);
             Assert.Greater(layout.Tactical.width, 0f);
             Assert.Greater(layout.Controls.width, 0f);
+            Assert.Greater(layout.Sidebar.width, 160f, "右侧经典红警高清指挥边栏应具备有效宽度");
+            Assert.Greater(layout.Sidebar.x, layout.Top.xMax, "右侧边栏应位于主战场与顶栏右侧，不遮挡顶栏");
+            Assert.GreaterOrEqual(layout.Map.x, layout.Sidebar.x, "小地图应归属右侧边栏内");
+            Assert.GreaterOrEqual(layout.Orders.x, layout.Sidebar.x, "生产队列应归属右侧边栏内");
 
             var compact = new HudRenderer.Layout(800f, 450f);
             Assert.False(compact.Map.Overlaps(compact.Info), "800x450 下小地图与信息栏不应重叠");
             Assert.False(compact.Info.Overlaps(compact.Orders), "800x450 下信息栏与生产栏不应重叠");
             Assert.False(compact.Tactical.Overlaps(compact.Orders), "战术条与生产栏不应重叠");
+            Assert.False(compact.BlackMarket.Overlaps(compact.Info), "黑市条与信息栏不应重叠");
+            Assert.False(compact.BlackMarket.Overlaps(compact.Orders), "黑市条与生产栏不应重叠");
+            Assert.False(compact.BlackMarket.Overlaps(compact.Map), "黑市条与小地图不应重叠");
+            Assert.False(compact.Sidebar.Overlaps(compact.Info), "800x450 下右侧边栏与左下信息栏不应重叠");
             Object.DestroyImmediate(camGo);
+        }
+
+        [Test]
+        public void 不同地图绑定各自差异化天气场景预设()
+        {
+            Assert.GreaterOrEqual(MapWeatherCatalog.Maps.Length, 4, "应至少支持 4 张差异化天气场景地图");
+            var seenWeathers = new HashSet<string>();
+            foreach (var map in MapWeatherCatalog.Maps)
+            {
+                var preset = MapWeatherCatalog.GetWeather(map.DefaultWeatherId);
+                Assert.AreEqual(map.DefaultWeatherId, preset.Id, $"地图 {map.MapId} 绑定的天气 {map.DefaultWeatherId} 必须存在");
+                seenWeathers.Add(preset.Id);
+            }
+            Assert.GreaterOrEqual(seenWeathers.Count, 4, "不同地图应绑定各自独立天气预设");
+
+            var sunny = MapWeatherCatalog.GetWeather("sunny_coast");
+            var storm = MapWeatherCatalog.GetWeather("storm_thunder");
+            Assert.AreEqual(0f, sunny.RainIntensity, 0.001f, "晴朗海岸地图不应降雨");
+            Assert.Greater(storm.RainIntensity, 0.5f, "暴风雷电地图应启用强降雨");
+            Assert.Greater(storm.LightningStrength, 0.5f, "暴风雷电地图应启用雷电闪光");
+            Assert.Greater(storm.SurfaceSmoothness, sunny.SurfaceSmoothness, "暴风雨地图地表湿润反光度应显著高于晴朗地图");
         }
     }
 }

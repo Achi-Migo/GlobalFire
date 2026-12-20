@@ -100,13 +100,28 @@ namespace GlobalFire
 
         // --------------------- 建造与生产 ---------------------
 
+        public static int GetFactionUnitCost(string factionId, UnitDef def)
+        {
+            if (def == null) return 0;
+            if (factionId == "china" && def.ArmorType == ArmorType.Light && def.id != "miner")
+                return Mathf.RoundToInt(def.cost * 0.85f);
+            return def.cost;
+        }
+
+        public int GetUnitCost(int ownerId, UnitDef def)
+        {
+            var p = FindPlayer(ownerId);
+            return GetFactionUnitCost(p?.FactionId, def);
+        }
+
         public UnitRuntime TrainUnit(int ownerId, string defId, Vector2 pos)
         {
             var p = FindPlayer(ownerId);
             if (p == null) return null;
             if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
             var def = Data.Unit(defId);
-            if (!Economy.TrySpend(ownerId, def.cost, 0)) return null;
+            var price = GetFactionUnitCost(p.FactionId, def);
+            if (!Economy.TrySpend(ownerId, price, 0)) return null;
 
             return Combat.Spawn(defId, ownerId, pos, p.HpBonus);
         }

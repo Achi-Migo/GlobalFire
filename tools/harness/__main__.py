@@ -12,11 +12,11 @@ import sys
 import tarfile
 import tempfile
 
-from . import capture
+from . import capture, golden, visual_gate
 
 ROOT = capture.ROOT
 REPORTS = ROOT / 'Reports/harness'
-STATIC = ('doctor', 'tasks', 'check', 'selftest', 'baseline', 'diff')
+STATIC = ('doctor', 'tasks', 'check', 'visual-check', 'golden-check', 'selftest', 'baseline', 'diff')
 RUNTIME = ('test', 'build', 'net', 'capture')
 ARCHIVE = ROOT / 'Reports/p15/pre.tgz'
 
@@ -165,7 +165,12 @@ def perform(cmd, folder, records, args):
             require(len(set(Path('tools/'+suite+'.baseline').read_text().splitlines())) >= minimum, suite + ' baseline incomplete')
         require(not Path('Assets/Tests/EditMode/ChecksumDiagnosticTests.cs').exists(), 'diagnostic residue')
         execute(folder, 'bash', ['bash','-n','ci.sh'])
-        return '任务依赖、测试基线、CI shell 语法通过'
+        visual_msg = visual_gate.verify_visual_contract(ROOT)
+        return '任务依赖、测试基线、CI shell 语法通过；' + visual_msg + '；' + golden.verify_registry(ROOT)
+    if cmd == 'visual-check':
+        return visual_gate.verify_visual_contract(ROOT)
+    if cmd == 'golden-check':
+        return golden.verify_registry(ROOT)
     if cmd == 'selftest':
         return ' '.join(execute(folder, 'selftest', [sys.executable,'-B','-m','unittest','tools.harness.test_cli']).splitlines()[-3:])
     if cmd == 'baseline':

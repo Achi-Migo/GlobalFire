@@ -35,6 +35,7 @@ namespace GlobalFire.Units
         public float StunUntil;
         public float SlowUntil;
         public float SlowFactor = 1f;
+        public float ArmorBoostUntil;
 
         // 矿车专用
         public int CarryAmount;
@@ -93,6 +94,7 @@ namespace GlobalFire.Units
 
         public bool IsStunned(GameClock clock) => clock.Now < StunUntil;
         public bool IsSlowed(GameClock clock) => clock.Now < SlowUntil;
+        public bool HasArmorBoost(GameClock clock) => clock.Now < ArmorBoostUntil;
 
         public float CurrentSpeed(GameClock clock) =>
             IsSlowed(clock) ? Def.speed * SlowFactor : Def.speed;

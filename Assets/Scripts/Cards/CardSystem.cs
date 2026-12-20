@@ -56,7 +56,7 @@ namespace GlobalFire.Cards
 
                 case "tea_time":
                     foreach (var u in UnitsIn(ownerId, target, card.radius, enemies: false))
-                        u.StunUntil = Mathf.Max(u.StunUntil, clock.Now); // 展示用：护甲提升
+                        u.ArmorBoostUntil = Mathf.Max(u.ArmorBoostUntil, clock.Now + 4f);
                     break;
 
                 case "emergency_repair":

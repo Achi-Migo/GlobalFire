@@ -117,6 +117,14 @@ else
     echo "gate exit=$gate_rc"
 fi
 
+# ------------------------------------------------- 1.5 golden 基线完整性（静态）
+log "golden 基线完整性（已批准锁定图防篡改）"
+if python3 -B -m tools.harness.golden check > "$OUT/golden-check.log" 2>&1; then
+    ok "golden 基线完整性 PASS"
+else
+    bad "golden 基线完整性 FAIL（详见 $OUT/golden-check.log）"
+fi
+
 # ----------------------------------------------------------------- 2. EditMode
 log "EditMode 测试"
 timeout 900 "$UNITY" -batchmode -nographics -projectPath "$PROJECT_DIR" \
@@ -231,6 +239,19 @@ else
         fi
     else
         bad "找不到构建产物 $BIN"
+    fi
+
+    # golden 画面门禁：当前构建实拍必须与已批准锁定图一致（防画面漂移）
+    log "golden 画面门禁（实拍 vs 已批准锁定图）"
+    if ((fail == 0)); then
+        if python3 -B -m tools.harness.golden verify --run "$(basename "$OUT")" > "$OUT/golden.log" 2>&1; then
+            ok "golden 画面门禁 PASS"
+        else
+            bad "golden 画面门禁 FAIL（画面漂移或锁定图被篡改，详见 $OUT/golden.log）"
+        fi
+        rm -rf "$OUT/golden" && cp -r "$REPORTS/golden/$(basename "$OUT")" "$OUT/golden" 2>/dev/null
+    else
+        skip "golden 画面门禁（前置失败）"
     fi
 fi
 

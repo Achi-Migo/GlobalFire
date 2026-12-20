@@ -171,6 +171,8 @@ namespace GlobalFire.Net
                 }
                 case CommandKind.Card:
                 {
+                    if (Intel.IntelSystem.TierForCard(cmd.StrA) >= 0)
+                        return _world.Intel.TryPurchase(cmd.PlayerId, cmd.StrA, _world.Economy, _world.Clock);
                     return _world.Cards.TryCast(cmd.PlayerId, cmd.StrA,
                         new Vector2(cmd.X, cmd.Y), _world.Clock);
                 }

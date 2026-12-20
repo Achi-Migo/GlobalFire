@@ -63,6 +63,7 @@ namespace GlobalFire.Net
                 h.Float(u.StunUntil);
                 h.Float(u.SlowUntil);
                 h.Float(u.SlowFactor);
+                h.Float(u.ArmorBoostUntil);
                 h.Int(u.CarryAmount);
                 h.Float(u.CarryFraction);
                 h.Bool(u.MineTrip);

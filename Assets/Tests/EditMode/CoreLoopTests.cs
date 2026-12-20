@@ -200,5 +200,26 @@ namespace GlobalFire.Tests
             Assert.IsNotNull(built, "空旷合法位置应成功建造地堡");
             Assert.Less(w.Economy.Resources[0], before);
         }
+
+        [Test]
+        public void 中国阵营步兵享受批量生产百分之十五折扣()
+        {
+            var w = NewWorld(12, (0, "china"), (1, "italy"));
+            var rifleDef = w.Data.Unit("rifle");
+            var tankDef = w.Data.Unit("tank");
+
+            int chinaBefore = w.Economy.Resources[0];
+            Assert.IsNotNull(w.TrainUnit(0, "rifle", MapBuilder.PlayerSpawn(0)));
+            int chinaSpent = chinaBefore - w.Economy.Resources[0];
+            Assert.AreEqual(Mathf.RoundToInt(rifleDef.cost * 0.85f), chinaSpent, "中国步枪兵应享受 85 折");
+
+            int italyBefore = w.Economy.Resources[1];
+            Assert.IsNotNull(w.TrainUnit(1, "rifle", MapBuilder.PlayerSpawn(1)));
+            Assert.AreEqual(rifleDef.cost, italyBefore - w.Economy.Resources[1], "意大利步枪兵应按原价扣费");
+
+            int chinaTankBefore = w.Economy.Resources[0];
+            Assert.IsNotNull(w.TrainUnit(0, "tank", MapBuilder.PlayerSpawn(0)));
+            Assert.AreEqual(tankDef.cost, chinaTankBefore - w.Economy.Resources[0], "中国主战坦克不享受步兵折扣");
+        }
     }
 }

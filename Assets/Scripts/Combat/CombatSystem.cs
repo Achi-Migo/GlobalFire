@@ -122,6 +122,10 @@ namespace GlobalFire.Combat
                 attacker.Hp / attacker.MaxHp < 0.2f)
                 damage *= 1.3f;
 
+            // 红茶时间：护甲临时提升，受伤 -35%
+            if (victim.HasArmorBoost(clock))
+                damage *= 0.65f;
+
             victim.ApplyDamage(damage);
 
             // 溅射
@@ -131,7 +135,9 @@ namespace GlobalFire.Combat
                 {
                     if (other == victim || other.IsDead) continue;
                     if ((other.Position - victim.Position).magnitude > attacker.Def.splash) continue;
-                    other.ApplyDamage(damage * 0.35f);
+                    var splashDmg = damage * 0.35f;
+                    if (other.HasArmorBoost(clock)) splashDmg *= 0.65f;
+                    other.ApplyDamage(splashDmg);
                 }
             }
 

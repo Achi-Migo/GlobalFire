@@ -35,11 +35,22 @@ namespace GlobalFire.EditorTools
                 AssetDatabase.CreateAsset(pipeline, AssetPath);
             }
 
-            // 性能预算：低画质档位（集显目标）
-            pipeline.supportsHDR = false;
-            pipeline.msaaSampleCount = 1;
-            pipeline.renderScale = 0.7f;
-            pipeline.shadowDistance = 80f;
+            // 高清晰度写实档位（兼顾集显流畅度：原生分辨率 + HDR Bloom + 2x MSAA + 2 级软阴影）
+            pipeline.supportsHDR = true;
+            pipeline.msaaSampleCount = 2;
+            pipeline.renderScale = 1f;
+            pipeline.shadowDistance = 420f;
+            pipeline.shadowCascadeCount = 2;
+
+            // supportsSoftShadows 与 colorGradingMode 的 setter 在 URP 14 中为 internal，通过 SerializedObject 同步写入资产
+            var so = new SerializedObject(pipeline);
+            var softShadowsProp = so.FindProperty("m_SoftShadowsSupported");
+            if (softShadowsProp != null) softShadowsProp.boolValue = true;
+            var prefilterSoftProp = so.FindProperty("m_PrefilterSoftShadows");
+            if (prefilterSoftProp != null) prefilterSoftProp.boolValue = true;
+            var colorGradingProp = so.FindProperty("m_ColorGradingMode");
+            if (colorGradingProp != null) colorGradingProp.intValue = (int)ColorGradingMode.HighDynamicRange;
+            so.ApplyModifiedPropertiesWithoutUndo();
 
             GraphicsSettings.renderPipelineAsset = pipeline;
             QualitySettings.renderPipeline = pipeline;

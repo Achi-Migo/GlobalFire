@@ -164,7 +164,7 @@ namespace GlobalFire.UI
             if (trainId == null) return;
 
             var def = DataManager.Instance.Unit(trainId);
-            if (frame.Resources < def.cost) return;
+            if (frame.Resources < GameWorld.GetFactionUnitCost(frame.LocalFactionId, def)) return;
             BattleView.NotifyHumanInput?.Invoke();
             var spawn = MapBuilder.PlayerSpawn(frame.PlayerId);
             BattleView.Submit(new PlayerCommand

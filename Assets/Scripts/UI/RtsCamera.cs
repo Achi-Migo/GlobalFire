@@ -24,12 +24,24 @@ namespace GlobalFire.UI
             Arm(Cam);
         }
 
+        static int Style => GlobalFire.Runtime.GameBootstrap.CaptureStyle;
+        static float BaseSize => Style == 1 ? 96f : 155f;
+
         static void Arm(Camera cam)
         {
+            // Style >=2 switches to a perspective 2.5D table; 0/1 stay classic orthographic.
+            if (Style >= 2)
+            {
+                cam.orthographic = false;
+                cam.fieldOfView = Style == 3 ? 30f : 34f;
+                cam.nearClipPlane = 0.5f;
+                cam.farClipPlane = 4200f;
+                return;
+            }
             cam.orthographic = true;
             cam.nearClipPlane = 1f;
             cam.farClipPlane = 3500f;
-            if (cam.orthographicSize < 8f) cam.orthographicSize = 155f;
+            if (cam.orthographicSize < 8f) cam.orthographicSize = BaseSize;
         }
 
         void Start()
@@ -45,7 +57,8 @@ namespace GlobalFire.UI
             _overview = false;
             int player = BattleView.Frame?.PlayerId ?? 0;
             // Fit the 420 m deployment line on narrow displays as well as the HQ depth.
-            Cam.orthographicSize = Mathf.Max(155f, 252f / Cam.aspect);
+            if (Cam.orthographic)
+                Cam.orthographicSize = Mathf.Max(BaseSize, (252f / Cam.aspect) * (BaseSize / 155f));
             var hq = MapBuilder.PlayerHq(player);
             Focus(hq + new Vector2(44f, 86f) * (player == 0 ? 1f : -1f));
         }
@@ -123,6 +136,17 @@ namespace GlobalFire.UI
 
         void Apply()
         {
+            if (!Cam.orthographic)
+            {
+                // Perspective: frame a tighter ground patch so units read as 3D volumes.
+                float halfView = Style == 3 ? 78f : 104f;
+                var rot = Quaternion.Euler(Style == 3 ? 42f : 52f, 0f, 0f);
+                float pdist = halfView / Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad)
+                              * (Style == 3 ? 1.15f : 1.35f);
+                var g = new Vector3(_center.x, 0f, _center.y);
+                transform.SetPositionAndRotation(g - rot * Vector3.forward * pdist, rot);
+                return;
+            }
             float x = Mathf.Max(0f, Bounds.x - Cam.orthographicSize * Cam.aspect);
             float z = Mathf.Max(0f, Bounds.y - Cam.orthographicSize / Tilt);
             _center = new Vector2(Mathf.Clamp(_center.x, -x, x), Mathf.Clamp(_center.y, -z, z));

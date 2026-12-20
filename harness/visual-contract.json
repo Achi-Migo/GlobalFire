@@ -1,0 +1,419 @@
+{
+  "version": "2.0-anti-drift",
+  "owner": "bmad-agent-architect (Winston)",
+  "lockedDate": "2026-12-19",
+  "doctrine": {
+    "unitsImmutable": true,
+    "environmentAndVfxUpgradeable": true,
+    "generationWorkflow": "unit-first-side-by-side-before-battlefield",
+    "summary": "地图、地表、天气、水面反光、光影与爆炸弹道特效可按《红警HBK08》2026年7-8月AI渲染封面级写实水准全面升级；但所有作战单位与标志建筑必须100%锁定老版《红警2/共和国之辉》经典轮廓与核心结构件，只允许2D/老画质到2.5D高清写实PBR的保形升级，严禁替换造型或引入陌生科幻/机甲元素。",
+    "forbiddenDriftPatterns": [
+      "replacing classic RA2 tanks or buildings with generic sci-fi/modern vehicles",
+      "introducing bipedal mechs or futuristic walkers not present in original RA2",
+      "replacing classic slender crystal-ring Prism Tower with generic fantasy/sci-fi monoliths",
+      "painting literal English words (e.g. 'War Factory') onto building roofs",
+      "glossy plastic mobile-game shading or neon cyberpunk over-styling",
+      "freeform text-to-image whole-battlefield generation without prior 1:1 unit approval"
+    ],
+    "approvalGateRule": "任何单位/建筑进入 Unity 实机替换或最终视觉验收前，必须具备【原版老红警素材 vs 1:1 高清重置版】并排对比证据文件，并经 QA 反漂移审查与 CEO 一眼识别确认。"
+  },
+  "atmosphereAnchors": [
+    {
+      "id": "ceo_locked_style_A_battlefield",
+      "bvid": "CEO-2026-12-19-StyleA",
+      "role": "CEO 终版拍板主画面基准：明快午后日光次时代 2.5D 写实战场、碧蓝海浪、老红警原版基地与单位高清晰度光影",
+      "path": "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
+      "sha256": "0adb320f3d402bec3de62a14a2cadd9140cdc6ec670a13ab30326e5f3e379dd2"
+    },
+    {
+      "id": "ceo_locked_style_A_units_vfx",
+      "bvid": "CEO-2026-12-19-StyleA-VFX",
+      "role": "CEO 终版拍板单位与特效基准：明快日光下老红警坦克 1:1 PBR 重置、白青光棱束、金色炮口冲击波环与弧线白烟导弹尾迹",
+      "path": "harness/visual-anchors/approved_slices/style_A_sunlit_units_vfx_master.jpg",
+      "sha256": "32fd5844db8f9e8442f41d56ca5035a7a5eec09d299913bfea3dcc6c30cde2c5"
+    },
+    {
+      "id": "hbk08_selected_sheet",
+      "bvid": "2026-07..08-selected-8",
+      "role": "可选恶劣天气/暴风雨地图预设光影参考（保留作为多天气地图参考，默认主战光影以 Style A 明快日光为准）",
+      "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_ai_covers_selected.jpg",
+      "sha256": "27a747d29858b00574125d084ed7d29eb7f1efffabd976a1f1c8375570926cc2"
+    },
+    {
+      "id": "hbk08_2026_0717_missile_salvo",
+      "bvid": "BV1jFK76ZEZ9",
+      "role": "无畏舰导弹齐射浓烟弧线、水面暖金火光倒影与微雨暴风海岸光影基准",
+      "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0717_BV1jFK76ZEZ9.jpg",
+      "sha256": "6bbc854b4e07ddd224478637b171919059d9938c0ab61f72ce271dd1cba105fc"
+    },
+    {
+      "id": "hbk08_2026_0701_coastal_base",
+      "bvid": "BV1PBT865ECk",
+      "role": "盟军拱顶重工与阴雨海滩写实材质、光棱光束对比度基准",
+      "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0701_BV1PBT865ECk.jpg",
+      "sha256": "05385ded5d7ef7bddf3c47ee0324a882fff39c2a176e75f71d887fe6d12821d0"
+    },
+    {
+      "id": "hbk08_2026_0705_wet_base",
+      "bvid": "BV1v2Mu63EdH",
+      "role": "泥泞弹坑积水反光、苏军基地冷钢材质与冰蓝能量核心冷暖对冲基准",
+      "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+      "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+    },
+    {
+      "id": "hbk08_2026_0706_prism_chain",
+      "bvid": "BV1ThTD66EuC",
+      "role": "微雨斜丝、光棱塔锐利聚焦光柱与战场极简绿色血条克制表达基准",
+      "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0706_BV1ThTD66EuC.jpg",
+      "sha256": "7bf555d8240444ea6ffcf89b32712b36fdf041fc118cb51cc8b1228b570c79e3"
+    },
+    {
+      "id": "ceo_storm_ground_battle",
+      "bvid": "CEO-2026-12-19-StormGround",
+      "role": "暴风雨泥泞陆战电影级氛围与弹道基准（天启双管冲击波环+猛犸防空弹浓烟、光棱聚焦束、磁暴步兵分叉电弧、火箭飞行兵与湿润泥地）",
+      "path": "harness/visual-anchors/hbk08_atmosphere/ceo_storm_ground_battle.png",
+      "sha256": "59835287abdecd8852cb53969b6ba195dcfe1fb8de155d6d55d9fd3147a5e3f0"
+    },
+    {
+      "id": "ceo_storm_naval_air_battle",
+      "bvid": "CEO-2026-12-19-StormNavalAir",
+      "role": "暴风雨海空联合作战氛围基准（基洛夫空艇、航母、神盾巡洋舰、台风潜艇、无畏舰导弹暖金水面长倒影与雷暴海浪）",
+      "path": "harness/visual-anchors/hbk08_atmosphere/ceo_storm_naval_air_battle.png",
+      "sha256": "0a64884c7e8a3e29cbed2eb4cd20c1dcb26ddc4724804e91ea2032ecb4f01f92"
+    },
+    {
+      "id": "ceo_storm_superweapon_battle",
+      "bvid": "CEO-2026-12-19-StormSuperweapon",
+      "role": "闪电风暴超武与全兵种混战氛围基准（旋转积雨云闪电柱、V3 弹道浓烟弧线、光棱塔折射链、恐怖机器人、辐射工兵与超时空军团兵）",
+      "path": "harness/visual-anchors/hbk08_atmosphere/ceo_storm_superweapon_battle.png",
+      "sha256": "93731b07e420d33e489f38c49f2ed05e8d575d930089120ca78b20588237d886"
+    }
+  ],
+  "mapWeatherPresets": [
+    {
+      "id": "sunny_coast",
+      "mapId": "mediterranean_sun",
+      "displayName": "阳光海岸（晴朗午后）",
+      "referenceAnchorId": "ceo_locked_style_A_battlefield",
+      "rain": false,
+      "lightning": false
+    },
+    {
+      "id": "storm_thunder",
+      "mapId": "iron_storm_basin",
+      "displayName": "铁幕雷暴盆地（暴风雨雷电）",
+      "referenceAnchorId": "ceo_storm_ground_battle",
+      "rain": true,
+      "lightning": true
+    },
+    {
+      "id": "overcast_drizzle",
+      "mapId": "nordic_drizzle_port",
+      "displayName": "北海微雨港（阴云微雨）",
+      "referenceAnchorId": "hbk08_2026_0706_prism_chain",
+      "rain": true,
+      "lightning": false
+    },
+    {
+      "id": "dusk_ember",
+      "mapId": "crimson_dusk_ridge",
+      "displayName": "落日烽火岭（黄昏硝烟）",
+      "referenceAnchorId": "hbk08_2026_0717_missile_salvo",
+      "rain": false,
+      "lightning": false
+    }
+  ],
+  "uiContract": {
+    "layout": "right-vertical-classic-ra2-hd-sidebar",
+    "sidebarWidthRatio": [0.15, 0.18],
+    "materialTheme": "CEO 终版拍板（原版红警 2 经典高清保形右侧边栏）：与原版红警 2 右侧指挥边栏基本保持一致，仅做高清清晰度提升与微优化——拉丝银灰钢板立体倒角外框 + 深海蓝电光细边资金栏与雷达框 + 经典金属快捷按键 + 左侧竖向绿→黄→红分段电力条 + 4 蓝光分类页签 + 2 列高清晰建造格（Unity 代码渲染纯中文带描边阴影、高清晰零乱码，禁止暗黑猩红或科幻魔改）",
+    "requiredRegions": [
+      "top_credit_readout",
+      "square_tactical_radar_minimap",
+      "classic_utility_buttons",
+      "vertical_segmented_power_meter",
+      "four_category_blue_tabs",
+      "two_column_hd_build_grid"
+    ],
+    "forbidGarbledSmallLabels": true,
+    "referenceAnchor": {
+      "path": "harness/visual-anchors/ui_sidebar/classic_ra2_hd_sidebar_reference.jpg",
+      "sha256": "fd7ea37d04c3b5a18785f86e09b57e155d9ea1fd3dd6ea2bb6c911826dcf16a6",
+      "scope": "ui_sidebar_only"
+    }
+  },
+  "unitInvariants": [
+    {
+      "id": "tank",
+      "gameUnitId": "tank",
+      "ra2Archetype": "犀牛重型坦克 / 灰熊主战坦克（双阵营保形基座）",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/rhino_tank.png",
+        "sha256": "9655d4be3806ebbda4e45ac48c1b7e333edcc79afd22fa745f2198c73d96eb96"
+      },
+      "secondaryAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/grizzly_tank.png",
+        "sha256": "18060cde7b9a086f08c1703af1e4b9e8ad9861fff2a74ccc04edb4ccb117104f"
+      },
+      "immutableSilhouetteTraits": [
+        "经典扁平斜甲盒式车体与厚重双侧外露履带",
+        "居中紧凑炮塔配单一粗口径直炮管（灰熊偏方正轻捷、犀牛偏厚重宽大）",
+        "清晰可辨的阵营色涂装带位于炮塔顶盖与车体前翼板"
+      ],
+      "allowedUpgrades": [
+        "冷轧钢铆钉与焊接纹理 PBR",
+        "湿润雨渍、履带泥污与行进扬尘",
+        "高张力炮口焰与后坐冲击波、50%黑烟/25%明火战损"
+      ],
+      "forbiddenChanges": [
+        "禁止改成悬浮坦克、双足机甲或多炮管科幻车",
+        "禁止拉长拉扁破坏老红警厚实短宽比例"
+      ],
+      "remasterStatus": "ceo_approved",
+      "sideBySideEvidence": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
+    },
+    {
+      "id": "miner",
+      "gameUnitId": "miner",
+      "ra2Archetype": "武装采矿车 / 超时空采矿车",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/war_miner.png",
+        "sha256": "fbdebf98cb9836a32e94225375fbc6236f56a45ca3b975c07c0eb4db323a073d"
+      },
+      "secondaryAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/chrono_miner.png",
+        "sha256": "42d8f069d7a5b9303bf8862a6952547ed5b9a67777b457f638ede3efe22b942d"
+      },
+      "immutableSilhouetteTraits": [
+        "前端宽大机械采矿铲斗/抓矿口",
+        "中后部敞开或半封闭重型矿斗车厢（可见金矿石装载状态）",
+        "武装矿车顶部小型机炮塔 / 超时空矿车蓝光传送环"
+      ],
+      "allowedUpgrades": [
+        "重工磨损钢铁与金矿石反光颗粒",
+        "采矿火星溅射与履带泥浆细节"
+      ],
+      "forbiddenChanges": [
+        "禁止去掉前置铲矿口或改成普通卡车/无人机"
+      ],
+      "remasterStatus": "ceo_approved",
+      "sideBySideEvidence": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
+    },
+    {
+      "id": "hq",
+      "gameUnitId": "hq",
+      "ra2Archetype": "盟军/苏军建造厂（Construction Yard）",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "厚重方形混凝土与钢甲建造基座",
+        "标志性黄色桁架吊臂（盟军）或巨型液压机械爪吊臂（苏军）",
+        "敞开式中央建造作业平台与暖色工业作业灯"
+      ],
+      "allowedUpgrades": [
+        "湿润混凝土弹痕、冷钢桁架铆钉 PBR 与内部工业灯光",
+        "受损冒烟/火花/明火与建造展开动态"
+      ],
+      "forbiddenChanges": [
+        "禁止改成未来白色玻璃大厅或圆顶科幻指挥塔",
+        "禁止在屋顶喷涂英文单词"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "bunker",
+      "gameUnitId": "bunker",
+      "ra2Archetype": "防御碉堡 / 光棱与磁暴防御阵地",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/prism_tower.png",
+        "sha256": "fd3e366bd0867f0e7485d45163476c8fafc32027e5fb3886cd92260121c3a6f9"
+      },
+      "immutableSilhouetteTraits": [
+        "经典厚重钢筋混凝土八角/方形碉堡射击孔与沙袋掩体（实弹堡）",
+        "或细长基座+三棱镜聚焦环顶冠（光棱塔基准）"
+      ],
+      "allowedUpgrades": [
+        "混凝土风化弹孔、金属护甲板 PBR、炮口火光与聚焦光束"
+      ],
+      "forbiddenChanges": [
+        "禁止改成科幻能量护盾穹顶或无射击孔的抽象方块"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "rifle",
+      "gameUnitId": "rifle",
+      "ra2Archetype": "盟军大兵（GI）/ 苏军动员兵",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/chrono_legionnaire.png",
+        "sha256": "45a1e5926ff7f5367661595cee138996df6133e5abec82cd505a01e95b8feb28"
+      },
+      "immutableSilhouetteTraits": [
+        "经典冷战钢盔/呢大衣剪影、醒目阵营色肩甲/胸甲",
+        "清晰双手持步枪射击姿态，等距俯视角下人形比例紧凑醒目"
+      ],
+      "allowedUpgrades": [
+        "枪口点射火光、曳光弹线、防弹衣与钢盔湿润高光"
+      ],
+      "forbiddenChanges": [
+        "禁止改成全覆式外骨骼科幻机甲或光剑战士"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "sniper",
+      "gameUnitId": "sniper",
+      "ra2Archetype": "英国狙击手 / 特种步兵",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/chrono_legionnaire.png",
+        "sha256": "45a1e5926ff7f5367661595cee138996df6133e5abec82cd505a01e95b8feb28"
+      },
+      "immutableSilhouetteTraits": [
+        "迷彩伪装披风/宽檐侦察帽轮廓",
+        "超长高辨识度狙击步枪枪管与低姿瞄准动作"
+      ],
+      "allowedUpgrades": [
+        "高能狙击弹道白烟细线、枪口制退器闪光与伪装织物细节"
+      ],
+      "forbiddenChanges": [
+        "禁止改成科幻电磁炮机甲或失去长枪管特征"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "oilrig",
+      "gameUnitId": "oilrig",
+      "ra2Archetype": "中立科技油井（Tech Oil Derrick）",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0706_BV1ThTD66EuC.jpg",
+        "sha256": "7bf555d8240444ea6ffcf89b32712b36fdf041fc118cb51cc8b1228b570c79e3"
+      },
+      "immutableSilhouetteTraits": [
+        "经典圆柱储油罐 + 往复磕头抽油机 + 工业钢铁井架",
+        "顶部标志性占领阵营旗帜与微弱燃烧废气火苗"
+      ],
+      "allowedUpgrades": [
+        "油污金属质感、抽油杆往复动画与火苗水面/地面反光"
+      ],
+      "forbiddenChanges": [
+        "禁止改成抽象柱体或科幻聚变堆"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "beacon",
+      "gameUnitId": "beacon",
+      "ra2Archetype": "战略通讯塔 / 胜利信标站",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0701_BV1PBT865ECk.jpg",
+        "sha256": "05385ded5d7ef7bddf3c47ee0324a882fff39c2a176e75f71d887fe6d12821d0"
+      },
+      "immutableSilhouetteTraits": [
+        "钢筋混凝土底座 + 经典冷战钢桁架天线/雷达碟与阵营占领旗标",
+        "清晰归属色信号灯与争夺脉冲波纹"
+      ],
+      "allowedUpgrades": [
+        "雷达旋转与高频脉冲光圈、雨天金属反光"
+      ],
+      "forbiddenChanges": [
+        "禁止改成玄幻水晶碑或脱离冷战工业美学"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "apocalypse_tank",
+      "gameUnitId": null,
+      "ra2Archetype": "苏军天启坦克（经典扩展母本）",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/apocalypse_tank.png",
+        "sha256": "e50a06699c25f52b4bd8bbcf2173d992b5fc7ed1a49a74bec13c3b6c7db62002"
+      },
+      "immutableSilhouetteTraits": [
+        "标志性四组独立宽大履带（前后双分体履带）",
+        "巨型宽炮塔配平行双粗管重炮与两侧猛犸防空导弹荚舱",
+        "厚重苏式暗钢与醒目红旗/红漆涂装"
+      ],
+      "allowedUpgrades": [
+        "重工铆钉钢甲 PBR、双管齐射火光冲击波、导弹尾烟弧线"
+      ],
+      "forbiddenChanges": [
+        "禁止改成双履带普通坦克或细管科幻车"
+      ],
+      "remasterStatus": "ceo_approved",
+      "sideBySideEvidence": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
+    },
+    {
+      "id": "tesla_coil",
+      "gameUnitId": null,
+      "ra2Archetype": "苏军磁暴线圈（经典扩展母本）",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/tesla_coil_ingame.png",
+        "sha256": "e9c98ff3513326f9a8cd61a6a9251840d8bd266197ae5457ced38bde9af438e7"
+      },
+      "immutableSilhouetteTraits": [
+        "重钢底座 + 层叠环形铜钢电极线圈 + 顶部银色放电球",
+        "蓄能与发射时强烈蓝白分叉高压电弧"
+      ],
+      "allowedUpgrades": [
+        "金属线圈湿润反光、高频电弧照亮周围地面水洼"
+      ],
+      "forbiddenChanges": [
+        "禁止改成光柱水晶塔或无环形线圈结构"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    }
+  ],
+  "agentSquads": [
+    {
+      "id": "architect-lead",
+      "role": "主控架构师（Winston）",
+      "writeScopes": ["AGENTS.md", "_bmad/harness-bridge.md", "harness/visual-contract.json", "harness/tasks.json"],
+      "responsibility": "唯一对接 CEO；拆分任务、签发资产契约、主持跨编队联调与总验收。"
+    },
+    {
+      "id": "ra2-archivist",
+      "role": "原版考据与资产建库 Agent",
+      "writeScopes": ["harness/visual-anchors/ra2_originals", "harness/handoffs/A01.md"],
+      "responsibility": "补齐老红警原版多视角基准图与结构不可变清单，作为唯一上游母本。"
+    },
+    {
+      "id": "unit-remaster",
+      "role": "单位 1:1 高清重置 Agent",
+      "writeScopes": ["Assets/Scripts/Presentation/Units", "Assets/Art/Units", "harness/visual-anchors/approved_slices", "harness/handoffs/A02.md"],
+      "responsibility": "严格照原版保形升级 2.5D PBR 单位与 3D 实机网格，先出并排对比切片待 CEO 拍板。"
+    },
+    {
+      "id": "terrain-atmosphere",
+      "role": "环境与气候光影 Agent",
+      "writeScopes": ["Assets/Scripts/Presentation/Terrain", "Assets/Art/Terrain", "harness/handoffs/A03.md"],
+      "responsibility": "在 URP 下落地 HBK08 级写实地表、水体反射、弹坑积水与晴/阴/雨电影光影。"
+    },
+    {
+      "id": "vfx-feedback",
+      "role": "弹道与战损特效 Agent",
+      "writeScopes": ["Assets/Scripts/Presentation/Feedback", "Assets/Art/Feedback", "harness/handoffs/A04.md"],
+      "responsibility": "落地贴合原版弹道的高张力导弹烟迹、光棱/磁暴特效、炮火冲击波与 50%/25% 战损。"
+    },
+    {
+      "id": "ui-hud",
+      "role": "UI/UX 经典红警高清指挥界面 Agent",
+      "writeScopes": ["Assets/Scripts/UI/HudRenderer.cs", "Assets/Scripts/UI/HudModel.cs", "Assets/Art/Hud", "harness/handoffs/A05.md"],
+      "responsibility": "按老版红警 2 经典右侧银灰钢甲×深海蓝高清晰边栏保形微优化（资金、蓝框雷达、快捷按钮、竖向电力条、4 蓝光页签、2 列高清晰建造格）与极简血条。"
+    },
+    {
+      "id": "qa-anti-drift",
+      "role": "独立 QA 与视觉反漂移 Agent",
+      "writeScopes": ["tools/harness", "Assets/Tests/EditMode/Visual", "Assets/Tests/PlayMode/Visual", "harness/handoffs/A06.md"],
+      "responsibility": "独立一票否决审查：校验原版相似度、阻断科幻漂移、验证 60FPS 与自动化回归。"
+    }
+  ]
+}
