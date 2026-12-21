@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RuleSet Name="GlobalFire NetAnalyzers" Description="Unity 2022.3 ruleset: enable red-line CA rules as warning." ToolsVersion="10.0">
+  <Rules AnalyzerId="Microsoft.CodeAnalysis.NetAnalyzers" RuleNamespace="Microsoft.CodeAnalysis.NetAnalyzers">
+    <Rule Id="CA1805" Action="Warning" />
+    <Rule Id="CA1806" Action="Warning" />
+    <Rule Id="CA1819" Action="Warning" />
+    <Rule Id="CA1825" Action="Warning" />
+    <Rule Id="CA2101" Action="Warning" />
+    <Rule Id="CA3075" Action="Warning" />
+  </Rules>
+</RuleSet>

@@ -125,6 +125,16 @@ else
     bad "golden 基线完整性 FAIL（详见 $OUT/golden-check.log）"
 fi
 
+# ------------------------------------------------- 1.6 Texture 门禁（静态，纯 Python）
+# 首跑基线 2026-12-21：台账参考资产 3 项超体积上限（警告不阻塞）；
+# Assets/Art 当前无游戏内纹理。--warn-only 语义同 coverage/perf 软门禁。
+log "Texture 门禁（2 的幂 / 透明边缘孔洞 / 体积上限）"
+if python3 -B tools/harness/texture_gate.py --warn-only > "$OUT/texture-gate.log" 2>&1; then
+    ok "Texture 门禁 PASS（详见 $OUT/texture-gate.log）"
+else
+    bad "Texture 门禁 FAIL（详见 $OUT/texture-gate.log）"
+fi
+
 # ----------------------------------------------------------------- 2. EditMode
 log "EditMode 测试"
 timeout 900 "$UNITY" -batchmode -nographics -projectPath "$PROJECT_DIR" \

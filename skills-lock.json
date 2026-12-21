@@ -1,187 +1,418 @@
 {
-  "version": 2,
   "skills": {
     "bmad": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "ae796a8d061a47e47a55c999ad9b85c74c66b8fa5ac3362d3bb884b4f1deac24",
       "skillPath": "skills/core-tools/bmad/SKILL.md",
-      "computedHash": "ae796a8d061a47e47a55c999ad9b85c74c66b8fa5ac3362d3bb884b4f1deac24"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-advanced-elicitation": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "e75f83b4f2854883c028af0c579d66b557f3b4d5033481b115621ddbe0ccf1b4",
       "skillPath": "skills/core-tools/bmad-advanced-elicitation/SKILL.md",
-      "computedHash": "e75f83b4f2854883c028af0c579d66b557f3b4d5033481b115621ddbe0ccf1b4"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-agent-analyst": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "c6da209ef97092dfd31f955382e9c5595ad2bf8bd6194d861742d65ff9dd97c0",
       "skillPath": "skills/method/bmad-agent-analyst/SKILL.md",
-      "computedHash": "c6da209ef97092dfd31f955382e9c5595ad2bf8bd6194d861742d65ff9dd97c0"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-agent-architect": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "2534c6c547cc3a3a9add23d67f16f2182b166ee3c0b70ddbb5078fb882c7039c",
       "skillPath": "skills/method/bmad-agent-architect/SKILL.md",
-      "computedHash": "2534c6c547cc3a3a9add23d67f16f2182b166ee3c0b70ddbb5078fb882c7039c"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-agent-dev": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "7adafa39df6e5ddc19c69fade53b5f3493cb37567afa0d690ee239f15f61b0ce",
       "skillPath": "skills/method/bmad-agent-dev/SKILL.md",
-      "computedHash": "7adafa39df6e5ddc19c69fade53b5f3493cb37567afa0d690ee239f15f61b0ce"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-agent-pm": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "c81025404d09bb5f341ad0b74caf1c738da73ead9996f5049e4407d397747d62",
       "skillPath": "skills/method/bmad-agent-pm/SKILL.md",
-      "computedHash": "c81025404d09bb5f341ad0b74caf1c738da73ead9996f5049e4407d397747d62"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-agent-po": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "a665bc46c9c4738fb2fa1f8324e18e13e41455e42aacb2c7ccda7aef99aa5a28",
       "skillPath": "skills/method/bmad-agent-po/SKILL.md",
-      "computedHash": "a665bc46c9c4738fb2fa1f8324e18e13e41455e42aacb2c7ccda7aef99aa5a28"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-agent-ux-designer": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "649d722baf5e55a32fa973534bd7c433e106a1977f14982f06952fb9bd247c6e",
       "skillPath": "skills/method/bmad-agent-ux-designer/SKILL.md",
-      "computedHash": "649d722baf5e55a32fa973534bd7c433e106a1977f14982f06952fb9bd247c6e"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-brainstorming": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "6ae119b471d6f4b90360bb18a5ab652b912e92066738cece9c76a2c03180e6d0",
       "skillPath": "skills/core-tools/bmad-brainstorming/SKILL.md",
-      "computedHash": "6ae119b471d6f4b90360bb18a5ab652b912e92066738cece9c76a2c03180e6d0"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-build": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "6bf001b034cc9e5756c0d00bfef156dff0e5ccec56e91470012d4fafb5935f24",
       "skillPath": "skills/method/bmad-build/SKILL.md",
-      "computedHash": "6bf001b034cc9e5756c0d00bfef156dff0e5ccec56e91470012d4fafb5935f24"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-build-auto": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "aa737aa90f21405d1559d158602892612c5d94da796fe47ddc96c53d5f928ec1",
       "skillPath": "skills/method/bmad-build-auto/SKILL.md",
-      "computedHash": "aa737aa90f21405d1559d158602892612c5d94da796fe47ddc96c53d5f928ec1"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-code-review": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "c625bd0cbdd28418ca94f0ae1cd1a859299bb7d3593fe424e6d7fd1180422040",
       "skillPath": "skills/method/bmad-code-review/SKILL.md",
-      "computedHash": "c625bd0cbdd28418ca94f0ae1cd1a859299bb7d3593fe424e6d7fd1180422040"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-customize": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "75ae70d07bd97c7bb6916af8157382893542f8ed93ec5149770281ae2bd6d739",
       "skillPath": "skills/core-tools/bmad-customize/SKILL.md",
-      "computedHash": "75ae70d07bd97c7bb6916af8157382893542f8ed93ec5149770281ae2bd6d739"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-deep-recon": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "14012ca91fa82a762d6b6c1d413c4d37ece059cc29db84093f5d82bd89e4c467",
       "skillPath": "skills/core-tools/bmad-deep-recon/SKILL.md",
-      "computedHash": "14012ca91fa82a762d6b6c1d413c4d37ece059cc29db84093f5d82bd89e4c467"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-facilitate": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "0d171fdb0adfc427c3db73c9723e95d057abf78e3d06051cf2cbeb8ee8d15306",
       "skillPath": "skills/core-tools/bmad-facilitate/SKILL.md",
-      "computedHash": "0d171fdb0adfc427c3db73c9723e95d057abf78e3d06051cf2cbeb8ee8d15306"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-forge-idea": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "14daaf1710777788fcf8487808203ea0ab6db7d69501a81fb1c921d0052a3fdc",
       "skillPath": "skills/core-tools/bmad-forge-idea/SKILL.md",
-      "computedHash": "14daaf1710777788fcf8487808203ea0ab6db7d69501a81fb1c921d0052a3fdc"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-ingest": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "2face23d004d4cf3b1dcba100a17f939ce881a5efb0eb7a9a5154bf3a3275e42",
       "skillPath": "skills/core-tools/bmad-ingest/SKILL.md",
-      "computedHash": "2face23d004d4cf3b1dcba100a17f939ce881a5efb0eb7a9a5154bf3a3275e42"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-party-mode": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "4d28c9f4c06bc9941c9b7cc473ae95fcebcaaf39ab3cbdbf464408b6a58d9315",
       "skillPath": "skills/core-tools/bmad-party-mode/SKILL.md",
-      "computedHash": "4d28c9f4c06bc9941c9b7cc473ae95fcebcaaf39ab3cbdbf464408b6a58d9315"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-project-context": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "988060d1ee76867dc505b8a0852baba2d3fc93192d64fe3353cdceb6cd54da06",
       "skillPath": "skills/method/bmad-project-context/SKILL.md",
-      "computedHash": "988060d1ee76867dc505b8a0852baba2d3fc93192d64fe3353cdceb6cd54da06"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-qa-generate-e2e-tests": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "aca11871e213182a01b0fff1ea9c7cdc2c261fbf7fb2a3ff237522ba588de0d3",
       "skillPath": "skills/method/bmad-qa-generate-e2e-tests/SKILL.md",
-      "computedHash": "aca11871e213182a01b0fff1ea9c7cdc2c261fbf7fb2a3ff237522ba588de0d3"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-retrospective": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "def3da93103d38844e9d5a4fde6e3ae5ac5f34ff0b119351191ea602315f8e8d",
       "skillPath": "skills/method/bmad-retrospective/SKILL.md",
-      "computedHash": "def3da93103d38844e9d5a4fde6e3ae5ac5f34ff0b119351191ea602315f8e8d"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-review": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "18d2c865c1403d774d15b298482725d682c66c09cb09e797c580fca66a0ab1e4",
       "skillPath": "skills/core-tools/bmad-review/SKILL.md",
-      "computedHash": "18d2c865c1403d774d15b298482725d682c66c09cb09e797c580fca66a0ab1e4"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-shard-pro": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "ec9c724b4a588b4fdeda14e05fe6a566fd0078732d04fed306f862a5abed003f",
       "skillPath": "skills/core-tools/bmad-shard-pro/SKILL.md",
-      "computedHash": "ec9c724b4a588b4fdeda14e05fe6a566fd0078732d04fed306f862a5abed003f"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmad-walkthrough": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "091c5c06b5dea6a3a62bc618a14b06055a5eb16ff0bbd02fefa7f90e63abdd2e",
       "skillPath": "skills/method/bmad-walkthrough/SKILL.md",
-      "computedHash": "091c5c06b5dea6a3a62bc618a14b06055a5eb16ff0bbd02fefa7f90e63abdd2e"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmod-core-tools": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "bd3df817aa2a39e9db7c3e8277d1fab314b7636d3bda6030d763b7880cae3019",
       "skillPath": "skills/core-tools/bmod-core-tools/SKILL.md",
-      "computedHash": "bd3df817aa2a39e9db7c3e8277d1fab314b7636d3bda6030d763b7880cae3019"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "bmod-method": {
-      "source": "bmad-code-org/BMAD-METHOD",
       "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
-      "sourceType": "github",
+      "computedHash": "d775758fd3040e0148061760055ccef3eb39f48a47e5a0a725f7abb2fad19aff",
       "skillPath": "skills/method/bmod-method/SKILL.md",
-      "computedHash": "d775758fd3040e0148061760055ccef3eb39f48a47e5a0a725f7abb2fad19aff"
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "gds-agent-game-architect": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "df0b6646e32981d8a7df8ca64ff113e4410bf36d2229d5a393b0f35905620be6",
+      "skillPath": "src/agents/gds-agent-game-architect/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-agent-game-designer": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "291e97f5a469117c3b46984d441ef60920da9bf6ea2f88f549b9446a2364bf41",
+      "skillPath": "src/agents/gds-agent-game-designer/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-agent-game-dev": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "351e6e669a947783e91b8196f5ae1564c79edf91516783ab7c94a2f818ed9b3b",
+      "skillPath": "src/agents/gds-agent-game-dev/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-agent-game-solo-dev": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "f5985bdac152afa4de6e07ddfceb8a3bcfb4bcc3a21f78a28cffbf5f745f2c85",
+      "skillPath": "src/agents/gds-agent-game-solo-dev/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-agent-tech-writer": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "5bcea5aa27f5b03e7ad433a49471a0468462864c55fd6d41c4ea84fa4530b7b2",
+      "skillPath": "src/agents/gds-agent-tech-writer/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-brainstorm-game": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "4d9b60b52780f5e60ca034d30afaad4fc6ce89c1d62fce5ff3af14416ca2207a",
+      "skillPath": "src/workflows/1-preproduction/gds-brainstorm-game/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-check-implementation-readiness": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "03f3b90a56463514b6ca56ed453eef7a3e86a534b94cdb385d8661390f4c23f3",
+      "skillPath": "src/workflows/3-technical/gds-check-implementation-readiness/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-code-review": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "b6bff3c884c7c351a1f44924850a1e719e7b2f428ac907aa33641aa658bc6564",
+      "skillPath": "src/workflows/4-production/gds-code-review/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-correct-course": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "785df47b1c23fad96d46fbbb03487dfb1aeafcb29e4a2c562f98caaf928f2c5f",
+      "skillPath": "src/workflows/4-production/gds-correct-course/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-create-epics-and-stories": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "73c8c61f1a40d9213c67a7048b73ce924d99e24091ba66df73d99fd5468ffc69",
+      "skillPath": "src/workflows/3-technical/gds-create-epics-and-stories/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-create-game-brief": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "0edaa3b2d07ddbff6fe420edf5189ea420682d6a6fd8cfbf343abccfa00b88db",
+      "skillPath": "src/workflows/1-preproduction/gds-create-game-brief/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-create-narrative": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "b4c8d8daa3f637eb31c7aa7e6acdafac148252993d55780a6a210b949eb9f54c",
+      "skillPath": "src/workflows/2-design/gds-create-narrative/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-create-story": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "2ffcd9877e6ea7f45ed51ad8251585a04d928dd380593788b3f4e76d64a307fd",
+      "skillPath": "src/workflows/4-production/gds-create-story/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-dev-story": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "d20be195ae0359443439a970af5fb92fb652bbe7f07a00e4f05827b05f2ec1a1",
+      "skillPath": "src/workflows/4-production/gds-dev-story/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-document-project": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "31e4cb18cbca4d527521832e0696af9e19f8a53d24f4a82c9c71e8541c71c656",
+      "skillPath": "src/workflows/gds-document-project/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-domain-research": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "e6bd879138f59cd92c725ffc75f62456c4fdfa73b06c6f03b6a3391ce2d673d6",
+      "skillPath": "src/workflows/1-preproduction/research/gds-domain-research/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-e2e-scaffold": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "c9662440a390ec12f678a15b64da6c3ab6fdff1b1b7b182c0f6d5429044fc8be",
+      "skillPath": "src/workflows/gametest/gds-e2e-scaffold/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-game-architecture": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "a1a8fd7e28004ac5a1124c0647cd02e9996c07714d0ef32881d46f7217a5e53f",
+      "skillPath": "src/workflows/3-technical/gds-game-architecture/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-gdd": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "df028b275e2970d3c9c7030aaa4c36aa4d00926f67895819635a07cb1bb37098",
+      "skillPath": "src/workflows/2-design/gds-gdd/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-generate-project-context": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "d6ae89759a1cfd909592f95a444a9bd08f93390bb67eb97e33ce99749b4eb382",
+      "skillPath": "src/workflows/3-technical/gds-generate-project-context/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-investigate": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "71224af14530bc65a96f3dd5bcdd38b98bfeceb97d2e331de10ae89a875b06ab",
+      "skillPath": "src/workflows/4-production/gds-investigate/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-performance-test": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "806e4532f4e633ada1962a510b1ed81be4916105fba9e4abeb163521d8f54015",
+      "skillPath": "src/workflows/gametest/gds-performance-test/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-playtest-plan": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "45d82c88171039b28acc05ba4e885d6f1c5658bdd6961fc94fd5c73c9ec1f3de",
+      "skillPath": "src/workflows/gametest/gds-playtest-plan/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-prd": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "83e6f229dfdb83e5156ba5abfe696c4c06b6e4798c4e726984270df1311898a5",
+      "skillPath": "src/workflows/2-design/gds-prd/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-quick-dev": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "22f85ef101d3ca574c08b199510939679e78a485c6e0980188ea49368a7d3d9e",
+      "skillPath": "src/workflows/gds-quick-flow/gds-quick-dev/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-retrospective": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "46233ed88054804c971b08f4d3c0b99e973ad2b78e1ef0da6eb9bc34424913a2",
+      "skillPath": "src/workflows/4-production/gds-retrospective/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-sprint-planning": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "d5db9a49ae25af3203f21b65db65d4ed2f9cf40f82ab5a4ef0711ee9feab9848",
+      "skillPath": "src/workflows/4-production/gds-sprint-planning/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-sprint-status": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "749c80be52f55bff0ce57612d92de9de2aec39f341cb5b011cbaa7d2ee016fd4",
+      "skillPath": "src/workflows/4-production/gds-sprint-status/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-test-automate": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "5a7921464e96166557e0c1bf48eec71cc908534e07ddc9693545eedbef9637b8",
+      "skillPath": "src/workflows/gametest/gds-test-automate/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-test-design": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "f297725fd74f4aef8c5b8b9775d097db3e52df403088e7695574eff213afe31a",
+      "skillPath": "src/workflows/gametest/gds-test-design/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-test-framework": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "d3d3fa4681618f29434fe39f21e1d16643681ecdb43d21ce87bfe5a50ce0a9c6",
+      "skillPath": "src/workflows/gametest/gds-test-framework/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-test-review": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "830c54c9ac1af76dc5e79580a025e72cbb1e0c20568f2662f21b90ed65272183",
+      "skillPath": "src/workflows/gametest/gds-test-review/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
+    },
+    "gds-ux": {
+      "commit": "1bea732e987ecf8d9c1b82695daf8b8c1954edf5",
+      "computedHash": "9dd15069f7211e8dd394af8e69bb2b23ce04f2864f5a3bedcc37a3bac2424dc8",
+      "skillPath": "src/workflows/2-design/gds-ux/SKILL.md",
+      "source": "bmad-code-org/bmad-module-game-dev-studio",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

@@ -1,0 +1,13 @@
+{
+  "_comment": "Texture 门禁策略（tools/harness/texture_gate.py 读取）。首跑 2026-12-21 设 warnOnly 语义由调用方 --warn-only 控制；此处仅定义阈值。",
+  "powerOfTwo": {
+    "enabled": true,
+    "whitelist": []
+  },
+  "alphaEdgeJitter": {
+    "enabled": true,
+    "maxTransparentRatio": 0.5,
+    "edgeAlphaStdDev": 30.0
+  },
+  "maxSizeBytes": 4194304
+}

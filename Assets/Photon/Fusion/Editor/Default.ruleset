@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RuleSet Name="Photon third-party: no GlobalFire CA rules" Description="Third-party Photon/Fusion code is excluded from project analyzer rules." ToolsVersion="10.0">
+  <Rules AnalyzerId="Microsoft.CodeAnalysis.NetAnalyzers" RuleNamespace="Microsoft.CodeAnalysis.NetAnalyzers">
+    <Rule Id="CA1805" Action="None" />
+    <Rule Id="CA1806" Action="None" />
+    <Rule Id="CA1819" Action="None" />
+    <Rule Id="CA1825" Action="None" />
+    <Rule Id="CA2101" Action="None" />
+    <Rule Id="CA3075" Action="None" />
+  </Rules>
+</RuleSet>

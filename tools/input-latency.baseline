@@ -1,0 +1,6 @@
+{
+  "train_command_median_ms": 16.76,
+  "train_command_max_ms": 33.31,
+  "budget_ms": 33.3,
+  "recorded": "2026-12-21"
+}
