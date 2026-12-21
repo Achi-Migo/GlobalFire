@@ -75,12 +75,38 @@ namespace GlobalFire.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             // 注册到 Build Settings
+            EnsureSceneInBuildSettings();
+
+            Debug.Log($"SCENE_BUILT: {ScenePath} (scenes={EditorBuildSettings.scenes.Length})");
+        }
+
+        /// <summary>仅当主场景缺失或显式传入 forceRebuild 时才重建，避免每次构建刷新 fileID 弄脏 git。</summary>
+        public static void EnsureBuilt(bool forceRebuild = false)
+        {
+            if (forceRebuild || !File.Exists(ScenePath))
+            {
+                Build();
+                return;
+            }
+
+            SyncResources();
+            EnsureSceneInBuildSettings();
+            Debug.Log($"SCENE_REUSED: {ScenePath}");
+        }
+
+        static void EnsureSceneInBuildSettings()
+        {
+            var existing = EditorBuildSettings.scenes;
+            for (int i = 0; i < existing.Length; i++)
+            {
+                if (existing[i].path == ScenePath && existing[i].enabled)
+                    return;
+            }
+
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
             if (File.Exists(ScenePath))
                 list.Add(new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
-
-            Debug.Log($"SCENE_BUILT: {ScenePath} (scenes={EditorBuildSettings.scenes.Length})");
         }
 
         /// <summary>把 Assets/Data/*.json 复制到 Assets/Resources/Data/，供构建产物加载</summary>
@@ -92,13 +118,31 @@ namespace GlobalFire.EditorTools
 
             if (!Directory.Exists(src)) { Debug.LogError("缺少 Assets/Data 目录"); return; }
 
-            foreach (var f in Directory.GetFiles(src, "*.json"))
+            var files = Directory.GetFiles(src, "*.json");
+            int updated = 0;
+            foreach (var f in files)
             {
                 var target = Path.Combine(dst, Path.GetFileName(f));
+                if (File.Exists(target) && FileBytesEqual(f, target))
+                    continue;
                 File.Copy(f, target, overwrite: true);
+                updated++;
             }
-            AssetDatabase.Refresh();
-            Debug.Log($"RESOURCES_SYNCED: {Directory.GetFiles(dst, "*.json").Length} 个数据文件");
+            if (updated > 0)
+                AssetDatabase.Refresh();
+            Debug.Log($"RESOURCES_SYNCED: {files.Length} 个数据文件 (updated={updated})");
+        }
+
+        static bool FileBytesEqual(string a, string b)
+        {
+            var infoA = new FileInfo(a);
+            var infoB = new FileInfo(b);
+            if (infoA.Length != infoB.Length) return false;
+            var bytesA = File.ReadAllBytes(a);
+            var bytesB = File.ReadAllBytes(b);
+            for (int i = 0; i < bytesA.Length; i++)
+                if (bytesA[i] != bytesB[i]) return false;
+            return true;
         }
     }
 }

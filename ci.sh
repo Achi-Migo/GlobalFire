@@ -135,12 +135,21 @@ else
     bad "Texture 门禁 FAIL（详见 $OUT/texture-gate.log）"
 fi
 
-# ----------------------------------------------------------------- 2. EditMode
-log "EditMode 测试"
+# ------------------------------------------------- 2. EditMode + 覆盖率（合并单次冷启）
+# codecoverage 包：-enableCodeCoverage auto 产出 OpenCover XML；只统计项目
+# 程序集（assemblyFilters:+globalfire），避免第三方 DLL 稀释百分比。
+# 门禁语义：首跑记录基线到 tools/coverage.baseline；低于基线仅警告，不阻塞。
+COV_DIR="$OUT/coverage"
+COV_XML="$REPORTS/coverage.json"
+log "EditMode 测试与覆盖率采集"
+mkdir -p "$COV_DIR"
 timeout 900 "$UNITY" -batchmode -nographics -projectPath "$PROJECT_DIR" \
     -runTests -testPlatform EditMode \
     -assemblyNames GlobalFire.Tests.EditMode \
     -testResults "$OUT/editmode.xml" \
+    -enableCodeCoverage auto \
+    -coverageResultsPath "$COV_DIR" \
+    -coverageOptions "assemblyFilters:+globalfire" \
     -logFile "$OUT/editmode.log" >/dev/null 2>&1
 test_rc=$?
 read -r ep ef <<< "$(parse_junit "$OUT/editmode.xml")"
@@ -152,23 +161,6 @@ else
     cp "$OUT/editmode.log" "$OUT/FAILED-editmode.log" 2>/dev/null
 fi
 
-# ------------------------------------------------- 2.5 覆盖率（软门禁，仅 EditMode）
-# codecoverage 包：-enableCodeCoverage auto 产出 OpenCover XML；只统计项目
-# 程序集（assemblyFilters:+globalfire），避免第三方 DLL 稀释百分比。
-# 门禁语义：首跑记录基线到 tools/coverage.baseline；低于基线仅警告，不阻塞。
-COV_DIR="$OUT/coverage"
-COV_XML="$REPORTS/coverage.json"
-log "覆盖率采集（EditMode，软门禁）"
-mkdir -p "$COV_DIR"
-timeout 900 "$UNITY" -batchmode -nographics -projectPath "$PROJECT_DIR" \
-    -runTests -testPlatform EditMode \
-    -assemblyNames GlobalFire.Tests.EditMode \
-    -testResults "$OUT/editmode-cov.xml" \
-    -enableCodeCoverage auto \
-    -coverageResultsPath "$COV_DIR" \
-    -coverageOptions "assemblyFilters:+globalfire" \
-    -logFile "$OUT/editmode-cov.log" >/dev/null 2>&1
-cov_rc=$?
 COV_SUBDIR="$(find "$COV_DIR" -name '*.xml' -printf '%h\n' 2>/dev/null | head -1)"
 if [[ -n "$COV_SUBDIR" ]] && python3 -B tools/ci_gates.py coverage parse "$COV_SUBDIR" "$COV_XML" > "$OUT/coverage-parse.log" 2>&1; then
     cp "$COV_XML" "$OUT/coverage.json"
@@ -179,7 +171,7 @@ if [[ -n "$COV_SUBDIR" ]] && python3 -B tools/ci_gates.py coverage parse "$COV_S
         ok "覆盖率已记录（软门禁异常，详见 $OUT/coverage-gate.log）"
     fi
 else
-    bad "覆盖率采集失败（详见 $OUT/editmode-cov.log）"
+    bad "覆盖率采集失败（详见 $OUT/editmode.log）"
 fi
 
 # ----------------------------------------------------------------- 3. PlayMode
@@ -271,7 +263,17 @@ else
     # 构建产物实跑：验证发货版真的能起来并跑完整局
     log "构建产物实跑（Linux 二进制，验证发货版）"
     BIN="$PROJECT_DIR/Build/Linux/GlobalFire.x86_64"
-    TRACE="$HOME/.config/unity3d/DefaultCompany/GlobalFire/runtime_trace.log"
+    TRACE="$(python3 - "$PROJECT_DIR/ProjectSettings/ProjectSettings.asset" <<'PY'
+import os, re, sys
+txt = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+c = re.search(r"^\s*companyName:\s*(.+)$", txt, re.M)
+p = re.search(r"^\s*productName:\s*(.+)$", txt, re.M)
+company = c.group(1).strip() if c else "DefaultCompany"
+product = p.group(1).strip() if p else "GlobalFire"
+base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+print(os.path.join(base, "unity3d", company, product, "runtime_trace.log"))
+PY
+)"
     if ((fail == 0)) && [ -x "$BIN" ]; then
         rm -f "$TRACE"
         timeout 150 "$BIN" -screen-width 800 -screen-height 450 \
