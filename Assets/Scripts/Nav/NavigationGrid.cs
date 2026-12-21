@@ -23,8 +23,18 @@ namespace GlobalFire.Nav
 
         readonly bool[] _blocked;
 
+        // 实例级预分配 A* 工作缓冲 + 版本戳（零 GC 复用，无需每帧清零整张栅格）
+        readonly float[] _gScore;
+        readonly int[] _cameFrom;
+        readonly int[] _closedVer;
+        readonly int[] _seenVer;
+        readonly BinaryHeap _open = new();
+        readonly List<int> _reversedScratch = new();
+        int _searchVersion;
+
         public int WalkableCells { get; private set; }
         public int BlockedCells { get; private set; }
+        public int FindPathCallCount { get; private set; }
 
         public NavigationGrid(Vector2 origin, int width, int height, float cellSize)
         {
@@ -35,8 +45,13 @@ namespace GlobalFire.Nav
             Width = width;
             Height = height;
             CellSize = cellSize;
-            _blocked = new bool[width * height];
-            WalkableCells = width * height;
+            int cellCount = width * height;
+            _blocked = new bool[cellCount];
+            _gScore = new float[cellCount];
+            _cameFrom = new int[cellCount];
+            _closedVer = new int[cellCount];
+            _seenVer = new int[cellCount];
+            WalkableCells = cellCount;
             BlockedCells = 0;
         }
 
@@ -126,42 +141,56 @@ namespace GlobalFire.Nav
         public List<Vector2> FindPath(Vector2 from, Vector2 to, int maxNodes = 4096)
         {
             var result = new List<Vector2>();
+            FindPath(from, to, result, maxNodes);
+            return result;
+        }
+
+        /// <summary>
+        /// 零 GC 分配版本 A* 寻路：将航点直接写入 <paramref name="outWaypoints"/>。
+        /// 返回写入的航点数量，0 表示无路径。
+        /// </summary>
+        public int FindPath(Vector2 from, Vector2 to, List<Vector2> outWaypoints, int maxNodes = 4096)
+        {
+            if (outWaypoints == null) throw new ArgumentNullException(nameof(outWaypoints));
+            outWaypoints.Clear();
+            FindPathCallCount++;
+
             var (sx, sy) = WorldToCell(from);
             var (gx, gy) = WorldToCell(to);
 
-            if (!IsWalkable(sx, sy) || !IsWalkable(gx, gy)) return result;
+            if (!IsWalkable(sx, sy) || !IsWalkable(gx, gy)) return 0;
             if (sx == gx && sy == gy)
             {
-                result.Add(to);
-                return result;
+                outWaypoints.Add(to);
+                return 1;
             }
 
-            var cellCount = Width * Height;
-            var gScore = new float[cellCount];
-            var cameFrom = new int[cellCount];
-            var closed = new bool[cellCount];
-
-            for (int i = 0; i < cellCount; i++)
+            _searchVersion++;
+            if (_searchVersion == int.MaxValue)
             {
-                gScore[i] = float.MaxValue;
-                cameFrom[i] = -1;
+                Array.Clear(_closedVer, 0, _closedVer.Length);
+                Array.Clear(_seenVer, 0, _seenVer.Length);
+                _searchVersion = 1;
             }
+            int ver = _searchVersion;
 
             var start = Index(sx, sy);
             var goal = Index(gx, gy);
-            gScore[start] = 0f;
+            _seenVer[start] = ver;
+            _gScore[start] = 0f;
+            _cameFrom[start] = -1;
 
-            // 二叉堆优先队列；float 相同值时按 index 定序，保证确定性
-            var open = new BinaryHeap();
-            open.Push(start, Heuristic(sx, sy, gx, gy));
+            // 二叉堆优先队列；float 相同值时按插入序定序，保证确定性
+            _open.Clear();
+            _open.Push(start, Heuristic(sx, sy, gx, gy));
 
             int expanded = 0;
-            while (open.Count > 0 && expanded < maxNodes)
+            while (_open.Count > 0 && expanded < maxNodes)
             {
-                var current = open.Pop();
+                var current = _open.Pop();
                 if (current == goal) break;
-                if (closed[current]) continue;
-                closed[current] = true;
+                if (_closedVer[current] == ver) continue;
+                _closedVer[current] = ver;
                 expanded++;
 
                 var ccx = current % Width;
@@ -183,36 +212,41 @@ namespace GlobalFire.Nav
                     }
 
                     var ni = Index(nx, ny);
-                    if (closed[ni]) continue;
+                    if (_closedVer[ni] == ver) continue;
 
                     var stepCost = (dx != 0 && dy != 0) ? 1.41421356f : 1f;
-                    var tentative = gScore[current] + stepCost;
-                    if (tentative >= gScore[ni]) continue;
+                    var tentative = _gScore[current] + stepCost;
+                    if (_seenVer[ni] == ver && tentative >= _gScore[ni]) continue;
 
-                    cameFrom[ni] = current;
-                    gScore[ni] = tentative;
-                    open.Push(ni, tentative + Heuristic(nx, ny, gx, gy));
+                    _seenVer[ni] = ver;
+                    _cameFrom[ni] = current;
+                    _gScore[ni] = tentative;
+                    _open.Push(ni, tentative + Heuristic(nx, ny, gx, gy));
                 }
             }
 
-            if (cameFrom[goal] == -1 && goal != start) return result;
+            if (_seenVer[goal] != ver || (_cameFrom[goal] == -1 && goal != start)) return 0;
 
             // 回溯
-            var reversed = new List<int>();
+            _reversedScratch.Clear();
             var node = goal;
             while (node != -1 && node != start)
             {
-                reversed.Add(node);
-                node = cameFrom[node];
+                _reversedScratch.Add(node);
+                node = _cameFrom[node];
             }
-            if (node != start) return result;
+            if (node != start) return 0;
 
-            for (int i = reversed.Count - 1; i >= 0; i--)
+            for (int i = _reversedScratch.Count - 1; i >= 0; i--)
             {
-                var idx = reversed[i];
-                result.Add(CellCenter(idx % Width, idx / Width));
+                var idx = _reversedScratch[i];
+                outWaypoints.Add(CellCenter(idx % Width, idx / Width));
             }
-            return result;
+
+            if (outWaypoints.Count > 0 && (outWaypoints[outWaypoints.Count - 1] - to).sqrMagnitude > 0.01f)
+                outWaypoints.Add(to);
+
+            return outWaypoints.Count;
         }
 
         static float Heuristic(int x0, int y0, int x1, int y1)
@@ -236,6 +270,12 @@ namespace GlobalFire.Nav
             int _seq;
 
             public int Count => _items.Count;
+
+            public void Clear()
+            {
+                _items.Clear();
+                _seq = 0;
+            }
 
             public void Push(int node, float priority)
             {

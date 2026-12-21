@@ -29,23 +29,32 @@ namespace GlobalFire.Combat
     public class CombatSystem
     {
         readonly DataManager _data;
+        readonly Func<int> _allocateUnitId;
+        readonly Dictionary<int, UnitRuntime> _unitsById = new();
+        readonly List<UnitRuntime> _aliveUnits = new();
+        int _fallbackNextId = 1;
+
         public DeterministicRandom Rng { get; }
         public List<UnitRuntime> Units { get; } = new();
+        public IReadOnlyList<UnitRuntime> AliveUnits => _aliveUnits;
         public int TickCount => _tick;
 
         int _tick;
 
-        public CombatSystem(DataManager data, DeterministicRandom rng)
+        public CombatSystem(DataManager data, DeterministicRandom rng, Func<int> allocateUnitId = null)
         {
             _data = data;
             Rng = rng;
+            _allocateUnitId = allocateUnitId ?? (() => _fallbackNextId++);
         }
 
         public UnitRuntime Spawn(string defId, int ownerId, Vector2 pos, float hpBonus = 0f)
         {
             var def = _data.Unit(defId);
-            var u = new UnitRuntime(def, ownerId, pos, hpBonus);
+            var u = new UnitRuntime(_allocateUnitId(), def, ownerId, pos, hpBonus);
             Units.Add(u);
+            _aliveUnits.Add(u);
+            _unitsById[u.Id] = u;
             EventBus.Publish(new UnitSpawned { UnitId = u.Id, OwnerId = ownerId, DefId = defId });
             return u;
         }
@@ -58,13 +67,17 @@ namespace GlobalFire.Combat
         {
             UnitRuntime best = null;
             float bestScore = float.MinValue;
+            float maxRangeSq = maxRange * maxRange;
 
-            foreach (var other in Units)
+            for (int i = 0; i < _aliveUnits.Count; i++)
             {
+                var other = _aliveUnits[i];
                 if (other.IsDead || other.OwnerId == self.OwnerId) continue;
-                var dist = (other.Position - self.Position).magnitude;
-                if (dist > maxRange) continue;
+                var delta = other.Position - self.Position;
+                var distSq = delta.sqrMagnitude;
+                if (distSq > maxRangeSq) continue;
 
+                float dist = Mathf.Sqrt(distSq);
                 float score = 0f;
 
                 // 1. 正在攻击自己
@@ -99,7 +112,6 @@ namespace GlobalFire.Combat
         {
             if (attacker.IsDead || victim.IsDead) return;
 
-            float chanceCheck = 0f;
             bool skipAttack = false;
 
             // 意大利被动：8% 概率卡壳
@@ -128,16 +140,30 @@ namespace GlobalFire.Combat
 
             victim.ApplyDamage(damage);
 
-            // 溅射
+            // 溅射：仅伤害射程内的非友军、非建筑单位
             if (attacker.Def.splash > 0f)
             {
-                foreach (var other in Units)
+                float splashSq = attacker.Def.splash * attacker.Def.splash;
+                for (int i = 0; i < _aliveUnits.Count; i++)
                 {
-                    if (other == victim || other.IsDead) continue;
-                    if ((other.Position - victim.Position).magnitude > attacker.Def.splash) continue;
+                    var other = _aliveUnits[i];
+                    if (other == victim || other.IsDead ||
+                        other.OwnerId == attacker.OwnerId || other.IsBuilding)
+                        continue;
+                    if ((other.Position - victim.Position).sqrMagnitude > splashSq) continue;
                     var splashDmg = damage * 0.35f;
                     if (other.HasArmorBoost(clock)) splashDmg *= 0.65f;
                     other.ApplyDamage(splashDmg);
+                    if (other.IsDead)
+                    {
+                        EventBus.Publish(new UnitDied
+                        {
+                            UnitId = other.Id,
+                            OwnerId = other.OwnerId,
+                            DefId = other.DefId,
+                            KillerId = attacker.Id
+                        });
+                    }
                 }
             }
 
@@ -162,24 +188,42 @@ namespace GlobalFire.Combat
             if (factionId == "japan") _banzaiPlayers.Add(playerId);
         }
 
-        public UnitRuntime FindById(int id)
-        {
-            foreach (var u in Units)
-                if (u.Id == id) return u;
-            return null;
-        }
+        public UnitRuntime FindById(int id) =>
+            _unitsById.TryGetValue(id, out var u) ? u : null;
 
         public int CountAlive(int ownerId, bool includeBuildings = false)
         {
             int n = 0;
-            foreach (var u in Units)
+            for (int i = 0; i < _aliveUnits.Count; i++)
             {
+                var u = _aliveUnits[i];
                 if (u.IsDead) continue;
                 if (u.OwnerId != ownerId) continue;
                 if (!includeBuildings && u.IsBuilding) continue;
                 n++;
             }
             return n;
+        }
+
+        /// <summary>
+        /// 清理活跃索引中的已死亡单位，保留 Units 列表顺序以保障 WorldChecksum 确定性。
+        /// </summary>
+        public void SweepDead(Action<int> onDead = null)
+        {
+            int write = 0;
+            for (int read = 0; read < _aliveUnits.Count; read++)
+            {
+                var u = _aliveUnits[read];
+                if (u.IsDead)
+                {
+                    onDead?.Invoke(u.Id);
+                    continue;
+                }
+                if (write != read) _aliveUnits[write] = u;
+                write++;
+            }
+            if (write < _aliveUnits.Count)
+                _aliveUnits.RemoveRange(write, _aliveUnits.Count - write);
         }
     }
 }

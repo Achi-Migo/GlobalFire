@@ -38,6 +38,9 @@ namespace GlobalFire.Economy
     public class EconomySystem
     {
         readonly DataManager _data;
+        readonly int[] _presenceScratch = new int[16];
+        readonly Dictionary<int, float> _resourceAccum = new();
+        readonly Dictionary<int, float> _tacticalAccum = new();
 
         public Dictionary<int, int> Resources { get; } = new();
         public Dictionary<int, int> TacticalPoints { get; } = new();
@@ -59,6 +62,8 @@ namespace GlobalFire.Economy
             Resources[playerId] = startResources;
             TacticalPoints[playerId] = startTactical;
             Score[playerId] = 0f;
+            _resourceAccum[playerId] = 0f;
+            _tacticalAccum[playerId] = 0f;
         }
 
         public void AddResource(int playerId, int amount)
@@ -124,25 +129,25 @@ namespace GlobalFire.Economy
             {
                 if (p.Destroyed) continue;
 
-                // 统计持有范围内的各阵营单位
-                int[] presence = new int[16];
-                float[] strength = new float[16];
+                // 统计持有范围内的各阵营单位（复用预分配缓冲避免每点每 tick 堆分配）
+                Array.Clear(_presenceScratch, 0, _presenceScratch.Length);
+                float capRadiusSq = p.CaptureRadius * p.CaptureRadius;
 
-                foreach (var u in units)
+                for (int i = 0; i < units.Count; i++)
                 {
+                    var u = units[i];
                     if (u.IsDead || u.IsBuilding) continue;
-                    if ((u.Position - p.Position).magnitude > p.CaptureRadius) continue;
-                    if (u.OwnerId < 0 || u.OwnerId >= presence.Length) continue;
-                    presence[u.OwnerId]++;
-                    strength[u.OwnerId] += u.Hp;
+                    if ((u.Position - p.Position).sqrMagnitude > capRadiusSq) continue;
+                    if (u.OwnerId < 0 || u.OwnerId >= _presenceScratch.Length) continue;
+                    _presenceScratch[u.OwnerId]++;
                 }
 
                 // 找出唯一在场方
                 int sole = -1;
                 int presentCount = 0;
-                for (int i = 0; i < presence.Length; i++)
+                for (int i = 0; i < _presenceScratch.Length; i++)
                 {
-                    if (presence[i] > 0) { presentCount++; sole = i; }
+                    if (_presenceScratch[i] > 0) { presentCount++; sole = i; }
                 }
 
                 if (presentCount == 1 && sole != p.OwnerId)
@@ -173,15 +178,36 @@ namespace GlobalFire.Economy
                     p.ContestedBy = -1;
                 }
 
-                // 产出与计分
+                // 产出与计分：使用小数累加器防止每 tick 取整失真
                 if (!p.IsNeutral)
                 {
                     if (p.Kind == StructureKind.OilRig || p.Kind == StructureKind.Expansion)
                     {
-                        AddResource(p.OwnerId, Mathf.RoundToInt(p.ResourceRate * clock.FixedStep));
-                        if (Mathf.Approximately(p.TacticalRate * clock.FixedStep, 0f) ||
-                            clock.Tick % 10 == 0)
-                            AddTactical(p.OwnerId, Mathf.RoundToInt(p.TacticalRate * clock.FixedStep * 10f));
+                        if (p.ResourceRate > 0f)
+                        {
+                            _resourceAccum.TryGetValue(p.OwnerId, out float resAcc);
+                            resAcc += p.ResourceRate * clock.FixedStep;
+                            int wholeRes = Mathf.FloorToInt(resAcc + 1e-5f);
+                            if (wholeRes > 0)
+                            {
+                                AddResource(p.OwnerId, wholeRes);
+                                resAcc = Mathf.Max(0f, resAcc - wholeRes);
+                            }
+                            _resourceAccum[p.OwnerId] = resAcc;
+                        }
+
+                        if (p.TacticalRate > 0f)
+                        {
+                            _tacticalAccum.TryGetValue(p.OwnerId, out float tacAcc);
+                            tacAcc += p.TacticalRate * clock.FixedStep;
+                            int wholeTac = Mathf.FloorToInt(tacAcc + 1e-5f);
+                            if (wholeTac > 0)
+                            {
+                                AddTactical(p.OwnerId, wholeTac);
+                                tacAcc = Mathf.Max(0f, tacAcc - wholeTac);
+                            }
+                            _tacticalAccum[p.OwnerId] = tacAcc;
+                        }
                     }
                     else if (p.Kind == StructureKind.Beacon)
                     {
@@ -201,8 +227,7 @@ namespace GlobalFire.Economy
         {
             int n = 0;
             foreach (var p in Points)
-                if (!p.Destroyed && p.OwnerId == playerId &&
-                    (kind == StructureKind.Beacon ? p.Kind == StructureKind.Beacon : true)) n++;
+                if (!p.Destroyed && p.OwnerId == playerId && p.Kind == kind) n++;
             return n;
         }
 

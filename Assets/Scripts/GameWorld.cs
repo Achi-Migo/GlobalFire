@@ -42,9 +42,18 @@ namespace GlobalFire
         readonly Dictionary<int, PathAgent.PathState> _paths = new();
         /// <summary>上次寻路时的目标，用于检测目标变更并重算路径。</summary>
         readonly Dictionary<int, Vector2> _pathTargets = new();
+        readonly Dictionary<int, Vector2> _refineries = new();
+        readonly Dictionary<int, int> _minerUpdatedTick = new();
+        int _nextUnitId = 1;
+
+        public const int RepathCooldownTicks = 10;
+        public const int UnreachableRepathCooldownTicks = 30;
 
         /// <summary>启用栅格寻路。必须在地图建立后调用。</summary>
         public void EnableNavigation(NavigationGrid grid) => Nav = grid;
+
+        /// <summary>注册某玩家的精炼厂卸载点（未注册时自动回退至己方主基地或出生点）。</summary>
+        public void RegisterRefinery(int ownerId, Vector2 pos) => _refineries[ownerId] = pos;
 
         /// <summary>取得（必要时创建）某单位的路径状态。</summary>
         public PathAgent.PathState PathFor(int unitId)
@@ -95,7 +104,7 @@ namespace GlobalFire
             ServerRng = new DeterministicRandom(seed);
             Clock = new GameClock(0.1f);
 
-            Combat = new CombatSystem(data, new DeterministicRandom(seed ^ 0xA5A5A5A5));
+            Combat = new CombatSystem(data, new DeterministicRandom(seed ^ 0xA5A5A5A5), () => _nextUnitId++);
             Economy = new EconomySystem(data);
             Intel = new IntelSystem(data, ServerRng, Combat);
             Cards = new CardSystem(data, ServerRng, Combat, Economy);
@@ -157,8 +166,10 @@ namespace GlobalFire
             foreach (var pt in Economy.Points)
                 if ((pt.Position - pos).sqrMagnitude < 24f * 24f) return false;
 
-            foreach (var u in Combat.Units)
+            var alive = Combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
             {
+                var u = alive[i];
                 if (u.IsDead || !u.IsBuilding) continue;
                 if ((u.Position - pos).sqrMagnitude < 28f * 28f) return false;
             }
@@ -176,7 +187,63 @@ namespace GlobalFire
 
         // --------------------- 矿车状态机 ---------------------
 
+        Vector2 ResolveRefineryPos(int ownerId)
+        {
+            if (_refineries.TryGetValue(ownerId, out var reg)) return reg;
+
+            var alive = Combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (!u.IsDead && u.OwnerId == ownerId && u.DefId == "hq")
+                    return u.Position;
+            }
+            return MapBuilder.PlayerSpawn(ownerId);
+        }
+
+        CapturePoint ResolveMine(UnitRuntime miner)
+        {
+            var points = Economy.Points;
+            if (miner.AssignedMineId >= 0)
+            {
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var p = points[i];
+                    if (!p.Destroyed && p.Id == miner.AssignedMineId &&
+                        (p.Kind == StructureKind.Expansion || p.Kind == StructureKind.OilRig))
+                        return p;
+                }
+            }
+
+            CapturePoint best = null;
+            float bestDistSq = float.MaxValue;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var p = points[i];
+                if (p.Destroyed) continue;
+                if (p.Kind != StructureKind.Expansion && p.Kind != StructureKind.OilRig) continue;
+                var d2 = (p.Position - miner.Position).sqrMagnitude;
+                if (d2 < bestDistSq || (Mathf.Approximately(d2, bestDistSq) && best != null && p.Id < best.Id))
+                {
+                    bestDistSq = d2;
+                    best = p;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// 兼容签名：允许外部（如 legacy GameBootstrap）显式传入矿点/精炼厂；
+        /// 与 GameWorld.Step() 内部矿车驱动按 tick 去重，防止同 tick 重复推进。
+        /// </summary>
         public void UpdateMiner(UnitRuntime miner, CapturePoint mine, Vector2 refineryPos)
+        {
+            if (miner == null || mine == null) return;
+            _minerUpdatedTick[miner.Id] = Clock.Tick;
+            UpdateMinerCore(miner, mine, refineryPos);
+        }
+
+        void UpdateMinerCore(UnitRuntime miner, CapturePoint mine, Vector2 refineryPos)
         {
             if (miner.IsDead) { miner.State = UnitState.Dead; miner.Velocity = Vector2.zero; return; }
 
@@ -185,12 +252,25 @@ namespace GlobalFire
             const float mineRate = 2f;      // 每秒采 2
             var prevPos = miner.Position;
 
+            if (miner.AssignedMineId < 0 && mine.Id >= 0)
+                miner.AssignedMineId = mine.Id;
+
             switch (miner.State)
             {
                 case UnitState.Idle:
-                    // 开局直接在矿区就地开采（跳过长途行军，保持闭环可测与节奏）
                     miner.CarryAmount = 0;
-                    miner.State = UnitState.Mining;
+                    miner.CarryFraction = 0f;
+                    if ((miner.Position - mine.Position).sqrMagnitude <= arriveDist * arriveDist)
+                    {
+                        miner.HasMoveOrder = false;
+                        miner.State = UnitState.Mining;
+                    }
+                    else
+                    {
+                        miner.State = UnitState.MoveToMine;
+                        miner.HasMoveOrder = true;
+                        miner.MoveTarget = mine.Position;
+                    }
                     break;
 
                 case UnitState.Mining:
@@ -211,7 +291,7 @@ namespace GlobalFire
                     break;
 
                 case UnitState.ReturnToRefinery:
-                    if ((miner.Position - refineryPos).magnitude <= arriveDist ||
+                    if ((miner.Position - refineryPos).sqrMagnitude <= arriveDist * arriveDist ||
                         MoveStep(miner, refineryPos, arriveDist))
                     {
                         Economy.AddResource(miner.OwnerId, miner.CarryAmount);
@@ -224,7 +304,7 @@ namespace GlobalFire
                     break;
 
                 case UnitState.MoveToMine:
-                    if ((miner.Position - mine.Position).magnitude <= arriveDist ||
+                    if ((miner.Position - mine.Position).sqrMagnitude <= arriveDist * arriveDist ||
                         MoveStep(miner, mine.Position, arriveDist))
                     {
                         miner.CarryAmount = 0;
@@ -244,26 +324,62 @@ namespace GlobalFire
             if (u.IsStunned(Clock)) return false;
 
             var delta = target - u.Position;
-            var dist = delta.magnitude;
-            if (dist <= arriveDist) return true;
+            var distSq = delta.sqrMagnitude;
+            if (distSq <= arriveDist * arriveDist) return true;
 
             // 无导航栅格：直线推进（确定性、零开销）
             if (Nav == null)
             {
+                var dist = Mathf.Sqrt(distSq);
                 var step = u.CurrentSpeed(Clock) * Clock.FixedStep;
-                u.Position += delta.normalized * Mathf.Min(step, dist);
+                u.Position += (delta / dist) * Mathf.Min(step, dist);
                 return dist <= arriveDist + step;
             }
 
-            // 有栅格：走 A* 路径绕开障碍
+            // 有栅格：走 A* 路径绕开障碍（含重寻路冷却与不可达标记，防止每 tick 死循环重算）
             var state = PathFor(u.Id);
-            if (!_pathTargets.TryGetValue(u.Id, out var cached) ||
-                (cached - target).sqrMagnitude > 0.25f ||
-                !state.HasPath)
+            bool hasCached = _pathTargets.TryGetValue(u.Id, out var cached);
+            int ticksSincePath = state.LastPathTick == int.MinValue
+                ? int.MaxValue
+                : Clock.Tick - state.LastPathTick;
+            float targetDiffSq = hasCached ? (cached - target).sqrMagnitude : float.MaxValue;
+
+            bool needRepath = false;
+            if (!hasCached || state.LastPathTick == int.MinValue)
+            {
+                needRepath = true;
+            }
+            else if (targetDiffSq > 16f) // 目标明显改变（>4m）：解除不可达并立即重算
+            {
+                state.Unreachable = false;
+                needRepath = true;
+            }
+            else if (state.Unreachable)
+            {
+                if (targetDiffSq > 0.25f && ticksSincePath >= RepathCooldownTicks)
+                {
+                    state.Unreachable = false;
+                    needRepath = true;
+                }
+                else if (ticksSincePath >= UnreachableRepathCooldownTicks)
+                {
+                    needRepath = true;
+                }
+            }
+            else if ((targetDiffSq > 0.25f || !state.HasPath) && ticksSincePath >= RepathCooldownTicks)
+            {
+                needRepath = true;
+            }
+
+            if (needRepath)
             {
                 _pathTargets[u.Id] = target;
+                state.LastPathTick = Clock.Tick;
                 PathAgent.AssignPath(Nav, state, u.Position, target);
             }
+
+            if (state.Unreachable || !state.HasPath)
+                return false;
 
             var speed = u.CurrentSpeed(Clock);
             var arrived = PathAgent.Advance(state, ref u.Position, speed, Clock.FixedStep, arriveDist);
@@ -272,10 +388,18 @@ namespace GlobalFire
             if (arrived)
             {
                 var rest = target - u.Position;
-                if (rest.magnitude > arriveDist)
-                    u.Position += rest.normalized * Mathf.Min(speed * Clock.FixedStep, rest.magnitude);
+                var restMag = rest.magnitude;
+                if (restMag > arriveDist)
+                    u.Position += (rest / restMag) * Mathf.Min(speed * Clock.FixedStep, restMag);
             }
             return arrived;
+        }
+
+        void OnUnitDeadCleanup(int unitId)
+        {
+            _paths.Remove(unitId);
+            _pathTargets.Remove(unitId);
+            _minerUpdatedTick.Remove(unitId);
         }
 
         // --------------------- 主循环 ---------------------
@@ -287,12 +411,27 @@ namespace GlobalFire
             var dt = Clock.FixedStep;
 
             // 1. 单位行为
-            foreach (var u in Combat.Units)
+            var alive = Combat.AliveUnits;
+            int aliveCount = alive.Count;
+            for (int i = 0; i < aliveCount; i++)
             {
+                var u = alive[i];
                 if (u.IsDead) continue;
 
-                // 矿车由 UpdateMiner 独占驱动，不走通用索敌/移动
-                if (u.DefId == "miner") continue;
+                // 矿车由状态机驱动（支持 Step 自主推进与 legacy UpdateMiner 同 tick 去重）
+                if (u.DefId == "miner")
+                {
+                    if (!_minerUpdatedTick.TryGetValue(u.Id, out int updatedTick) || updatedTick != Clock.Tick)
+                    {
+                        var mine = ResolveMine(u);
+                        if (mine != null)
+                        {
+                            _minerUpdatedTick[u.Id] = Clock.Tick;
+                            UpdateMinerCore(u, mine, ResolveRefineryPos(u.OwnerId));
+                        }
+                    }
+                    continue;
+                }
 
                 // 索敌与攻击
                 if (u.Def.damage > 0 && !u.IsBuilding)
@@ -308,20 +447,14 @@ namespace GlobalFire
                         // 攻击移动（A+左键）：沿路主动索敌——索敌半径为武器射程×数据表系数，
                         // 比自由交战略收紧，保证"路过顺手打"而不是被远处目标拽走；
                         // 击杀/目标丢失后下一 tick 自然落回本分支，继续前往目标点。
-                        // 纯移动（HasMoveOrder）不进入此索敌，保持"只走不打"语义。
+                        // 纯移动（HasMoveOrder）不进入此索敌，保持"只走不打"语义；
+                        // 无指令战斗单位保持原地待命，不自动集结污染手操。
                         float searchRange = u.HasAttackMoveOrder
                             ? AttackMoveAcquireRange(u)
                             : Mathf.Max(u.Def.range, u.Def.view) * 4f;
                         var found = Combat.SelectTarget(u, searchRange);
                         if (found != null)
                             u.TargetUnitId = found.Id;
-                        else if (!u.HasMoveOrder && !u.HasAttackMoveOrder)
-                        {
-                            // 仅在无移动/攻击移动指令时才自动向敌方重心推进，避免覆盖玩家/外部指令
-                            var rally = u.OwnerId == 0 ? new Vector2(-2, 2) : new Vector2(2, -2);
-                            u.HasMoveOrder = true;
-                            u.MoveTarget = rally;
-                        }
                     }
 
                     if (u.TargetUnitId >= 0 && u.CanAttack(Clock))
@@ -329,8 +462,8 @@ namespace GlobalFire
                         var target = Combat.FindById(u.TargetUnitId);
                         if (target != null && !target.IsDead)
                         {
-                            var d = (target.Position - u.Position).magnitude;
-                            if (d <= u.Def.range)
+                            var d2 = (target.Position - u.Position).sqrMagnitude;
+                            if (d2 <= u.Def.range * u.Def.range)
                             {
                                 Combat.PerformAttack(u, target, Clock);
                             }
@@ -368,8 +501,8 @@ namespace GlobalFire
                     var t = Combat.FindById(u.TargetUnitId);
                     if (t != null && !t.IsDead)
                     {
-                        var dist = (t.Position - u.Position).magnitude;
-                        if (dist > u.Def.range)
+                        var distSq = (t.Position - u.Position).sqrMagnitude;
+                        if (distSq > u.Def.range * u.Def.range)
                             MoveStep(u, t.Position, u.Def.range);
                     }
                 }
@@ -378,9 +511,12 @@ namespace GlobalFire
             }
 
             // 2. 经济与占点
-            Economy.Tick(Clock, Combat.Units);
+            Economy.Tick(Clock, Combat.AliveUnits);
 
-            // 3. 胜负判定
+            // 3. 清理死亡单位的路径缓存与活跃索引（保留 Combat.Units 顺序供 WorldChecksum）
+            Combat.SweepDead(OnUnitDeadCleanup);
+
+            // 4. 胜负判定
             CheckEndConditions();
 
             Clock.Advance();

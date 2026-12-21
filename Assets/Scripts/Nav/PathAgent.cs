@@ -19,6 +19,9 @@ namespace GlobalFire.Nav
             public Vector2 FinalTarget;
             public int Cursor;
             public int Version;         // 目标变更计数，用于失效检测
+            public int LastPathTick = int.MinValue;
+            public bool Unreachable;
+            public int ComputeCount;
 
             public bool HasPath => Cursor < Waypoints.Count;
 
@@ -26,6 +29,7 @@ namespace GlobalFire.Nav
             {
                 Waypoints.Clear();
                 Cursor = 0;
+                Unreachable = false;
             }
         }
 
@@ -41,12 +45,17 @@ namespace GlobalFire.Nav
 
             if (grid == null) return false;
 
-            var path = grid.FindPath(from, to);
-            if (path.Count == 0) return false;
+            state.ComputeCount++;
+            int count = grid.FindPath(from, to, state.Waypoints);
+            if (count == 0)
+            {
+                state.Unreachable = true;
+                return false;
+            }
 
-            state.Waypoints.AddRange(path);
             state.Cursor = 0;
             state.Version++;
+            state.Unreachable = false;
             return true;
         }
 

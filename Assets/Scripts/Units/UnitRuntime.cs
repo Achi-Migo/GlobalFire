@@ -57,8 +57,13 @@ namespace GlobalFire.Units
         public bool IsDead => State == UnitState.Dead || Hp <= 0f;
 
         public UnitRuntime(UnitDef def, int ownerId, Vector2 pos, float hpBonus = 0f)
+            : this(_nextId++, def, ownerId, pos, hpBonus)
         {
-            Id = _nextId++;
+        }
+
+        public UnitRuntime(int id, UnitDef def, int ownerId, Vector2 pos, float hpBonus = 0f)
+        {
+            Id = id;
             DefId = def.id;
             Def = def;
             OwnerId = ownerId;

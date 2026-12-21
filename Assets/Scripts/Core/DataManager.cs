@@ -52,25 +52,47 @@ namespace GlobalFire.Core
                 Cards.Clear();
 
                 foreach (var u in ReadArray<UnitDef>("units.json"))
-                    Units[u.id] = u;
+                {
+                    if (string.IsNullOrEmpty(u.id))
+                        LoadErrors.Add("units.json 存在空 id");
+                    else if (!Units.TryAdd(u.id, u))
+                        LoadErrors.Add($"units.json 存在重复 id: '{u.id}'");
+                }
                 foreach (var f in ReadArray<FactionDef>("factions.json"))
-                    Factions[f.id] = f;
+                {
+                    if (string.IsNullOrEmpty(f.id))
+                        LoadErrors.Add("factions.json 存在空 id");
+                    else if (!Factions.TryAdd(f.id, f))
+                        LoadErrors.Add($"factions.json 存在重复 id: '{f.id}'");
+                }
                 foreach (var c in ReadArray<CardDef>("cards.json"))
-                    Cards[c.id] = c;
+                {
+                    if (string.IsNullOrEmpty(c.id))
+                        LoadErrors.Add("cards.json 存在空 id");
+                    else if (!Cards.TryAdd(c.id, c))
+                        LoadErrors.Add($"cards.json 存在重复 id: '{c.id}'");
+                }
 
                 Counters = ReadCounters("counters.json");
 
-                // gameplay.json 缺失/字段缺省时回退到 GameplaySettings 字段默认值，
-                // 保证旧数据目录与旧测试不受影响；数值本身仍以数据表为准。
-                try
+                var gRaw = ReadRaw("gameplay.json").Trim();
+                if (string.IsNullOrEmpty(gRaw))
                 {
-                    var gRaw = ReadRaw("gameplay.json").Trim();
-                    var parsed = JsonUtility.FromJson<GameplaySettings>(gRaw);
-                    Gameplay = parsed ?? new GameplaySettings();
-                }
-                catch
-                {
+                    LoadErrors.Add("gameplay.json 为空");
                     Gameplay = new GameplaySettings();
+                }
+                else
+                {
+                    var parsed = JsonUtility.FromJson<GameplaySettings>(gRaw);
+                    if (parsed == null)
+                    {
+                        LoadErrors.Add("gameplay.json 解析失败");
+                        Gameplay = new GameplaySettings();
+                    }
+                    else
+                    {
+                        Gameplay = parsed;
+                    }
                 }
 
                 Validate();
@@ -125,31 +147,71 @@ namespace GlobalFire.Core
 
             // JsonUtility 无法反序列化 Dictionary，手工解析给定向量的形态
             var parsed = SimpleJson.ParseObject(raw);
+            if (parsed == null)
+            {
+                LoadErrors.Add($"{file} 解析为空或非对象");
+                return table;
+            }
+
             foreach (var kv in parsed)
             {
+                if (kv.Value is not Dictionary<string, object> dictVal)
+                {
+                    LoadErrors.Add($"{file} 条目 '{kv.Key}' 必须为对象");
+                    continue;
+                }
+
                 if (kv.Key == "default")
                 {
                     var def = new Dictionary<ArmorType, float>();
-                    foreach (var inner in (Dictionary<string, object>)kv.Value)
-                        def[UnitDef.ParseArmor(inner.Key)] = Convert.ToSingle(inner.Value);
+                    foreach (var inner in dictVal)
+                    {
+                        if (!TryParseArmorStrict(inner.Key, out var armor))
+                        {
+                            LoadErrors.Add($"{file} default 存在未知护甲 '{inner.Key}'");
+                            continue;
+                        }
+                        def[armor] = Convert.ToSingle(inner.Value);
+                    }
                     table.fallback = def;
                     continue;
                 }
 
-                WeaponType w;
-                try { w = Enum.Parse<WeaponType>(kv.Key, true); }
-                catch { continue; }
+                if (!Enum.TryParse<WeaponType>(kv.Key, true, out var w))
+                {
+                    LoadErrors.Add($"{file} 存在未知武器类型 '{kv.Key}'");
+                    continue;
+                }
 
                 var row = new Dictionary<ArmorType, float>();
-                foreach (var inner in (Dictionary<string, object>)kv.Value)
-                    row[UnitDef.ParseArmor(inner.Key)] = Convert.ToSingle(inner.Value);
+                foreach (var inner in dictVal)
+                {
+                    if (!TryParseArmorStrict(inner.Key, out var armor))
+                    {
+                        LoadErrors.Add($"{file} {kv.Key} 存在未知护甲 '{inner.Key}'");
+                        continue;
+                    }
+                    row[armor] = Convert.ToSingle(inner.Value);
+                }
                 table.matrix[w] = row;
             }
             return table;
         }
 
+        static bool TryParseArmorStrict(string key, out ArmorType armor)
+        {
+            switch (key)
+            {
+                case "light": armor = ArmorType.Light; return true;
+                case "medium": armor = ArmorType.Medium; return true;
+                case "heavy": armor = ArmorType.Heavy; return true;
+                case "building": armor = ArmorType.Building; return true;
+                default: armor = ArmorType.Light; return false;
+            }
+        }
+
         /// <summary>
-        /// 数据校验：所有卡牌必须有合法 judge_mode；server_roll 必须真值一致。
+        /// 数据校验：卡牌判定、克制矩阵、Gameplay 数值、单位与阵营合法性。
         /// </summary>
         void Validate()
         {
@@ -165,18 +227,86 @@ namespace GlobalFire.Core
                     LoadErrors.Add($"卡牌 {c.id} server_roll=true 但 judge_mode 不是 server_roll");
                 if (c.judge_mode == "server_roll" && (c.judgeParam <= 0 || c.judgeParam >= 1))
                     LoadErrors.Add($"卡牌 {c.id} judgeParam 应在 (0,1) 之间，实际 {c.judgeParam}");
+                if (c.cost < 0)
+                    LoadErrors.Add($"卡牌 {c.id} 造价非法: {c.cost}");
+                if (c.castRange < 0)
+                    LoadErrors.Add($"卡牌 {c.id} 施法射程非法: {c.castRange}");
+                if (c.radius < 0)
+                    LoadErrors.Add($"卡牌 {c.id} 半径非法: {c.radius}");
             }
 
             foreach (var u in Units.Values)
             {
                 if (u.hp <= 0) LoadErrors.Add($"单位 {u.id} 生命值非法: {u.hp}");
                 if (u.attackInterval < 0) LoadErrors.Add($"单位 {u.id} 攻击间隔非法");
+                if (u.cost < 0) LoadErrors.Add($"单位 {u.id} 造价非法: {u.cost}");
+                if (u.range < 0) LoadErrors.Add($"单位 {u.id} 射程非法: {u.range}");
+                if (u.damage < 0) LoadErrors.Add($"单位 {u.id} 伤害非法: {u.damage}");
+                if (u.speed < 0) LoadErrors.Add($"单位 {u.id} 移速非法: {u.speed}");
+                if (u.view < 0) LoadErrors.Add($"单位 {u.id} 视野非法: {u.view}");
+                if (u.buildTime < 0) LoadErrors.Add($"单位 {u.id} 建造时间非法: {u.buildTime}");
+                if (u.splash < 0) LoadErrors.Add($"单位 {u.id} 溅射半径非法: {u.splash}");
+                if (!TryParseArmorStrict(u.armor, out _))
+                    LoadErrors.Add($"单位 {u.id} 护甲类型非法: '{u.armor}'");
             }
 
             foreach (var f in Factions.Values)
             {
                 if (!Units.ContainsKey(f.signatureUnit))
                     LoadErrors.Add($"阵营 {f.id} 的 signatureUnit '{f.signatureUnit}' 不存在");
+            }
+
+            // Counters 完整性与合法性校验
+            if (Counters == null || Counters.matrix == null || Counters.matrix.Count == 0)
+            {
+                LoadErrors.Add("counters.json 克制矩阵为空");
+            }
+            else
+            {
+                foreach (WeaponType w in Enum.GetValues(typeof(WeaponType)))
+                {
+                    if (!Counters.matrix.TryGetValue(w, out var row) || row == null)
+                    {
+                        LoadErrors.Add($"counters.json 缺少武器类型 {w}");
+                        continue;
+                    }
+                    foreach (ArmorType a in Enum.GetValues(typeof(ArmorType)))
+                    {
+                        if (!row.TryGetValue(a, out var mult))
+                            LoadErrors.Add($"counters.json 缺少 {w}->{a} 倍率");
+                        else if (float.IsNaN(mult) || float.IsInfinity(mult) || mult <= 0f)
+                            LoadErrors.Add($"counters.json {w}->{a} 倍率非法: {mult}");
+                    }
+                }
+                if (Counters.fallback == null || Counters.fallback.Count == 0)
+                {
+                    LoadErrors.Add("counters.json 缺少 default 回退行");
+                }
+                else
+                {
+                    foreach (ArmorType a in Enum.GetValues(typeof(ArmorType)))
+                    {
+                        if (!Counters.fallback.TryGetValue(a, out var mult))
+                            LoadErrors.Add($"counters.json default 缺少护甲 {a}");
+                        else if (float.IsNaN(mult) || float.IsInfinity(mult) || mult <= 0f)
+                            LoadErrors.Add($"counters.json default->{a} 倍率非法: {mult}");
+                    }
+                }
+            }
+
+            // Gameplay 数值校验
+            if (Gameplay == null)
+            {
+                LoadErrors.Add("gameplay.json 为空");
+            }
+            else
+            {
+                if (float.IsNaN(Gameplay.attackMoveArriveDist) || Gameplay.attackMoveArriveDist <= 0f)
+                    LoadErrors.Add($"gameplay.json attackMoveArriveDist 非法: {Gameplay.attackMoveArriveDist}");
+                if (float.IsNaN(Gameplay.attackMoveAcquireFactor) || Gameplay.attackMoveAcquireFactor < 1f)
+                    LoadErrors.Add($"gameplay.json attackMoveAcquireFactor 应 >= 1，实际 {Gameplay.attackMoveAcquireFactor}");
+                if (Gameplay.controlGroupCount < 1 || Gameplay.controlGroupCount > 10)
+                    LoadErrors.Add($"gameplay.json controlGroupCount 应在 [1,10] 内，实际 {Gameplay.controlGroupCount}");
             }
         }
 
