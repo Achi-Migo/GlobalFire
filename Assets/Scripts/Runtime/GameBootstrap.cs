@@ -139,9 +139,10 @@ namespace GlobalFire.Runtime
             Trace($"DATA_LOADED loaded={data.IsLoaded} units={data.Units.Count} factions={data.Factions.Count} cards={data.Cards.Count} errors={data.LoadErrors.Count}");
             if (!data.IsLoaded)
             {
-                Debug.LogError("数据加载失败: " + string.Join("\n", data.LoadErrors));
+                Debug.LogError("Data load failed: " + string.Join("\n", data.LoadErrors));
                 return;
             }
+            Loc.Init();
 
             CreateWorldInstance(data, 20261211UL);
             ConfigureCapture(args);
@@ -376,7 +377,7 @@ namespace GlobalFire.Runtime
                     GameSpeedBonus = 1f;
                     BattleView.SimSpeed = 1f;
                 }
-                BattleView.PushNotice("指挥权已手动接管（1x 战术速率）");
+                BattleView.PushNotice(Loc.Get("notice.manual_takeover"));
             }
         }
 
@@ -385,7 +386,7 @@ namespace GlobalFire.Runtime
             if (_netMode != NetMode.None || _scene != null) return;
             AutoPlay = !AutoPlay;
             BattleView.IsPaused = !AutoPlay;
-            BattleView.PushNotice(AutoPlay ? "战局继续推进" : "战局已暂停");
+            BattleView.PushNotice(Loc.Get(AutoPlay ? "notice.match_resumed" : "notice.match_paused"));
         }
 
         void SetSimSpeed(float speed)
@@ -403,7 +404,7 @@ namespace GlobalFire.Runtime
             _player0AiAssist = !_player0AiAssist;
             if (!_player0AiAssist) _clearCaptureAssignPending = true;
             BattleView.AiAssist = _player0AiAssist;
-            BattleView.PushNotice(_player0AiAssist ? "已开启 AI 辅助托管" : "已切换为纯手动指挥");
+            BattleView.PushNotice(Loc.Get(_player0AiAssist ? "notice.ai_assist_on" : "notice.manual_mode_on"));
         }
 
         void ToggleSound()
@@ -500,7 +501,9 @@ namespace GlobalFire.Runtime
             PublishFrame();
             BattleView.Frame = _exchange.Read();
             _cameraRig?.Home();
-            BattleView.PushNotice(_netMode == NetMode.None ? "新战局已展开，请指挥官部署" : $"已进入联机房间：{_sessionName}");
+            BattleView.PushNotice(_netMode == NetMode.None
+                ? Loc.Get("notice.match_started")
+                : Loc.Get("notice.joined_room", _sessionName));
             StartLogicThread();
             Trace($"WORLD_RESTARTED match={_matchCounter} mode={_netMode} units={World.Combat.Units.Count}");
         }

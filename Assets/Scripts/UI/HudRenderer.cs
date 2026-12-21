@@ -67,10 +67,10 @@ namespace GlobalFire.UI
         Layout layout;
         readonly string[] types = { "rifle", "tank", "sniper" };
         readonly string[] cardIds = { "french_salute", "pasta_slip", "tea_time", "mis_fire" };
-        readonly string[] cardLabels = { "军礼", "意面", "红茶", "炮火" };
+        readonly string[] cardLabelKeys = { "card.french_salute.short", "card.pasta_slip.short", "card.tea_time.short", "card.mis_fire.short" };
         readonly string[] intelIds = { "heat_scan", "spy_satellite", "god_view", "emergency_repair" };
-        readonly string[] intelLabels = { "热力", "卫星", "上帝", "维修" };
-        readonly string[] ra2Tabs = { "生产", "防御", "战术", "情报" };
+        readonly string[] intelLabelKeys = { "card.heat_scan.short", "card.spy_satellite.short", "card.god_view.short", "card.emergency_repair.short" };
+        readonly string[] ra2TabKeys = { "hud.tab.production", "hud.tab.defense", "hud.tab.tactical", "hud.tab.intel" };
 
         // 经典原版红警 2 高清保形配色：拉丝银灰钢甲 × 深海蓝电光细边（清晰度与对比度增强）
         static readonly Color SteelOuter = new Color32(126, 138, 152, 255);
@@ -97,6 +97,8 @@ namespace GlobalFire.UI
         static readonly Color TextShadow = new Color(0f, 0f, 0f, 0.72f);
 
         GUIStyle label;
+        static Font _uiFont;
+        static bool _uiFontLoaded;
         HudIconAtlas _icons;
         Camera cam;
         RtsCamera rig;
@@ -212,11 +214,32 @@ namespace GlobalFire.UI
             GUI.matrix = old;
         }
 
+        static Font GetUiFont()
+        {
+            if (!_uiFontLoaded)
+            {
+                _uiFontLoaded = true;
+                _uiFont = Resources.Load<Font>("NotoSansSC-Regular");
+            }
+            return _uiFont;
+        }
+
         void OnGUI()
         {
             var data = DataManager.Instance;
             if (data == null || !data.IsLoaded || f == null || Screen.width < 600) return;
-            label ??= new GUIStyle(GUI.skin.label) { wordWrap = false, clipping = TextClipping.Clip, padding = new RectOffset() };
+            var uiFont = GetUiFont();
+            if (uiFont != null && GUI.skin != null && GUI.skin.font != uiFont)
+                GUI.skin.font = uiFont;
+            if (label == null)
+            {
+                label = new GUIStyle(GUI.skin.label) { wordWrap = false, clipping = TextClipping.Clip, padding = new RectOffset() };
+                if (uiFont != null) label.font = uiFont;
+            }
+            else if (uiFont != null && label.font != uiFont)
+            {
+                label.font = uiFont;
+            }
             _icons ??= new HudIconAtlas();
             GUI.depth = -20;
 
@@ -243,13 +266,13 @@ namespace GlobalFire.UI
             var top = layout.Top;
             SteelPanel(top, BattleView.IsPaused ? SovietRed : BlueRim);
             float w = top.width;
-            Text(top.x + 12, top.y + 7, 92, "全球烽火", BrightGold, 16, true);
+            Text(top.x + 12, top.y + 7, 92, Loc.Get("hud.title"), BrightGold, 16, true);
             string capStr = f.UnitCap > 0 ? $"{Model.AliveUnits}/{f.UnitCap}" : $"{Model.AliveUnits}";
-            Text(top.x + w * 0.17f, top.y + 8, w * 0.17f, $"兵力 {capStr}", CrispWhite, 13, true);
-            Text(top.x + w * 0.35f, top.y + 8, w * 0.18f, $"信标 {Model.BeaconsOwned}/{Model.BeaconsTotal}", DimSteel, 13, true);
+            Text(top.x + w * 0.17f, top.y + 8, w * 0.17f, Loc.Get("hud.forces", capStr), CrispWhite, 13, true);
+            Text(top.x + w * 0.35f, top.y + 8, w * 0.18f, Loc.Get("hud.beacons", Model.BeaconsOwned, Model.BeaconsTotal), DimSteel, 13, true);
             float sx = top.x + w * 0.54f;
             float sw = w * 0.28f;
-            Text(sx, top.y + 3, sw, $"得分 {Model.Score} / {f.WinScore:0}", CrispWhite, 12, true);
+            Text(sx, top.y + 3, sw, Loc.Get("hud.score", Model.Score, $"{f.WinScore:0}"), CrispWhite, 12, true);
             BevelRect(new Rect(sx, top.y + 26, sw, 5), NavyRecess, BevelLo, BevelHi, 1f);
             Box(new Rect(sx + 1, top.y + 27, (sw - 2) * Mathf.Clamp01(f.Score / Mathf.Max(f.WinScore, 1)), 3), BrightGold);
             Text(top.xMax - 82, top.y + 7, 74, Model.TimeText, CrispWhite, 15, true, true);
@@ -263,7 +286,7 @@ namespace GlobalFire.UI
             var cr = layout.CreditBar;
             BevelRect(cr, NavyRecess, BlueRim, BlueRim, 2f);
             Text(cr.x + 8, cr.y + 3, cr.width * 0.58f, $"${Model.Resources}", CrispWhite, 15, true);
-            Text(cr.x + cr.width * 0.56f, cr.y + 5, cr.width * 0.42f, $"战术 {Model.TacticalPoints}", CyanGlow, 11, true, true);
+            Text(cr.x + cr.width * 0.56f, cr.y + 5, cr.width * 0.42f, Loc.Get("hud.tactical_points", Model.TacticalPoints), CyanGlow, 11, true, true);
 
             // 2. 经典蓝框战术雷达小地图
             DrawMap();
@@ -271,9 +294,9 @@ namespace GlobalFire.UI
             // 3. 雷达下方经典金属倒角快捷按钮（回基地 / 建造地堡 / 作战大厅）
             float btnY = layout.Map.yMax + 6f;
             float btnW = (layout.Sidebar.width - 24f) / 3f;
-            if (Pill(new Rect(layout.Sidebar.x + 8f, btnY, btnW - 2f, 22f), "回基地", false, BlueGlow) && rig)
+            if (Pill(new Rect(layout.Sidebar.x + 8f, btnY, btnW - 2f, 22f), Loc.Get("hud.btn.home"), false, BlueGlow) && rig)
                 rig.Home();
-            if (Pill(new Rect(layout.Sidebar.x + 10f + btnW, btnY, btnW - 2f, 22f), "地堡", BattleView.PendingBuildId == "bunker", CyanGlow))
+            if (Pill(new Rect(layout.Sidebar.x + 10f + btnW, btnY, btnW - 2f, 22f), Loc.Get("hud.btn.bunker"), BattleView.PendingBuildId == "bunker", CyanGlow))
             {
                 var bDef = data.Unit("bunker");
                 if (!f.IsOver && f.Resources >= bDef.cost)
@@ -283,7 +306,7 @@ namespace GlobalFire.UI
                     BattleView.PendingBuildId = BattleView.PendingBuildId == "bunker" ? null : "bunker";
                 }
             }
-            if (Pill(new Rect(layout.Sidebar.x + 12f + btnW * 2f, btnY, btnW - 4f, 22f), "大厅", BattleView.ShowLobby, BrightGold))
+            if (Pill(new Rect(layout.Sidebar.x + 12f + btnW * 2f, btnY, btnW - 4f, 22f), Loc.Get("hud.btn.lobby"), BattleView.ShowLobby, BrightGold))
             {
                 _lobbyRoomDraft = string.IsNullOrEmpty(BattleView.LobbySessionName) ? "GlobalFireMatch" : BattleView.LobbySessionName;
                 _lobbyFactionDraft = string.IsNullOrEmpty(BattleView.LobbyFactionId) ? "china" : BattleView.LobbyFactionId;
@@ -334,7 +357,7 @@ namespace GlobalFire.UI
             float y = r.y + 4;
             float h = r.height - 8;
 
-            if (Pill(new Rect(x, y, 52, h), BattleView.IsPaused ? "继续" : "暂停", BattleView.IsPaused, SovietRed))
+            if (Pill(new Rect(x, y, 52, h), Loc.Get(BattleView.IsPaused ? "hud.ctrl.resume" : "hud.ctrl.pause"), BattleView.IsPaused, SovietRed))
                 BattleView.TogglePause?.Invoke();
             x += 56;
 
@@ -351,24 +374,27 @@ namespace GlobalFire.UI
                 x += 38;
             }
 
-            if (Pill(new Rect(x, y, 74, h), BattleView.AiAssist ? "AI托管" : "手动指挥", !BattleView.AiAssist, BlueGlow))
+            if (Pill(new Rect(x, y, 74, h), Loc.Get(BattleView.AiAssist ? "hud.ctrl.ai_assist" : "hud.ctrl.manual"), !BattleView.AiAssist, BlueGlow))
                 BattleView.ToggleAiAssist?.Invoke();
             x += 78;
 
-            if (Pill(new Rect(x, y, 52, h), BattleView.SoundEnabled ? "音效开" : "静音", BattleView.SoundEnabled, BrightGold))
+            if (Pill(new Rect(x, y, 52, h), Loc.Get(BattleView.SoundEnabled ? "hud.ctrl.sound_on" : "hud.ctrl.muted"), BattleView.SoundEnabled, BrightGold))
                 BattleView.ToggleSound?.Invoke();
             x += 56;
 
             var curWeather = MapWeatherCatalog.GetWeather(BattleView.ActiveWeatherId);
-            if (x + 68 <= r.xMax - 56 && Pill(new Rect(x, y, 66, h), $"天气:{curWeather.ShortLabel}", curWeather.RainIntensity > 0.05f, CyanGlow))
+            string curWeatherShort = Loc.GetOr($"weather.{curWeather.Id}.short", curWeather.ShortLabel);
+            if (x + 68 <= r.xMax - 56 && Pill(new Rect(x, y, 66, h), Loc.Get("hud.ctrl.weather", curWeatherShort), curWeather.RainIntensity > 0.05f, CyanGlow))
             {
                 string nextW = MapWeatherCatalog.NextWeatherId(BattleView.ActiveWeatherId);
                 BattleView.ActiveWeatherId = nextW;
-                BattleView.PushNotice($"切换战场天气：{MapWeatherCatalog.GetWeather(nextW).DisplayName}");
+                var nextWeather = MapWeatherCatalog.GetWeather(nextW);
+                string nextWeatherName = Loc.GetOr($"weather.{nextWeather.Id}.name", nextWeather.DisplayName);
+                BattleView.PushNotice(Loc.Get("notice.weather_switched", nextWeatherName));
             }
             x += 70;
 
-            if (Pill(new Rect(Mathf.Min(x, r.xMax - 56), y, 52, h), "重开", false, CrispWhite))
+            if (Pill(new Rect(Mathf.Min(x, r.xMax - 56), y, 52, h), Loc.Get("hud.ctrl.restart"), false, CrispWhite))
                 BattleView.RestartMatch?.Invoke();
         }
 
@@ -403,14 +429,14 @@ namespace GlobalFire.UI
                 var banner = new Rect(layout.Info.x, layout.Info.y - 28, layout.Info.width, 24);
                 SteelPanel(banner, CyanGlow);
                 Text(banner.x + 10, banner.y + 2, banner.width - 20,
-                    $"建造定位 [{pendingBuild.name}]：左键落位 · 右键或 ESC 取消", CyanGlow, 11, true);
+                    Loc.Get("banner.build_place", pendingBuild.DisplayName), CyanGlow, 11, true);
             }
             else if (!string.IsNullOrEmpty(BattleView.PendingCardId) && data.Cards.TryGetValue(BattleView.PendingCardId, out var pending))
             {
                 var banner = new Rect(layout.Info.x, layout.Info.y - 28, layout.Info.width, 24);
                 SteelPanel(banner, BrightGold);
                 Text(banner.x + 10, banner.y + 2, banner.width - 20,
-                    $"瞄准 [{pending.name}]：左键点击战场施放 · 右键或 ESC 取消", BrightGold, 11, true);
+                    Loc.Get("banner.card_target", pending.DisplayName), BrightGold, 11, true);
             }
             else if (BattleView.PendingAttackMove)
             {
@@ -418,7 +444,7 @@ namespace GlobalFire.UI
                 var banner = new Rect(layout.Info.x, layout.Info.y - 28, layout.Info.width, 24);
                 SteelPanel(banner, new Color(1f, 0.36f, 0.28f, 0.9f));
                 Text(banner.x + 10, banner.y + 2, banner.width - 20,
-                    "攻击移动 [A]：左键点选目标点（沿路主动索敌）· 右键或 ESC 取消",
+                    Loc.Get("banner.attack_move"),
                     new Color(1f, 0.55f, 0.45f), 11, true);
             }
         }
@@ -585,7 +611,7 @@ namespace GlobalFire.UI
                     if (!BattleView.SelectedIds.Contains(u.Id)) continue;
                     totalHp += u.Hp;
                     totalMax += u.MaxHp;
-                    var uName = data.Unit(u.DefId).name;
+                    var uName = data.Unit(u.DefId).DisplayName;
                     _squadCounts[uName] = _squadCounts.TryGetValue(uName, out var c) ? c + 1 : 1;
                 }
                 var mix = new System.Text.StringBuilder();
@@ -594,30 +620,30 @@ namespace GlobalFire.UI
                     if (mix.Length > 0) mix.Append("  ");
                     mix.Append(kv.Key).Append("×").Append(kv.Value);
                 }
-                Text(x, y + 6, r.width - 24, $"编队指挥 · {selCount} 单位", CrispWhite, 14, true);
+                Text(x, y + 6, r.width - 24, Loc.Get("info.squad_title", selCount), CrispWhite, 14, true);
                 Text(x, y + 28, r.width - 24, mix.ToString(), BrightGold, 12, true);
-                Text(x, y + 48, r.width - 24, $"总生命 {totalHp:0}/{totalMax:0} · 右键阵型移动/集火", CyanGlow, 11, true);
+                Text(x, y + 48, r.width - 24, Loc.Get("info.squad_hint", $"{totalHp:0}", $"{totalMax:0}"), CyanGlow, 11, true);
                 return;
             }
 
-            string modeTag = BattleView.IsPaused ? "已暂停" : BattleView.AiAssist ? "AI 托管" : "手动指挥";
-            string title = (f.PlayerId == 0 ? "蓝方指挥部 · " : "红方指挥部 · ") + modeTag;
-            string hint = "左键框选 · 双击同兵种全选 · 右键移动/集火";
+            string modeTag = Loc.Get(BattleView.IsPaused ? "info.mode.paused" : BattleView.AiAssist ? "info.mode.ai" : "info.mode.manual");
+            string title = Loc.Get(f.PlayerId == 0 ? "info.hq_blue" : "info.hq_red", modeTag);
+            string hint = Loc.Get("info.default_hint");
             for (int i = 0; i < f.Units.Count; i++)
             {
                 var u = f.Units[i];
                 if (u.Id != BattleView.SelectedId) continue;
                 var def = data.Unit(u.DefId);
                 string stateText = u.DefId == "miner"
-                    ? (u.State == UnitState.Mining ? "采矿中" : u.State == UnitState.ReturnToRefinery ? "运矿返航" : "前往矿区")
-                    : (u.TargetUnitId >= 0 ? "接敌作战" : u.Velocity.sqrMagnitude > 0.1f ? "行军中" : "待命");
-                title = $"{def.name} #{u.Id} [{stateText}]";
-                hint = $"生命 {u.Hp:0}/{u.MaxHp:0} · 攻击 {def.damage:0} · 射程 {def.range:0}";
+                    ? Loc.Get(u.State == UnitState.Mining ? "info.unit_state.mining" : u.State == UnitState.ReturnToRefinery ? "info.unit_state.returning" : "info.unit_state.to_ore")
+                    : Loc.Get(u.TargetUnitId >= 0 ? "info.unit_state.engaging" : u.Velocity.sqrMagnitude > 0.1f ? "info.unit_state.moving" : "info.unit_state.idle");
+                title = $"{def.DisplayName} #{u.Id} [{stateText}]";
+                hint = Loc.Get("info.unit_stats", $"{u.Hp:0}", $"{u.MaxHp:0}", $"{def.damage:0}", $"{def.range:0}");
                 break;
             }
             Text(x, y + 6, r.width - 24, title, CrispWhite, 14, true);
             Text(x, y + 29, r.width - 24, hint, DimSteel, 11, true);
-            Text(x, y + 49, r.width - 24, "WASD 平移 · HOME 基地 · SPACE 全图 · 1-4 造兵", team, 10, true);
+            Text(x, y + 49, r.width - 24, Loc.Get("info.hotkey_bar"), team, 10, true);
         }
 
         void DrawOrders(DataManager data)
@@ -627,13 +653,13 @@ namespace GlobalFire.UI
 
             // 经典红警 2 顶部 4 蓝光分类页签条（清晰标识：生产 / 防御 / 战术 / 情报）
             float tabW = (r.width - 6f) / 4f;
-            for (int i = 0; i < ra2Tabs.Length; i++)
+            for (int i = 0; i < ra2TabKeys.Length; i++)
             {
                 bool activeTab = (i == 0 && string.IsNullOrEmpty(BattleView.PendingBuildId))
                               || (i == 1 && BattleView.PendingBuildId == "bunker");
                 var tb = new Rect(r.x + 2f + i * (tabW + 0.6f), r.y + 2f, tabW - 1f, 17f);
                 BevelRect(tb, activeTab ? BlueTabActive : BlueTab, BlueGlow, NavyRecess, 1f);
-                Text(tb.x, tb.y - 1f, tb.width, ra2Tabs[i], CrispWhite, 9, true, true);
+                Text(tb.x, tb.y - 1f, tb.width, Loc.Get(ra2TabKeys[i]), CrispWhite, 9, true, true);
             }
 
             bool hasCap = f.UnitCap <= 0 || Model.AliveUnits < f.UnitCap;
@@ -650,7 +676,7 @@ namespace GlobalFire.UI
                 var d = data.Unit(types[i]);
                 int unitPrice = GameWorld.GetFactionUnitCost(f.LocalFactionId, d);
                 bool enabled = !f.IsOver && hasCap && f.Resources >= unitPrice;
-                if (DrawBuildCard(b, types[i], (i + 1).ToString(), d.name, $"${unitPrice}", enabled, false, BrightGold))
+                if (DrawBuildCard(b, types[i], (i + 1).ToString(), d.DisplayName, $"${unitPrice}", enabled, false, BrightGold))
                 {
                     BattleView.NotifyHumanInput?.Invoke();
                     var p = MapBuilder.PlayerSpawn(f.PlayerId);
@@ -662,7 +688,7 @@ namespace GlobalFire.UI
             var minerDef = data.Unit("miner");
             bool canMiner = !f.IsOver && hasCap && f.Resources >= minerDef.cost;
             var bMiner = new Rect(TrainRect.x + (cw + gap), TrainRect.y + (ch + gap), cw, ch);
-            if (DrawBuildCard(bMiner, "miner", "4", minerDef.name, $"${minerDef.cost}", canMiner, false, AlliedBlue))
+            if (DrawBuildCard(bMiner, "miner", "4", minerDef.DisplayName, $"${minerDef.cost}", canMiner, false, AlliedBlue))
             {
                 BattleView.NotifyHumanInput?.Invoke();
                 var p = MapBuilder.PlayerSpawn(f.PlayerId);
@@ -674,7 +700,7 @@ namespace GlobalFire.UI
             bool canBunker = !f.IsOver && f.Resources >= bunkerDef.cost;
             bool buildArmed = BattleView.PendingBuildId == "bunker";
             var bBunker = new Rect(TrainRect.x, TrainRect.y + 2 * (ch + gap), cw, ch);
-            if (DrawBuildCard(bBunker, "bunker", "5", bunkerDef.name, $"${bunkerDef.cost}", canBunker || buildArmed, buildArmed, CyanGlow) && canBunker)
+            if (DrawBuildCard(bBunker, "bunker", "5", bunkerDef.DisplayName, $"${bunkerDef.cost}", canBunker || buildArmed, buildArmed, CyanGlow) && canBunker)
             {
                 BattleView.NotifyHumanInput?.Invoke();
                 BattleView.PendingCardId = null;
@@ -683,7 +709,7 @@ namespace GlobalFire.UI
 
             // 第 6 格：定位主基地
             var bView = new Rect(TrainRect.x + (cw + gap), TrainRect.y + 2 * (ch + gap), cw, ch);
-            if (DrawBuildCard(bView, "hq", "6", "定位基地", "HOME", true, false, BlueGlow) && rig)
+            if (DrawBuildCard(bView, "hq", "6", Loc.Get("hud.card.locate_hq"), "HOME", true, false, BlueGlow) && rig)
                 rig.Home();
         }
 
@@ -759,7 +785,7 @@ namespace GlobalFire.UI
             var r = layout.Tactical;
             BevelRect(r, DarkWell, BevelLo, BevelHi, 1f);
             BevelRect(new Rect(r.x + 1, r.y + 1, r.width - 2, 16), BlueTab, BlueGlow, NavyRecess, 1f);
-            Text(r.x + 6, r.y, r.width - 12, "战术卡牌", CrispWhite, 10, true);
+            Text(r.x + 6, r.y, r.width - 12, Loc.Get("hud.panel.tactical"), CrispWhite, 10, true);
 
             float pad = 3f;
             float cw = (r.width - pad * 3f) * 0.5f;
@@ -772,7 +798,7 @@ namespace GlobalFire.UI
                 bool armed = BattleView.PendingCardId == cid;
                 int col = i % 2, row = i / 2;
                 var bx = new Rect(r.x + pad + col * (cw + pad), r.y + 18f + row * (ch + pad), cw, ch);
-                if (Pill(bx, $"{cardLabels[i]} {card.cost}", armed || canCast, armed ? SovietRed : BrightGold) && canCast)
+                if (Pill(bx, $"{Loc.Get(cardLabelKeys[i])} {card.cost}", armed || canCast, armed ? SovietRed : BrightGold) && canCast)
                 {
                     BattleView.NotifyHumanInput?.Invoke();
                     BattleView.PendingBuildId = null;
@@ -780,7 +806,7 @@ namespace GlobalFire.UI
                     {
                         var anchor = FindFriendlyCenter(f);
                         BattleView.Submit?.Invoke(new PlayerCommand { Kind = CommandKind.Card, PlayerId = f.PlayerId, StrA = cid, X = anchor.x, Y = anchor.y });
-                        BattleView.PushNotice($"释放战术卡：{card.name}");
+                        BattleView.PushNotice(Loc.Get("notice.card_cast", card.DisplayName));
                         BattleView.PendingCardId = null;
                     }
                     else
@@ -796,7 +822,7 @@ namespace GlobalFire.UI
             var r = layout.BlackMarket;
             BevelRect(r, DarkWell, BevelLo, BevelHi, 1f);
             BevelRect(new Rect(r.x + 1, r.y + 1, r.width - 2, 16), BlueTab, BlueGlow, NavyRecess, 1f);
-            Text(r.x + 6, r.y, r.width - 12, "黑市情报", CyanGlow, 10, true);
+            Text(r.x + 6, r.y, r.width - 12, Loc.Get("hud.panel.intel"), CyanGlow, 10, true);
 
             float pad = 3f;
             float cw = (r.width - pad * 3f) * 0.5f;
@@ -810,7 +836,7 @@ namespace GlobalFire.UI
                 bool activeIntel = f.ActiveIntelCardId == cid && f.ActiveIntelExpiresAt > f.Time;
                 int col = i % 2, row = i / 2;
                 var bx = new Rect(r.x + pad + col * (cw + pad), r.y + 18f + row * (ch + pad), cw, ch);
-                if (Pill(bx, $"{intelLabels[i]} {card.cost}", armed || activeIntel || canAfford, activeIntel ? CyanGlow : BrightGold) && canAfford)
+                if (Pill(bx, $"{Loc.Get(intelLabelKeys[i])} {card.cost}", armed || activeIntel || canAfford, activeIntel ? CyanGlow : BrightGold) && canAfford)
                 {
                     BattleView.NotifyHumanInput?.Invoke();
                     BattleView.PendingBuildId = null;
@@ -841,7 +867,7 @@ namespace GlobalFire.UI
             return count > 0 ? sum / count : MapBuilder.PlayerSpawn(frame.PlayerId);
         }
 
-        public static string Result(int winner, int local) => winner < 0 ? "平局" : winner == local ? "胜利" : "失败";
+        public static string Result(int winner, int local) => winner < 0 ? Loc.Get("result.draw") : winner == local ? Loc.Get("result.victory") : Loc.Get("result.defeat");
 
         void DrawResult()
         {
@@ -850,31 +876,31 @@ namespace GlobalFire.UI
             float h = canAct ? 268f : 222f;
             var r = new Rect(Screen.width / 2 - 220, Screen.height / 2 - h / 2, 440, h);
             SteelPanel(r, BlueRim, true);
-            Text(r.x, r.y + 17, r.width, "战  斗  简  报   /   AFTER ACTION", BrightGold, 14, true, true);
+            Text(r.x, r.y + 17, r.width, Loc.Get("result.header"), BrightGold, 14, true, true);
             Text(r.x, r.y + 49, r.width, Result(f.WinnerId, f.PlayerId), CrispWhite, 40, true, true);
             string reason = f.EndReason switch
             {
-                "beacon_score" => "信标积分达标",
-                "beacon_draw" => "信标同帧达标（平局）",
-                "time_limit" => f.WinnerId < 0 ? "对局时间结束（平局）" : "对局时间结束",
-                "hq_destroyed" => "主基地被摧毁",
-                "hq_draw" => "双方主基地同帧摧毁（平局）",
-                _ => "战斗结束"
+                "beacon_score" => Loc.Get("result.reason.beacon_score"),
+                "beacon_draw" => Loc.Get("result.reason.beacon_draw"),
+                "time_limit" => Loc.Get(f.WinnerId < 0 ? "result.reason.time_limit_draw" : "result.reason.time_limit"),
+                "hq_destroyed" => Loc.Get("result.reason.hq_destroyed"),
+                "hq_draw" => Loc.Get("result.reason.hq_draw"),
+                _ => Loc.Get("result.reason.default")
             };
             Text(r.x, r.y + 111, r.width, reason + "   ·   " + Model.TimeText, DimSteel, 15, true, true);
             Box(new Rect(r.x + 44, r.y + 151, r.width - 88, 1), BevelHi);
-            Text(r.x, r.y + 166, r.width, $"我方  {f.Score:0}      :      {f.EnemyScore:0}  敌方", CrispWhite, 20, true, true);
+            Text(r.x, r.y + 166, r.width, Loc.Get("result.score_line", $"{f.Score:0}", $"{f.EnemyScore:0}"), CrispWhite, 20, true, true);
 
             if (canAct)
             {
                 var restartRect = new Rect(r.x + 28, r.y + 210, 124, 38);
                 var lobbyRect = new Rect(r.x + 160, r.y + 210, 120, 38);
                 var inspectRect = new Rect(r.xMax - 152, r.y + 210, 124, 38);
-                if (Pill(restartRect, "再来一局", true, BrightGold))
+                if (Pill(restartRect, Loc.Get("result.btn.play_again"), true, BrightGold))
                     BattleView.RestartMatch?.Invoke();
-                if (Pill(lobbyRect, "大厅 / 选边", false, CrispWhite))
+                if (Pill(lobbyRect, Loc.Get("result.btn.lobby"), false, CrispWhite))
                     BattleView.ShowLobby = true;
-                if (Pill(inspectRect, "复盘战场", false, CyanGlow))
+                if (Pill(inspectRect, Loc.Get("result.btn.inspect"), false, CyanGlow))
                     _inspectField = true;
             }
         }
@@ -884,14 +910,14 @@ namespace GlobalFire.UI
             Box(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, 0.52f));
             var r = new Rect(Screen.width / 2 - 260, Screen.height / 2 - 216, 520, 432);
             SteelPanel(r, BlueRim, true);
-            Text(r.x + 20, r.y + 16, r.width - 40, "作战大厅   /   1v1 对战与房间部署", BrightGold, 16, true);
+            Text(r.x + 20, r.y + 16, r.width - 40, Loc.Get("lobby.header"), BrightGold, 16, true);
             Text(r.x + 20, r.y + 44, r.width - 40,
-                string.IsNullOrEmpty(BattleView.LobbyStatusText) ? "选择对局模式、战场地图（专属天气）、阵营与 10Hz 真人指挥参数" : BattleView.LobbyStatusText,
+                string.IsNullOrEmpty(BattleView.LobbyStatusText) ? Loc.Get("lobby.subtitle") : BattleView.LobbyStatusText,
                 DimSteel, 12, true);
 
             float y = r.y + 76;
-            Text(r.x + 20, y, 100, "对战模式", CrispWhite, 13, true);
-            string[] modes = { "单机 1v1 AI", "联机建房 Host", "加入房间 Client" };
+            Text(r.x + 20, y, 100, Loc.Get("lobby.mode"), CrispWhite, 13, true);
+            string[] modes = { Loc.Get("lobby.mode.solo"), Loc.Get("lobby.mode.host"), Loc.Get("lobby.mode.client") };
             for (int i = 0; i < 3; i++)
             {
                 if (Pill(new Rect(r.x + 120 + i * 124, y - 2, 118, 26), modes[i], _lobbyModeChoice == i, BrightGold))
@@ -899,52 +925,55 @@ namespace GlobalFire.UI
             }
 
             y += 40;
-            Text(r.x + 20, y, 100, "房间代号", CrispWhite, 13, true);
+            Text(r.x + 20, y, 100, Loc.Get("lobby.room"), CrispWhite, 13, true);
             _lobbyRoomDraft = GUI.TextField(new Rect(r.x + 120, y - 2, 220, 24), _lobbyRoomDraft ?? "GlobalFireMatch", 32);
 
             y += 40;
-            Text(r.x + 20, y, 100, "战场地图", CrispWhite, 13, true);
+            Text(r.x + 20, y, 100, Loc.Get("lobby.map"), CrispWhite, 13, true);
             var maps = MapWeatherCatalog.Maps;
             for (int i = 0; i < maps.Length; i++)
             {
                 var mp = maps[i];
                 bool selected = BattleView.ActiveMapId == mp.MapId;
-                var wShort = MapWeatherCatalog.GetWeather(mp.DefaultWeatherId).ShortLabel;
-                if (Pill(new Rect(r.x + 120 + i * 94, y - 2, 90, 26), $"{mp.ShortLabel}·{wShort}", selected, CyanGlow))
+                var dw = MapWeatherCatalog.GetWeather(mp.DefaultWeatherId);
+                var wShort = Loc.GetOr($"weather.{dw.Id}.short", dw.ShortLabel);
+                var mapShort = Loc.GetOr($"map.{mp.MapId}.short", mp.ShortLabel);
+                if (Pill(new Rect(r.x + 120 + i * 94, y - 2, 90, 26), $"{mapShort}·{wShort}", selected, CyanGlow))
                 {
                     BattleView.ActiveMapId = mp.MapId;
                     BattleView.ActiveWeatherId = mp.DefaultWeatherId;
                 }
             }
             var curMap = MapWeatherCatalog.GetMap(BattleView.ActiveMapId);
-            Text(r.x + 120, y + 27, 370, $"当前场景：{curMap.DisplayName}", DimSteel, 11, true);
+            string curMapName = Loc.GetOr($"map.{curMap.MapId}.name", curMap.DisplayName);
+            Text(r.x + 120, y + 27, 370, Loc.Get("lobby.current_scene", curMapName), DimSteel, 11, true);
 
             y += 52;
-            Text(r.x + 20, y, 100, "我方阵营", CrispWhite, 13, true);
+            Text(r.x + 20, y, 100, Loc.Get("lobby.faction"), CrispWhite, 13, true);
             string[] fIds = { "china", "italy" };
             for (int i = 0; i < fIds.Length; i++)
             {
                 var fd = data.Faction(fIds[i]);
-                if (Pill(new Rect(r.x + 120 + i * 184, y - 2, 176, 26), $"{fd.name} ({fd.archetype})", _lobbyFactionDraft == fIds[i], CyanGlow))
+                if (Pill(new Rect(r.x + 120 + i * 184, y - 2, 176, 26), $"{fd.DisplayName} ({fd.archetype})", _lobbyFactionDraft == fIds[i], CyanGlow))
                     _lobbyFactionDraft = fIds[i];
             }
             var chosen = data.Faction(_lobbyFactionDraft);
-            Text(r.x + 120, y + 28, 370, $"被动：{chosen.passive}", DimSteel, 11, true);
+            Text(r.x + 120, y + 28, 370, Loc.Get("lobby.passive", chosen.DisplayPassive), DimSteel, 11, true);
 
             y += 56;
-            Text(r.x + 20, y, 100, "操控节拍", CrispWhite, 13, true);
+            Text(r.x + 20, y, 100, Loc.Get("lobby.control_cadence"), CrispWhite, 13, true);
             if (Pill(new Rect(r.x + 120, y - 2, 240, 26),
-                _lobbyHuman10HzDraft ? "10Hz 纯真人模式（禁用 AI 抢操作）" : "AI 辅助托管模式",
+                Loc.Get(_lobbyHuman10HzDraft ? "lobby.cadence.human10hz" : "lobby.cadence.ai_assist"),
                 _lobbyHuman10HzDraft, CyanGlow))
                 _lobbyHuman10HzDraft = !_lobbyHuman10HzDraft;
 
             y += 50;
-            if (Pill(new Rect(r.x + 70, y, 180, 38), _lobbyModeChoice == 0 ? "立即开战" : "连接并准备开战", true, BrightGold))
+            if (Pill(new Rect(r.x + 70, y, 180, 38), Loc.Get(_lobbyModeChoice == 0 ? "lobby.btn.start_solo" : "lobby.btn.connect_ready"), true, BrightGold))
             {
                 BattleView.ShowLobby = false;
                 BattleView.ApplyLobbyConfig?.Invoke(_lobbyModeChoice, _lobbyRoomDraft, _lobbyFactionDraft, _lobbyHuman10HzDraft);
             }
-            if (Pill(new Rect(r.x + 270, y, 180, 38), "返回战场", false, CrispWhite))
+            if (Pill(new Rect(r.x + 270, y, 180, 38), Loc.Get("lobby.btn.back_battle"), false, CrispWhite))
                 BattleView.ShowLobby = false;
         }
 
@@ -952,9 +981,9 @@ namespace GlobalFire.UI
         {
             var r = new Rect(Screen.width / 2 - 140, layout.Top.yMax + 8, 280, 32);
             SteelPanel(r, BlueRim);
-            if (Pill(new Rect(r.x + 6, r.y + 4, 130, 24), "返回战报", true, BrightGold))
+            if (Pill(new Rect(r.x + 6, r.y + 4, 130, 24), Loc.Get("inspect.btn.back_report"), true, BrightGold))
                 _inspectField = false;
-            if (Pill(new Rect(r.x + 144, r.y + 4, 130, 24), "再来一局", false, CyanGlow))
+            if (Pill(new Rect(r.x + 144, r.y + 4, 130, 24), Loc.Get("result.btn.play_again"), false, CyanGlow))
                 BattleView.RestartMatch?.Invoke();
         }
     }

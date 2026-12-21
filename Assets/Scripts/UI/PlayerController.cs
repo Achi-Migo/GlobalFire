@@ -205,7 +205,7 @@ namespace GlobalFire.UI
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = null;
                 if (BattleView.PendingAttackMove)
-                    BattleView.PushNotice("攻击移动已就绪：左键点选目标点（沿路主动索敌）");
+                    BattleView.PushNotice(Loc.Get("notice.attack_move_ready"));
                 return;
             }
 
@@ -250,13 +250,13 @@ namespace GlobalFire.UI
             if (BattleView.Submit == null || DataManager.Instance == null) return;
             if (!BattleView.CanPlaceBuilding(frame, pos))
             {
-                BattleView.PushNotice("此处无法建造（障碍、建筑重叠或越界）");
+                BattleView.PushNotice(Loc.Get("notice.build_invalid"));
                 return;
             }
             var def = DataManager.Instance.Unit(buildId);
             if (frame.Resources < def.cost)
             {
-                BattleView.PushNotice($"资源不足：建造{def.name}需要 {def.cost}");
+                BattleView.PushNotice(Loc.Get("notice.build_no_funds", def.DisplayName, def.cost));
                 BattleView.PendingBuildId = null;
                 return;
             }
@@ -268,7 +268,7 @@ namespace GlobalFire.UI
                 X = pos.x,
                 Y = pos.y
             });
-            BattleView.PushNotice($"下达建造指令：{def.name}");
+            BattleView.PushNotice(Loc.Get("notice.build_ordered", def.DisplayName));
             ShowOrderMarker(pos, isAttack: false);
             BattleView.PendingBuildId = null;
         }
@@ -344,8 +344,8 @@ namespace GlobalFire.UI
                 Y = target.y
             });
             string cardName = DataManager.Instance != null && DataManager.Instance.Cards.TryGetValue(cardId, out var c)
-                ? c.name : cardId;
-            BattleView.PushNotice($"释放战术卡：{cardName}");
+                ? c.DisplayName : cardId;
+            BattleView.PushNotice(Loc.Get("notice.card_cast", cardName));
             ShowOrderMarker(target, isAttack: true);
         }
 
@@ -533,7 +533,7 @@ namespace GlobalFire.UI
             if (group < 0) return;
             if (BattleView.SelectedIds.Count == 0 && BattleView.SelectedId < 0)
             {
-                BattleView.PushNotice("未选中任何单位，无法编入编队");
+                BattleView.PushNotice(Loc.Get("notice.group_empty_assign"));
                 return;
             }
 
@@ -544,15 +544,15 @@ namespace GlobalFire.UI
                 _scratch.Add(single.Id);
             if (_scratch.Count == 0)
             {
-                BattleView.PushNotice("未选中任何单位，无法编入编队");
+                BattleView.PushNotice(Loc.Get("notice.group_empty_assign"));
                 return;
             }
 
             for (int i = 0; i < _scratch.Count; i++)
                 Groups.Assign(group, _scratch[i], additive);
             BattleView.PushNotice(additive
-                ? $"编队 {group + 1}：加入 { _scratch.Count } 个单位"
-                : $"编队 {group + 1}：已编入 { _scratch.Count } 个单位");
+                ? Loc.Get("notice.group_added", group + 1, _scratch.Count)
+                : Loc.Get("notice.group_assigned", group + 1, _scratch.Count));
         }
 
         /// <summary>选中指定编队组的全部存活单位（跨地图，不切屏）。组空/全灭返回 false。</summary>
@@ -569,12 +569,12 @@ namespace GlobalFire.UI
             {
                 // 组内单位全部阵亡：清组并给出提示，避免按键被静默吞掉
                 Groups.ClearGroup(group);
-                BattleView.PushNotice($"编队 {group + 1} 已无存活单位");
+                BattleView.PushNotice(Loc.Get("notice.group_dead", group + 1));
                 return false;
             }
 
             SetSelection(_scratch);
-            BattleView.PushNotice($"选中编队 {group + 1}（{ _scratch.Count } 单位）");
+            BattleView.PushNotice(Loc.Get("notice.group_selected", group + 1, _scratch.Count));
             return true;
         }
 
@@ -596,7 +596,7 @@ namespace GlobalFire.UI
                 _scratch.Add(single.Id);
             if (_scratch.Count == 0)
             {
-                BattleView.PushNotice("未选中可移动单位，攻击移动无效");
+                BattleView.PushNotice(Loc.Get("notice.attack_move_none"));
                 return;
             }
 
@@ -628,7 +628,7 @@ namespace GlobalFire.UI
                 });
             }
             ShowOrderMarker(target, isAttack: true);
-            BattleView.PushNotice($"攻击移动：{ count } 单位向目标点推进（沿路索敌）");
+            BattleView.PushNotice(Loc.Get("notice.attack_move_ordered", count));
         }
 
         void ShowOrderMarker(Vector2 target, bool isAttack)

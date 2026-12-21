@@ -74,27 +74,27 @@ namespace GlobalFire.UI
         {
             if (e.OwnerId == PlayerId) AliveUnits++;
             else EnemyAlive++;
-            Push($"出兵 {e.DefId}");
+            Push(Loc.Get("feed.spawned", e.DefId));
         }
 
         void OnDied(UnitDied e)
         {
             if (e.OwnerId == PlayerId) AliveUnits = Mathf.Max(0, AliveUnits - 1);
             else EnemyAlive = Mathf.Max(0, EnemyAlive - 1);
-            Push($"{e.DefId} 阵亡");
+            Push(Loc.Get("feed.died", e.DefId));
         }
 
         void OnCaptured(StructureCaptured e)
         {
-            var who = e.OwnerId == PlayerId ? "我方" : "敌方";
-            Push($"{who}占领 {e.Kind}");
+            var who = e.OwnerId == PlayerId ? Loc.Get("feed.side.ally") : Loc.Get("feed.side.enemy");
+            Push(Loc.Get("feed.captured", who, e.Kind));
             Revision++;
         }
 
         void OnCard(CardActivated e)
         {
             if (e.OwnerId == PlayerId)
-                Push(e.Backfired ? $"【反噬】{e.CardId}" : $"释放 {e.CardId}");
+                Push(e.Backfired ? Loc.Get("feed.card_backfire", e.CardId) : Loc.Get("feed.card_cast", e.CardId));
         }
 
         void OnEnded(GameEnded e)
@@ -102,7 +102,7 @@ namespace GlobalFire.UI
             IsOver = true;
             WinnerId = e.WinnerId;
             EndReason = e.Reason;
-            Push($"对局结束 胜者={e.WinnerId} 原因={e.Reason}");
+            Push(Loc.Get("feed.game_ended", e.WinnerId, e.Reason));
         }
 
         void OnTick(TickAdvanced e)

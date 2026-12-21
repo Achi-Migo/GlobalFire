@@ -12,6 +12,8 @@ namespace GlobalFire.Core
     {
         public string id;
         public string name;
+        public string nameKey;
+        public string descKey;
         public string faction;
         public float hp;
         public string armor;
@@ -24,6 +26,9 @@ namespace GlobalFire.Core
         public int cost;
         public float buildTime;
         public float splash;
+
+        public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
+        public string DisplayDesc => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, string.Empty) : string.Empty;
 
         public ArmorType ArmorType => ParseArmor(armor);
         public WeaponType Weapon => id switch
@@ -49,12 +54,17 @@ namespace GlobalFire.Core
     {
         public string id;
         public string name;
+        public string nameKey;
+        public string descKey;
         public string archetype;
         public float hpBonus;
         public float speedBonus;
         public string signatureUnit;
         public string passive;
         public string activeSkill;
+
+        public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
+        public string DisplayPassive => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, passive) : passive;
     }
 
     [Serializable]
@@ -62,6 +72,8 @@ namespace GlobalFire.Core
     {
         public string id;
         public string name;
+        public string nameKey;
+        public string descKey;
         public string type;
         public int cost;
         public float castRange;
@@ -71,6 +83,9 @@ namespace GlobalFire.Core
         public string judge_mode;
         public bool server_roll;
         public float judgeParam;
+
+        public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
+        public string DisplayEffect => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, effect) : effect;
     }
 
     /// <summary>

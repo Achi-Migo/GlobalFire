@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using GlobalFire.Core;
 using GlobalFire.Net;
 
 namespace GlobalFire.Runtime
@@ -162,15 +163,15 @@ namespace GlobalFire.Runtime
 
         public string StatusSummary(GameBootstrap.NetMode mode)
         {
-            if (mode == GameBootstrap.NetMode.None) return "单机模式";
+            if (mode == GameBootstrap.NetMode.None) return Loc.Get("net.status.offline");
             if (_transport != null && _transport.State.State == SessionState.Disconnected)
-                return $"连接异常：{_transport.State.LastError}";
-            if (!CommandRelay.IsActive) return "正在连接 Photon 房间…";
+                return Loc.Get("net.status.error", _transport.State.LastError);
+            if (!CommandRelay.IsActive) return Loc.Get("net.status.connecting");
             var relay = CommandRelay.Instance;
             int players = relay != null ? relay.ConnectedPlayers : 0;
             return NetworkReady(mode)
-                ? $"联机已同步 ({mode}, 玩家 {players}/2)"
-                : $"等待对手加入 ({mode}, 玩家 {players}/2)";
+                ? Loc.Get("net.status.synced", mode, players)
+                : Loc.Get("net.status.waiting", mode, players);
         }
 
         public void ProcessHostInbox(int authoritativeTick, bool moveOnly, Action<string> trace)

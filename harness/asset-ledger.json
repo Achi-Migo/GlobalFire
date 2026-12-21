@@ -173,5 +173,13 @@
     "license": "unknown",
     "status": "placeholder",
     "notes": "UI 边栏风格参考；来源许可待确认。"
+  },
+  {
+    "path": "Assets/Fonts/Resources/NotoSansSC-Regular.otf",
+    "source": "Google Noto Sans CJK SC Regular (extracted & BMP/CJK subset from Debian fonts-noto-cjk NotoSansCJK-Regular.ttc via AFDKO tx)",
+    "license": "SIL-OFL-1.1",
+    "shippable": true,
+    "status": "original",
+    "notes": "SIL Open Font License 1.1 开源可商用中文字体（简体中文 BMP 21,758 字形子集，5.95 MiB），版权全文见 Assets/Fonts/OFL.txt。"
   }
 ]
