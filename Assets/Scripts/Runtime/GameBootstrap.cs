@@ -614,8 +614,13 @@ namespace GlobalFire.Runtime
                 _netTickSnapshot = World.Tick;
                 _net.ProcessHostInbox(_netTickSnapshot, moveOnly: true, Trace);
                 _net.FlushChecksumReport();
-                _moveProbe.Update(World, CommandRelay.Instance, _visuals,
-                    () => _net.PumpCommands(World, _moveProbe, Trace));
+                // movetest 模式下 LogicLoop 不跑 World.Step，心跳计算挂进 MoveProbe
+                // 的每逻辑步 pump 回调，保证 NET_CHECKSUM 对账在 E2E 验收中可观测。
+                _moveProbe.Update(World, CommandRelay.Instance, _visuals, () =>
+                {
+                    _net.PumpCommands(World, _moveProbe, Trace);
+                    _net.TickChecksumHeartbeat(World, Trace);
+                });
                 return;
             }
 

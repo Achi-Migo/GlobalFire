@@ -84,6 +84,27 @@ def check(host, client, mixed):
     return True, f'applied={expected} rejected=0 late=0 ticks={counts["Host"]} {extra}'
 
 
+def wait_checksum_grace(logs, children, deadline, grace=6.0):
+    """movetest PASS 后的短心跳观测窗：等双端跑过 100-tick 心跳点让 NET_CHECKSUM 可观测。
+
+    双端世界在 MOVE_PROBE _done 后仍按 8ms/step 推进，~40 tick≈0.3s 墙钟即过 100。
+    捕获到 NET_CHECKSUM 即提前返回；超时不失败（movetest 窗口本短），把已读日志与
+    原 PASS 结论带回。返回 (host_text, client_text, reason)。
+    """
+    host_path, client_path = logs['host'], logs['client']
+    base = read_log(host_path), read_log(client_path)
+    grace_end = min(time.monotonic() + grace, deadline)
+    while time.monotonic() < grace_end:
+        for role, child in children.items():
+            if child.poll() is not None:
+                break
+        host_text, client_text = read_log(host_path), read_log(client_path)
+        if CHECKSUM.search(host_text) or CHECKSUM.search(client_text):
+            return host_text, client_text, base[1] + ' + NET_CHECKSUM observed'
+        time.sleep(0.25)
+    return read_log(host_path), read_log(client_path), base[1]
+
+
 def read_log(path):
     try:
         text = path.read_text(encoding='utf-8', errors='replace')
@@ -129,6 +150,13 @@ def run(mixed, timeout):
             else:
                 done, reason = check(host, client, mixed)
                 if done:
+                    # movetest 通过后再给一个短心跳观测窗：双端世界在 MOVE_PROBE
+                    # _done 后仍按 8ms/step 推进，等双端都跑过 100-tick 心跳点，
+                    # 让 NET_CHECKSUM 对账可观测。超时不失败（movetest 窗口本短），
+                    # 仅在能捕获时把校验和证据带回报告。
+                    if not mixed:
+                        host, client, reason = wait_checksum_grace(
+                            logs, children, deadline)
                     return reason
             time.sleep(0.25)
         raise TimeoutError(f'{timeout:g}s timeout: {reason}')

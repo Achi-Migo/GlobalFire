@@ -169,7 +169,9 @@ namespace GlobalFire.Net
         }
 
         /// <summary>Host → 全网：把任一端的校验和广播出去，供对端配对比对。</summary>
-        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        /// <remarks>InvokeLocal=false：Host 不上报自己的值给自己，避免"自收自比"
+        /// 掩盖真实的双端漂移（对照 RpcMovePositions 同款处理）。</remarks>
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All, InvokeLocal = false)]
         public void RpcChecksumBroadcast(int tick, uint value, RpcInfo info = default)
         {
             ChecksumReceived?.Invoke(tick, value);
