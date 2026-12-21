@@ -160,18 +160,19 @@
         "sha256": "18060cde7b9a086f08c1703af1e4b9e8ad9861fff2a74ccc04edb4ccb117104f"
       },
       "immutableSilhouetteTraits": [
-        "经典扁平斜甲盒式车体与厚重双侧外露履带",
+        "[原版原型参考 / 非死锁] 扁平斜甲车体与双侧履带（2026-12-20 拍板已放开商用现代/科幻化重构）",
         "居中紧凑炮塔配单一粗口径直炮管（灰熊偏方正轻捷、犀牛偏厚重宽大）",
         "清晰可辨的阵营色涂装带位于炮塔顶盖与车体前翼板"
       ],
       "allowedUpgrades": [
         "冷轧钢铆钉与焊接纹理 PBR",
         "湿润雨渍、履带泥污与行进扬尘",
-        "高张力炮口焰与后坐冲击波、50%黑烟/25%明火战损"
+        "高张力炮口焰与后坐冲击波、50%黑烟/25%明火战损",
+        "商用焕新现代/科幻化结构重构与高饱和金属发光灯带"
       ],
       "forbiddenChanges": [
-        "禁止改成悬浮坦克、双足机甲或多炮管科幻车",
-        "禁止拉长拉扁破坏老红警厚实短宽比例"
+        "禁止丢失主战坦克兵种瞬时可读性或弱化阵营识别色带",
+        "禁止将静态黑影/爆炸烘焙进基础精灵，或将第三方占位素材带入正式商用包"
       ],
       "remasterStatus": "ceo_approved",
       "sideBySideEvidence": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
@@ -189,16 +190,18 @@
         "sha256": "42d8f069d7a5b9303bf8862a6952547ed5b9a67777b457f638ede3efe22b942d"
       },
       "immutableSilhouetteTraits": [
-        "前端宽大机械采矿铲斗/抓矿口",
+        "[原版原型参考 / 非死锁] 前端宽大机械采矿铲斗/抓矿口（已放开商用焕新重涂）",
         "中后部敞开或半封闭重型矿斗车厢（可见金矿石装载状态）",
         "武装矿车顶部小型机炮塔 / 超时空矿车蓝光传送环"
       ],
       "allowedUpgrades": [
         "重工磨损钢铁与金矿石反光颗粒",
-        "采矿火星溅射与履带泥浆细节"
+        "采矿火星溅射与履带泥浆细节",
+        "商用焕新工业/科幻化细节升级与高饱和能量指示灯带"
       ],
       "forbiddenChanges": [
-        "禁止去掉前置铲矿口或改成普通卡车/无人机"
+        "禁止丢失采矿功能语义可读性（玩家需一眼区分矿车与作战坦克）",
+        "禁止将静态黑影烘焙进基础精灵，或将第三方占位素材带入正式商用包"
       ],
       "remasterStatus": "ceo_approved",
       "sideBySideEvidence": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
@@ -212,17 +215,18 @@
         "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
       },
       "immutableSilhouetteTraits": [
-        "厚重方形混凝土与钢甲建造基座",
+        "[原版原型参考 / 非死锁] 厚重方形混凝土与钢甲建造基座（已放开商用焕新重涂）",
         "标志性黄色桁架吊臂（盟军）或巨型液压机械爪吊臂（苏军）",
         "敞开式中央建造作业平台与暖色工业作业灯"
       ],
       "allowedUpgrades": [
         "湿润混凝土弹痕、冷钢桁架铆钉 PBR 与内部工业灯光",
-        "受损冒烟/火花/明火与建造展开动态"
+        "受损冒烟/火花/明火与建造展开动态",
+        "商用焕新建筑结构升级与高饱和阵营灯带"
       ],
       "forbiddenChanges": [
-        "禁止改成未来白色玻璃大厅或圆顶科幻指挥塔",
-        "禁止在屋顶喷涂英文单词"
+        "禁止在屋顶喷涂易乱码英文单词或弱化主基地建造厂可读性",
+        "禁止将静态黑影烘焙进基础精灵，或将第三方占位素材带入正式商用包"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -236,14 +240,16 @@
         "sha256": "fd3e366bd0867f0e7485d45163476c8fafc32027e5fb3886cd92260121c3a6f9"
       },
       "immutableSilhouetteTraits": [
-        "经典厚重钢筋混凝土八角/方形碉堡射击孔与沙袋掩体（实弹堡）",
-        "或细长基座+三棱镜聚焦环顶冠（光棱塔基准）"
+        "[原版原型参考 / 非死锁] 厚重防御碉堡掩体或聚焦塔基座（已放开商用焕新重涂）",
+        "清晰可辨的防御火力/能量发射顶冠结构"
       ],
       "allowedUpgrades": [
-        "混凝土风化弹孔、金属护甲板 PBR、炮口火光与聚焦光束"
+        "混凝土风化弹孔、金属护甲板 PBR、炮口火光与聚焦光束",
+        "商用焕新防御设施发光结构与阵营辨识灯带"
       ],
       "forbiddenChanges": [
-        "禁止改成科幻能量护盾穹顶或无射击孔的抽象方块"
+        "禁止丢失防御工事的火力方向/功能可读性",
+        "禁止将静态黑影/爆炸烘焙进基础精灵"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -257,14 +263,16 @@
         "sha256": "45a1e5926ff7f5367661595cee138996df6133e5abec82cd505a01e95b8feb28"
       },
       "immutableSilhouetteTraits": [
-        "经典冷战钢盔/呢大衣剪影、醒目阵营色肩甲/胸甲",
+        "[原版原型参考 / 非死锁] 醒目阵营色肩甲/胸甲与清晰持枪轮廓（已放开商用焕新重涂）",
         "清晰双手持步枪射击姿态，等距俯视角下人形比例紧凑醒目"
       ],
       "allowedUpgrades": [
-        "枪口点射火光、曳光弹线、防弹衣与钢盔湿润高光"
+        "枪口点射火光、曳光弹线、防弹衣与钢盔湿润高光",
+        "商用焕新战术装备重构与高饱和阵营辨识发光点"
       ],
       "forbiddenChanges": [
-        "禁止改成全覆式外骨骼科幻机甲或光剑战士"
+        "禁止混用正面肖像图与 35-40 度等距视角载具/建筑",
+        "禁止丢失基础步兵与载具的体型比例可读性"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -278,14 +286,16 @@
         "sha256": "45a1e5926ff7f5367661595cee138996df6133e5abec82cd505a01e95b8feb28"
       },
       "immutableSilhouetteTraits": [
-        "迷彩伪装披风/宽檐侦察帽轮廓",
+        "[原版原型参考 / 非死锁] 侦察伪装轮廓与低姿瞄准动作（已放开商用焕新重涂）",
         "超长高辨识度狙击步枪枪管与低姿瞄准动作"
       ],
       "allowedUpgrades": [
-        "高能狙击弹道白烟细线、枪口制退器闪光与伪装织物细节"
+        "高能狙击弹道白烟细线、枪口制退器闪光与伪装织物细节",
+        "商用焕新特种装备与高可读性瞄准光效"
       ],
       "forbiddenChanges": [
-        "禁止改成科幻电磁炮机甲或失去长枪管特征"
+        "禁止丢失长枪管狙击兵种特征或混用正面肖像视角",
+        "禁止将静态黑影烘焙进基础精灵"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -299,14 +309,16 @@
         "sha256": "7bf555d8240444ea6ffcf89b32712b36fdf041fc118cb51cc8b1228b570c79e3"
       },
       "immutableSilhouetteTraits": [
-        "经典圆柱储油罐 + 往复磕头抽油机 + 工业钢铁井架",
+        "[原版原型参考 / 非死锁] 储油罐、采油机与工业井架组合语义（已放开商用焕新重涂）",
         "顶部标志性占领阵营旗帜与微弱燃烧废气火苗"
       ],
       "allowedUpgrades": [
-        "油污金属质感、抽油杆往复动画与火苗水面/地面反光"
+        "油污金属质感、抽油杆往复动画与火苗水面/地面反光",
+        "商用焕新工业能源设施细节与占领状态灯效"
       ],
       "forbiddenChanges": [
-        "禁止改成抽象柱体或科幻聚变堆"
+        "禁止弱化中立油井的占领归属识别与能源语义可读性",
+        "禁止将静态黑影烘焙进基础精灵"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -320,14 +332,16 @@
         "sha256": "05385ded5d7ef7bddf3c47ee0324a882fff39c2a176e75f71d887fe6d12821d0"
       },
       "immutableSilhouetteTraits": [
-        "钢筋混凝土底座 + 经典冷战钢桁架天线/雷达碟与阵营占领旗标",
+        "[原版原型参考 / 非死锁] 底座、通讯天线/雷达碟与阵营占领旗标语义（已放开商用焕新重涂）",
         "清晰归属色信号灯与争夺脉冲波纹"
       ],
       "allowedUpgrades": [
-        "雷达旋转与高频脉冲光圈、雨天金属反光"
+        "雷达旋转与高频脉冲光圈、雨天金属反光",
+        "商用焕新通讯塔发光信标与动态能量环"
       ],
       "forbiddenChanges": [
-        "禁止改成玄幻水晶碑或脱离冷战工业美学"
+        "禁止丢失胜利信标的争夺归属与脉冲可读性",
+        "禁止将静态黑影烘焙进基础精灵"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -341,15 +355,17 @@
         "sha256": "e50a06699c25f52b4bd8bbcf2173d992b5fc7ed1a49a74bec13c3b6c7db62002"
       },
       "immutableSilhouetteTraits": [
-        "标志性四组独立宽大履带（前后双分体履带）",
-        "巨型宽炮塔配平行双粗管重炮与两侧猛犸防空导弹荚舱",
-        "厚重苏式暗钢与醒目红旗/红漆涂装"
+        "[原版原型参考 / 非死锁] 厚重双主炮重型坦克量级语义（已放开商用焕新重涂）",
+        "巨型宽炮塔配平行双粗管重炮与防空导弹荚舱",
+        "醒目阵营涂装与高饱和发光灯带"
       ],
       "allowedUpgrades": [
-        "重工铆钉钢甲 PBR、双管齐射火光冲击波、导弹尾烟弧线"
+        "重工铆钉钢甲 PBR、双管齐射火光冲击波、导弹尾烟弧线",
+        "商用焕新重装科幻化重构与高饱和能量核心"
       ],
       "forbiddenChanges": [
-        "禁止改成双履带普通坦克或细管科幻车"
+        "禁止弱化重型主战坦克与普通坦克的体型/火力层级差异",
+        "禁止将静态黑影/爆炸烘焙进基础精灵，或将第三方占位素材带入正式商用包"
       ],
       "remasterStatus": "ceo_approved",
       "sideBySideEvidence": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
@@ -363,14 +379,16 @@
         "sha256": "e9c98ff3513326f9a8cd61a6a9251840d8bd266197ae5457ced38bde9af438e7"
       },
       "immutableSilhouetteTraits": [
-        "重钢底座 + 层叠环形铜钢电极线圈 + 顶部银色放电球",
+        "[原版原型参考 / 非死锁] 分层电极线圈与顶部放电球能量塔语义（已放开商用焕新重涂）",
         "蓄能与发射时强烈蓝白分叉高压电弧"
       ],
       "allowedUpgrades": [
-        "金属线圈湿润反光、高频电弧照亮周围地面水洼"
+        "金属线圈湿润反光、高频电弧照亮周围地面水洼",
+        "商用焕新能量线圈材质与动态电弧发光"
       ],
       "forbiddenChanges": [
-        "禁止改成光柱水晶塔或无环形线圈结构"
+        "禁止丢失高压电弧防御塔的武器语义可读性",
+        "禁止将静态电弧/黑影死烘焙进基础精灵"
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
@@ -387,13 +405,13 @@
       "id": "ra2-archivist",
       "role": "原版考据与资产建库 Agent",
       "writeScopes": ["harness/visual-anchors/ra2_originals", "harness/handoffs/A01.md"],
-      "responsibility": "补齐老红警原版多视角基准图与结构不可变清单，作为唯一上游母本。"
+      "responsibility": "维护原版基准图与语义参考库（unitsImmutable 已按 2026-12-20 拍板设为 false，仅作设计原型参考）。"
     },
     {
       "id": "unit-remaster",
-      "role": "单位 1:1 高清重置 Agent",
+      "role": "单位 HD-2D 商用焕新 Agent",
       "writeScopes": ["Assets/Scripts/Presentation/Units", "Assets/Art/Units", "harness/visual-anchors/approved_slices", "harness/handoffs/A02.md"],
-      "responsibility": "严格照原版保形升级 2.5D PBR 单位与 3D 实机网格，先出并排对比切片待 CEO 拍板。"
+      "responsibility": "按 CEO 2026-12-20 拍板执行 HD-2D 全面商用焕新（8 方向与序列帧），先出并排对比切片待 CEO 拍板。"
     },
     {
       "id": "terrain-atmosphere",
@@ -417,7 +435,7 @@
       "id": "qa-anti-drift",
       "role": "独立 QA 与视觉反漂移 Agent",
       "writeScopes": ["tools/harness", "Assets/Tests/EditMode/Visual", "Assets/Tests/PlayMode/Visual", "harness/handoffs/A06.md"],
-      "responsibility": "独立一票否决审查：校验原版相似度、阻断科幻漂移、验证 60FPS 与自动化回归。"
+      "responsibility": "独立一票否决审查：校验 HD-2D 产品形态、抠图/视角合规、第三方占位包禁用、60FPS 与自动化回归。"
     }
   ]
 }

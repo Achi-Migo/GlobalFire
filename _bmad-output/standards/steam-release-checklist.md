@@ -1,5 +1,8 @@
 # Steam 上架检查清单（GlobalFire）
 
+> **[DEFERRED / 暂缓执行]**
+> 按 CEO 2026-12-21 拍板，当前阶段**暂不接入 Steamworks SDK、暂不执行商店发行与上架合规流程**（同时暂缓 Unity 6 升级）。本清单仅作未来发行准备归档参考，**后续会话/Agent 严禁因本文档自动触发 Steamworks 接入、商店资产制作或发行合规整改任务**。
+
 > 信息截止日期：2026-12-21
 > 主要来源：
 > - Valve 官方审核流程文档：https://partner.steamgames.com/doc/store/review_process （2026-12-21 抓取核对）
