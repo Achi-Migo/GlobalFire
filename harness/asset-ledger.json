@@ -1,0 +1,177 @@
+[
+  {
+    "path": "upload/RA2_Unity_AAA_Ultimate_Pack.zip",
+    "source": "第三方素材包（RA2 Unity AAA Ultimate Pack），2026-12-20 上传，136 MB",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "占位待审：许可未确认，未导入工程。入库前必须先完成许可审查（红线：禁止未登记二进制资产入库）。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/grizzly_tank.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图，仅作对照锚点，不可直接用于发行资产。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/rhino_tank.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图，仅作对照锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/war_miner.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图，仅作对照锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/chrono_miner.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图，仅作对照锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/chrono_legionnaire.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图；asset-manifest.csv 标注其为步枪兵/狙击手母本缺口来源。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/prism_tower.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图；契约允许碉堡或光棱塔两种轮廓，需 CEO 定案。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/prism_tank.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图，仅作对照锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/apocalypse_tank.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图；apocalypse_tank 游戏内未实装（gameUnitId=null）。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/tesla_coil_ingame.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图；tesla_coil 游戏内未实装（gameUnitId=null）。"
+  },
+  {
+    "path": "harness/visual-anchors/ra2_originals/ifv.png",
+    "source": "Red Alert 2 原版游戏精灵图（参考资料）",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "原版参考图，仅作对照锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
+    "source": "AI 生成的 2D 写实渲染图（批准 master）",
+    "license": "project-owned (AI-generated, CEO approved)",
+    "status": "original",
+    "notes": "批准 master 基准图，visual-contract.json 锚点，SHA-256 已入契约。"
+  },
+  {
+    "path": "harness/visual-anchors/approved_slices/style_A_sunlit_units_vfx_master.jpg",
+    "source": "AI 生成的 2D 写实渲染图（批准 master）",
+    "license": "project-owned (AI-generated, CEO approved)",
+    "status": "original",
+    "notes": "特效/单位风格 master 基准图，visual-contract.json 锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg",
+    "source": "A02 1:1 高清重置并排对照板（AI 生成右侧 + 原版精灵左侧）",
+    "license": "project-owned (AI-generated, CEO signed off)",
+    "status": "original",
+    "notes": "CEO 已签收的 A02 golden slice；方向已验货，量产尚未开始。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+    "source": "hbk08 氛围参考图（BV 编号素材）",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "主基地(hq)氛围锚点；来源许可待确认。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0706_BV1ThTD66EuC.jpg",
+    "source": "hbk08 氛围参考图（BV 编号素材）",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "超级油井(oilrig)氛围锚点；来源许可待确认。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0701_BV1PBT865ECk.jpg",
+    "source": "hbk08 氛围参考图（BV 编号素材）",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "胜利信标(beacon)氛围锚点；来源许可待确认。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/ceo_storm_ground_battle.png",
+    "source": "CEO 风暴地面战参考图",
+    "license": "project-owned (CEO reference)",
+    "status": "original",
+    "notes": "磁暴电弧/战损特效氛围锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/ceo_storm_naval_air_battle.png",
+    "source": "CEO 风暴海空战参考图",
+    "license": "project-owned (CEO reference)",
+    "status": "original",
+    "notes": "风暴海浪参数氛围锚点。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/ceo_storm_superweapon_battle.png",
+    "source": "CEO 风暴超级武器战参考图",
+    "license": "project-owned (CEO reference)",
+    "status": "original",
+    "notes": "超级武器氛围参考。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_ai_covers_selected.jpg",
+    "source": "hbk08 AI 封面精选图",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "氛围参考；来源许可待确认。"
+  },
+  {
+    "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0717_BV1jFK76ZEZ9.jpg",
+    "source": "hbk08 氛围参考图（BV 编号素材）",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "氛围参考；来源许可待确认。"
+  },
+  {
+    "path": "harness/visual-anchors/ui_sidebar/classic_ra2_hd_sidebar_reference.jpg",
+    "source": "经典 RA2 高清边栏参考图",
+    "license": "EA proprietary (reference-only)",
+    "status": "placeholder",
+    "notes": "UI 建造头像/九宫格钢板/资金框参考；不可直接用于发行资产。"
+  },
+  {
+    "path": "harness/visual-anchors/ui_sidebar/gunmetal_sidebar_reference.jpg",
+    "source": "Gunmetal 风格边栏参考图",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "UI 边栏风格参考；来源许可待确认。"
+  },
+  {
+    "path": "harness/visual-anchors/ui_sidebar/crimson_iron_sidebar_reference.jpg",
+    "source": "Crimson Iron 风格边栏参考图",
+    "license": "unknown",
+    "status": "placeholder",
+    "notes": "UI 边栏风格参考；来源许可待确认。"
+  }
+]

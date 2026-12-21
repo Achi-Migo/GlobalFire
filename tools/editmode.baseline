@@ -98,6 +98,8 @@ GlobalFire.Tests.NetworkLayerTests.越界坐标被拒绝
 GlobalFire.Tests.NetworkLayerTests.非法状态迁移被拒绝
 GlobalFire.Tests.NetworkLayerTests.非法玩家号被拒绝
 GlobalFire.Tests.NetworkLayerTests.默认走Host模式
+GlobalFire.Tests.PerfBenchmarks.DeterministicRandom_吞吐
+GlobalFire.Tests.PerfBenchmarks.GameWorldStep_40单位单tick耗时
 GlobalFire.Tests.PerformanceTests.单位数增长时耗时近似线性
 GlobalFire.Tests.PerformanceTests.四十单位同屏单tick耗时在预算内
 GlobalFire.Tests.PerformanceTests.最坏路径寻路耗时有上限

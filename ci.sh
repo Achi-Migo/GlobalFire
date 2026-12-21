@@ -142,6 +142,36 @@ else
     cp "$OUT/editmode.log" "$OUT/FAILED-editmode.log" 2>/dev/null
 fi
 
+# ------------------------------------------------- 2.5 覆盖率（软门禁，仅 EditMode）
+# codecoverage 包：-enableCodeCoverage auto 产出 OpenCover XML；只统计项目
+# 程序集（assemblyFilters:+globalfire），避免第三方 DLL 稀释百分比。
+# 门禁语义：首跑记录基线到 tools/coverage.baseline；低于基线仅警告，不阻塞。
+COV_DIR="$OUT/coverage"
+COV_XML="$REPORTS/coverage.json"
+log "覆盖率采集（EditMode，软门禁）"
+mkdir -p "$COV_DIR"
+timeout 900 "$UNITY" -batchmode -nographics -projectPath "$PROJECT_DIR" \
+    -runTests -testPlatform EditMode \
+    -assemblyNames GlobalFire.Tests.EditMode \
+    -testResults "$OUT/editmode-cov.xml" \
+    -enableCodeCoverage auto \
+    -coverageResultsPath "$COV_DIR" \
+    -coverageOptions "assemblyFilters:+globalfire" \
+    -logFile "$OUT/editmode-cov.log" >/dev/null 2>&1
+cov_rc=$?
+COV_SUBDIR="$(find "$COV_DIR" -name '*.xml' -printf '%h\n' 2>/dev/null | head -1)"
+if [[ -n "$COV_SUBDIR" ]] && python3 -B tools/ci_gates.py coverage parse "$COV_SUBDIR" "$COV_XML" > "$OUT/coverage-parse.log" 2>&1; then
+    cp "$COV_XML" "$OUT/coverage.json"
+    if python3 -B tools/ci_gates.py coverage check "$COV_XML" tools/coverage.baseline > "$OUT/coverage-gate.log" 2>&1; then
+        rate=$(python3 -c "import json;print(json.load(open('$COV_XML'))['line_rate'])")
+        ok "覆盖率 $rate%（软门禁，详见 $OUT/coverage-gate.log）"
+    else
+        ok "覆盖率已记录（软门禁异常，详见 $OUT/coverage-gate.log）"
+    fi
+else
+    bad "覆盖率采集失败（详见 $OUT/editmode-cov.log）"
+fi
+
 # ----------------------------------------------------------------- 3. PlayMode
 log "PlayMode 测试（真实场景运行时）"
 
@@ -179,6 +209,36 @@ if python3 tools/verify_suite.py "$OUT/playmode.xml" "$test_rc"; then
 else
     bad "PlayMode 失败 (通过 $pp / 失败 $pf)"
     cp "$OUT/playmode.log" "$OUT/FAILED-playmode.log" 2>/dev/null
+fi
+
+# ------------------------------------------------- 3.5 性能基准（仅全量模式）
+# com.unity.test-framework.performance 的 [Test, Performance] 约定：
+# PerfBenchmarks.cs 用 Measure.Method 采样，JUnit XML 的 <output> 中携带
+# ##performancetestresult2: JSON。阈值门禁同构于 golden：首跑记录基线到
+# tools/perf.baseline，任一基准均值超过基线 (1+15%) 即失败。
+PERF_JSON="$REPORTS/perf.json"
+if [ "$MODE" != "full" ]; then
+    skip "性能基准（--fast/--tests-only 跳过）"
+elif ((fail)); then
+    skip "性能基准（前置失败）"
+else
+    log "性能基准（EditMode [Performance] 基准测试）"
+    timeout 900 "$UNITY" -batchmode -nographics -projectPath "$PROJECT_DIR" \
+        -runTests -testPlatform EditMode \
+        -testFilter "GlobalFire.Tests.PerfBenchmarks" \
+        -testResults "$OUT/editmode-perf.xml" \
+        -logFile "$OUT/editmode-perf.log" >/dev/null 2>&1
+    perf_rc=$?
+    if python3 -B tools/ci_gates.py perf parse "$OUT/editmode-perf.xml" "$PERF_JSON" > "$OUT/perf-parse.log" 2>&1; then
+        cp "$PERF_JSON" "$OUT/perf.json"
+        if python3 -B tools/ci_gates.py perf check "$PERF_JSON" tools/perf.baseline --threshold 15 > "$OUT/perf-gate.log" 2>&1; then
+            ok "性能基准 PASS（阈值 +15%，详见 $OUT/perf-gate.log）"
+        else
+            bad "性能基准回归超阈值（详见 $OUT/perf-gate.log）"
+        fi
+    else
+        bad "性能基准采集失败（详见 $OUT/editmode-perf.log）"
+    fi
 fi
 
 # ----------------------------------------------------- 4/5. 构建 + 实跑（可选）
@@ -279,6 +339,26 @@ TOTAL=$((pass + fail + skipped))
         grep 'PERF ' "$OUT/editmode.log" 2>/dev/null \
             | sed -E 's/^\s*PERF ([^|]*?) ?[|]?$/\1/' \
             | sed 's/^/- /' | head -8
+    fi
+    if [ -f "$OUT/perf.json" ]; then
+        echo
+        echo "### [Performance] 基准均值（tools/perf.baseline 阈值 +15%）"
+        echo
+        python3 -c "
+import json
+for k, v in sorted(json.load(open('$OUT/perf.json')).items()):
+    print(f'- {k}: {v} ms')
+" 2>/dev/null
+    fi
+    if [ -f "$OUT/coverage.json" ]; then
+        echo
+        echo "### 覆盖率（软门禁）"
+        echo
+        python3 -c "
+import json
+d = json.load(open('$OUT/coverage.json'))
+print(f\"- EditMode line-rate: {d['line_rate']}% ({d['covered_lines']}/{d['analyzable_lines']} 行)\")
+" 2>/dev/null
     fi
     echo
     echo "## 测试明细"
