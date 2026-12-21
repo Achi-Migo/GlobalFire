@@ -782,7 +782,7 @@ namespace GlobalFire.Presentation
             }
         }
 
-        // Visual comparison presets (0 baseline / 1 classic HD / 2 perspective / 3 cinematic).
+        // Visual comparison presets (0 baseline / 1 classic HD / 2 perspective / 3 cinematic / 4 HD-2D slice).
         // Purely presentational: never touches the deterministic simulation.
         void ApplyCaptureStyleVisual()
         {
@@ -798,12 +798,20 @@ namespace GlobalFire.Presentation
                 return;
             }
 
-            // Perspective styles: enable real-time soft shadows and heavier cinematic grading.
+            // Perspective styles: enable real-time soft shadows and tuned Bloom/Vignette grading.
             if (_sunLight)
             {
                 _sunLight.shadows = LightShadows.Soft;
-                _sunLight.shadowStrength = style == 3 ? 0.92f : 0.80f;
-                _sunLight.intensity *= style == 3 ? 1.06f : 1.02f;
+                _sunLight.shadowStrength = style == 3 ? 0.92f : style == 4 ? 0.86f : 0.80f;
+                _sunLight.intensity *= style == 3 ? 1.06f : style == 4 ? 1.05f : 1.02f;
+            }
+            if (style == 4)
+            {
+                bool storm = _weather.Id == "storm_thunder";
+                SetVolumeParam(_bloomComponent, "threshold", storm ? 0.76f : 0.82f);
+                SetVolumeParam(_bloomComponent, "intensity", storm ? 0.70f : 0.54f);
+                SetVolumeParam(_vignetteComponent, "intensity", storm ? 0.24f : 0.16f);
+                return;
             }
             SetVolumeParam(_bloomComponent, "threshold", style == 3 ? 0.72f : 0.84f);
             SetVolumeParam(_bloomComponent, "intensity", style == 3 ? 0.82f : 0.62f);

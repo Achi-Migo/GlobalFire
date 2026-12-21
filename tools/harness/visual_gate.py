@@ -7,7 +7,8 @@ CONTRACT_PATH = Path('harness/visual-contract.json')
 UNITS_DATA_PATH = Path('Assets/Data/units.json')
 TASKS_PATH = Path('harness/tasks.json')
 
-REQUIRED_WORKFLOW = 'unit-first-side-by-side-before-battlefield'
+REQUIRED_WORKFLOW = 'vertical-slice-first-then-commercial-8dir-sprites'
+REQUIRED_PRODUCT_FORM = '2d-isometric-with-3d-urp-lighting'
 APPROVED_STATUSES = {'ceo_approved', 'implemented_in_unity'}
 ALLOWED_STATUSES = {'pending_golden_slice', 'ceo_approved', 'implemented_in_unity'}
 
@@ -39,15 +40,21 @@ def verify_visual_contract(root: Path = Path('.')) -> str:
 
     contract = json.loads(contract_file.read_text(encoding='utf-8'))
 
-    # 1. Core anti-drift doctrine invariants
+    # 1. Core HD-2D commercial redesign & anti-drift doctrine invariants
     doctrine = contract.get('doctrine') or {}
-    if doctrine.get('unitsImmutable') is not True:
-        errors.append('反漂移铁律遭破坏: doctrine.unitsImmutable 必须为 true（作战单位绝对禁止替换原版轮廓）')
+    if doctrine.get('productForm') != REQUIRED_PRODUCT_FORM:
+        errors.append(f'产品形态遭篡改: doctrine.productForm 必须为 {REQUIRED_PRODUCT_FORM!r}（终局 2D 等距 + 3D URP 舞台）')
+    if doctrine.get('commercialRedesignApproved') is not True:
+        errors.append('视觉契约配置错误: doctrine.commercialRedesignApproved 必须为 true')
+    if doctrine.get('unitsImmutable') is not False:
+        errors.append('契约未同步 CEO 2026-12-20 拍板: doctrine.unitsImmutable 应为 false（已放开全面商用焕新）')
+    if doctrine.get('packAssetsPlaceholderOnly') is not True:
+        errors.append('合规红线遭破坏: doctrine.packAssetsPlaceholderOnly 必须为 true（素材包严禁直接进正式商用版）')
     if doctrine.get('environmentAndVfxUpgradeable') is not True:
         errors.append('契约配置错误: doctrine.environmentAndVfxUpgradeable 必须为 true')
     if doctrine.get('generationWorkflow') != REQUIRED_WORKFLOW:
         errors.append(
-            f'工作流遭破坏: doctrine.generationWorkflow 必须为 {REQUIRED_WORKFLOW!r}，防止整图自由重绘漂移'
+            f'工作流遭破坏: doctrine.generationWorkflow 必须为 {REQUIRED_WORKFLOW!r}'
         )
     if not doctrine.get('forbiddenDriftPatterns'):
         errors.append('doctrine.forbiddenDriftPatterns 不能为空')
@@ -145,4 +152,4 @@ def verify_visual_contract(root: Path = Path('.')) -> str:
     if errors:
         raise ValueError('视觉防漂移门禁失败:\n- ' + '\n- '.join(errors))
 
-    return f'视觉防漂移契约通过（{len(invariants)} 类单位锁定原版，{len(atmos)} 项 HBK08 氛围锚点，{len(squads)} 支 Agent 编队）'
+    return f'视觉防漂移契约通过（HD-2D 商用焕新，{len(invariants)} 类单位契约，{len(atmos)} 项氛围锚点，{len(squads)} 支 Agent 编队）'

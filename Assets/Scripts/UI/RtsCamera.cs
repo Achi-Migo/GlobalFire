@@ -11,11 +11,14 @@ namespace GlobalFire.UI
         public float MinHeight = 56f, MaxHeight = 1250f, ZoomStep = 1.16f;
         public Vector2 Bounds = new(MapBuilder.Half, MapBuilder.Half);
         const float Pitch = 56f;
+        const float SlicePitch = 38f;
+        const float MinPerspHalfView = 24f, MaxPerspHalfView = 480f;
         static readonly float Tilt = Mathf.Sin(Pitch * Mathf.Deg2Rad);
         static readonly Quaternion Rotation = Quaternion.Euler(Pitch, 0, 0);
         static readonly Plane Ground = new(Vector3.up, Vector3.zero);
         Camera _cam;
         Vector2 _center, _dragOrigin;
+        float _perspHalfView;
         bool _dragging, _focused, _overview;
         Camera Cam => _cam ? _cam : (_cam = GetComponent<Camera>());
 
@@ -26,16 +29,19 @@ namespace GlobalFire.UI
 
         static int Style => GlobalFire.Runtime.GameBootstrap.CaptureStyle;
         static float BaseSize => Style == 1 ? 96f : 155f;
+        static float DefaultPerspHalfView => Style == 4 ? 72f : Style == 3 ? 78f : 104f;
+        static float ActivePerspPitch => Style == 4 ? SlicePitch : Style == 3 ? 42f : 52f;
 
-        static void Arm(Camera cam)
+        void Arm(Camera cam)
         {
             // Style >=2 switches to a perspective 2.5D table; 0/1 stay classic orthographic.
             if (Style >= 2)
             {
                 cam.orthographic = false;
-                cam.fieldOfView = Style == 3 ? 30f : 34f;
+                cam.fieldOfView = Style >= 3 ? 30f : 34f;
                 cam.nearClipPlane = 0.5f;
                 cam.farClipPlane = 4200f;
+                if (_perspHalfView <= 0.01f) _perspHalfView = DefaultPerspHalfView;
                 return;
             }
             cam.orthographic = true;
@@ -50,15 +56,22 @@ namespace GlobalFire.UI
         }
 
         // Reserve room for the command bar below and the status strip above.
-        float HudLift => Mathf.Min(0.13f, 42f / Mathf.Max(1, Cam.pixelHeight)) * 2f * Cam.orthographicSize / Tilt;
+        float HudLift => Style == 4
+            ? Mathf.Min(0.13f, 42f / Mathf.Max(1, Cam.pixelHeight)) * 2f * ActivePerspHalfView / Mathf.Sin(SlicePitch * Mathf.Deg2Rad)
+            : Mathf.Min(0.13f, 42f / Mathf.Max(1, Cam.pixelHeight)) * 2f * Cam.orthographicSize / Tilt;
+
+        float ActivePerspHalfView => _perspHalfView > 0.01f ? _perspHalfView : DefaultPerspHalfView;
 
         public void Home()
         {
             _overview = false;
+            Arm(Cam);
             int player = BattleView.Frame?.PlayerId ?? 0;
             // Fit the 420 m deployment line on narrow displays as well as the HQ depth.
             if (Cam.orthographic)
                 Cam.orthographicSize = Mathf.Max(BaseSize, (252f / Cam.aspect) * (BaseSize / 155f));
+            else
+                _perspHalfView = DefaultPerspHalfView;
             var hq = MapBuilder.PlayerHq(player);
             Focus(hq + new Vector2(44f, 86f) * (player == 0 ? 1f : -1f));
         }
@@ -67,10 +80,28 @@ namespace GlobalFire.UI
         {
             Arm(Cam);
             if (!Finite(point.x) || !Finite(point.y)) return;
-            if (_overview) Cam.orthographicSize = Mathf.Max(155f, 252f / Cam.aspect);
+            if (_overview)
+            {
+                if (Cam.orthographic) Cam.orthographicSize = Mathf.Max(155f, 252f / Cam.aspect);
+                else _perspHalfView = DefaultPerspHalfView;
+            }
             _focused = true;
             _dragging = _overview = false;
             _center = point - Vector2.up * HudLift;
+            Apply();
+        }
+
+        /// <summary>缩放视窗（正交与透视模式统一支持）。</summary>
+        public void ZoomStepBy(float scrollDelta)
+        {
+            if (Mathf.Abs(scrollDelta) < 0.001f) return;
+            Arm(Cam);
+            _overview = false;
+            float factor = Mathf.Pow(ZoomStep, -scrollDelta);
+            if (Cam.orthographic)
+                Cam.orthographicSize = Mathf.Clamp(Cam.orthographicSize * factor, MinHeight, MaxHeight);
+            else
+                _perspHalfView = Mathf.Clamp(ActivePerspHalfView * factor, MinPerspHalfView, MaxPerspHalfView);
             Apply();
         }
 
@@ -86,7 +117,10 @@ namespace GlobalFire.UI
                 {
                     _overview = true;
                     _dragging = false;
-                    Cam.orthographicSize = Mathf.Min(MaxHeight, Mathf.Max(Bounds.x / Cam.aspect, Bounds.y * Tilt) * 1.12f);
+                    if (Cam.orthographic)
+                        Cam.orthographicSize = Mathf.Min(MaxHeight, Mathf.Max(Bounds.x / Cam.aspect, Bounds.y * Tilt) * 1.12f);
+                    else
+                        _perspHalfView = Mathf.Min(MaxPerspHalfView, Mathf.Max(Bounds.x / Cam.aspect, Bounds.y * Mathf.Sin(ActivePerspPitch * Mathf.Deg2Rad)) * 1.12f);
                     _center = Vector2.zero;
                     Apply();
                 }
@@ -111,7 +145,8 @@ namespace GlobalFire.UI
             if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) axis.x++;
             if (axis != Vector2.zero)
             {
-                float speed = MoveSpeed * (Cam.orthographicSize / 155f);
+                float viewExtent = Cam.orthographic ? Cam.orthographicSize : ActivePerspHalfView;
+                float speed = MoveSpeed * (viewExtent / 155f);
                 if (Input.GetKey(KeyCode.LeftShift)) speed *= 1.8f;
                 _center += axis.normalized * (speed * Mathf.Min(0.08f, Time.unscaledDeltaTime));
                 Apply();
@@ -119,10 +154,12 @@ namespace GlobalFire.UI
 
             float scroll = free ? Input.mouseScrollDelta.y : 0f;
             if (Mathf.Abs(scroll) < 0.001f || !TryGround(cursor, out var anchor)) return;
-            _overview = false;
-            Cam.orthographicSize = Mathf.Clamp(Cam.orthographicSize * Mathf.Pow(ZoomStep, -scroll), MinHeight, MaxHeight);
-            if (TryGround(cursor, out var after)) _center += anchor - after;
-            Apply();
+            ZoomStepBy(scroll);
+            if (TryGround(cursor, out var after))
+            {
+                _center += anchor - after;
+                Apply();
+            }
         }
 
         bool TryGround(Vector2 pixel, out Vector2 point)
@@ -139,10 +176,18 @@ namespace GlobalFire.UI
             if (!Cam.orthographic)
             {
                 // Perspective: frame a tighter ground patch so units read as 3D volumes.
-                float halfView = Style == 3 ? 78f : 104f;
-                var rot = Quaternion.Euler(Style == 3 ? 42f : 52f, 0f, 0f);
-                float pdist = halfView / Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad)
-                              * (Style == 3 ? 1.15f : 1.35f);
+                float halfView = ActivePerspHalfView;
+                float pitch = ActivePerspPitch;
+                float distScale = Style == 4 ? 1.0f : Style == 3 ? 1.15f : 1.35f;
+                var rot = Quaternion.Euler(pitch, 0f, 0f);
+                float pdist = halfView / Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * distScale;
+                if (Style == 4)
+                {
+                    float tilt = Mathf.Sin(pitch * Mathf.Deg2Rad);
+                    float xBound = Mathf.Max(0f, Bounds.x - halfView * Cam.aspect);
+                    float zBound = Mathf.Max(0f, Bounds.y - halfView / tilt);
+                    _center = new Vector2(Mathf.Clamp(_center.x, -xBound, xBound), Mathf.Clamp(_center.y, -zBound, zBound));
+                }
                 var g = new Vector3(_center.x, 0f, _center.y);
                 transform.SetPositionAndRotation(g - rot * Vector3.forward * pdist, rot);
                 return;

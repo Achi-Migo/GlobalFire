@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER = ROOT / 'Build/Linux/GlobalFire.x86_64'
-SCENES = ('base', 'move', 'center', 'production', 'end', 'perf', 'normal', 'input')
+SCENES = ('base', 'move', 'center', 'production', 'end', 'perf', 'normal', 'input', 'slice')
 FATAL = re.compile(r'LOGIC_THREAD_ERROR|VISUAL_ERROR|VISUAL_FAIL|^\w*Exception:|Crash!!!|Fatal Error', re.M)
 
 

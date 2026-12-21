@@ -1,21 +1,25 @@
 {
-  "version": "2.0-anti-drift",
+  "version": "3.0-commercial-hd2d",
   "owner": "bmad-agent-architect (Winston)",
-  "lockedDate": "2026-12-19",
+  "lockedDate": "2026-12-20",
   "doctrine": {
-    "unitsImmutable": true,
+    "productForm": "2d-isometric-with-3d-urp-lighting",
+    "unitsImmutable": false,
+    "commercialRedesignApproved": true,
+    "unitSilhouettePolicy": "commercial-redesign-hd2d",
     "environmentAndVfxUpgradeable": true,
-    "generationWorkflow": "unit-first-side-by-side-before-battlefield",
-    "summary": "地图、地表、天气、水面反光、光影与爆炸弹道特效可按《红警HBK08》2026年7-8月AI渲染封面级写实水准全面升级；但所有作战单位与标志建筑必须100%锁定老版《红警2/共和国之辉》经典轮廓与核心结构件，只允许2D/老画质到2.5D高清写实PBR的保形升级，严禁替换造型或引入陌生科幻/机甲元素。",
+    "packAssetsPlaceholderOnly": true,
+    "generationWorkflow": "vertical-slice-first-then-commercial-8dir-sprites",
+    "summary": "终局为等距 2D 游戏 + 3D URP 光影/水体/粒子舞台（类 3D 震撼体感，不转全 3D 模型游戏）。单位美术经 CEO 2026-12-20 拍板采用「全面商用焕新 · 炫酷发光重涂风」，放开老红警 2 原版轮廓锁定限制，允许现代/科幻化重构与高饱和金属发光灯带；战场以 Style A 明快日光海岸为主基准并支持一键切暴雨雷电，单位采用真实贴地投影 + 炮火点光源照亮湿地 + 后坐轻震 + 冲击波/光棱/导弹浓烟。素材包重抠仅作样板间内部占位，阶段 2 合规原创重绘全套 8 方向与序列帧。",
     "forbiddenDriftPatterns": [
-      "replacing classic RA2 tanks or buildings with generic sci-fi/modern vehicles",
-      "introducing bipedal mechs or futuristic walkers not present in original RA2",
-      "replacing classic slender crystal-ring Prism Tower with generic fantasy/sci-fi monoliths",
-      "painting literal English words (e.g. 'War Factory') onto building roofs",
-      "glossy plastic mobile-game shading or neon cyberpunk over-styling",
-      "freeform text-to-image whole-battlefield generation without prior 1:1 unit approval"
+      "turning final product into a free-camera 3D-model RTS instead of HD-2D isometric sprites",
+      "shipping unmatted or interior-hole-damaged RGBA sprites or non-tileable terrain tiles",
+      "baking static black drop-shadows or static explosions into unit base sprites instead of real-time ground shadows and point-light VFX",
+      "mixing front-facing infantry portraits with 35-40deg isometric vehicles/buildings in production",
+      "shipping third-party placeholder pack units into commercial release builds",
+      "degrading sidebar UI away from classic silver-steel and deep-blue HD layout or producing garbled Chinese text"
     ],
-    "approvalGateRule": "任何单位/建筑进入 Unity 实机替换或最终视觉验收前，必须具备【原版老红警素材 vs 1:1 高清重置版】并排对比证据文件，并经 QA 反漂移审查与 CEO 一眼识别确认。"
+    "approvalGateRule": "样板间阶段允许使用素材包无损深底重抠图作内部占位；进入正式商用量产（阶段 2）前，所有单位/建筑必须具备合规原创 8 方向与序列帧验收对照板并经 QA 与 CEO 确认。"
   },
   "atmosphereAnchors": [
     {

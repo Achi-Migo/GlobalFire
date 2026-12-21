@@ -64,10 +64,22 @@ class Tests(unittest.TestCase):
             contract_path = tmp / 'harness/visual-contract.json'
             base = json.loads(contract_path.read_text(encoding='utf-8'))
 
-            # 1) Turning off unitsImmutable must fail
+            # 1) Turning off commercialRedesignApproved / productForm / packAssetsPlaceholderOnly must fail
             bad1 = json.loads(json.dumps(base))
-            bad1['doctrine']['unitsImmutable'] = False
+            bad1['doctrine']['commercialRedesignApproved'] = False
             contract_path.write_text(json.dumps(bad1, ensure_ascii=False), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                visual_gate.verify_visual_contract(tmp)
+
+            bad1b = json.loads(json.dumps(base))
+            bad1b['doctrine']['productForm'] = '3d-free-camera'
+            contract_path.write_text(json.dumps(bad1b, ensure_ascii=False), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                visual_gate.verify_visual_contract(tmp)
+
+            bad1c = json.loads(json.dumps(base))
+            bad1c['doctrine']['packAssetsPlaceholderOnly'] = False
+            contract_path.write_text(json.dumps(bad1c, ensure_ascii=False), encoding='utf-8')
             with self.assertRaises(ValueError):
                 visual_gate.verify_visual_contract(tmp)
 

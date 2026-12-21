@@ -133,5 +133,44 @@ namespace GlobalFire.Tests.Visual
             Assert.Greater(storm.LightningStrength, 0.5f, "暴风雷电地图应启用雷电闪光");
             Assert.Greater(storm.SurfaceSmoothness, sunny.SurfaceSmoothness, "暴风雨地图地表湿润反光度应显著高于晴朗地图");
         }
+
+        [Test]
+        public void 样板间38度透视相机与缩放及默认开关兼容()
+        {
+            int prevStyle = GlobalFire.Runtime.GameBootstrap.CaptureStyle;
+            bool prevSlice = GlobalFire.Runtime.GameBootstrap.SliceMode;
+            var camGo = new GameObject("SliceCam");
+            try
+            {
+                Assert.IsFalse(prevSlice, "默认 SliceMode 必须关闭以保证现网基线不变");
+                GlobalFire.Runtime.GameBootstrap.CaptureStyle = 4;
+                GlobalFire.Runtime.GameBootstrap.SliceMode = true;
+
+                var cam = camGo.AddComponent<Camera>();
+                cam.pixelRect = new Rect(0, 0, 1280, 720);
+                var rig = camGo.AddComponent<RtsCamera>();
+                rig.Home();
+
+                Assert.IsFalse(cam.orthographic, "GFSTYLE=4 应启用透视相机");
+                Assert.AreEqual(30f, cam.fieldOfView, 0.01f, "GFSTYLE=4 FOV 应为 30 度");
+                Assert.AreEqual(38f, camGo.transform.eulerAngles.x, 0.1f, "GFSTYLE=4 俯角应为 38 度");
+
+                float distBefore = camGo.transform.position.y;
+                rig.ZoomStepBy(2f);
+                float distAfterZoomIn = camGo.transform.position.y;
+                Assert.Less(distAfterZoomIn, distBefore, "透视模式下滚轮拉近应降低相机高度");
+
+                rig.ZoomStepBy(-4f);
+                float distAfterZoomOut = camGo.transform.position.y;
+                Assert.Greater(distAfterZoomOut, distAfterZoomIn, "透视模式下滚轮拉远应升高相机高度");
+                Assert.IsTrue(float.IsFinite(camGo.transform.position.x) && float.IsFinite(camGo.transform.position.z));
+            }
+            finally
+            {
+                GlobalFire.Runtime.GameBootstrap.CaptureStyle = prevStyle;
+                GlobalFire.Runtime.GameBootstrap.SliceMode = prevSlice;
+                Object.DestroyImmediate(camGo);
+            }
+        }
     }
 }

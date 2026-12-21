@@ -119,7 +119,7 @@ def verify(records):
             continue
         require(entry['ok'] and entry['player'] == build['player'], name + ': failed or different build')
         check_hashes(entry['hashes'])
-    require(any(set(capture.SCENES) <= scenes for scenes in sizes.values()), 'need all eight scenes at one size')
+    require(any(set(capture.SCENES) <= scenes for scenes in sizes.values()), f'need all {len(capture.SCENES)} scenes at one size')
     return '证据完整；视觉审阅、音效及目标显卡性能需人工确认'
 
 

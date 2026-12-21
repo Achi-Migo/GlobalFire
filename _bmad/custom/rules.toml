@@ -9,7 +9,7 @@ persistent_facts = [
   "升级链规则：一切技术实现、架构拆解、重构、测试、CI、Git 提交与工程排期全权由主控架构师（Winston）自主拍板落地，严禁拿技术细节向 CEO 请示；仅方向/战略、商业/资源、画面/审美/手感主观类及高危发版决策才升级 CEO。",
   "权威需求与验收基线：../docs/README.md (v1.1) 与 ../docs/全球烽火-专家评审与执行路线.md。",
   "工欲善其事，必先利其器：复杂任务先调研并准备好 Skill/CLI/LSP/MCP 等低成本高效工具再动手；同一问题连续 2–3 次重试未解必须停止硬试，先做全局 Review 再换方案。",
-  "视觉与单位防漂移铁律（由 harness/visual-contract.json 与 tools/harness/visual_gate.py 强制门禁）：地图/环境/光影/特效可按 HBK08 2026 AI 封面级写实升级，但所有作战单位与标志建筑必须 100% 锁定老版红警 2 原版轮廓，严禁替换造型或引入科幻机甲；必须先提交【原版 vs 1:1 高清重置】单兵并排对照验收（A02）后方可进场量产。",
+  "视觉与单位防漂移铁律（由 harness/visual-contract.json v3.0 与 tools/harness/visual_gate.py 强制门禁）：终局产品为等距 2D 精灵主角 + 3D URP 舞台光影/水体/特效（不转全 3D 模型游戏）；按 CEO 2026-12-20 拍板，单位全面商用焕新（允许现代/科幻化重构与炫酷发光重涂），但必须先过 HD-2D 样板间（明快日光+暴雨切换+真实投影+火光照亮+后坐轻震+冲击波/导弹烟），素材包重抠仅作内部占位，阶段 2 须合规原创重绘 8 方向/序列帧并通过 QA 与 CEO 验收。",
   "file:{project-root}/AGENTS.md",
   "file:{project-root}/_bmad/harness-bridge.md",
   "file:{project-root}/harness/visual-contract.json",
