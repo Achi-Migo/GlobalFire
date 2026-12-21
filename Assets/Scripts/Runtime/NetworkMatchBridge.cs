@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using GlobalFire.Net;
 
@@ -16,11 +17,98 @@ namespace GlobalFire.Runtime
         GameObject _transportGo;
         GameObject _selfTestGo;
 
+        // ---- 校验和心跳（P4）----
+        // 线程模型：心跳只在逻辑线程（TickChecksumHeartbeat）计算与比对；
+        // Rpc 回调在主线程触发，经 _checksumLock 保护的待处理队列转交逻辑线程，
+        // 与 CommandRelay 的指令队列同一套「主线程入队、逻辑线程消费」模式。
+        readonly object _checksumLock = new();
+        readonly List<(int tick, uint value)> _checksumInbox = new();
+        ChecksumHeartbeat _heartbeat;
+        CommandRelay _heartbeatRelay;          // 订阅/退订用
+
         public void ResetQueues()
         {
             _validator = null;
             _scheduler = null;
             _executor = null;
+            DetachHeartbeat();
+            lock (_checksumLock) _checksumInbox.Clear();
+        }
+
+        /// <summary>联机开局后挂载心跳（幂等）。单机模式不调用，零开销直通。</summary>
+        public void AttachHeartbeat(GameBootstrap.NetMode mode, Action<string> trace)
+        {
+            if (!CommandRelay.IsActive) return;
+            var relay = CommandRelay.Instance;
+            if (relay == null) return;
+            if (_heartbeat != null && ReferenceEquals(_heartbeatRelay, relay)) return;
+
+            DetachHeartbeat();
+            // 日志角色按本端身份标注：host=Host 端值，client=Client 端值（net_check 可对账）。
+            bool isHost = mode == GameBootstrap.NetMode.Host;
+            _heartbeat = new ChecksumHeartbeat(
+                onMismatch: (tick, local, peer) =>
+                    trace?.Invoke(isHost
+                        ? $"NET_CHECKSUM_MISMATCH host={local:X8} client={peer:X8} tick={tick}"
+                        : $"NET_CHECKSUM_MISMATCH host={peer:X8} client={local:X8} tick={tick}"),
+                onMatch: (tick, value) =>
+                    trace?.Invoke($"NET_CHECKSUM tick={tick} value={value:X8}"));
+            _heartbeatRelay = relay;
+            relay.ChecksumReceived += OnChecksumReceived;
+        }
+
+        void DetachHeartbeat()
+        {
+            if (_heartbeatRelay != null)
+                _heartbeatRelay.ChecksumReceived -= OnChecksumReceived;
+            _heartbeatRelay = null;
+            _heartbeat?.Reset();
+            _heartbeat = null;
+        }
+
+        /// <summary>Rpc 回调（主线程）：入待处理队列，逻辑线程消费。</summary>
+        void OnChecksumReceived(int tick, uint value)
+        {
+            lock (_checksumLock) _checksumInbox.Add((tick, value));
+        }
+
+        /// <summary>
+        /// 逻辑线程每 tick 调用：到期计算本端校验和、消费对端值并比对、
+        /// 经 CommandRelay 上报本端值。单机/未挂载时直接返回（零开销）。
+        /// </summary>
+        public void TickChecksumHeartbeat(GameWorld world, Action<string> trace)
+        {
+            if (_heartbeat == null || world == null) return;
+            if (!ChecksumHeartbeat.ShouldCompute(world.Tick)) return;
+
+            // 先消费对端已到值（Rpc 异步，可能早于本端计算到达）
+            lock (_checksumLock)
+            {
+                for (int i = 0; i < _checksumInbox.Count; i++)
+                    _heartbeat.ReceivePeer(_checksumInbox[i].value, _checksumInbox[i].tick);
+                _checksumInbox.Clear();
+            }
+
+            var local = _heartbeat.Tick(world);
+            if (local == null) return;
+
+            var relay = CommandRelay.Instance;
+            if (relay == null) return;
+            // 主线程才能调 Rpc：上报排入主线程队列，由 Update 消费。
+            _pendingChecksumReport = (world.Tick, local.Value);
+        }
+
+        (int tick, uint value)? _pendingChecksumReport;
+
+        /// <summary>主线程 Update 调用：把待上报校验和经 Rpc 发出。</summary>
+        public void FlushChecksumReport()
+        {
+            if (_pendingChecksumReport == null) return;
+            var (tick, value) = _pendingChecksumReport.Value;
+            _pendingChecksumReport = null;
+            var relay = CommandRelay.Instance;
+            if (relay == null) return;
+            relay.SendChecksum(tick, value);
         }
 
         public void Start(GameBootstrap.NetMode mode, string sessionName, bool rpcSelfTest, bool moveOnly, Action<string> trace)

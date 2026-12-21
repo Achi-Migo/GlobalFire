@@ -59,6 +59,10 @@ namespace GlobalFire.Net
                 h.Float(u.MoveTarget.x);
                 h.Float(u.MoveTarget.y);
                 h.Bool(u.HasMoveOrder);
+                // 攻击移动状态（A+左键）同样纳入校验和：双端若对该状态推演分叉必须被检出
+                h.Float(u.AttackMoveTarget.x);
+                h.Float(u.AttackMoveTarget.y);
+                h.Bool(u.HasAttackMoveOrder);
                 h.Float(u.AttackCooldown);
                 h.Float(u.StunUntil);
                 h.Float(u.SlowUntil);

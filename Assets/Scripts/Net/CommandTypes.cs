@@ -64,8 +64,29 @@ namespace GlobalFire.Net
         public float TargetY;
     }
 
+    /// <summary>
+    /// 攻击移动指令（A+左键）。传输字段与 MoveCommand 相同，语义不同：
+    /// 单位沿路主动索敌，到达目标点后清除状态。
+    /// </summary>
+    [Serializable]
+    public struct AttackMoveCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public int UnitId;
+        public float TargetX;
+        public float TargetY;
+
+        public Vector2 Target => new Vector2(TargetX, TargetY);
+    }
+
     /// <summary>指令种类标记，用于统一传输与校验。</summary>
-    public enum CommandKind { Move, Train, Build, Card }
+    /// <remarks>
+    /// AttackMove 与 Move 的传输字段完全相同（IntA=单位id，X/Y=目标点），
+    /// 仅语义不同：Move 全程不索敌，AttackMove 沿路主动索敌。
+    /// 追加在枚举末尾保持既有数值不变，CommandRelay 按枚举值序列化，老版本兼容。
+    /// </remarks>
+    public enum CommandKind { Move, Train, Build, Card, AttackMove }
 
     /// <summary>
     /// 统一指令载体。实际传输时序列化为这个结构，
@@ -115,8 +136,22 @@ namespace GlobalFire.Net
             StrA = c.CardId, X = c.TargetX, Y = c.TargetY
         };
 
+        /// <summary>攻击移动与 Move 共用传输字段（IntA=单位id，X/Y=目标点），仅 Kind 不同。</summary>
+        public static PlayerCommand FromAttackMove(AttackMoveCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.AttackMove, PlayerId = c.PlayerId, Tick = c.Tick,
+            IntA = c.UnitId, X = c.TargetX, Y = c.TargetY
+        };
+
         /// <summary>把通用指令还原为具体结构，供服务端执行。</summary>
         public static MoveCommand ToMove(PlayerCommand c) => new MoveCommand
+        {
+            PlayerId = c.PlayerId, Tick = c.Tick,
+            UnitId = c.IntA, TargetX = c.X, TargetY = c.Y
+        };
+
+        /// <summary>把攻击移动通用指令还原为具体结构。</summary>
+        public static AttackMoveCommand ToAttackMove(PlayerCommand c) => new AttackMoveCommand
         {
             PlayerId = c.PlayerId, Tick = c.Tick,
             UnitId = c.IntA, TargetX = c.X, TargetY = c.Y

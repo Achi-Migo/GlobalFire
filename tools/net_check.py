@@ -18,6 +18,10 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 PLAYER = ROOT / 'Build/Linux/GlobalFire.x86_64'
 APPLIED = re.compile(r'\bNET_CMD_APPLIED\s+applied=(\d+)\s+rejected=(\d+)\s+late=(\d+)\s+tick=(\d+)\b')
+# P4 校验和心跳对账：NET_CHECKSUM tick=N value=XXXXXXXX（一致）/
+# NET_CHECKSUM_MISMATCH host=XXXXXXXX client=XXXXXXXX tick=N（漂移，必须零出现）
+CHECKSUM = re.compile(r'\bNET_CHECKSUM\s+tick=(\d+)\s+value=([0-9A-Fa-f]{8})\b')
+CHECKSUM_MISMATCH = re.compile(r'\bNET_CHECKSUM_MISMATCH\s+host=([0-9A-Fa-f]{8})\s+client=([0-9A-Fa-f]{8})\s+tick=(\d+)\b')
 STATS = re.compile(r'\[RpcTest\]\s+(Host|Client)\b.*?(?:战斗单位|units)\s*=\s*(\d+)'
                    r'.*?(?:建筑|buildings)\s*=\s*(\d+).*?(?:战术点|tactical(?:Points)?)\s*=\s*(\d+)'
                    r'.*?CastLog\s*=\s*(\d+)', re.I)
@@ -51,6 +55,10 @@ def check(host, client, mixed):
             raise ValueError(f'{role}: too many commands: {ticks}')
     if not mixed and re.search(r'MOVE_PROBE\s+FAIL\b', client):
         raise ValueError('Client MOVE_PROBE FAIL')
+    # 校验和对账：任何一端出现 NET_CHECKSUM_MISMATCH 即确定性漂移，直接失败
+    for role, text in [('Host', host), ('Client', client)]:
+        if CHECKSUM_MISMATCH.search(text):
+            raise ValueError(f'{role}: world checksum mismatch (determinism drift)')
     if any(sum(t.values()) != expected for t in counts.values()):
         return False, f'expected {expected} per peer, applied by tick: {counts}'
     if counts['Host'] != counts['Client']:

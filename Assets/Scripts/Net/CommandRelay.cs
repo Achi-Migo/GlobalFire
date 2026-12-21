@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Fusion;
@@ -154,6 +155,31 @@ namespace GlobalFire.Net
 
             lock (_queueLock) _confirmed.Add(cmd);
         }
+
+        /// <summary>
+        /// 校验和心跳交换（P4）：双端各自把本端校验和上报到 Host（StateAuthority），
+        /// Host 再广播给全网。两端拿到「同一逻辑 tick 的双端值」后由
+        /// ChecksumHeartbeat 比对。Rpc 字段为普通值类型/字符串，无序列化兼容风险。
+        /// </summary>
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RpcChecksumReport(int tick, uint value, RpcInfo info = default)
+        {
+            if (!info.Source.IsValid) return;
+            RpcChecksumBroadcast(tick, value);
+        }
+
+        /// <summary>Host → 全网：把任一端的校验和广播出去，供对端配对比对。</summary>
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RpcChecksumBroadcast(int tick, uint value, RpcInfo info = default)
+        {
+            ChecksumReceived?.Invoke(tick, value);
+        }
+
+        /// <summary>校验和到达回调（主线程 Rpc 回调触发）。桥接层订阅后转交逻辑线程。</summary>
+        public event Action<int, uint> ChecksumReceived;
+
+        /// <summary>发送本端校验和到对端（经 Host 中继）。</summary>
+        public void SendChecksum(int tick, uint value) => RpcChecksumReport(tick, value);
 
         // 仅 P1 测试：回调和消费都在主线程；只保留最新权威帧。
         internal int PositionTick { get; private set; }

@@ -32,6 +32,17 @@ namespace GlobalFire.Tests
         }
 
         [Test]
+        public void 玩法数值表完整且合法()
+        {
+            // gameplay.json：攻击移动阈值/索敌系数/编队组数必须来自数据且数值合法
+            var g = _data.Gameplay;
+            Assert.Greater(g.attackMoveArriveDist, 0f, "攻击移动到达阈值必须为正");
+            Assert.GreaterOrEqual(g.attackMoveAcquireFactor, 1f, "攻击移动索敌系数应≥1");
+            Assert.GreaterOrEqual(g.controlGroupCount, 1, "编队组数至少 1");
+            Assert.LessOrEqual(g.controlGroupCount, 10, "编队组数不超过键位数（1-9/0）");
+        }
+
+        [Test]
         public void 八国阵营齐全()
         {
             Assert.AreEqual(8, _data.Factions.Count);

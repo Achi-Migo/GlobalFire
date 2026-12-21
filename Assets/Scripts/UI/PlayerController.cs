@@ -31,6 +31,20 @@ namespace GlobalFire.UI
         float _lastClickTime = -10f;
         int _lastClickId = -1;
 
+        // ---- 编队系统（ControlGroup）----
+        // 键位决策（与造兵快捷键冲突规避）：
+        //   裸数字 1-4 已被造兵占用（rifle/tank/sniper/miner），故编队走 Ctrl 组合键：
+        //   Ctrl+数字(1-9/0)      = 把当前选中单位编入该组（替换）；
+        //   Ctrl+Shift+数字       = 加入该组而不替换（保留旧成员）；
+        //   裸数字                = 选中该组全部存活单位（跨地图全选，不切屏）。
+        //   Ctrl+数字与裸数字在 GetKeyDown 层面互不冲突，造兵语义完整保留。
+        // 组数来自数据表 gameplay.json（controlGroupCount），懒加载以适配 DataManager 启动时序。
+        ControlGroups _controlGroups;
+
+        ControlGroups Groups => _controlGroups ??= new ControlGroups(
+            DataManager.Instance != null ? DataManager.Instance.Gameplay.controlGroupCount
+                                         : ControlGroups.DefaultGroupCount);
+
         void Start()
         {
             if (Cam == null) Cam = Camera.main;
@@ -62,6 +76,8 @@ namespace GlobalFire.UI
             {
                 if (BattleView.ShowLobby)
                     BattleView.ShowLobby = false;
+                else if (BattleView.PendingAttackMove)
+                    BattleView.PendingAttackMove = false;
                 else if (!string.IsNullOrEmpty(BattleView.PendingBuildId))
                     BattleView.PendingBuildId = null;
                 else if (!string.IsNullOrEmpty(BattleView.PendingCardId))
@@ -85,9 +101,21 @@ namespace GlobalFire.UI
             Vector2 pixel = Input.mousePosition;
             bool inside = Cam.pixelRect.Contains(pixel) && BattleView.OverHud?.Invoke(pixel) != true;
 
-            // Left button: build placement OR card cast OR click/double-click/box-select
+            // Left button: build placement OR card cast OR attack-move commit OR click/double-click/box-select
             if (Input.GetMouseButtonDown(0) && inside)
             {
+                if (BattleView.PendingAttackMove)
+                {
+                    // 攻击移动模式：左键落点提交 AttackMove 指令（经 BattleView.Submit →
+                    // CommandRelay/CommandScheduler 链路，联机语义与单机一致）
+                    if (TryGround(pixel, out var amTarget))
+                    {
+                        BattleView.NotifyHumanInput?.Invoke();
+                        OrderAttackMoveSelected(frame, amTarget);
+                    }
+                    BattleView.PendingAttackMove = false;
+                    return;
+                }
                 if (!string.IsNullOrEmpty(BattleView.PendingBuildId))
                 {
                     if (TryGround(pixel, out var buildPos))
@@ -125,9 +153,14 @@ namespace GlobalFire.UI
                 }
             }
 
-            // Right button: cancel build/card targeting OR issue move / attack order
+            // Right button: cancel build/card/attack-move targeting OR issue move / attack order
             if (Input.GetMouseButtonDown(1) && inside)
             {
+                if (BattleView.PendingAttackMove)
+                {
+                    BattleView.PendingAttackMove = false;
+                    return;
+                }
                 if (!string.IsNullOrEmpty(BattleView.PendingBuildId))
                 {
                     BattleView.PendingBuildId = null;
@@ -150,12 +183,47 @@ namespace GlobalFire.UI
         void HandleHotkeys(PresentationFrame frame)
         {
             if (BattleView.Submit == null || DataManager.Instance == null) return;
+
+            // ---- 编队键位：Ctrl+数字 编入 / Ctrl+Shift+数字 加入 / 裸数字 选中组 ----
+            // 数字键 1-9 与 0 映射为 0 基组号（Alpha1→0 … Alpha9→8, Alpha0→9）。
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if (ctrl)
+            {
+                int assignGroup = DigitGroupKey(out bool digitPressed);
+                if (digitPressed)
+                {
+                    bool additive = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+                    AssignSelectionToGroup(assignGroup, additive);
+                    return;
+                }
+            }
+
+            // A 键武装攻击移动模式（与建造 B / 卡牌等现有热键不冲突）
+            if (Input.GetKeyDown(KeyCode.A))
+            {
+                BattleView.PendingAttackMove = !BattleView.PendingAttackMove;
+                BattleView.PendingCardId = null;
+                BattleView.PendingBuildId = null;
+                if (BattleView.PendingAttackMove)
+                    BattleView.PushNotice("攻击移动已就绪：左键点选目标点（沿路主动索敌）");
+                return;
+            }
+
             if (Input.GetKeyDown(KeyCode.B))
             {
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = BattleView.PendingBuildId == "bunker" ? null : "bunker";
                 return;
             }
+
+            // 裸数字：先尝试编队选中（组内有存活单位即消费该键），否则落到造兵。
+            // 这样 1-4 造兵语义保留，同时组存在时数字键优先选组（红警惯例）。
+            int selectGroup = DigitGroupKey(out bool selectDigit);
+            if (selectDigit)
+            {
+                if (TrySelectControlGroup(selectGroup)) return;
+            }
+
             string trainId = null;
             if (Input.GetKeyDown(KeyCode.Alpha1)) trainId = "rifle";
             else if (Input.GetKeyDown(KeyCode.Alpha2)) trainId = "tank";
@@ -440,6 +508,129 @@ namespace GlobalFire.UI
             ShowOrderMarker(target, isAttack: enemyId >= 0);
         }
 
+        // ---- 编队与攻击移动辅助 ----
+
+        /// <summary>把当前数字键（Alpha1-9/Alpha0，含小键盘）映射为 0 基组号。</summary>
+        static int DigitGroupKey(out bool pressed)
+        {
+            pressed = false;
+            if (Input.GetKeyDown(KeyCode.Alpha1)) { pressed = true; return 0; }
+            if (Input.GetKeyDown(KeyCode.Alpha2)) { pressed = true; return 1; }
+            if (Input.GetKeyDown(KeyCode.Alpha3)) { pressed = true; return 2; }
+            if (Input.GetKeyDown(KeyCode.Alpha4)) { pressed = true; return 3; }
+            if (Input.GetKeyDown(KeyCode.Alpha5)) { pressed = true; return 4; }
+            if (Input.GetKeyDown(KeyCode.Alpha6)) { pressed = true; return 5; }
+            if (Input.GetKeyDown(KeyCode.Alpha7)) { pressed = true; return 6; }
+            if (Input.GetKeyDown(KeyCode.Alpha8)) { pressed = true; return 7; }
+            if (Input.GetKeyDown(KeyCode.Alpha9)) { pressed = true; return 8; }
+            if (Input.GetKeyDown(KeyCode.Alpha0)) { pressed = true; return 9; }
+            return -1;
+        }
+
+        /// <summary>把当前选中单位编入指定组。additive=true 加入不替换。</summary>
+        void AssignSelectionToGroup(int group, bool additive)
+        {
+            if (group < 0) return;
+            if (BattleView.SelectedIds.Count == 0 && BattleView.SelectedId < 0)
+            {
+                BattleView.PushNotice("未选中任何单位，无法编入编队");
+                return;
+            }
+
+            _scratch.Clear();
+            for (int i = 0; i < BattleView.SelectedIds.Count; i++)
+                if (Owned(BattleView.SelectedIds[i], out _)) _scratch.Add(BattleView.SelectedIds[i]);
+            if (_scratch.Count == 0 && Owned(BattleView.SelectedId, out var single))
+                _scratch.Add(single.Id);
+            if (_scratch.Count == 0)
+            {
+                BattleView.PushNotice("未选中任何单位，无法编入编队");
+                return;
+            }
+
+            for (int i = 0; i < _scratch.Count; i++)
+                Groups.Assign(group, _scratch[i], additive);
+            BattleView.PushNotice(additive
+                ? $"编队 {group + 1}：加入 { _scratch.Count } 个单位"
+                : $"编队 {group + 1}：已编入 { _scratch.Count } 个单位");
+        }
+
+        /// <summary>选中指定编队组的全部存活单位（跨地图，不切屏）。组空/全灭返回 false。</summary>
+        bool TrySelectControlGroup(int group)
+        {
+            var members = Groups.Members(group);
+            if (members.Count == 0) return false;
+
+            _scratch.Clear();
+            for (int i = 0; i < members.Count; i++)
+                if (Owned(members[i], out _)) _scratch.Add(members[i]);
+
+            if (_scratch.Count == 0)
+            {
+                // 组内单位全部阵亡：清组并给出提示，避免按键被静默吞掉
+                Groups.ClearGroup(group);
+                BattleView.PushNotice($"编队 {group + 1} 已无存活单位");
+                return false;
+            }
+
+            SetSelection(_scratch);
+            BattleView.PushNotice($"选中编队 {group + 1}（{ _scratch.Count } 单位）");
+            return true;
+        }
+
+        /// <summary>
+        /// 攻击移动指令：对当前选中的全部非建筑单位提交 AttackMove。
+        /// 与 OrderAttackOrMoveSelected 同样的多单位散开编队，但指令走
+        /// CommandKind.AttackMove，沿路主动索敌、到达后清除状态。
+        /// </summary>
+        void OrderAttackMoveSelected(PresentationFrame frame, Vector2 target)
+        {
+            if (BattleView.Submit == null) return;
+            _scratch.Clear();
+            for (int i = 0; i < BattleView.SelectedIds.Count; i++)
+            {
+                int id = BattleView.SelectedIds[i];
+                if (Owned(id, out var u) && !u.IsBuilding) _scratch.Add(id);
+            }
+            if (_scratch.Count == 0 && Owned(BattleView.SelectedId, out var single) && !single.IsBuilding)
+                _scratch.Add(single.Id);
+            if (_scratch.Count == 0)
+            {
+                BattleView.PushNotice("未选中可移动单位，攻击移动无效");
+                return;
+            }
+
+            int count = _scratch.Count;
+            int cols = Mathf.CeilToInt(Mathf.Sqrt(count));
+            const float spacing = 26f;
+
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 offset = Vector2.zero;
+                if (count > 1)
+                {
+                    int r = i / cols, c = i % cols;
+                    offset = new Vector2((c - (cols - 1) * 0.5f) * spacing, (r - (cols - 1) * 0.5f) * spacing);
+                }
+                Vector2 dest = target + offset;
+                dest.x = Mathf.Clamp(dest.x, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
+                dest.y = Mathf.Clamp(dest.y, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
+
+                BattleView.Submit(new PlayerCommand
+                {
+                    Kind = CommandKind.AttackMove,
+                    PlayerId = frame.PlayerId,
+                    Tick = 0,
+                    IntA = _scratch[i],
+                    StrA = "",
+                    X = dest.x,
+                    Y = dest.y
+                });
+            }
+            ShowOrderMarker(target, isAttack: true);
+            BattleView.PushNotice($"攻击移动：{ count } 单位向目标点推进（沿路索敌）");
+        }
+
         void ShowOrderMarker(Vector2 target, bool isAttack)
         {
             if (_destination == null) return;
@@ -452,6 +643,17 @@ namespace GlobalFire.UI
 
         void LateUpdate()
         {
+            // 编队组死亡清理：按当前帧存活名单（frame.Units 只含存活单位）
+            // 移除组内已死亡单位，防止组内累积幽灵 id。
+            if (Groups.HasAnyMember())
+            {
+                var alive = new HashSet<int>();
+                var f = BattleView.Frame;
+                if (f != null)
+                    for (int i = 0; i < f.Units.Count; i++) alive.Add(f.Units[i].Id);
+                Groups.PruneAlive(alive);
+            }
+
             // Prune dead units from multi-selection
             if (BattleView.SelectedIds.Count > 0)
             {

@@ -73,6 +73,21 @@ namespace GlobalFire.Core
         public float judgeParam;
     }
 
+    /// <summary>
+    /// 全局战斗/操作数值（gameplay.json）。数据驱动红线：到达阈值、攻击移动
+    /// 索敌半径、编队键位数等一律来自数据表，禁止在代码里写死。
+    /// </summary>
+    [Serializable]
+    public class GameplaySettings
+    {
+        /// <summary>攻击移动指令的到达判定阈值（米）。距目标点小于该值即清除状态。</summary>
+        public float attackMoveArriveDist = 2f;
+        /// <summary>攻击移动沿路索敌相对武器射程的放大系数（红警式"边走边打"的提前量）。</summary>
+        public float attackMoveAcquireFactor = 1.5f;
+        /// <summary>编队组数量（键位 1-9/0，共 10 组）。</summary>
+        public int controlGroupCount = 10;
+    }
+
     [Serializable]
     public class CounterTable
     {

@@ -1,0 +1,5 @@
+{
+  "attackMoveArriveDist": 2.0,
+  "attackMoveAcquireFactor": 1.5,
+  "controlGroupCount": 10
+}

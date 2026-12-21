@@ -17,6 +17,9 @@ namespace GlobalFire.Core
         public Dictionary<string, CardDef> Cards { get; } = new();
         public CounterTable Counters { get; private set; } = new();
 
+        /// <summary>全局战斗/操作数值（gameplay.json）：攻击移动阈值/索敌系数、编队组数等。</summary>
+        public GameplaySettings Gameplay { get; private set; } = new();
+
         public List<string> LoadErrors { get; } = new();
         public bool IsLoaded { get; private set; }
 
@@ -56,6 +59,19 @@ namespace GlobalFire.Core
                     Cards[c.id] = c;
 
                 Counters = ReadCounters("counters.json");
+
+                // gameplay.json 缺失/字段缺省时回退到 GameplaySettings 字段默认值，
+                // 保证旧数据目录与旧测试不受影响；数值本身仍以数据表为准。
+                try
+                {
+                    var gRaw = ReadRaw("gameplay.json").Trim();
+                    var parsed = JsonUtility.FromJson<GameplaySettings>(gRaw);
+                    Gameplay = parsed ?? new GameplaySettings();
+                }
+                catch
+                {
+                    Gameplay = new GameplaySettings();
+                }
 
                 Validate();
                 IsLoaded = LoadErrors.Count == 0;

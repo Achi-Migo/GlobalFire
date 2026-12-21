@@ -69,6 +69,26 @@ namespace GlobalFire
         public int Tick => Clock.Tick;
         public float Time => Clock.Elapsed;
 
+        /// <summary>
+        /// 攻击移动沿路索敌半径 = 武器射程 × 数据表系数（gameplay.json），
+        /// 无武器（建筑/矿车）时退化为视野。数据驱动，禁止写死。
+        /// </summary>
+        public float AttackMoveAcquireRange(UnitRuntime u)
+        {
+            float factor = Data.Gameplay.attackMoveAcquireFactor;
+            return u.Def.damage > 0
+                ? Mathf.Max(u.Def.range, u.Def.view) * factor
+                : u.Def.view;
+        }
+
+        /// <summary>
+        /// 攻击移动到达阈值（数据表 gameplay.json attackMoveArriveDist）。
+        /// 兜底钳制到 (0,1]：数据缺失/非法时退化为与纯移动一致的 1m，
+        /// 保证状态机不会因脏数据卡死（0 阈值=永不到达）。
+        /// </summary>
+        public float AttackMoveArriveDist =>
+            Mathf.Clamp(Data.Gameplay.attackMoveArriveDist, 0.01f, 1f);
+
         public GameWorld(DataManager data, ulong seed)
         {
             Data = data;
@@ -285,14 +305,19 @@ namespace GlobalFire
 
                     if (u.TargetUnitId < 0)
                     {
-                        // 先按视野索敌，视野内无目标则朝敌方重心推进
-                        var searchRange = Mathf.Max(u.Def.range, u.Def.view) * 4f;
+                        // 攻击移动（A+左键）：沿路主动索敌——索敌半径为武器射程×数据表系数，
+                        // 比自由交战略收紧，保证"路过顺手打"而不是被远处目标拽走；
+                        // 击杀/目标丢失后下一 tick 自然落回本分支，继续前往目标点。
+                        // 纯移动（HasMoveOrder）不进入此索敌，保持"只走不打"语义。
+                        float searchRange = u.HasAttackMoveOrder
+                            ? AttackMoveAcquireRange(u)
+                            : Mathf.Max(u.Def.range, u.Def.view) * 4f;
                         var found = Combat.SelectTarget(u, searchRange);
                         if (found != null)
                             u.TargetUnitId = found.Id;
-                        else if (!u.HasMoveOrder)
+                        else if (!u.HasMoveOrder && !u.HasAttackMoveOrder)
                         {
-                            // 仅在无移动指令时才自动向敌方重心推进，避免覆盖玩家/外部指令
+                            // 仅在无移动/攻击移动指令时才自动向敌方重心推进，避免覆盖玩家/外部指令
                             var rally = u.OwnerId == 0 ? new Vector2(-2, 2) : new Vector2(2, -2);
                             u.HasMoveOrder = true;
                             u.MoveTarget = rally;
@@ -315,10 +340,27 @@ namespace GlobalFire
 
                 var prevPos = u.Position;
 
+                // 攻击移动到达判定：距目标点小于数据表阈值（gameplay.json
+                // attackMoveArriveDist，经 AttackMoveArriveDist 钳制）则清除状态
+                // 转为待命。放在移动分支之前，保证"刚好到达"的单位当 tick 即停。
+                float amArrive = AttackMoveArriveDist;
+                if (u.HasAttackMoveOrder &&
+                    (u.Position - u.AttackMoveTarget).sqrMagnitude <= amArrive * amArrive)
+                {
+                    u.HasAttackMoveOrder = false;
+                }
+
                 // 移动
                 if (u.HasMoveOrder && u.TargetUnitId < 0)
                 {
                     if (MoveStep(u, u.MoveTarget, 1f)) u.HasMoveOrder = false;
+                }
+                else if (u.HasAttackMoveOrder && u.TargetUnitId < 0)
+                {
+                    // 攻击移动且当前无交战目标：继续前往目标点（红警式"边走边打"，
+                    // 索敌在上方 TargetUnitId<0 分支已完成，这里只负责推进）
+                    if (MoveStep(u, u.AttackMoveTarget, amArrive))
+                        u.HasAttackMoveOrder = false;
                 }
                 else if (u.TargetUnitId >= 0)
                 {

@@ -157,6 +157,21 @@ namespace GlobalFire.Net
                     u.MoveTarget = new Vector2(cmd.X, cmd.Y);
                     return true;
                 }
+                case CommandKind.AttackMove:
+                {
+                    // 攻击移动：与 Move 同样的越权/存在性检查，但写入独立的
+                    // attack-move 状态（HasAttackMoveOrder/AttackMoveTarget），
+                    // 由 GameWorld.Step 在移动中主动索敌。两端执行同一份代码，
+                    // 语义天然一致；到达阈值取数据表 gameplay.json。
+                    var u = _world.Combat.FindById(cmd.IntA);
+                    if (u == null || u.IsDead) return false;
+                    if (u.OwnerId != cmd.PlayerId) return false;   // 越权保护
+                    u.TargetUnitId = -1;
+                    u.HasMoveOrder = false;
+                    u.HasAttackMoveOrder = true;
+                    u.AttackMoveTarget = new Vector2(cmd.X, cmd.Y);
+                    return true;
+                }
                 case CommandKind.Train:
                 {
                     if (string.IsNullOrEmpty(cmd.StrA) || !_world.Data.Units.ContainsKey(cmd.StrA)) return false;

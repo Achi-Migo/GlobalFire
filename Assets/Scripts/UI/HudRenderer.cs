@@ -412,6 +412,15 @@ namespace GlobalFire.UI
                 Text(banner.x + 10, banner.y + 2, banner.width - 20,
                     $"瞄准 [{pending.name}]：左键点击战场施放 · 右键或 ESC 取消", BrightGold, 11, true);
             }
+            else if (BattleView.PendingAttackMove)
+            {
+                // 攻击移动待命横幅：复用 DrawTargetingBanner 机制，红色警示色与攻击指令一致
+                var banner = new Rect(layout.Info.x, layout.Info.y - 28, layout.Info.width, 24);
+                SteelPanel(banner, new Color(1f, 0.36f, 0.28f, 0.9f));
+                Text(banner.x + 10, banner.y + 2, banner.width - 20,
+                    "攻击移动 [A]：左键点选目标点（沿路主动索敌）· 右键或 ESC 取消",
+                    new Color(1f, 0.55f, 0.45f), 11, true);
+            }
         }
 
         static Vector2 Pixel(Rect r, Vector2 p) => new Vector2(r.center.x + p.x * r.width / (2 * MapBuilder.Half), r.center.y - p.y * r.height / (2 * MapBuilder.Half));

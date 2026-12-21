@@ -533,6 +533,7 @@ namespace GlobalFire.Runtime
                     {
                         _netGateLogged = true;
                         NetworkGateOpen = true;
+                        _net.AttachHeartbeat(_netMode, Trace);
                         Trace($"NET_GATE_OPEN mode={_netMode} players={CommandRelay.Instance?.ConnectedPlayers ?? 0}");
                     }
 
@@ -564,7 +565,12 @@ namespace GlobalFire.Runtime
                     }
 
                     _netTickSnapshot = World.Tick;
-                    if (_netMode != NetMode.None) _net.PumpCommands(World, _moveProbe, Trace);
+                    if (_netMode != NetMode.None)
+                    {
+                        _net.PumpCommands(World, _moveProbe, Trace);
+                        // 校验和心跳（P4）：仅联机模式，每 100 tick 一次；单机零开销直通
+                        _net.TickChecksumHeartbeat(World, Trace);
+                    }
                     World.Step();
                     PublishFrame();
                     n++;
@@ -602,10 +608,12 @@ namespace GlobalFire.Runtime
                 if (!NetworkGateOpen)
                 {
                     NetworkGateOpen = true;
+                    _net.AttachHeartbeat(_netMode, Trace);
                     Trace($"NET_GATE_OPEN mode={_netMode} players={CommandRelay.Instance.ConnectedPlayers}");
                 }
                 _netTickSnapshot = World.Tick;
                 _net.ProcessHostInbox(_netTickSnapshot, moveOnly: true, Trace);
+                _net.FlushChecksumReport();
                 _moveProbe.Update(World, CommandRelay.Instance, _visuals,
                     () => _net.PumpCommands(World, _moveProbe, Trace));
                 return;
@@ -614,6 +622,8 @@ namespace GlobalFire.Runtime
             if (_netMode != NetMode.None)
             {
                 _net.ProcessHostInbox(_netTickSnapshot, moveOnly: false, Trace);
+                // 校验和上报必须主线程调 Rpc（逻辑线程只入队）
+                _net.FlushChecksumReport();
                 BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
             }
 

@@ -31,6 +31,17 @@ namespace GlobalFire.Units
         public Vector2 MoveTarget;
         public bool HasMoveOrder;
 
+        // ---- 攻击移动（A+左键 / attack-move）----
+        // 语义区别于纯移动与纯攻击：
+        //   纯移动（HasMoveOrder）      ：只走到目标点，全程不索敌；
+        //   纯攻击（TargetUnitId>=0）   ：锁定单一目标，目标死亡即停；
+        //   攻击移动（HasAttackMoveOrder）：沿路主动索敌，进入武器射程的敌人自动开火，
+        //   击杀或目标丢失后继续前往目标点；距目标点小于阈值则清除状态转为待命。
+        /// <summary>攻击移动目标点。</summary>
+        public Vector2 AttackMoveTarget;
+        /// <summary>是否处于攻击移动状态。</summary>
+        public bool HasAttackMoveOrder;
+
         public float AttackCooldown;
         public float StunUntil;
         public float SlowUntil;
