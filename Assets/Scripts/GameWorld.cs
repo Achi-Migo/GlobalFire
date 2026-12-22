@@ -21,6 +21,18 @@ namespace GlobalFire
         public int UnitCap = 60;
     }
 
+    /// <summary>生产队列条目：按单位 buildTime 在 GameWorld.Step() 倒计时产出。</summary>
+    public class ProductionOrder
+    {
+        public int OrderId;
+        public int OwnerId;
+        public string DefId;
+        public Vector2 SpawnPos;
+        public int PaidCost;
+        public float TotalTime;
+        public float RemainingTime;
+    }
+
     /// <summary>
     /// 整局世界：确定性固定步长推进。可在无图形环境完整跑完一局。
     /// </summary>
@@ -44,7 +56,9 @@ namespace GlobalFire
         readonly Dictionary<int, Vector2> _pathTargets = new();
         readonly Dictionary<int, Vector2> _refineries = new();
         readonly Dictionary<int, int> _minerUpdatedTick = new();
+        readonly Dictionary<int, List<ProductionOrder>> _productionQueues = new();
         int _nextUnitId = 1;
+        int _nextOrderId = 1;
 
         public const int RepathCooldownTicks = 10;
         public const int UnreachableRepathCooldownTicks = 30;
@@ -119,10 +133,12 @@ namespace GlobalFire
                 FactionId = factionId,
                 Name = name,
                 HpBonus = f.hpBonus,
-                IsAI = isAi
+                IsAI = isAi,
+                UnitCap = Data.Gameplay.defaultUnitCap + f.unitCapBonus
             };
             Players.Add(p);
-            Economy.RegisterPlayer(id, 800, 300);
+            _productionQueues[id] = new List<ProductionOrder>();
+            Economy.RegisterPlayer(id, 800, 300, f.EffectiveGatherMultiplier);
             Combat.RegisterFactionPassive(id, factionId);
             return p;
         }
@@ -131,16 +147,25 @@ namespace GlobalFire
 
         public static int GetFactionUnitCost(string factionId, UnitDef def)
         {
+            return GetFactionUnitCost(factionId, def, DataManager.Instance ?? DataManager.LatestValid);
+        }
+
+        public static int GetFactionUnitCost(string factionId, UnitDef def, DataManager data)
+        {
             if (def == null) return 0;
-            if (factionId == "china" && def.ArmorType == ArmorType.Light && def.id != "miner")
-                return Mathf.RoundToInt(def.cost * 0.85f);
+            if (!string.IsNullOrEmpty(factionId) && data != null &&
+                data.Factions.TryGetValue(factionId, out var faction) &&
+                def.IsInfantry)
+            {
+                return Mathf.RoundToInt(def.cost * faction.EffectiveInfantryCostMultiplier);
+            }
             return def.cost;
         }
 
         public int GetUnitCost(int ownerId, UnitDef def)
         {
             var p = FindPlayer(ownerId);
-            return GetFactionUnitCost(p?.FactionId, def);
+            return GetFactionUnitCost(p?.FactionId, def, Data);
         }
 
         public UnitRuntime TrainUnit(int ownerId, string defId, Vector2 pos)
@@ -149,10 +174,75 @@ namespace GlobalFire
             if (p == null) return null;
             if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
             var def = Data.Unit(defId);
-            var price = GetFactionUnitCost(p.FactionId, def);
+            var price = GetFactionUnitCost(p.FactionId, def, Data);
             if (!Economy.TrySpend(ownerId, price, 0)) return null;
 
             return Combat.Spawn(defId, ownerId, pos, p.HpBonus);
+        }
+
+        public ProductionOrder QueueTrainUnit(int ownerId, string defId, Vector2 pos)
+        {
+            if (IsOver) return null;
+            var p = FindPlayer(ownerId);
+            if (p == null || string.IsNullOrEmpty(defId)) return null;
+            if (!Data.Units.TryGetValue(defId, out var def)) return null;
+
+            var queue = GetOrCreateQueue(ownerId);
+            if (Combat.CountAlive(ownerId) + queue.Count >= p.UnitCap) return null;
+
+            int price = GetFactionUnitCost(p.FactionId, def, Data);
+            if (!Economy.TrySpend(ownerId, price, 0)) return null;
+
+            float duration = Mathf.Max(0f, def.buildTime);
+            var order = new ProductionOrder
+            {
+                OrderId = _nextOrderId++,
+                OwnerId = ownerId,
+                DefId = defId,
+                SpawnPos = pos,
+                PaidCost = price,
+                TotalTime = duration,
+                RemainingTime = duration
+            };
+            queue.Add(order);
+            return order;
+        }
+
+        public bool CancelTrainUnit(int ownerId, int orderId)
+        {
+            if (!_productionQueues.TryGetValue(ownerId, out var queue)) return false;
+            for (int i = 0; i < queue.Count; i++)
+            {
+                if (queue[i].OrderId != orderId) continue;
+                var order = queue[i];
+                queue.RemoveAt(i);
+                Economy.AddResource(ownerId, order.PaidCost);
+                return true;
+            }
+            return false;
+        }
+
+        public IReadOnlyList<ProductionOrder> GetProductionQueue(int ownerId) =>
+            _productionQueues.TryGetValue(ownerId, out var queue)
+                ? queue
+                : (IReadOnlyList<ProductionOrder>)Array.Empty<ProductionOrder>();
+
+        List<ProductionOrder> GetOrCreateQueue(int ownerId)
+        {
+            if (!_productionQueues.TryGetValue(ownerId, out var queue))
+            {
+                queue = new List<ProductionOrder>();
+                _productionQueues[ownerId] = queue;
+            }
+            return queue;
+        }
+
+        public bool TriggerActiveSkill(int ownerId, Vector2 target)
+        {
+            if (IsOver) return false;
+            var p = FindPlayer(ownerId);
+            if (p == null) return false;
+            return Combat.TriggerActiveSkill(ownerId, target, Clock, p.UnitCap, p.HpBonus);
         }
 
         public bool CanBuildAt(int ownerId, string defId, Vector2 pos)
@@ -294,7 +384,8 @@ namespace GlobalFire
                     if ((miner.Position - refineryPos).sqrMagnitude <= arriveDist * arriveDist ||
                         MoveStep(miner, refineryPos, arriveDist))
                     {
-                        Economy.AddResource(miner.OwnerId, miner.CarryAmount);
+                        float gatherMult = Economy.GetGatherMultiplier(miner.OwnerId);
+                        Economy.AddResource(miner.OwnerId, Mathf.RoundToInt(miner.CarryAmount * gatherMult));
                         miner.CarryAmount = 0;
                         miner.CarryFraction = 0f;
                         miner.State = UnitState.MoveToMine;
@@ -327,11 +418,13 @@ namespace GlobalFire
             var distSq = delta.sqrMagnitude;
             if (distSq <= arriveDist * arriveDist) return true;
 
+            var effectiveSpeed = Combat.GetEffectiveSpeed(u, Clock);
+
             // 无导航栅格：直线推进（确定性、零开销）
             if (Nav == null)
             {
                 var dist = Mathf.Sqrt(distSq);
-                var step = u.CurrentSpeed(Clock) * Clock.FixedStep;
+                var step = effectiveSpeed * Clock.FixedStep;
                 u.Position += (delta / dist) * Mathf.Min(step, dist);
                 return dist <= arriveDist + step;
             }
@@ -381,8 +474,7 @@ namespace GlobalFire
             if (state.Unreachable || !state.HasPath)
                 return false;
 
-            var speed = u.CurrentSpeed(Clock);
-            var arrived = PathAgent.Advance(state, ref u.Position, speed, Clock.FixedStep, arriveDist);
+            var arrived = PathAgent.Advance(state, ref u.Position, effectiveSpeed, Clock.FixedStep, arriveDist);
 
             // 路径终点可能因栅格离散化偏离真实目标，最后再直线补齐
             if (arrived)
@@ -390,7 +482,7 @@ namespace GlobalFire
                 var rest = target - u.Position;
                 var restMag = rest.magnitude;
                 if (restMag > arriveDist)
-                    u.Position += (rest / restMag) * Mathf.Min(speed * Clock.FixedStep, restMag);
+                    u.Position += (rest / restMag) * Mathf.Min(effectiveSpeed * Clock.FixedStep, restMag);
             }
             return arrived;
         }
@@ -409,6 +501,9 @@ namespace GlobalFire
             if (IsOver) return;
 
             var dt = Clock.FixedStep;
+
+            // 0. 推进生产队列（按 buildTime 倒计时产出）
+            StepProductionQueues(dt);
 
             // 1. 单位行为
             var alive = Combat.AliveUnits;
@@ -444,14 +539,9 @@ namespace GlobalFire
 
                     if (u.TargetUnitId < 0)
                     {
-                        // 攻击移动（A+左键）：沿路主动索敌——索敌半径为武器射程×数据表系数，
-                        // 比自由交战略收紧，保证"路过顺手打"而不是被远处目标拽走；
-                        // 击杀/目标丢失后下一 tick 自然落回本分支，继续前往目标点。
-                        // 纯移动（HasMoveOrder）不进入此索敌，保持"只走不打"语义；
-                        // 无指令战斗单位保持原地待命，不自动集结污染手操。
                         float searchRange = u.HasAttackMoveOrder
                             ? AttackMoveAcquireRange(u)
-                            : Mathf.Max(u.Def.range, u.Def.view) * 4f;
+                            : Mathf.Max(u.Def.range, u.Def.view) * Data.Gameplay.autoAcquireRangeMultiplier;
                         var found = Combat.SelectTarget(u, searchRange);
                         if (found != null)
                             u.TargetUnitId = found.Id;
@@ -473,9 +563,6 @@ namespace GlobalFire
 
                 var prevPos = u.Position;
 
-                // 攻击移动到达判定：距目标点小于数据表阈值（gameplay.json
-                // attackMoveArriveDist，经 AttackMoveArriveDist 钳制）则清除状态
-                // 转为待命。放在移动分支之前，保证"刚好到达"的单位当 tick 即停。
                 float amArrive = AttackMoveArriveDist;
                 if (u.HasAttackMoveOrder &&
                     (u.Position - u.AttackMoveTarget).sqrMagnitude <= amArrive * amArrive)
@@ -490,14 +577,11 @@ namespace GlobalFire
                 }
                 else if (u.HasAttackMoveOrder && u.TargetUnitId < 0)
                 {
-                    // 攻击移动且当前无交战目标：继续前往目标点（红警式"边走边打"，
-                    // 索敌在上方 TargetUnitId<0 分支已完成，这里只负责推进）
                     if (MoveStep(u, u.AttackMoveTarget, amArrive))
                         u.HasAttackMoveOrder = false;
                 }
                 else if (u.TargetUnitId >= 0)
                 {
-                    // 有目标但不在射程内：自动前压接敌（RTS 基础推进行为）
                     var t = Combat.FindById(u.TargetUnitId);
                     if (t != null && !t.IsDead)
                     {
@@ -520,7 +604,32 @@ namespace GlobalFire
             CheckEndConditions();
 
             Clock.Advance();
+
+            // 5. 定期清理过期情报记录
+            Intel.PruneExpired(Clock);
+
             EventBus.Publish(new TickAdvanced { Tick = Clock.Tick });
+        }
+
+        void StepProductionQueues(float dt)
+        {
+            for (int pi = 0; pi < Players.Count; pi++)
+            {
+                var p = Players[pi];
+                if (!_productionQueues.TryGetValue(p.Id, out var queue) || queue.Count == 0)
+                    continue;
+
+                var head = queue[0];
+                head.RemainingTime = Mathf.Max(0f, head.RemainingTime - dt);
+                if (head.RemainingTime <= 1e-4f)
+                {
+                    if (Combat.CountAlive(p.Id) < p.UnitCap)
+                    {
+                        queue.RemoveAt(0);
+                        Combat.Spawn(head.DefId, p.Id, head.SpawnPos, p.HpBonus);
+                    }
+                }
+            }
         }
 
         void CheckEndConditions()

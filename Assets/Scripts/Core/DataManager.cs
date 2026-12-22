@@ -11,6 +11,8 @@ namespace GlobalFire.Core
     public class DataManager
     {
         public static DataManager Instance { get; private set; }
+        /// <summary>最近一次校验通过的 DataManager（供无 Boot 上下文的测试静态查找回退）。</summary>
+        public static DataManager LatestValid { get; private set; }
 
         public Dictionary<string, UnitDef> Units { get; } = new();
         public Dictionary<string, FactionDef> Factions { get; } = new();
@@ -97,6 +99,7 @@ namespace GlobalFire.Core
 
                 Validate();
                 IsLoaded = LoadErrors.Count == 0;
+                if (IsLoaded) LatestValid = this;
             }
             catch (Exception e)
             {
@@ -210,6 +213,19 @@ namespace GlobalFire.Core
             }
         }
 
+        static bool TryParseWeaponStrict(string key)
+        {
+            switch ((key ?? string.Empty).ToLowerInvariant())
+            {
+                case "rifle":
+                case "ap":
+                case "he":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         /// <summary>
         /// 数据校验：卡牌判定、克制矩阵、Gameplay 数值、单位与阵营合法性。
         /// </summary>
@@ -233,6 +249,17 @@ namespace GlobalFire.Core
                     LoadErrors.Add($"卡牌 {c.id} 施法射程非法: {c.castRange}");
                 if (c.radius < 0)
                     LoadErrors.Add($"卡牌 {c.id} 半径非法: {c.radius}");
+                if (c.effectDuration < 0)
+                    LoadErrors.Add($"卡牌 {c.id} 持续时间非法: {c.effectDuration}");
+                if (c.type == "intel")
+                {
+                    if (c.intelTier < 0)
+                        LoadErrors.Add($"情报卡 {c.id} intelTier 非法: {c.intelTier}");
+                    if (c.intelRadius < 0)
+                        LoadErrors.Add($"情报卡 {c.id} intelRadius 非法: {c.intelRadius}");
+                    if (c.intelFakeOffset < 0)
+                        LoadErrors.Add($"情报卡 {c.id} intelFakeOffset 非法: {c.intelFakeOffset}");
+                }
             }
 
             foreach (var u in Units.Values)
@@ -248,12 +275,37 @@ namespace GlobalFire.Core
                 if (u.splash < 0) LoadErrors.Add($"单位 {u.id} 溅射半径非法: {u.splash}");
                 if (!TryParseArmorStrict(u.armor, out _))
                     LoadErrors.Add($"单位 {u.id} 护甲类型非法: '{u.armor}'");
+                if (!string.IsNullOrEmpty(u.weapon) && !TryParseWeaponStrict(u.weapon))
+                    LoadErrors.Add($"单位 {u.id} 武器类型非法: '{u.weapon}'");
             }
 
             foreach (var f in Factions.Values)
             {
                 if (!Units.ContainsKey(f.signatureUnit))
                     LoadErrors.Add($"阵营 {f.id} 的 signatureUnit '{f.signatureUnit}' 不存在");
+                if (f.misfireChance < 0f || f.misfireChance >= 1f)
+                    LoadErrors.Add($"阵营 {f.id} misfireChance 越界: {f.misfireChance}");
+                if (f.misfireStunDuration < 0f)
+                    LoadErrors.Add($"阵营 {f.id} misfireStunDuration 非法: {f.misfireStunDuration}");
+                if (f.lowHpThreshold < 0f || f.lowHpThreshold > 1f)
+                    LoadErrors.Add($"阵营 {f.id} lowHpThreshold 越界: {f.lowHpThreshold}");
+                if (f.hitGraceDuration < 0f)
+                    LoadErrors.Add($"阵营 {f.id} hitGraceDuration 非法: {f.hitGraceDuration}");
+                if (f.skill != null)
+                {
+                    if (f.skill.cooldown < 0f)
+                        LoadErrors.Add($"阵营 {f.id} 技能冷却非法: {f.skill.cooldown}");
+                    if (f.skill.castRange < 0f)
+                        LoadErrors.Add($"阵营 {f.id} 技能射程非法: {f.skill.castRange}");
+                    if (f.skill.radius < 0f)
+                        LoadErrors.Add($"阵营 {f.id} 技能半径非法: {f.skill.radius}");
+                    if (f.skill.duration < 0f)
+                        LoadErrors.Add($"阵营 {f.id} 技能持续时间非法: {f.skill.duration}");
+                    if (f.skill.backfireChance < 0f || f.skill.backfireChance >= 1f)
+                        LoadErrors.Add($"阵营 {f.id} 技能反噬率越界: {f.skill.backfireChance}");
+                    if (!string.IsNullOrEmpty(f.skill.spawnDefId) && !Units.ContainsKey(f.skill.spawnDefId))
+                        LoadErrors.Add($"阵营 {f.id} 技能召唤单位 '{f.skill.spawnDefId}' 不存在");
+                }
             }
 
             // Counters 完整性与合法性校验
@@ -307,6 +359,14 @@ namespace GlobalFire.Core
                     LoadErrors.Add($"gameplay.json attackMoveAcquireFactor 应 >= 1，实际 {Gameplay.attackMoveAcquireFactor}");
                 if (Gameplay.controlGroupCount < 1 || Gameplay.controlGroupCount > 10)
                     LoadErrors.Add($"gameplay.json controlGroupCount 应在 [1,10] 内，实际 {Gameplay.controlGroupCount}");
+                if (Gameplay.defaultUnitCap < 1)
+                    LoadErrors.Add($"gameplay.json defaultUnitCap 应 >= 1，实际 {Gameplay.defaultUnitCap}");
+                if (float.IsNaN(Gameplay.armorBoostDamageMultiplier) || Gameplay.armorBoostDamageMultiplier <= 0f || Gameplay.armorBoostDamageMultiplier > 1f)
+                    LoadErrors.Add($"gameplay.json armorBoostDamageMultiplier 应在 (0,1] 内，实际 {Gameplay.armorBoostDamageMultiplier}");
+                if (float.IsNaN(Gameplay.splashDamageRatio) || Gameplay.splashDamageRatio < 0f || Gameplay.splashDamageRatio > 1f)
+                    LoadErrors.Add($"gameplay.json splashDamageRatio 应在 [0,1] 内，实际 {Gameplay.splashDamageRatio}");
+                if (!string.IsNullOrEmpty(Gameplay.intelFakeDefId) && !Units.ContainsKey(Gameplay.intelFakeDefId))
+                    LoadErrors.Add($"gameplay.json intelFakeDefId '{Gameplay.intelFakeDefId}' 不存在");
             }
         }
 

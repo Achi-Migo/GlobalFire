@@ -1,5 +1,15 @@
 {
   "attackMoveArriveDist": 2.0,
   "attackMoveAcquireFactor": 1.5,
-  "controlGroupCount": 10
+  "controlGroupCount": 10,
+  "defaultUnitCap": 60,
+  "targetAttackingSelfWeight": 100.0,
+  "targetCounterWeight": 30.0,
+  "targetBuildingPenalty": 20.0,
+  "armorBoostDamageMultiplier": 0.65,
+  "splashDamageRatio": 0.35,
+  "autoAcquireRangeMultiplier": 4.0,
+  "intelFakeTypeSwapChance": 0.5,
+  "intelMaskedDefId": "unknown",
+  "intelFakeDefId": "rifle"
 }

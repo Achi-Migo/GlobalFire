@@ -41,6 +41,7 @@ namespace GlobalFire.Economy
         readonly int[] _presenceScratch = new int[16];
         readonly Dictionary<int, float> _resourceAccum = new();
         readonly Dictionary<int, float> _tacticalAccum = new();
+        readonly Dictionary<int, float> _gatherMultipliers = new();
 
         public Dictionary<int, int> Resources { get; } = new();
         public Dictionary<int, int> TacticalPoints { get; } = new();
@@ -57,14 +58,18 @@ namespace GlobalFire.Economy
             _data = data;
         }
 
-        public void RegisterPlayer(int playerId, int startResources, int startTactical)
+        public void RegisterPlayer(int playerId, int startResources, int startTactical, float gatherMultiplier = 1f)
         {
             Resources[playerId] = startResources;
             TacticalPoints[playerId] = startTactical;
             Score[playerId] = 0f;
             _resourceAccum[playerId] = 0f;
             _tacticalAccum[playerId] = 0f;
+            _gatherMultipliers[playerId] = gatherMultiplier > 0f ? gatherMultiplier : 1f;
         }
+
+        public float GetGatherMultiplier(int playerId) =>
+            _gatherMultipliers.TryGetValue(playerId, out var m) && m > 0f ? m : 1f;
 
         public void AddResource(int playerId, int amount)
         {
@@ -185,8 +190,9 @@ namespace GlobalFire.Economy
                     {
                         if (p.ResourceRate > 0f)
                         {
+                            float gatherMult = GetGatherMultiplier(p.OwnerId);
                             _resourceAccum.TryGetValue(p.OwnerId, out float resAcc);
-                            resAcc += p.ResourceRate * clock.FixedStep;
+                            resAcc += p.ResourceRate * gatherMult * clock.FixedStep;
                             int wholeRes = Mathf.FloorToInt(resAcc + 1e-5f);
                             if (wholeRes > 0)
                             {

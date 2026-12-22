@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using GlobalFire.Core;
@@ -7,8 +8,11 @@ using GlobalFire.Economy;
 
 namespace GlobalFire.Cards
 {
+    public delegate void CardEffectExecutor(CardDef card, int ownerId, Vector2 target, GameClock clock, bool backfired);
+
     /// <summary>
-    /// 战术卡牌系统。所有 judge_mode=server_roll 的判定在服务端执行。
+    /// 战术卡牌系统。所有效果与参数均由 cards.json 驱动，
+    /// server_roll 判定仅在服务端执行，且支持 castRange 校验。
     /// </summary>
     public class CardSystem
     {
@@ -16,6 +20,7 @@ namespace GlobalFire.Cards
         readonly DeterministicRandom _rng;
         readonly CombatSystem _combat;
         readonly EconomySystem _economy;
+        readonly Dictionary<string, CardEffectExecutor> _executors = new();
 
         public List<(int owner, string cardId, float castAt)> CastLog { get; } = new();
 
@@ -26,11 +31,36 @@ namespace GlobalFire.Cards
             _rng = rng;
             _combat = combat;
             _economy = economy;
+            RegisterDefaultExecutors();
         }
+
+        void RegisterDefaultExecutors()
+        {
+            _executors["stun"] = ApplyStun;
+            _executors["slow"] = ApplySlow;
+            _executors["armor_boost"] = ApplyArmorBoost;
+            _executors["heal"] = ApplyHeal;
+            _executors["damage"] = ApplyDamageEffect;
+        }
+
+        public void RegisterEffect(string effectType, CardEffectExecutor executor)
+        {
+            if (!string.IsNullOrEmpty(effectType) && executor != null)
+                _executors[effectType] = executor;
+        }
+
+        public bool SupportsEffect(string effectType) =>
+            !string.IsNullOrEmpty(effectType) && _executors.ContainsKey(effectType);
 
         public bool TryCast(int ownerId, string cardId, Vector2 target, GameClock clock)
         {
             if (!_data.Cards.TryGetValue(cardId, out var card)) return false;
+            if (string.IsNullOrEmpty(card.effectType) || !_executors.TryGetValue(card.effectType, out var executor))
+                return false;
+
+            if (card.castRange > 0f && !IsWithinCastRange(ownerId, target, card.castRange))
+                return false;
+
             if (!_economy.TrySpend(ownerId, 0, card.cost)) return false;
 
             bool backfired = false;
@@ -39,51 +69,116 @@ namespace GlobalFire.Cards
             if (card.judge_mode == "server_roll" && card.server_roll)
                 backfired = _rng.Roll(card.judgeParam);
 
-            switch (card.id)
-            {
-                case "french_salute":
-                    foreach (var u in UnitsIn(ownerId, target, card.radius, enemies: true))
-                        u.StunUntil = clock.Now + 2f;
-                    break;
-
-                case "pasta_slip":
-                    foreach (var u in UnitsIn(ownerId, target, card.radius, enemies: true))
-                    {
-                        u.SlowUntil = clock.Now + 3f;
-                        u.SlowFactor = 0.4f;
-                    }
-                    break;
-
-                case "tea_time":
-                    foreach (var u in UnitsIn(ownerId, target, card.radius, enemies: false))
-                        u.ArmorBoostUntil = Mathf.Max(u.ArmorBoostUntil, clock.Now + 4f);
-                    break;
-
-                case "emergency_repair":
-                    foreach (var u in UnitsIn(ownerId, target, card.radius, enemies: false))
-                        if (u.IsBuilding) u.Heal(u.MaxHp * 0.4f);
-                    break;
-
-                case "mis_fire":
-                    // backfired=true 时误伤己方
-                    var affected = UnitsIn(ownerId, target, card.radius, enemies: !backfired);
-                    foreach (var u in affected) u.ApplyDamage(180f);
-                    break;
-            }
+            executor(card, ownerId, target, clock, backfired);
 
             CastLog.Add((ownerId, cardId, clock.Now));
             EventBus.Publish(new CardActivated { OwnerId = ownerId, CardId = cardId, Backfired = backfired });
             return true;
         }
 
-        IEnumerable<UnitRuntime> UnitsIn(int ownerId, Vector2 center, float radius, bool enemies)
+        /// <summary>
+        /// 当施法方存在存活单位/建筑时，校验至少有一个单位/建筑到目标点距离 &lt;= castRange；
+        /// 施法方零存活单位时兼容放行（保障无单位纯逻辑单测）。
+        /// </summary>
+        bool IsWithinCastRange(int ownerId, Vector2 target, float castRange)
         {
+            float rangeSq = castRange * castRange;
+            bool hasFriendly = false;
+            var alive = _combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (u.IsDead || u.OwnerId != ownerId) continue;
+                hasFriendly = true;
+                if ((u.Position - target).sqrMagnitude <= rangeSq)
+                    return true;
+            }
+            return !hasFriendly;
+        }
+
+        void ApplyStun(CardDef card, int ownerId, Vector2 target, GameClock clock, bool backfired)
+        {
+            foreach (var u in SelectTargets(ownerId, target, card.radius, ResolveFilter(card.targetFilter, backfired)))
+                u.StunUntil = Mathf.Max(u.StunUntil, clock.Now + card.effectDuration);
+        }
+
+        void ApplySlow(CardDef card, int ownerId, Vector2 target, GameClock clock, bool backfired)
+        {
+            float factor = card.effectValue > 0f ? card.effectValue : 1f;
+            foreach (var u in SelectTargets(ownerId, target, card.radius, ResolveFilter(card.targetFilter, backfired)))
+            {
+                u.SlowUntil = Mathf.Max(u.SlowUntil, clock.Now + card.effectDuration);
+                u.SlowFactor = factor;
+            }
+        }
+
+        void ApplyArmorBoost(CardDef card, int ownerId, Vector2 target, GameClock clock, bool backfired)
+        {
+            foreach (var u in SelectTargets(ownerId, target, card.radius, ResolveFilter(card.targetFilter, backfired)))
+                u.ArmorBoostUntil = Mathf.Max(u.ArmorBoostUntil, clock.Now + card.effectDuration);
+        }
+
+        void ApplyHeal(CardDef card, int ownerId, Vector2 target, GameClock clock, bool backfired)
+        {
+            foreach (var u in SelectTargets(ownerId, target, card.radius, ResolveFilter(card.targetFilter, backfired)))
+                u.Heal(u.MaxHp * card.effectValue);
+        }
+
+        void ApplyDamageEffect(CardDef card, int ownerId, Vector2 target, GameClock clock, bool backfired)
+        {
+            foreach (var u in SelectTargets(ownerId, target, card.radius, ResolveFilter(card.targetFilter, backfired)))
+            {
+                u.ApplyDamage(card.effectValue);
+                if (u.IsDead)
+                {
+                    EventBus.Publish(new UnitDied
+                    {
+                        UnitId = u.Id,
+                        OwnerId = u.OwnerId,
+                        DefId = u.DefId,
+                        KillerId = -1
+                    });
+                }
+            }
+        }
+
+        static string ResolveFilter(string filter, bool backfired)
+        {
+            string f = string.IsNullOrEmpty(filter) ? "enemies" : filter;
+            if (!backfired) return f;
+            return f switch
+            {
+                "enemies" => "allies",
+                "allies" => "enemies",
+                "allied_buildings" => "enemy_buildings",
+                "enemy_buildings" => "allied_buildings",
+                _ => "allies"
+            };
+        }
+
+        IEnumerable<UnitRuntime> SelectTargets(int ownerId, Vector2 center, float radius, string filter)
+        {
+            float radiusSq = radius * radius;
             foreach (var u in _combat.Units)
             {
                 if (u.IsDead) continue;
-                var sameOwner = u.OwnerId == ownerId;
-                if (enemies ? sameOwner : !sameOwner) continue;
-                if (radius > 0f && (u.Position - center).magnitude > radius) continue;
+                bool sameOwner = u.OwnerId == ownerId;
+                switch (filter)
+                {
+                    case "enemies":
+                        if (sameOwner) continue;
+                        break;
+                    case "allies":
+                        if (!sameOwner) continue;
+                        break;
+                    case "allied_buildings":
+                        if (!sameOwner || !u.IsBuilding) continue;
+                        break;
+                    case "enemy_buildings":
+                        if (sameOwner || !u.IsBuilding) continue;
+                        break;
+                }
+                if (radius > 0f && (u.Position - center).sqrMagnitude > radiusSq) continue;
                 yield return u;
             }
         }

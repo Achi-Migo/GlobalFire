@@ -12,7 +12,7 @@ namespace GlobalFire.EditorTools
     /// CI 门禁：验证架构红线没有被违反。
     /// 1) 卡牌 judge_mode 完整性（server_roll 必须在服务端实现）
     /// 2) 客户端代码不得出现参与玩法判定的 Random.Range
-    /// 3) 数据驱动：禁止在代码里写死单位数值
+    /// 3) 数据驱动：禁止在代码里写死单位/阵营/卡牌数值或按 id 硬编码分支
     /// </summary>
     public static class ArchitectureGate
     {
@@ -45,10 +45,14 @@ namespace GlobalFire.EditorTools
             // ---------- 1. judge_mode 完整性 ----------
             var data = new DataManager(Path.Combine(root, "Data"));
             data.Load();
+            if (!data.IsLoaded)
+            {
+                failures.Add("DataManager 加载或校验失败: " + string.Join("; ", data.LoadErrors));
+            }
             foreach (var c in data.Cards.Values)
             {
                 bool isServer = c.judge_mode == "server_roll";
-                bool implFound = isServer && ServerImplementsCard(c.id);
+                bool implFound = isServer && ServerImplementsCard(c);
                 report.Add($"judge_mode {c.id}: {c.judge_mode} (服务端实现={implFound})");
                 if (isServer && !implFound)
                     failures.Add($"卡牌 {c.id} 声明 server_roll 但未在服务端系统实现");
@@ -60,8 +64,6 @@ namespace GlobalFire.EditorTools
             {
                 var normalized = file.Replace('\\', '/');
 
-                // 跳过第三方 SDK：Photon 等外部库不在本项目的架构约束范围内，
-                // 其内部实现（如 PhotonPing 的随机延时）与本项目确定性无关。
                 if (IsThirdParty(normalized)) continue;
                 bool whitelisted = false;
                 foreach (var wf in ServerAuthorityFiles)
@@ -85,12 +87,15 @@ namespace GlobalFire.EditorTools
                 if (file.EndsWith("MapBuilder.cs")) continue;    // 地图坐标是场景布局不是单位数值
 
                 var text = File.ReadAllText(file);
-                // 粗筛：单位关键属性赋字面量
                 foreach (Match m in Regex.Matches(text, @"\b(hp|damage|attackInterval|cost)\s*=\s*[0-9]"))
                     hardcodedViolations.Add($"{Path.GetFileName(file)}: {m.Value}");
             }
-            report.Add($"疑似写死数值: {hardcodedViolations.Count}");
-            foreach (var v in hardcodedViolations) failures.Add($"写死数值 {v}");
+
+            // 扩展门禁：核心模拟文件禁止按阵营/卡牌 ID 硬编码分支或写死战斗/卡牌/情报数值
+            CheckDataDrivenCoreFiles(Path.Combine(root, "Scripts"), data, hardcodedViolations);
+
+            report.Add($"疑似写死数值/硬编码分支: {hardcodedViolations.Count}");
+            foreach (var v in hardcodedViolations) failures.Add($"写死数值/硬编码 {v}");
 
             // ---------- 汇总 ----------
             Directory.CreateDirectory("Reports");
@@ -108,24 +113,72 @@ namespace GlobalFire.EditorTools
                 EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
         }
 
-        static bool ServerImplementsCard(string cardId)
+        static void CheckDataDrivenCoreFiles(string scriptsRoot, DataManager data, List<string> violations)
         {
-            // 情报卡由 IntelSystem 实现；其余由 CardSystem 实现
+            string[] coreFiles =
+            {
+                Path.Combine(scriptsRoot, "Combat/CombatSystem.cs"),
+                Path.Combine(scriptsRoot, "Cards/CardSystem.cs"),
+                Path.Combine(scriptsRoot, "Intel/IntelSystem.cs"),
+                Path.Combine(scriptsRoot, "GameWorld.cs"),
+                Path.Combine(scriptsRoot, "Core/GameData.cs")
+            };
+
+            // 1. 禁止 GameWorld/CombatSystem/CardSystem/IntelSystem 出现 switch (card.id) 或阵营字面量分支
+            var factionIds = new List<string>(data.Factions.Keys);
+            foreach (var file in coreFiles)
+            {
+                if (!File.Exists(file)) continue;
+                string name = Path.GetFileName(file);
+                string text = File.ReadAllText(file);
+
+                if (text.Contains("switch (card.id)") || text.Contains("switch(card.id)"))
+                    violations.Add($"{name}: 禁止按 card.id 硬编码 switch");
+
+                if (name != "GameData.cs")
+                {
+                    foreach (var fid in factionIds)
+                    {
+                        if (text.Contains($"\"{fid}\""))
+                            violations.Add($"{name}: 禁止硬编码阵营 ID \"{fid}\"");
+                    }
+                }
+            }
+
+            // 2. GameData.cs 不得按 unit id 硬编码 Weapon
+            string gameDataPath = Path.Combine(scriptsRoot, "Core/GameData.cs");
+            if (File.Exists(gameDataPath))
+            {
+                string gd = File.ReadAllText(gameDataPath);
+                if (gd.Contains("Weapon => id switch") || gd.Contains("Weapon=>id switch"))
+                    violations.Add("GameData.cs: 禁止按 unit id 硬编码 Weapon");
+            }
+        }
+
+        static bool ServerImplementsCard(CardDef card)
+        {
+            if (card == null || string.IsNullOrEmpty(card.effectType)) return false;
+
             string intelSrc = Path.Combine(Directory.GetCurrentDirectory(),
                 "Assets/Scripts/Intel/IntelSystem.cs");
             string cardSrc = Path.Combine(Directory.GetCurrentDirectory(),
                 "Assets/Scripts/Cards/CardSystem.cs");
 
-            if (File.Exists(intelSrc) && File.ReadAllText(intelSrc).Contains("\"heat_scan\""))
+            if (card.type == "intel")
             {
-                if (cardId is "heat_scan" or "spy_satellite" or "god_view") return true;
+                if (!File.Exists(intelSrc)) return false;
+                var src = File.ReadAllText(intelSrc);
+                return card.intelTier >= 0
+                    && card.effectType == "intel"
+                    && src.Contains("server_roll")
+                    && src.Contains("_rng.Roll");
             }
-            if (File.Exists(cardSrc))
-            {
-                var src = File.ReadAllText(cardSrc);
-                return src.Contains($"\"{cardId}\"");
-            }
-            return false;
+
+            if (!File.Exists(cardSrc)) return false;
+            var cardText = File.ReadAllText(cardSrc);
+            return cardText.Contains("server_roll")
+                && cardText.Contains("_rng.Roll")
+                && cardText.Contains($"\"{card.effectType}\"");
         }
     }
 }

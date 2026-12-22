@@ -15,6 +15,8 @@ namespace GlobalFire.Core
         public string nameKey;
         public string descKey;
         public string faction;
+        public string category;
+        public string weapon;
         public float hp;
         public string armor;
         public float speed;
@@ -31,11 +33,16 @@ namespace GlobalFire.Core
         public string DisplayDesc => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, string.Empty) : string.Empty;
 
         public ArmorType ArmorType => ParseArmor(armor);
-        public WeaponType Weapon => id switch
+        public WeaponType Weapon => ParseWeapon(weapon);
+        public bool IsInfantry => !string.IsNullOrEmpty(category)
+            ? string.Equals(category, "infantry", StringComparison.OrdinalIgnoreCase)
+            : (ArmorType == ArmorType.Light && speed > 0f);
+
+        public static WeaponType ParseWeapon(string s) => (s ?? string.Empty).ToLowerInvariant() switch
         {
-            "tank" => WeaponType.AP,
-            "sniper" => WeaponType.AP,
-            "bunker" => WeaponType.HE,
+            "ap" => WeaponType.AP,
+            "he" => WeaponType.HE,
+            "rifle" => WeaponType.Rifle,
             _ => WeaponType.Rifle
         };
 
@@ -47,6 +54,21 @@ namespace GlobalFire.Core
             "building" => ArmorType.Building,
             _ => ArmorType.Light
         };
+    }
+
+    [Serializable]
+    public class SkillDef
+    {
+        public string effectType;
+        public float cooldown = 20f;
+        public float castRange;
+        public float radius = 8f;
+        public float duration;
+        public float power;
+        public float secondaryPower;
+        public float backfireChance;
+        public string spawnDefId;
+        public int spawnCount;
     }
 
     [Serializable]
@@ -63,8 +85,27 @@ namespace GlobalFire.Core
         public string passive;
         public string activeSkill;
 
+        // 全数据化阵营被动数值（缺省平滑回退至中性值）
+        public float infantryCostMultiplier = 1f;
+        public float misfireChance;
+        public float misfireStunDuration;
+        public float buildingDamageMultiplier = 1f;
+        public float reloadMultiplier = 1f;
+        public float gatherMultiplier = 1f;
+        public int unitCapBonus;
+        public float lowHpThreshold;
+        public float lowHpDamageMultiplier = 1f;
+        public float hitGraceDuration;
+        public SkillDef skill;
+
         public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
         public string DisplayPassive => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, passive) : passive;
+
+        public float EffectiveInfantryCostMultiplier => infantryCostMultiplier > 0f ? infantryCostMultiplier : 1f;
+        public float EffectiveBuildingDamageMultiplier => buildingDamageMultiplier > 0f ? buildingDamageMultiplier : 1f;
+        public float EffectiveReloadMultiplier => reloadMultiplier > 0f ? reloadMultiplier : 1f;
+        public float EffectiveGatherMultiplier => gatherMultiplier > 0f ? gatherMultiplier : 1f;
+        public float EffectiveLowHpDamageMultiplier => lowHpDamageMultiplier > 0f ? lowHpDamageMultiplier : 1f;
     }
 
     [Serializable]
@@ -84,13 +125,23 @@ namespace GlobalFire.Core
         public bool server_roll;
         public float judgeParam;
 
+        // 通用效果与情报分层参数
+        public string effectType;
+        public string targetFilter;
+        public float effectDuration;
+        public float effectValue;
+        public int intelTier = -1;
+        public float intelRadius;
+        public float intelFakeOffset = 12f;
+        public bool intelRevealType = true;
+
         public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
         public string DisplayEffect => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, effect) : effect;
     }
 
     /// <summary>
     /// 全局战斗/操作数值（gameplay.json）。数据驱动红线：到达阈值、攻击移动
-    /// 索敌半径、编队键位数等一律来自数据表，禁止在代码里写死。
+    /// 索敌半径、编队键位数、索敌权重与溅射比例等一律来自数据表，禁止在代码里写死。
     /// </summary>
     [Serializable]
     public class GameplaySettings
@@ -101,6 +152,26 @@ namespace GlobalFire.Core
         public float attackMoveAcquireFactor = 1.5f;
         /// <summary>编队组数量（键位 1-9/0，共 10 组）。</summary>
         public int controlGroupCount = 10;
+        /// <summary>默认基础人口上限。</summary>
+        public int defaultUnitCap = 60;
+        /// <summary>索敌威胁评分：正在攻击自身的敌人权重。</summary>
+        public float targetAttackingSelfWeight = 100f;
+        /// <summary>索敌威胁评分：克制倍率乘数。</summary>
+        public float targetCounterWeight = 30f;
+        /// <summary>索敌威胁评分：建筑目标减分。</summary>
+        public float targetBuildingPenalty = 20f;
+        /// <summary>临时护甲增益期间实受伤害倍率（如红茶时间 0.65）。</summary>
+        public float armorBoostDamageMultiplier = 0.65f;
+        /// <summary>溅射伤害占主伤害比例。</summary>
+        public float splashDamageRatio = 0.35f;
+        /// <summary>静止单位自由索敌范围相对视野/射程的放大倍数。</summary>
+        public float autoAcquireRangeMultiplier = 4f;
+        /// <summary>假情报伪造单位类型替换概率。</summary>
+        public float intelFakeTypeSwapChance = 0.5f;
+        /// <summary>低阶情报屏蔽单位类型时上报的占位 DefId。</summary>
+        public string intelMaskedDefId = "unknown";
+        /// <summary>假情报随机替换使用的伪造 DefId。</summary>
+        public string intelFakeDefId = "rifle";
     }
 
     [Serializable]

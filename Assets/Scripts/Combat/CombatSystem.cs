@@ -6,14 +6,38 @@ using GlobalFire.Units;
 
 namespace GlobalFire.Combat
 {
-    /// <summary>所有主动技能必须实现该接口。新增国家技能只需新建类，不改底层战斗逻辑。</summary>
+    /// <summary>技能释放上下文：把施法者、目标位置与权威时钟传入技能执行器。</summary>
+    public readonly struct SkillCastContext
+    {
+        public readonly int OwnerId;
+        public readonly UnitRuntime Caster;
+        public readonly Vector2 Target;
+        public readonly CombatSystem Combat;
+        public readonly GameClock Clock;
+        public readonly float HpBonus;
+        public readonly int UnitCap;
+
+        public SkillCastContext(int ownerId, UnitRuntime caster, Vector2 target,
+            CombatSystem combat, GameClock clock, float hpBonus, int unitCap)
+        {
+            OwnerId = ownerId;
+            Caster = caster;
+            Target = target;
+            Combat = combat;
+            Clock = clock;
+            HpBonus = hpBonus;
+            UnitCap = unitCap;
+        }
+    }
+
+    /// <summary>所有主动技能必须实现该接口。新增国家技能只需新建类或注册效果类型，不改底层战斗逻辑。</summary>
     public interface ISkill
     {
         string Id { get; }
         float Cooldown { get; }
         float CastRange { get; }
         bool CanCast(UnitRuntime caster, GameClock clock);
-        void Cast(UnitRuntime caster, Vector2 target, CombatSystem combat);
+        void Cast(in SkillCastContext ctx);
     }
 
     public class SkillRuntime
@@ -25,27 +49,107 @@ namespace GlobalFire.Combat
         public void Consume(GameClock clock) => ReadyAt = clock.Now + Skill.Cooldown;
     }
 
-    /// <summary>战斗中枢：索敌、伤害结算、技能派发</summary>
+    public delegate void SkillEffectExecutor(in SkillCastContext ctx, SkillDef def);
+
+    /// <summary>基于 factions.json 技能定义与注册执行器的数据驱动技能。</summary>
+    public sealed class DataDrivenSkill : ISkill
+    {
+        readonly SkillDef _def;
+        readonly SkillEffectExecutor _executor;
+
+        public string Id { get; }
+        public float Cooldown => _def.cooldown;
+        public float CastRange => _def.castRange;
+        public SkillDef Definition => _def;
+
+        public DataDrivenSkill(string id, SkillDef def, SkillEffectExecutor executor)
+        {
+            Id = id;
+            _def = def;
+            _executor = executor;
+        }
+
+        public bool CanCast(UnitRuntime caster, GameClock clock)
+        {
+            if (caster != null && (caster.IsDead || caster.IsStunned(clock)))
+                return false;
+            return true;
+        }
+
+        public void Cast(in SkillCastContext ctx)
+        {
+            _executor?.Invoke(in ctx, _def);
+        }
+    }
+
+    /// <summary>战斗中枢：索敌、伤害结算、阵营被动与 ISkill 技能派发（全数据驱动）。</summary>
     public class CombatSystem
     {
+        struct UnitBuffState
+        {
+            public float Until;
+            public float SpeedBonus;
+            public float ReloadMultiplier;
+            public float DamageMultiplier;
+        }
+
         readonly DataManager _data;
         readonly Func<int> _allocateUnitId;
         readonly Dictionary<int, UnitRuntime> _unitsById = new();
         readonly List<UnitRuntime> _aliveUnits = new();
+        readonly Dictionary<int, FactionDef> _playerFactions = new();
+        readonly Dictionary<int, SkillRuntime> _playerSkills = new();
+        readonly Dictionary<string, ISkill> _skillRegistry = new();
+        readonly Dictionary<string, SkillEffectExecutor> _skillExecutors = new();
+        readonly Dictionary<int, UnitBuffState> _unitBuffs = new();
+        readonly List<(int owner, string skillId, float castAt)> _skillCastLog = new();
         int _fallbackNextId = 1;
 
         public DeterministicRandom Rng { get; }
         public List<UnitRuntime> Units { get; } = new();
         public IReadOnlyList<UnitRuntime> AliveUnits => _aliveUnits;
-        public int TickCount => _tick;
-
-        int _tick;
+        public IReadOnlyDictionary<string, ISkill> SkillRegistry => _skillRegistry;
+        public IReadOnlyList<(int owner, string skillId, float castAt)> SkillCastLog => _skillCastLog;
 
         public CombatSystem(DataManager data, DeterministicRandom rng, Func<int> allocateUnitId = null)
         {
             _data = data;
             Rng = rng;
             _allocateUnitId = allocateUnitId ?? (() => _fallbackNextId++);
+            RegisterDefaultSkillExecutors();
+            RegisterSkillsFromData();
+        }
+
+        void RegisterDefaultSkillExecutors()
+        {
+            _skillExecutors["fortify"] = ExecuteFortify;
+            _skillExecutors["armor_boost"] = ExecuteArmorBoost;
+            _skillExecutors["damage_aoe"] = ExecuteDamageAoe;
+            _skillExecutors["stun"] = ExecuteStun;
+            _skillExecutors["haste"] = ExecuteHaste;
+            _skillExecutors["spawn"] = ExecuteSpawn;
+            _skillExecutors["frenzy"] = ExecuteFrenzy;
+        }
+
+        void RegisterSkillsFromData()
+        {
+            if (_data?.Factions == null) return;
+            foreach (var faction in _data.Factions.Values)
+            {
+                if (string.IsNullOrEmpty(faction.activeSkill) || faction.skill == null)
+                    continue;
+                if (string.IsNullOrEmpty(faction.skill.effectType))
+                    continue;
+                if (!_skillExecutors.TryGetValue(faction.skill.effectType, out var executor))
+                    continue;
+                RegisterSkill(new DataDrivenSkill(faction.activeSkill, faction.skill, executor));
+            }
+        }
+
+        public void RegisterSkill(ISkill skill)
+        {
+            if (skill == null || string.IsNullOrEmpty(skill.Id)) return;
+            _skillRegistry[skill.Id] = skill;
         }
 
         public UnitRuntime Spawn(string defId, int ownerId, Vector2 pos, float hpBonus = 0f)
@@ -60,14 +164,14 @@ namespace GlobalFire.Combat
         }
 
         /// <summary>
-        /// 威胁值索敌：优先攻击正在攻击自己的敌人，其次攻击克制自己的敌人，
-        /// 最后按距离。
+        /// 威胁值索敌：权重全部来自 gameplay.json，严禁硬编码魔法数字。
         /// </summary>
         public UnitRuntime SelectTarget(UnitRuntime self, float maxRange)
         {
             UnitRuntime best = null;
             float bestScore = float.MinValue;
             float maxRangeSq = maxRange * maxRange;
+            var g = _data.Gameplay;
 
             for (int i = 0; i < _aliveUnits.Count; i++)
             {
@@ -80,17 +184,13 @@ namespace GlobalFire.Combat
                 float dist = Mathf.Sqrt(distSq);
                 float score = 0f;
 
-                // 1. 正在攻击自己
-                if (other.TargetUnitId == self.Id) score += 100f;
+                if (other.TargetUnitId == self.Id) score += g.targetAttackingSelfWeight;
 
-                // 2. 克制自己（对方的武器对自己的护甲倍率高）
                 var multOnMe = _data.Counters.Multiplier(other.Def.Weapon, self.Def.ArmorType);
-                score += multOnMe * 30f;
+                score += multOnMe * g.targetCounterWeight;
 
-                // 3. 建筑优先级降低
-                if (other.Def.ArmorType == ArmorType.Building) score -= 20f;
+                if (other.Def.ArmorType == ArmorType.Building) score -= g.targetBuildingPenalty;
 
-                // 4. 距离加权
                 score -= dist;
 
                 if (score > bestScore) { bestScore = score; best = other; }
@@ -103,47 +203,99 @@ namespace GlobalFire.Combat
             var mult = _data.Counters.Multiplier(attacker.Def.Weapon, victim.Def.ArmorType);
             var raw = attacker.Def.damage * mult;
 
-            // 溅射结算（建筑不吃溅射扩散，只吃本体）
+            if (victim.IsBuilding && victim.OwnerId >= 0 &&
+                _playerFactions.TryGetValue(victim.OwnerId, out var victimFaction))
+            {
+                raw *= victimFaction.EffectiveBuildingDamageMultiplier;
+            }
+
             return raw;
         }
 
-        /// <summary>执行一次攻击（含意大利故障与日本玉碎等阵营被动）</summary>
+        public float GetEffectiveSpeed(UnitRuntime unit, GameClock clock)
+        {
+            if (unit == null) return 0f;
+            float baseSpeed = unit.CurrentSpeed(clock);
+            if (baseSpeed <= 0f) return 0f;
+
+            float mult = 1f;
+            if (unit.OwnerId >= 0 && _playerFactions.TryGetValue(unit.OwnerId, out var faction))
+                mult *= Mathf.Max(0.1f, 1f + faction.speedBonus);
+
+            if (_unitBuffs.TryGetValue(unit.Id, out var buff) && clock.Now < buff.Until && buff.SpeedBonus != 0f)
+                mult *= Mathf.Max(0.1f, 1f + buff.SpeedBonus);
+
+            return baseSpeed * mult;
+        }
+
+        public float GetUnitDamageMultiplier(UnitRuntime attacker, GameClock clock)
+        {
+            float mult = 1f;
+            if (attacker.OwnerId >= 0 && _playerFactions.TryGetValue(attacker.OwnerId, out var faction))
+            {
+                if (faction.lowHpThreshold > 0f && attacker.MaxHp > 0f &&
+                    attacker.Hp / attacker.MaxHp < faction.lowHpThreshold)
+                {
+                    mult *= faction.EffectiveLowHpDamageMultiplier;
+                }
+            }
+
+            if (_unitBuffs.TryGetValue(attacker.Id, out var buff) && clock.Now < buff.Until && buff.DamageMultiplier > 0f)
+                mult *= buff.DamageMultiplier;
+
+            return mult;
+        }
+
+        public float GetUnitReloadMultiplier(UnitRuntime attacker, GameClock clock)
+        {
+            float mult = 1f;
+            if (attacker.OwnerId >= 0 && _playerFactions.TryGetValue(attacker.OwnerId, out var faction))
+                mult *= faction.EffectiveReloadMultiplier;
+
+            if (_unitBuffs.TryGetValue(attacker.Id, out var buff) && clock.Now < buff.Until && buff.ReloadMultiplier > 0f)
+                mult *= buff.ReloadMultiplier;
+
+            return mult;
+        }
+
+        /// <summary>执行一次攻击（阵营被动与减伤系数全部来自数据表）</summary>
         public void PerformAttack(UnitRuntime attacker, UnitRuntime victim, GameClock clock)
         {
             if (attacker.IsDead || victim.IsDead) return;
 
             bool skipAttack = false;
 
-            // 意大利被动：8% 概率卡壳
-            if (attacker.OwnerId >= 0 && _italianPlayers.Contains(attacker.OwnerId))
+            if (attacker.OwnerId >= 0 && _playerFactions.TryGetValue(attacker.OwnerId, out var atkFaction))
             {
-                if (Rng.Roll(0.08f))
+                if (atkFaction.misfireChance > 0f && Rng.Roll(atkFaction.misfireChance))
                 {
-                    attacker.StunUntil = clock.Now + 1.5f;
+                    attacker.StunUntil = clock.Now + atkFaction.misfireStunDuration;
                     skipAttack = true;
                 }
             }
 
             attacker.BeginAttack(clock);
+            if (attacker.Def.attackInterval > 0f)
+            {
+                float reloadMult = GetUnitReloadMultiplier(attacker, clock);
+                if (!Mathf.Approximately(reloadMult, 1f))
+                    attacker.AttackCooldown = clock.Now + attacker.Def.attackInterval * reloadMult;
+            }
             if (skipAttack) return;
 
-            float damage = ComputeDamage(attacker, victim);
+            float amt = ComputeDamage(attacker, victim) * GetUnitDamageMultiplier(attacker, clock);
+            float armorMult = _data.Gameplay.armorBoostDamageMultiplier;
 
-            // 日本玉碎：生命低于 20% 时伤害 +30%
-            if (attacker.OwnerId >= 0 && _banzaiPlayers.Contains(attacker.OwnerId) &&
-                attacker.Hp / attacker.MaxHp < 0.2f)
-                damage *= 1.3f;
-
-            // 红茶时间：护甲临时提升，受伤 -35%
             if (victim.HasArmorBoost(clock))
-                damage *= 0.65f;
+                amt *= armorMult;
 
-            victim.ApplyDamage(damage);
+            ApplyHitWithGrace(victim, amt, attacker.Id, clock);
 
             // 溅射：仅伤害射程内的非友军、非建筑单位
-            if (attacker.Def.splash > 0f)
+            if (attacker.Def.splash > 0f && _data.Gameplay.splashDamageRatio > 0f)
             {
                 float splashSq = attacker.Def.splash * attacker.Def.splash;
+                float splashRatio = _data.Gameplay.splashDamageRatio;
                 for (int i = 0; i < _aliveUnits.Count; i++)
                 {
                     var other = _aliveUnits[i];
@@ -151,22 +303,16 @@ namespace GlobalFire.Combat
                         other.OwnerId == attacker.OwnerId || other.IsBuilding)
                         continue;
                     if ((other.Position - victim.Position).sqrMagnitude > splashSq) continue;
-                    var splashDmg = damage * 0.35f;
-                    if (other.HasArmorBoost(clock)) splashDmg *= 0.65f;
-                    other.ApplyDamage(splashDmg);
-                    if (other.IsDead)
-                    {
-                        EventBus.Publish(new UnitDied
-                        {
-                            UnitId = other.Id,
-                            OwnerId = other.OwnerId,
-                            DefId = other.DefId,
-                            KillerId = attacker.Id
-                        });
-                    }
+                    var splashAmt = amt * splashRatio;
+                    if (other.HasArmorBoost(clock)) splashAmt *= armorMult;
+                    ApplyHitWithGrace(other, splashAmt, attacker.Id, clock);
                 }
             }
+        }
 
+        void ApplyHitWithGrace(UnitRuntime victim, float amount, int killerId, GameClock clock)
+        {
+            victim.ApplyDamage(amount);
             if (victim.IsDead)
             {
                 EventBus.Publish(new UnitDied
@@ -174,18 +320,216 @@ namespace GlobalFire.Combat
                     UnitId = victim.Id,
                     OwnerId = victim.OwnerId,
                     DefId = victim.DefId,
-                    KillerId = attacker.Id
+                    KillerId = killerId
                 });
+                return;
+            }
+
+            if (victim.OwnerId >= 0 && _playerFactions.TryGetValue(victim.OwnerId, out var victimFaction) &&
+                victimFaction.hitGraceDuration > 0f)
+            {
+                victim.ArmorBoostUntil = Mathf.Max(victim.ArmorBoostUntil, clock.Now + victimFaction.hitGraceDuration);
             }
         }
 
-        readonly HashSet<int> _italianPlayers = new();
-        readonly HashSet<int> _banzaiPlayers = new();
-
         public void RegisterFactionPassive(int playerId, string factionId)
         {
-            if (factionId == "italy") _italianPlayers.Add(playerId);
-            if (factionId == "japan") _banzaiPlayers.Add(playerId);
+            if (string.IsNullOrEmpty(factionId) || !_data.Factions.TryGetValue(factionId, out var faction))
+                return;
+
+            _playerFactions[playerId] = faction;
+
+            if (!string.IsNullOrEmpty(faction.activeSkill) &&
+                _skillRegistry.TryGetValue(faction.activeSkill, out var skill))
+            {
+                _playerSkills[playerId] = new SkillRuntime(skill);
+            }
+        }
+
+        public SkillRuntime GetPlayerSkill(int playerId) =>
+            _playerSkills.TryGetValue(playerId, out var rt) ? rt : null;
+
+        public bool TriggerActiveSkill(int ownerId, Vector2 target, GameClock clock,
+            int unitCap = int.MaxValue, float hpBonus = 0f)
+        {
+            if (!_playerSkills.TryGetValue(ownerId, out var runtime) || runtime.Skill == null)
+                return false;
+            if (!runtime.IsReady(clock))
+                return false;
+
+            var caster = FindPreferredCaster(ownerId);
+            if (!runtime.Skill.CanCast(caster, clock))
+                return false;
+
+            if (runtime.Skill.CastRange > 0f)
+            {
+                if (!IsWithinCastRange(ownerId, target, runtime.Skill.CastRange))
+                    return false;
+            }
+
+            if (runtime.Skill is DataDrivenSkill dds && dds.Definition.spawnCount > 0 &&
+                CountAlive(ownerId) >= unitCap)
+            {
+                return false;
+            }
+
+            var ctx = new SkillCastContext(ownerId, caster, target, this, clock, hpBonus, unitCap);
+            runtime.Skill.Cast(in ctx);
+            runtime.Consume(clock);
+            _skillCastLog.Add((ownerId, runtime.Skill.Id, clock.Now));
+            return true;
+        }
+
+        UnitRuntime FindPreferredCaster(int ownerId)
+        {
+            UnitRuntime fallback = null;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId != ownerId) continue;
+                if (u.DefId == "hq") return u;
+                if (fallback == null) fallback = u;
+            }
+            return fallback;
+        }
+
+        bool IsWithinCastRange(int ownerId, Vector2 target, float castRange)
+        {
+            float rangeSq = castRange * castRange;
+            bool hasFriendly = false;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId != ownerId) continue;
+                hasFriendly = true;
+                if ((u.Position - target).sqrMagnitude <= rangeSq)
+                    return true;
+            }
+            return !hasFriendly ? false : false;
+        }
+
+        void ExecuteFortify(in SkillCastContext ctx, SkillDef def)
+        {
+            float radiusSq = def.radius * def.radius;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId != ctx.OwnerId) continue;
+                if (def.radius > 0f && (u.Position - ctx.Target).sqrMagnitude > radiusSq) continue;
+                u.ArmorBoostUntil = Mathf.Max(u.ArmorBoostUntil, ctx.Clock.Now + def.duration);
+                if (u.IsBuilding && def.power > 0f)
+                    u.Heal(u.MaxHp * def.power);
+            }
+        }
+
+        void ExecuteArmorBoost(in SkillCastContext ctx, SkillDef def)
+        {
+            float radiusSq = def.radius * def.radius;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId != ctx.OwnerId) continue;
+                if (def.radius > 0f && (u.Position - ctx.Target).sqrMagnitude > radiusSq) continue;
+                u.ArmorBoostUntil = Mathf.Max(u.ArmorBoostUntil, ctx.Clock.Now + def.duration);
+                if (def.power > 0f)
+                    u.Heal(u.MaxHp * def.power);
+            }
+        }
+
+        void ExecuteDamageAoe(in SkillCastContext ctx, SkillDef def)
+        {
+            bool backfired = def.backfireChance > 0f && Rng.Roll(def.backfireChance);
+            bool hitEnemies = !backfired;
+            float radiusSq = def.radius * def.radius;
+            float armorMult = _data.Gameplay.armorBoostDamageMultiplier;
+
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead) continue;
+                bool sameOwner = u.OwnerId == ctx.OwnerId;
+                if (hitEnemies ? sameOwner : !sameOwner) continue;
+                if (def.radius > 0f && (u.Position - ctx.Target).sqrMagnitude > radiusSq) continue;
+
+                float hit = def.power;
+                if (u.HasArmorBoost(ctx.Clock)) hit *= armorMult;
+                u.ApplyDamage(hit);
+                if (u.IsDead)
+                {
+                    EventBus.Publish(new UnitDied
+                    {
+                        UnitId = u.Id,
+                        OwnerId = u.OwnerId,
+                        DefId = u.DefId,
+                        KillerId = ctx.Caster?.Id ?? -1
+                    });
+                }
+            }
+        }
+
+        void ExecuteStun(in SkillCastContext ctx, SkillDef def)
+        {
+            float radiusSq = def.radius * def.radius;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId == ctx.OwnerId) continue;
+                if (def.radius > 0f && (u.Position - ctx.Target).sqrMagnitude > radiusSq) continue;
+                u.StunUntil = Mathf.Max(u.StunUntil, ctx.Clock.Now + def.duration);
+            }
+        }
+
+        void ExecuteHaste(in SkillCastContext ctx, SkillDef def)
+        {
+            float radiusSq = def.radius * def.radius;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId != ctx.OwnerId || u.IsBuilding) continue;
+                if (def.radius > 0f && (u.Position - ctx.Target).sqrMagnitude > radiusSq) continue;
+                _unitBuffs[u.Id] = new UnitBuffState
+                {
+                    Until = ctx.Clock.Now + def.duration,
+                    SpeedBonus = def.power,
+                    ReloadMultiplier = def.secondaryPower > 0f ? def.secondaryPower : 1f,
+                    DamageMultiplier = 1f
+                };
+                u.AttackCooldown = Mathf.Min(u.AttackCooldown, ctx.Clock.Now);
+            }
+        }
+
+        void ExecuteSpawn(in SkillCastContext ctx, SkillDef def)
+        {
+            if (string.IsNullOrEmpty(def.spawnDefId) || def.spawnCount <= 0) return;
+            int alive = CountAlive(ctx.OwnerId);
+            int toSpawn = Mathf.Min(def.spawnCount, Mathf.Max(0, ctx.UnitCap - alive));
+            float spread = Mathf.Max(1f, def.radius * 0.5f);
+            for (int i = 0; i < toSpawn; i++)
+            {
+                float angle = toSpawn > 1 ? (2f * Mathf.PI * i / toSpawn) : 0f;
+                var offset = toSpawn > 1
+                    ? new Vector2(Mathf.Cos(angle) * spread, Mathf.Sin(angle) * spread)
+                    : Vector2.zero;
+                Spawn(def.spawnDefId, ctx.OwnerId, ctx.Target + offset, ctx.HpBonus);
+            }
+        }
+
+        void ExecuteFrenzy(in SkillCastContext ctx, SkillDef def)
+        {
+            float radiusSq = def.radius * def.radius;
+            for (int i = 0; i < _aliveUnits.Count; i++)
+            {
+                var u = _aliveUnits[i];
+                if (u.IsDead || u.OwnerId != ctx.OwnerId || u.IsBuilding) continue;
+                if (def.radius > 0f && (u.Position - ctx.Target).sqrMagnitude > radiusSq) continue;
+                _unitBuffs[u.Id] = new UnitBuffState
+                {
+                    Until = ctx.Clock.Now + def.duration,
+                    SpeedBonus = def.secondaryPower,
+                    ReloadMultiplier = 1f,
+                    DamageMultiplier = 1f + def.power
+                };
+            }
         }
 
         public UnitRuntime FindById(int id) =>
@@ -216,6 +560,7 @@ namespace GlobalFire.Combat
                 var u = _aliveUnits[read];
                 if (u.IsDead)
                 {
+                    _unitBuffs.Remove(u.Id);
                     onDead?.Invoke(u.Id);
                     continue;
                 }

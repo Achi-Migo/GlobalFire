@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using GlobalFire.Core;
 using GlobalFire.Units;
@@ -12,6 +13,8 @@ namespace GlobalFire.Intel
     /// </summary>
     public class IntelSystem
     {
+        static DataManager _latestData;
+
         readonly DataManager _data;
         readonly DeterministicRandom _rng;   // 服务端随机源
         readonly CombatSystem _combat;
@@ -37,16 +40,14 @@ namespace GlobalFire.Intel
 
         public List<IntelPackage> Issued { get; } = new();
 
-        /// <summary>情报档位：0=基础 1=高级 2=终极</summary>
-        static readonly string[] TierCards = { "heat_scan", "spy_satellite", "god_view" };
-
-        public static int TierForCard(string cardId) => cardId switch
+        public static int TierForCard(string cardId)
         {
-            "heat_scan" => 0,
-            "spy_satellite" => 1,
-            "god_view" => 2,
-            _ => -1
-        };
+            if (string.IsNullOrEmpty(cardId)) return -1;
+            var dm = DataManager.Instance ?? DataManager.LatestValid ?? _latestData;
+            if (dm != null && dm.Cards.TryGetValue(cardId, out var c) && c.type == "intel")
+                return c.intelTier;
+            return -1;
+        }
 
         public static bool VerifySignature(IntelPackage pkg) =>
             pkg != null && Hash(pkg) == pkg.PayloadHash;
@@ -54,27 +55,57 @@ namespace GlobalFire.Intel
         public IntelSystem(DataManager data, DeterministicRandom serverRng, CombatSystem combat)
         {
             _data = data;
+            if (data != null) _latestData = data;
             _rng = serverRng;
             _combat = combat;
         }
 
-        public bool TryPurchase(int ownerId, string cardId, Economy.EconomySystem economy, GameClock clock)
+        public int TierFor(string cardId)
         {
-            int tier = TierForCard(cardId);
+            if (string.IsNullOrEmpty(cardId)) return -1;
+            if (_data != null && _data.Cards.TryGetValue(cardId, out var c) && c.type == "intel")
+                return c.intelTier;
+            return -1;
+        }
+
+        CardDef FindCardForTier(int tier)
+        {
+            if (_data?.Cards == null || tier < 0) return null;
+            foreach (var c in _data.Cards.Values)
+            {
+                if (c.type == "intel" && c.intelTier == tier)
+                    return c;
+            }
+            return null;
+        }
+
+        public bool TryPurchase(int ownerId, string cardId, Economy.EconomySystem economy, GameClock clock)
+            => TryPurchase(ownerId, cardId, economy, clock, null);
+
+        public bool TryPurchase(int ownerId, string cardId, Economy.EconomySystem economy, GameClock clock, Vector2? scanCenter)
+        {
+            int tier = TierFor(cardId);
             if (tier < 0 || !_data.Cards.TryGetValue(cardId, out var card)) return false;
             if (!economy.TrySpend(ownerId, 0, card.cost)) return false;
-            return Purchase(ownerId, tier, clock) != null;
+            return PurchaseInternal(ownerId, tier, clock, scanCenter) != null;
         }
 
         /// <summary>
-        /// 服务端执行：判定真假 → 生成情报内容 → 下发。
+        /// 服务端执行：判定真假 → 按数据表梯度过滤/生成情报内容 → 签名下发。
         /// 客户端唯一能做的，是播放动画并展示这里返回的数据。
         /// </summary>
         public IntelPackage Purchase(int ownerId, int tier, GameClock clock)
-        {
-            if (tier < 0 || tier >= TierCards.Length) return null;
+            => PurchaseInternal(ownerId, tier, clock, null);
 
-            var card = _data.Card(TierCards[tier]);
+        public IntelPackage Purchase(int ownerId, int tier, GameClock clock, Vector2 scanCenter)
+            => PurchaseInternal(ownerId, tier, clock, scanCenter);
+
+        IntelPackage PurchaseInternal(int ownerId, int tier, GameClock clock, Vector2? explicitCenter)
+        {
+            PruneExpired(clock);
+
+            var card = FindCardForTier(tier);
+            if (card == null) return null;
             if (card.judge_mode != "server_roll")
                 throw new System.InvalidOperationException($"情报卡 {card.id} 必须是 server_roll 判定");
 
@@ -87,26 +118,42 @@ namespace GlobalFire.Intel
                 CardId = card.id,
                 Tier = tier,
                 IsFake = isFake,
-                ExpiresAt = clock.Now + DurationFor(tier)
+                ExpiresAt = clock.Now + card.effectDuration
             };
+
+            Vector2 center = explicitCenter ?? ResolveDefaultScanCenter(ownerId);
+            bool limitRadius = card.intelRadius > 0f;
+            float radiusSq = card.intelRadius * card.intelRadius;
+            int offsetBound = Mathf.Max(1, Mathf.RoundToInt(card.intelFakeOffset));
+            float swapChance = _data.Gameplay.intelFakeTypeSwapChance;
+            string fakeDefId = string.IsNullOrEmpty(_data.Gameplay.intelFakeDefId)
+                ? card.id : _data.Gameplay.intelFakeDefId;
+            string maskedDefId = string.IsNullOrEmpty(_data.Gameplay.intelMaskedDefId)
+                ? "unknown" : _data.Gameplay.intelMaskedDefId;
 
             var enemies = new List<UnitRuntime>();
             foreach (var u in _combat.Units)
-                if (!u.IsDead && u.OwnerId != ownerId && u.OwnerId >= 0) enemies.Add(u);
+            {
+                if (u.IsDead || u.OwnerId == ownerId || u.OwnerId < 0) continue;
+                if (limitRadius && (u.Position - center).sqrMagnitude > radiusSq) continue;
+                enemies.Add(u);
+            }
 
             foreach (var e in enemies)
             {
                 if (pkg.IsFake)
                 {
-                    // 服务端故意下发过期/错误位置，客户端无权自行生成
+                    // 服务端故意下发错误位置与伪造兵种，客户端无权自行生成
                     var offset = new Vector2(
-                        _rng.NextInt(-12, 12),
-                        _rng.NextInt(-12, 12));
+                        _rng.NextInt(-offsetBound, offsetBound),
+                        _rng.NextInt(-offsetBound, offsetBound));
+                    if (offset.sqrMagnitude < 1f)
+                        offset = new Vector2(offsetBound, 0f);
                     pkg.Contacts.Add(new IntelContact
                     {
                         UnitId = e.Id,
                         ReportedPosition = e.Position + offset,
-                        ReportedDefId = _rng.Roll(0.5f) ? "rifle" : e.DefId,
+                        ReportedDefId = _rng.Roll(swapChance) ? fakeDefId : e.DefId,
                         IsReal = false
                     });
                 }
@@ -116,7 +163,7 @@ namespace GlobalFire.Intel
                     {
                         UnitId = e.Id,
                         ReportedPosition = e.Position,
-                        ReportedDefId = e.DefId,
+                        ReportedDefId = card.intelRevealType ? e.DefId : maskedDefId,
                         IsReal = true
                     });
                 }
@@ -137,7 +184,36 @@ namespace GlobalFire.Intel
             return pkg;
         }
 
-        float DurationFor(int tier) => tier switch { 0 => 10f, 1 => 15f, _ => 20f };
+        Vector2 ResolveDefaultScanCenter(int ownerId)
+        {
+            Vector2 sum = Vector2.zero;
+            int count = 0;
+            var alive = _combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (u.IsDead || u.OwnerId != ownerId) continue;
+                sum += u.Position;
+                count++;
+            }
+            return count > 0 ? sum / count : Vector2.zero;
+        }
+
+        /// <summary>定期清理已过期情报记录，防止内存与签名遍历无限膨胀。</summary>
+        public int PruneExpired(GameClock clock)
+        {
+            if (clock == null || Issued.Count == 0) return 0;
+            int removed = 0;
+            for (int i = Issued.Count - 1; i >= 0; i--)
+            {
+                if (Issued[i].ExpiresAt <= clock.Now)
+                {
+                    Issued.RemoveAt(i);
+                    removed++;
+                }
+            }
+            return removed;
+        }
 
         public static ulong Hash(IntelPackage p)
         {
@@ -145,18 +221,38 @@ namespace GlobalFire.Intel
             {
                 ulong h = 14695981039346656037UL;
                 void Mix(ulong v) { h = (h ^ v) * 1099511628211UL; }
+                void MixString(string s)
+                {
+                    if (s == null) { Mix(0xFFFFFFFFUL); return; }
+                    Mix((ulong)s.Length);
+                    for (int i = 0; i < s.Length; i++) Mix(s[i]);
+                }
 
                 Mix((ulong)p.OwnerId);
+                MixString(p.CardId);
                 Mix((ulong)p.Tier);
                 Mix(p.IsFake ? 1UL : 0UL);
+                Mix(FloatBits.Reinterpret(p.ExpiresAt));
+                Mix((ulong)p.Contacts.Count);
                 foreach (var c in p.Contacts)
                 {
                     Mix((ulong)c.UnitId);
                     Mix((ulong)(int)(c.ReportedPosition.x * 1000));
                     Mix((ulong)(int)(c.ReportedPosition.y * 1000));
+                    MixString(c.ReportedDefId);
+                    Mix(c.IsReal ? 1UL : 0UL);
                 }
                 return h;
             }
+        }
+
+        [StructLayout(LayoutKind.Explicit)]
+        struct FloatBits
+        {
+            [FieldOffset(0)] float _f;
+            [FieldOffset(0)] uint _u;
+
+            public static uint Reinterpret(float f) => new FloatBits { _f = f }._u;
         }
     }
 }
