@@ -98,6 +98,8 @@ namespace GlobalFire.Runtime
 
         public void RequestClearAiCaptureAssign() => _clearCaptureAssignPending = true;
 
+        public void SetAiDifficulty(int difficulty) => _ai.DifficultyLevel = Math.Clamp(difficulty, 0, 2);
+
         public void ClearAi()
         {
             _ai.Clear();
@@ -235,7 +237,8 @@ namespace GlobalFire.Runtime
                 while (_aiQueue.TryDequeue(out _)) { }
                 _clearCaptureAssignPending = false;
             }
-            if (stepCount % 20 == 0)
+            int interval = Math.Max(1, _ai.DecisionIntervalTicks);
+            if (stepCount % interval == 0)
             {
                 bool ai0 = _player0AiAssist && (!_pureHuman10Hz || _netMode == GameBootstrap.NetMode.None);
                 bool ai1 = _netMode == GameBootstrap.NetMode.None || _rpcSelfTest;

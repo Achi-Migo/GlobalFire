@@ -305,7 +305,8 @@ namespace GlobalFire.EditorTools
                 for (int i = 0; i < 4; i++)
                 {
                     string unitId = i % 3 == 0 ? "tank" : (i == 3 ? "sniper" : "rifle");
-                    var offset = new Vector2((i - 1.5f) * 24f, p == 0 ? 40f : -40f);
+                    float dir = p == 0 ? 1f : -1f;
+                    var offset = new Vector2((i - 1.5f) * 24f * dir, 40f * dir);
                     world.Combat.Spawn(unitId, p, spawn + offset, hpBonus);
                 }
             }

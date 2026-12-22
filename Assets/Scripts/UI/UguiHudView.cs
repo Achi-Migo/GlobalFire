@@ -1015,6 +1015,7 @@ namespace GlobalFire.UI
                 {
                     AudioService.Instance?.PlayUi("sfx_ui_click");
                     SelectedDifficulty = (AiDifficulty)d;
+                    if (_uiState != null) _uiState.AiDifficultyLevel = d;
                     _model?.TouchRevision();
                 });
                 _diffBtns[i] = b;

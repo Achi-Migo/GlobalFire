@@ -522,6 +522,7 @@ namespace GlobalFire.Runtime
             _pendingSession = string.IsNullOrWhiteSpace(sessionName) ? "GlobalFireMatch" : sessionName.Trim();
             _pendingFaction = string.IsNullOrWhiteSpace(factionId) ? fallbackFaction : factionId;
             _pendingPureHuman = pureHuman10Hz;
+            _runner.SetAiDifficulty(BattleView.State.AiDifficultyLevel);
             _hasPendingReconfig = true;
         }
 

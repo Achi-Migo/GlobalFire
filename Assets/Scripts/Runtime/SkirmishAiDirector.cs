@@ -16,6 +16,25 @@ namespace GlobalFire.Runtime
     {
         readonly Dictionary<int, int> _captureAssign = new();
 
+        /// <summary>AI 难度档：0=Easy, 1=Normal, 2=Hard。</summary>
+        public int DifficultyLevel { get; set; } = 1;
+
+        /// <summary>当前难度对应的决策周期（逻辑 tick）。</summary>
+        public int DecisionIntervalTicks => DifficultyLevel switch
+        {
+            0 => 45,
+            2 => 12,
+            _ => 20
+        };
+
+        /// <summary>当前难度单信标最大指派单位数。</summary>
+        int MaxAssignPerBeacon => DifficultyLevel switch
+        {
+            0 => 1,
+            2 => 4,
+            _ => 2
+        };
+
         public Action<PlayerCommand> SubmitCommand { get; set; }
 
         public SkirmishAiDirector(Action<PlayerCommand> submitCommand = null)
@@ -66,9 +85,10 @@ namespace GlobalFire.Runtime
                 if (best == null) continue;
 
                 int assigned = 0;
+                int maxAssign = MaxAssignPerBeacon;
                 foreach (var u in world.Combat.Units)
                 {
-                    if (assigned >= 2) break;
+                    if (assigned >= maxAssign) break;
                     if (u.IsDead || u.OwnerId != owner || u.IsBuilding || u.DefId == "miner") continue;
                     if (_captureAssign.TryGetValue(u.Id, out var assignedId) && assignedId == best.Id)
                     {
@@ -86,6 +106,22 @@ namespace GlobalFire.Runtime
                     }));
                     _captureAssign[u.Id] = best.Id;
                     assigned++;
+                }
+
+                // Hard 难度额外主动补充兵力（仍走标准 Train 指令）
+                if (DifficultyLevel >= 2 && world.Tick > 0 && world.Tick % 60 == 0)
+                {
+                    var spawn = MapBuilder.PlayerSpawn(owner);
+                    string unitDef = (world.Tick / 60) % 3 == 0 ? "tank" : "rifle";
+                    output.Add(new PlayerCommand
+                    {
+                        Kind = CommandKind.Train,
+                        PlayerId = owner,
+                        Tick = world.Tick,
+                        StrA = unitDef,
+                        X = spawn.x,
+                        Y = spawn.y
+                    });
                 }
             }
         }

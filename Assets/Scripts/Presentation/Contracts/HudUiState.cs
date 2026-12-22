@@ -33,6 +33,7 @@ namespace GlobalFire.Presentation
         public string LobbySessionName = "GlobalFireMatch";
         public string LobbyFactionId = "china";
         public bool LobbyHuman10Hz = true;
+        public int AiDifficultyLevel = 1; // 0=Easy, 1=Normal, 2=Hard
         public string LobbyStatusText = "";
         public string ActiveMapId = "mediterranean_sun";
         public string ActiveWeatherId = "sunny_coast";
@@ -73,6 +74,7 @@ namespace GlobalFire.Presentation
             SoundEnabled = false;
             ShowLobby = false;
             LobbyStatusText = "";
+            AiDifficultyLevel = 1;
             ActiveMapId = "mediterranean_sun";
             ActiveWeatherId = "sunny_coast";
             TogglePause = null;
