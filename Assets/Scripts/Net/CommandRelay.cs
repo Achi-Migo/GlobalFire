@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using Fusion;
+using Debug = UnityEngine.Debug;
 
 namespace GlobalFire.Net
 {
@@ -41,9 +43,18 @@ namespace GlobalFire.Net
         /// <summary>Host 校验通过并全网广播的已确认指令（两端逻辑线程消费）。</summary>
         readonly List<PlayerCommand> _confirmed = new();
         readonly object _queueLock = new();
+        readonly object _handshakeLock = new();
+
+        NetConditionInjector _injector;
+        bool _hasClientHello;
+        string _clientHelloFaction;
+        bool _hasMatchHandshake;
+        MatchHandshake _matchHandshake;
 
         volatile int _localPlayerId;
         volatile bool _isHost;
+
+        public NetConditionInjector Injector => _injector;
 
         /// <summary>本端玩家号。Host 为 0，Client 为 1。</summary>
         public int LocalPlayerId { get => _localPlayerId; private set => _localPlayerId = value; }
@@ -74,8 +85,18 @@ namespace GlobalFire.Net
             // 而玩法逻辑用 0/1。2 人 Host 模式下角色固定——StateAuthority 方即玩家 0，
             // 加入的客户端即玩家 1。
             LocalPlayerId = IsHost ? 0 : 1;
+            ResetHandshakeAndInjector();
+            _injector = NetConditionInjector.FromEnvironmentAndArgs(
+                Environment.GetCommandLineArgs(),
+                msg => Debug.Log(msg));
             _instance = this;
             Debug.Log($"[Relay] 就绪 gamePlayer={LocalPlayerId} isHost={IsHost} authority={HasStateAuthority} fusionLocal={Runner.LocalPlayer.AsIndex}");
+        }
+
+        void Update()
+        {
+            if (_injector != null && _injector.IsEnabled && _injector.PendingCount > 0)
+                _injector.FlushDue(CurrentMs(), DispatchCommand);
         }
 
         public override void FixedUpdateNetwork()
@@ -88,14 +109,44 @@ namespace GlobalFire.Net
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
+            ResetHandshakeAndInjector();
             if (_instance == this) _instance = null;
+        }
+
+        static long CurrentMs() => Stopwatch.GetTimestamp() * 1000L / Stopwatch.Frequency;
+
+        public void SetInjector(NetConditionInjector injector)
+        {
+            _injector = injector;
+        }
+
+        public void ResetHandshakeAndInjector()
+        {
+            _injector?.Reset();
+            lock (_handshakeLock)
+            {
+                _hasClientHello = false;
+                _clientHelloFaction = null;
+                _hasMatchHandshake = false;
+                _matchHandshake = default;
+            }
         }
 
         /// <summary>
         /// 玩家指令统一入口：无论 Host 还是 Client 都通过 RpcSubmit 上报到 Host，
-        /// 保证 Host 是唯一校验入口、单一事实来源。Host 本地调用时该 Rpc 本地回调。
+        /// 保证 Host 是唯一校验入口、单一事实来源。启用 NetConditionInjector 时经前置延迟/丢包/乱序队列转发。
         /// </summary>
         public void SendCommand(PlayerCommand cmd)
+        {
+            if (_injector != null && _injector.IsEnabled)
+            {
+                _injector.Submit(cmd, CurrentMs(), DispatchCommand);
+                return;
+            }
+            DispatchCommand(cmd);
+        }
+
+        void DispatchCommand(PlayerCommand cmd)
         {
             if (cmd.Kind == CommandKind.MoveBatch || cmd.Kind == CommandKind.AttackMoveBatch)
             {
@@ -112,6 +163,90 @@ namespace GlobalFire.Net
             }
             // claimedPlayerId 仅保留协议兼容；身份只取 Fusion 来源。
             RpcSubmit(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.IntA, cmd.StrA ?? "", cmd.X, cmd.Y);
+        }
+
+        /// <summary>Client 端向 Host 上报期望阵营，触发权威开局握手广播。</summary>
+        public void SendClientHello(string factionId) => RpcSubmitClientHello(factionId ?? "");
+
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RpcSubmitClientHello(string factionId, RpcInfo info = default)
+        {
+            if (!info.Source.IsValid || !Runner.IsPlayerValid(info.Source)) return;
+            lock (_handshakeLock)
+            {
+                _clientHelloFaction = factionId ?? "";
+                _hasClientHello = true;
+            }
+            Debug.Log($"[Relay] 收到 ClientHello player={info.Source.AsIndex} faction={factionId}");
+        }
+
+        public bool TryConsumeClientHello(out string factionId)
+        {
+            lock (_handshakeLock)
+            {
+                if (!_hasClientHello)
+                {
+                    factionId = null;
+                    return false;
+                }
+                factionId = _clientHelloFaction;
+                _hasClientHello = false;
+                return true;
+            }
+        }
+
+        /// <summary>Host 端向全网广播权威开局握手载荷（Seed/Factions/Map/Weather/SimHz）。</summary>
+        public void BroadcastMatchHandshake(MatchHandshake handshake)
+        {
+            uint seedHi = (uint)(handshake.Seed >> 32);
+            uint seedLo = (uint)(handshake.Seed & 0xFFFFFFFFUL);
+            RpcBroadcastMatchHandshake(
+                seedHi,
+                seedLo,
+                handshake.P0FactionId ?? "",
+                handshake.P1FactionId ?? "",
+                handshake.MapId ?? "",
+                handshake.WeatherId ?? "",
+                handshake.SimHz);
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RpcBroadcastMatchHandshake(uint seedHi, uint seedLo,
+                                               string p0FactionId, string p1FactionId,
+                                               string mapId, string weatherId, int simHz,
+                                               RpcInfo info = default)
+        {
+            ulong seed = ((ulong)seedHi << 32) | seedLo;
+            var hs = new MatchHandshake
+            {
+                Seed = seed,
+                P0FactionId = p0FactionId,
+                P1FactionId = p1FactionId,
+                MapId = mapId,
+                WeatherId = weatherId,
+                SimHz = simHz
+            };
+            lock (_handshakeLock)
+            {
+                _matchHandshake = hs;
+                _hasMatchHandshake = true;
+            }
+            Debug.Log($"[Relay] 收到权威握手 seed={seed} p0={p0FactionId} p1={p1FactionId} map={mapId} weather={weatherId} hz={simHz}");
+        }
+
+        public bool TryConsumeMatchHandshake(out MatchHandshake handshake)
+        {
+            lock (_handshakeLock)
+            {
+                if (!_hasMatchHandshake)
+                {
+                    handshake = default;
+                    return false;
+                }
+                handshake = _matchHandshake;
+                _hasMatchHandshake = false;
+                return true;
+            }
         }
 
         /// <summary>

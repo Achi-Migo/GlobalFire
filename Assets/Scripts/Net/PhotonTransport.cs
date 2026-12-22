@@ -144,7 +144,7 @@ namespace GlobalFire.Net
 
                 if (result.Ok)
                 {
-                    _state.TryTransition(SessionState.InMatch);
+                    _state.TryTransition(SessionState.WaitingPeers);
                     Debug.Log($"[Photon] 已进入对局 mode={mode} player={LocalPlayerId} relayActive={CommandRelay.IsActive}");
                 }
                 else
@@ -252,6 +252,20 @@ namespace GlobalFire.Net
             return copy;
         }
 
+        public void NotifyHandshakeReady()
+        {
+            if (_state.State == SessionState.WaitingPeers)
+                _state.TryTransition(SessionState.Ready);
+        }
+
+        public void NotifyMatchStarted()
+        {
+            if (_state.State == SessionState.WaitingPeers)
+                _state.TryTransition(SessionState.Ready);
+            if (_state.State == SessionState.Ready)
+                _state.TryTransition(SessionState.InMatch);
+        }
+
         public void Shutdown()
         {
             _sessionEpoch++;
@@ -268,7 +282,8 @@ namespace GlobalFire.Net
         {
             if (runner != _runner) return;
             Debug.LogWarning($"[Photon] 玩家离开 player={player.AsIndex}");
-            if (_state.State == SessionState.InMatch && player != runner.LocalPlayer)
+            if ((_state.State == SessionState.InMatch || _state.State == SessionState.Ready || _state.State == SessionState.WaitingPeers) &&
+                player != runner.LocalPlayer)
                 _state.Fail($"player_left:{player.AsIndex}");
         }
 
@@ -297,6 +312,7 @@ namespace GlobalFire.Net
                 catch { }
             }
             if (_state.State == SessionState.InMatch || _state.State == SessionState.Connecting ||
+                _state.State == SessionState.WaitingPeers || _state.State == SessionState.Ready ||
                 (shutdownReason != ShutdownReason.Ok && _state.State != SessionState.Offline && _state.State != SessionState.Disconnected))
             {
                 _state.Fail($"shutdown:{shutdownReason}");

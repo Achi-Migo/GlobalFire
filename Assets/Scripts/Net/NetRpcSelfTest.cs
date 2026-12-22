@@ -80,6 +80,7 @@ namespace GlobalFire.Net
             var world = GameBootstrap.World;
 
             // 1) 10 条移动：玩家1 的存活单位（门控刚开，单位远隔未接战，应能凑齐）
+            int sendTick = world.Tick;
             int moved = 0;
             foreach (var u in world.Combat.Units)
             {
@@ -89,7 +90,7 @@ namespace GlobalFire.Net
                 {
                     Kind = CommandKind.Move,
                     PlayerId = relay.LocalPlayerId,
-                    Tick = 0,
+                    Tick = sendTick,
                     IntA = u.Id,
                     StrA = "",
                     X = MoveOnly ? u.Position.x : -120f + moved * 8f,
@@ -112,7 +113,7 @@ namespace GlobalFire.Net
                 {
                     Kind = CommandKind.Train,
                     PlayerId = relay.LocalPlayerId,
-                    Tick = 0,
+                    Tick = sendTick,
                     StrA = "rifle",
                     X = spawn.x + i * 30f,
                     Y = spawn.y
@@ -124,22 +125,21 @@ namespace GlobalFire.Net
             {
                 Kind = CommandKind.Build,
                 PlayerId = relay.LocalPlayerId,
-                Tick = 0,
+                Tick = sendTick,
                 StrA = "bunker",
                 X = spawn.x + 90f,
                 Y = spawn.y - 90f
             });
 
-            // 4) 1 张卡牌：french_salute，目标点取敌方出生区（范围内有无敌人都照常扣费记日志）
-            var enemyBase = MapBuilder.PlayerSpawn(0);
+            // 4) 1 张卡牌：french_salute，目标点落在玩家1 出生点附近（满足 castRange<=20 校验，且双端扣费与 CastLog 一致）
             relay.SendCommand(new PlayerCommand
             {
                 Kind = CommandKind.Card,
                 PlayerId = relay.LocalPlayerId,
-                Tick = 0,
+                Tick = sendTick,
                 StrA = CardId,
-                X = enemyBase.x,
-                Y = enemyBase.y
+                X = spawn.x,
+                Y = spawn.y
             });
 
             Debug.Log($"[RpcTest] Client 发送混合指令：Move={moved} Train=2 Build=1 Card=1({CardId})" +

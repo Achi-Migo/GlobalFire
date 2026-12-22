@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using GlobalFire.Core;
 using GlobalFire.Net;
@@ -29,11 +30,34 @@ namespace GlobalFire.Runtime
         ChecksumHeartbeat _heartbeat;
         CommandRelay _heartbeatRelay;          // 订阅/退订用
 
-        public void ResetQueues()
+        // ---- Host 开局握手同步 ----
+        bool _clientHelloSent;
+        bool _handshakeSent;
+        bool _handshakeReceived;
+        long _hostWaitingPeerStartMs;
+        string _pendingClientFaction;
+
+        public bool IsHandshakeComplete => _handshakeReceived;
+
+        public void ResetQueues(bool resetHandshake = true)
         {
             _validator = null;
             _scheduler = null;
             _executor = null;
+            if (resetHandshake)
+            {
+                _clientHelloSent = false;
+                _handshakeSent = false;
+                _handshakeReceived = false;
+                _hostWaitingPeerStartMs = 0;
+                _pendingClientFaction = null;
+                if (CommandRelay.IsActive)
+                    CommandRelay.Instance.ResetHandshakeAndInjector();
+            }
+            else if (CommandRelay.IsActive)
+            {
+                CommandRelay.Instance.Injector?.Reset();
+            }
             DetachHeartbeat();
             lock (_checksumLock)
             {
@@ -169,15 +193,74 @@ namespace GlobalFire.Runtime
             return !relay.IsHost;
         }
 
+        public void NotifyHandshakeReady() => _transport?.NotifyHandshakeReady();
+
+        public void NotifyMatchStarted() => _transport?.NotifyMatchStarted();
+
+        /// <summary>
+        /// 推进开局握手状态机：Client 发送期望阵营，Host 在双方到齐后广播权威握手载荷，
+        /// 两端在收到握手载荷后返回 true 并交付 MatchHandshake。
+        /// </summary>
+        public bool PumpHandshake(
+            GameBootstrap.NetMode mode,
+            string localFactionId,
+            Func<string, MatchHandshake> buildHostHandshake,
+            out MatchHandshake handshake,
+            Action<string> trace)
+        {
+            handshake = default;
+            if (!CommandRelay.IsActive) return false;
+            var relay = CommandRelay.Instance;
+            if (relay == null) return false;
+
+            if (mode == GameBootstrap.NetMode.Client && !relay.IsHost)
+            {
+                if (!_clientHelloSent)
+                {
+                    relay.SendClientHello(localFactionId);
+                    _clientHelloSent = true;
+                    trace?.Invoke($"NET_CLIENT_HELLO_SENT faction={localFactionId}");
+                }
+            }
+            else if (mode == GameBootstrap.NetMode.Host && relay.IsHost && !_handshakeSent)
+            {
+                if (relay.TryConsumeClientHello(out var clientFaction) && !string.IsNullOrWhiteSpace(clientFaction))
+                    _pendingClientFaction = clientFaction.Trim();
+
+                if (relay.ConnectedPlayers >= 2)
+                {
+                    long nowMs = Stopwatch.GetTimestamp() * 1000L / Stopwatch.Frequency;
+                    if (_hostWaitingPeerStartMs == 0) _hostWaitingPeerStartMs = nowMs;
+                    if (_pendingClientFaction != null || nowMs - _hostWaitingPeerStartMs >= 600)
+                    {
+                        var hs = buildHostHandshake(_pendingClientFaction);
+                        relay.BroadcastMatchHandshake(hs);
+                        _handshakeSent = true;
+                        trace?.Invoke($"NET_HOST_HANDSHAKE_SENT seed={hs.Seed} p0={hs.P0FactionId} p1={hs.P1FactionId} map={hs.MapId} weather={hs.WeatherId} hz={hs.SimHz}");
+                    }
+                }
+            }
+
+            if (!_handshakeReceived && relay.TryConsumeMatchHandshake(out handshake))
+            {
+                _handshakeReceived = true;
+                return true;
+            }
+
+            return false;
+        }
+
         public string StatusSummary(GameBootstrap.NetMode mode)
         {
             if (mode == GameBootstrap.NetMode.None) return Loc.Get("net.status.offline");
             if (_transport != null && _transport.State.State == SessionState.Disconnected)
                 return Loc.Get("net.status.error", _transport.State.LastError);
-            if (!CommandRelay.IsActive) return Loc.Get("net.status.connecting");
+            if (!CommandRelay.IsActive || (_transport != null && _transport.State.State == SessionState.Connecting))
+                return Loc.Get("net.status.connecting");
             var relay = CommandRelay.Instance;
             int players = relay != null ? relay.ConnectedPlayers : 0;
-            return NetworkReady(mode)
+            bool inMatch = _transport == null || _transport.State.State == SessionState.InMatch;
+            return NetworkReady(mode) && inMatch && _handshakeReceived
                 ? Loc.Get("net.status.synced", mode, players)
                 : Loc.Get("net.status.waiting", mode, players);
         }
@@ -192,7 +275,10 @@ namespace GlobalFire.Runtime
             var inbox = relay.DrainInbox();
             if (inbox == null || inbox.Count == 0) return;
 
-            _validator ??= new CommandValidator();
+            _validator ??= new CommandValidator
+            {
+                MaxPastTickWindow = Math.Max(120, CommandScheduler.ApplyDelayTicks * 4)
+            };
             int applyTick = authoritativeTick + CommandScheduler.ApplyDelayTicks;
             int accepted = 0, rejected = 0;
 

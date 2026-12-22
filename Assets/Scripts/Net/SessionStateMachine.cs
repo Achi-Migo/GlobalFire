@@ -25,7 +25,9 @@ namespace GlobalFire.Net
         {
             [SessionState.Offline] = new[] { SessionState.Lobby },
             [SessionState.Lobby] = new[] { SessionState.Connecting, SessionState.Offline },
-            [SessionState.Connecting] = new[] { SessionState.InMatch, SessionState.Disconnected, SessionState.Lobby },
+            [SessionState.Connecting] = new[] { SessionState.WaitingPeers, SessionState.InMatch, SessionState.Disconnected, SessionState.Lobby },
+            [SessionState.WaitingPeers] = new[] { SessionState.Ready, SessionState.InMatch, SessionState.Disconnected, SessionState.Lobby },
+            [SessionState.Ready] = new[] { SessionState.InMatch, SessionState.Disconnected, SessionState.Lobby },
             [SessionState.InMatch] = new[] { SessionState.Ended, SessionState.Disconnected },
             [SessionState.Disconnected] = new[] { SessionState.Lobby, SessionState.Offline },
             [SessionState.Ended] = new[] { SessionState.Offline, SessionState.Lobby },

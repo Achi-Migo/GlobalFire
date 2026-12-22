@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace GlobalFire.Net
@@ -5,28 +6,125 @@ namespace GlobalFire.Net
     /// <summary>
     /// 已确认指令按权威 tick 延迟到双端同一逻辑帧再执行。
     ///
-    /// 背景：Rpc 是异步到达的，两端本地 tick 并不相同。实测同一条指令
-    /// Host 在 tick 35 应用、Client 在 tick 6 应用——两边改世界的时刻不同，
-    /// 一旦指令相互影响（训练扣资源、移动改目标）就可能产生分叉，
-    /// 也让「同一时刻比对校验和」失去意义。
+    /// 背景：Rpc 是异步到达的，两端本地 tick 并不相同。Host 校验通过后把 cmd.Tick
+    /// 改写成「当前权威 tick + ApplyDelayTicks」再广播。两端都把指令放进本调度器，
+    /// 只有本地 World.Tick 追上盖章 tick 时才执行，保证同一指令在双端同一帧同序生效。
     ///
-    /// 做法：Host 校验通过后把 cmd.Tick 改写成「当前权威 tick + ApplyDelayTicks」，
-    /// 再广播。两端都把指令放进本调度器，只有本地 World.Tick 追上盖章 tick 时才执行。
-    /// 这样同一条指令在两端由同一个逻辑帧生效，顺序也一致。
+    /// ApplyDelayTicks 为可配置动态窗口：
+    /// - 10Hz 正常网默认 6 tick（≈600ms）；
+    /// - 高频自检/弱网注入时按步进周期与注入延迟动态放宽，避免无谓 late；
+    /// - 支持启动参数 -gfdelay &lt;ticks&gt; 或环境变量 GF_APPLY_DELAY_TICKS 显式覆盖。
     ///
     /// 调度器只在逻辑线程使用，不加锁；不接触任何 Photon 类型，可在 EditMode 单测。
     /// </summary>
     public class CommandScheduler
     {
+        public const int DefaultNormalDelayTicks = 6;
+        public const int DefaultFastCadenceDelayTicks = 40;
+        public const int MinApplyDelayTicks = 1;
+        public const int MaxApplyDelayTicks = 120;
+        public const string DelayEnvVar = "GF_APPLY_DELAY_TICKS";
+
+        static int _applyDelayTicks = DefaultNormalDelayTicks;
+
         /// <summary>
-        /// 盖章延迟。40 tick × 0.1s = 4 秒模拟时间，覆盖实测约 30 tick 的两端到达差。
-        /// 逻辑线程约每 8ms 推进一步，4 秒模拟约 0.3 秒墙钟，远小于自检 8 秒观察窗。
+        /// 当前全局盖章延迟窗口（tick）。默认 6 tick（10Hz 下 ≈600ms），
+        /// 可在启动参数、弱网测试或运行期动态调整，自动钳制在 [1, 120]。
         /// </summary>
-        public const int ApplyDelayTicks = 40;
+        public static int ApplyDelayTicks
+        {
+            get => _applyDelayTicks;
+            set => _applyDelayTicks = ClampDelayTicks(value);
+        }
 
         readonly List<PlayerCommand> _pending = new();
 
         public int PendingCount => _pending.Count;
+
+        public static int ClampDelayTicks(int ticks) =>
+            Math.Clamp(ticks, MinApplyDelayTicks, MaxApplyDelayTicks);
+
+        /// <summary>
+        /// 按实测/预期网络 RTT（ms）、逻辑步进周期（ms）与额外注入延迟（ms）计算动态窗口。
+        /// </summary>
+        public static int ComputeDynamicDelayTicks(int rttMs, int stepMs, int extraDelayMs = 0, int minTicks = MinApplyDelayTicks)
+        {
+            int safeStep = Math.Max(1, stepMs);
+            int totalMs = Math.Max(0, rttMs) + Math.Max(0, extraDelayMs);
+            int rawTicks = (totalMs + safeStep - 1) / safeStep;
+            int safetyMargin = Math.Max(2, rawTicks / 4);
+            return ClampDelayTicks(Math.Max(minTicks, rawTicks + safetyMargin));
+        }
+
+        /// <summary>
+        /// 根据命令行参数（-gfdelay &lt;ticks&gt;）、环境变量（GF_APPLY_DELAY_TICKS）、
+        /// 仿真步频与弱网注入配置设置 ApplyDelayTicks，并返回最终生效值。
+        /// </summary>
+        public static int ConfigureFromStartup(string[] args, bool fastCadence, NetConditionConfig injectConfig = default)
+        {
+            if (TryResolveExplicitDelay(args, out int explicitTicks))
+            {
+                ApplyDelayTicks = explicitTicks;
+                return ApplyDelayTicks;
+            }
+
+            if (fastCadence)
+            {
+                int injectExtraMs = injectConfig.IsEnabled ? injectConfig.DelayMs + injectConfig.JitterMs : 0;
+                ApplyDelayTicks = injectExtraMs > 0
+                    ? ComputeDynamicDelayTicks(250, 8, injectExtraMs, DefaultFastCadenceDelayTicks)
+                    : DefaultFastCadenceDelayTicks;
+                return ApplyDelayTicks;
+            }
+
+            if (injectConfig.IsEnabled)
+            {
+                ApplyDelayTicks = ComputeDynamicDelayTicks(
+                    rttMs: 250,
+                    stepMs: 100,
+                    extraDelayMs: injectConfig.DelayMs + injectConfig.JitterMs,
+                    minTicks: DefaultNormalDelayTicks);
+                return ApplyDelayTicks;
+            }
+
+            ApplyDelayTicks = DefaultNormalDelayTicks;
+            return ApplyDelayTicks;
+        }
+
+        public static bool TryResolveExplicitDelay(string[] args, out int ticks)
+        {
+            if (args != null)
+            {
+                for (int i = 0; i < args.Length; i++)
+                {
+                    var arg = args[i];
+                    if (string.IsNullOrEmpty(arg)) continue;
+                    if (arg.StartsWith("-gfdelay=", StringComparison.OrdinalIgnoreCase) &&
+                        int.TryParse(arg.Substring("-gfdelay=".Length), out int eqVal))
+                    {
+                        ticks = ClampDelayTicks(eqVal);
+                        return true;
+                    }
+                    if (string.Equals(arg, "-gfdelay", StringComparison.OrdinalIgnoreCase) &&
+                        i + 1 < args.Length &&
+                        int.TryParse(args[i + 1], out int nextVal))
+                    {
+                        ticks = ClampDelayTicks(nextVal);
+                        return true;
+                    }
+                }
+            }
+
+            var envVal = Environment.GetEnvironmentVariable(DelayEnvVar);
+            if (!string.IsNullOrWhiteSpace(envVal) && int.TryParse(envVal.Trim(), out int envTicks))
+            {
+                ticks = ClampDelayTicks(envTicks);
+                return true;
+            }
+
+            ticks = 0;
+            return false;
+        }
 
         public void Enqueue(PlayerCommand cmd) => _pending.Add(cmd);
 

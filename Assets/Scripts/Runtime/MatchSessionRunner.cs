@@ -20,6 +20,7 @@ namespace GlobalFire.Runtime
 
         readonly FrameExchange _exchange = new();
         readonly ConcurrentQueue<PlayerCommand> _local = new();
+        readonly ConcurrentQueue<PlayerCommand> _aiQueue = new();
         readonly SkirmishAiDirector _ai = new();
 
         Thread _logicThread;
@@ -32,10 +33,13 @@ namespace GlobalFire.Runtime
         volatile bool _userSetSpeed;
         volatile bool _clearCaptureAssignPending;
         volatile float _simSpeed = 4f;
+        volatile int _simHz = 10;
         volatile int _netTickSnapshot;
         volatile bool _netGateLogged;
         volatile GameBootstrap.NetMode _netMode;
         volatile bool _rpcSelfTest;
+
+        public Action<PlayerCommand> AiCommandSink { get; set; }
 
         public bool IsRunning => _logicThread != null && _logicThread.IsAlive;
         public int NetTickSnapshot => _netTickSnapshot;
@@ -45,9 +49,11 @@ namespace GlobalFire.Runtime
         public bool PureHuman10Hz { get => _pureHuman10Hz; set => _pureHuman10Hz = value; }
         public bool UserSetSpeed { get => _userSetSpeed; set => _userSetSpeed = value; }
         public float SimSpeed { get => _simSpeed; set => _simSpeed = value; }
+        public int SimHz { get => _simHz; set => _simHz = Math.Clamp(value, 1, 125); }
         public GameBootstrap.NetMode NetMode { get => _netMode; set => _netMode = value; }
         public bool RpcSelfTest { get => _rpcSelfTest; set => _rpcSelfTest = value; }
         public int LocalQueueCount => _local.Count;
+        public int AiQueueCount => _aiQueue.Count;
 
         public static void InitTrace(string roleSuffix, bool truncate = true)
         {
@@ -95,6 +101,7 @@ namespace GlobalFire.Runtime
         public void ClearAi()
         {
             _ai.Clear();
+            while (_aiQueue.TryDequeue(out _)) { }
             _clearCaptureAssignPending = false;
         }
 
@@ -199,8 +206,11 @@ namespace GlobalFire.Runtime
 
         int StepWorldOnce(GameWorld world, NetworkMatchBridge net, Action<string> trace, bool hasMoveProbe, ref int stepCount)
         {
+            int netStepMs = (hasMoveProbe || _rpcSelfTest)
+                ? 8
+                : Mathf.Clamp(Mathf.RoundToInt(1000f / Math.Max(1, _simHz)), 8, 200);
             int stepMs = _netMode != GameBootstrap.NetMode.None
-                ? ((hasMoveProbe || _rpcSelfTest) ? 8 : 100)
+                ? netStepMs
                 : Mathf.Clamp(Mathf.RoundToInt(100f / Mathf.Max(0.5f, _simSpeed)), 8, 200);
 
             if (world == null || world.IsOver) return 20;
@@ -222,14 +232,21 @@ namespace GlobalFire.Runtime
             if (_clearCaptureAssignPending)
             {
                 _ai.Clear();
+                while (_aiQueue.TryDequeue(out _)) { }
                 _clearCaptureAssignPending = false;
             }
             if (stepCount % 20 == 0)
             {
                 bool ai0 = _player0AiAssist && (!_pureHuman10Hz || _netMode == GameBootstrap.NetMode.None);
                 bool ai1 = _netMode == GameBootstrap.NetMode.None || _rpcSelfTest;
-                _ai.Step(world, ai0, ai1);
+                var sink = AiCommandSink;
+                _ai.Step(world, ai0, ai1, cmd =>
+                {
+                    if (sink != null) sink(cmd);
+                    else _aiQueue.Enqueue(cmd);
+                });
             }
+            ProcessAiQueue(world);
 
             _netTickSnapshot = world.Tick;
             if (_netMode != GameBootstrap.NetMode.None && net != null)
@@ -248,6 +265,14 @@ namespace GlobalFire.Runtime
                 trace?.Invoke($"TICK tick={world.Tick} t={world.Time:F1}s alive={world.Combat.CountAlive(0)}v{world.Combat.CountAlive(1)} res0={world.Economy.Resources[0]}");
 
             return stepMs;
+        }
+
+        void ProcessAiQueue(GameWorld world)
+        {
+            if (_aiQueue.IsEmpty) return;
+            var exec = new CommandExecutor(world);
+            while (_aiQueue.TryDequeue(out var cmd))
+                exec.Execute(cmd);
         }
 
         void ProcessLocal(GameWorld world, Action<string> trace)

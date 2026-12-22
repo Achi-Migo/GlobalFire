@@ -13,9 +13,67 @@ namespace GlobalFire.Net
         Offline,        // 单机
         Lobby,          // 已启动，等待创建/加入房间
         Connecting,     // 正在连接
+        WaitingPeers,   // 已入房，等待对端与开局握手载荷
+        Ready,          // 握手完成，双端开局参数已对齐
         InMatch,        // 对局中
         Disconnected,   // 掉线
         Ended           // 对局结束
+    }
+
+    /// <summary>
+    /// Host 权威开局握手载荷：保证 Host 与 Client 以完全一致的随机种子、双方阵营、
+    /// 地图、天气与逻辑仿真步频启动确定性世界，消除开局分叉。
+    /// </summary>
+    [Serializable]
+    public struct MatchHandshake : IEquatable<MatchHandshake>
+    {
+        public ulong Seed;
+        public string P0FactionId;
+        public string P1FactionId;
+        public string MapId;
+        public string WeatherId;
+        public int SimHz;
+
+        public bool IsValid =>
+            Seed != 0 &&
+            !string.IsNullOrEmpty(P0FactionId) &&
+            !string.IsNullOrEmpty(P1FactionId) &&
+            !string.IsNullOrEmpty(MapId) &&
+            !string.IsNullOrEmpty(WeatherId) &&
+            SimHz > 0;
+
+        public MatchHandshake Normalized(string defaultP0 = "china", string defaultP1 = "italy") => new MatchHandshake
+        {
+            Seed = Seed == 0 ? 1UL : Seed,
+            P0FactionId = string.IsNullOrEmpty(P0FactionId) ? defaultP0 : P0FactionId,
+            P1FactionId = string.IsNullOrEmpty(P1FactionId) ? defaultP1 : P1FactionId,
+            MapId = string.IsNullOrEmpty(MapId) ? "mediterranean_sun" : MapId,
+            WeatherId = string.IsNullOrEmpty(WeatherId) ? "sunny_coast" : WeatherId,
+            SimHz = SimHz > 0 ? SimHz : 10
+        };
+
+        /// <summary>生成非硬编码的对局随机种子（保证非 0）。</summary>
+        public static ulong GenerateSeed(ulong salt = 0)
+        {
+            ulong hi = unchecked((ulong)DateTime.UtcNow.Ticks);
+            ulong lo = unchecked((ulong)(uint)Environment.TickCount);
+            ulong guid = BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0);
+            ulong seed = hi ^ (lo << 21) ^ guid ^ (salt * 0x9E3779B97F4A7C15UL);
+            return seed == 0 ? 1UL : seed;
+        }
+
+        public bool Equals(MatchHandshake other) =>
+            Seed == other.Seed &&
+            P0FactionId == other.P0FactionId &&
+            P1FactionId == other.P1FactionId &&
+            MapId == other.MapId &&
+            WeatherId == other.WeatherId &&
+            SimHz == other.SimHz;
+
+        public override bool Equals(object obj) => obj is MatchHandshake other && Equals(other);
+
+        public override int GetHashCode() =>
+            HashCode.Combine(Seed, P0FactionId, P1FactionId, MapId, WeatherId, SimHz);
     }
 
     /// <summary>

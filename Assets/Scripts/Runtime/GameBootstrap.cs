@@ -41,8 +41,10 @@ namespace GlobalFire.Runtime
         PlayerController _player;
 
         int _matchCounter;
+        int _configuredSimHz = 10;
+        ulong _seedOverride;
         string _sessionName = "GlobalFireMatch";
-        string _localFactionId = "china";
+        string _localFactionId = "";
         bool _hasPendingReconfig;
         bool _pendingRestart;
         NetMode _pendingNetMode;
@@ -56,6 +58,7 @@ namespace GlobalFire.Runtime
         {
             NetworkGateOpen = false;
             BattleView.Reset();
+            World = null;
 
             var args = Environment.GetCommandLineArgs();
             string traceSuffix = "";
@@ -66,25 +69,37 @@ namespace GlobalFire.Runtime
             }
             MatchSessionRunner.InitTrace(traceSuffix, truncate: true);
 
-            for (int i = 0; i < args.Length - 1; i++)
-            {
-                if (args[i] == "-pause") AutoPlay = false;
-                if (args[i] == "-speed" && float.TryParse(args[i + 1], out var sp))
-                {
-                    GameSpeedBonus = Mathf.Clamp(sp, 0.5f, 32f);
-                    _runner.UserSetSpeed = true;
-                }
-            }
-            _runner.SimSpeed = GameSpeedBonus;
-
+            string cliFaction = null;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-gfhost") _netMode = NetMode.Host;
                 if (args[i] == "-gfclient") _netMode = NetMode.Client;
                 if (args[i] == "-gfrpctest") _rpcSelfTest = true;
+                if (args[i] == "-pause") AutoPlay = false;
+                if (args[i] == "-speed" && i + 1 < args.Length && float.TryParse(args[i + 1], out var sp))
+                {
+                    GameSpeedBonus = Mathf.Clamp(sp, 0.5f, 32f);
+                    _runner.UserSetSpeed = true;
+                }
+                if (args[i] == "-gffaction" && i + 1 < args.Length)
+                    cliFaction = args[i + 1];
+                if (args[i] == "-gfseed" && i + 1 < args.Length && ulong.TryParse(args[i + 1], out var cliSeed) && cliSeed != 0)
+                    _seedOverride = cliSeed;
+                if (args[i] == "-gfsimhz" && i + 1 < args.Length && int.TryParse(args[i + 1], out var cliHz) && cliHz > 0)
+                    _configuredSimHz = Mathf.Clamp(cliHz, 1, 125);
             }
-            if (_netMode == NetMode.Client && _localFactionId == "china")
-                _localFactionId = "italy";
+            if (_seedOverride == 0)
+            {
+                var envSeed = Environment.GetEnvironmentVariable("GF_SEED");
+                if (!string.IsNullOrWhiteSpace(envSeed) && ulong.TryParse(envSeed.Trim(), out var parsedSeed) && parsedSeed != 0)
+                    _seedOverride = parsedSeed;
+            }
+            var envHz = Environment.GetEnvironmentVariable("GF_SIM_HZ");
+            if (!string.IsNullOrWhiteSpace(envHz) && int.TryParse(envHz.Trim(), out var parsedHz) && parsedHz > 0)
+                _configuredSimHz = Mathf.Clamp(parsedHz, 1, 125);
+
+            _runner.SimSpeed = GameSpeedBonus;
+            _runner.SimHz = _configuredSimHz;
             _runner.NetMode = _netMode;
             _runner.RpcSelfTest = _rpcSelfTest;
 
@@ -107,7 +122,14 @@ namespace GlobalFire.Runtime
                 _runner.SimSpeed = 1f;
             }
 
-            Trace($"BOOTSTRAP_AWAKE autoplay={AutoPlay} speed={GameSpeedBonus} net={_netMode}");
+            var injectSpec = NetConditionConfig.ResolveSpecFromEnvironmentAndArgs(args);
+            var injectConfig = NetConditionConfig.Parse(injectSpec);
+            int delayTicks = CommandScheduler.ConfigureFromStartup(
+                args,
+                fastCadence: _moveProbe != null || _rpcSelfTest,
+                injectConfig: injectConfig);
+
+            Trace($"BOOTSTRAP_AWAKE autoplay={AutoPlay} speed={GameSpeedBonus} net={_netMode} delayTicks={delayTicks} inject={injectConfig.IsEnabled}");
             Application.targetFrameRate = 60;
 
             var data = DataManager.Boot(null, useResources: true);
@@ -119,31 +141,117 @@ namespace GlobalFire.Runtime
             }
             Loc.Init();
 
-            CreateWorldInstance(data, 20261211UL);
-            ConfigureCapture(args);
+            _localFactionId = ResolveValidFaction(
+                data,
+                cliFaction,
+                preferredIndex: _netMode == NetMode.Client ? 1 : 0);
+
             _runner.AutoPlay = AutoPlay;
             _root = new GameObject("Units").transform;
             if (!_legacy) _pool = _root.gameObject.AddComponent<UnitPool>();
 
-            PublishFrame();
-            BattleView.Frame = _runner.ReadFrame();
             BattleView.Submit = SubmitIntent;
             EventBus.Subscribe<StructureCaptured>(OnCaptured);
             EventBus.Subscribe<GameEnded>(OnEnded);
 
-            int rebuilt = RebuildAllVisuals();
-            Trace($"WORLD_READY units={World.Combat.Units.Count} points={World.Economy.Points.Count} visuals={rebuilt}");
+            if (_netMode == NetMode.None)
+            {
+                var soloHandshake = BuildMatchHandshake(data);
+                CreateWorldInstance(data, soloHandshake);
+                ConfigureCapture(args);
+                PublishFrame();
+                BattleView.Frame = _runner.ReadFrame();
+
+                int rebuilt = RebuildAllVisuals();
+                Trace($"WORLD_READY units={World.Combat.Units.Count} points={World.Economy.Points.Count} visuals={rebuilt}");
+            }
+            else
+            {
+                ConfigureCapture(args);
+            }
         }
 
-        void CreateWorldInstance(DataManager data, ulong seed)
+        static string PickDefaultFaction(DataManager data, int preferredIndex, string excludeId = null)
         {
-            World = new GameWorld(data, seed);
+            if (data != null && data.Factions != null && data.Factions.Count > 0)
+            {
+                string firstNonExcluded = null;
+                string firstAny = null;
+                int idx = 0;
+                foreach (var key in data.Factions.Keys)
+                {
+                    if (firstAny == null) firstAny = key;
+                    if (!string.IsNullOrEmpty(excludeId) && string.Equals(key, excludeId, StringComparison.Ordinal))
+                        continue;
+                    if (firstNonExcluded == null) firstNonExcluded = key;
+                    if (idx == preferredIndex) return key;
+                    idx++;
+                }
+                return firstNonExcluded ?? firstAny ?? "";
+            }
+            return "";
+        }
+
+        static string ResolveValidFaction(DataManager data, string requested, int preferredIndex, string excludeId = null)
+        {
+            if (!string.IsNullOrWhiteSpace(requested) &&
+                data != null && data.Factions != null &&
+                data.Factions.ContainsKey(requested.Trim()))
+            {
+                return requested.Trim();
+            }
+            return PickDefaultFaction(data, preferredIndex, excludeId);
+        }
+
+        MatchHandshake BuildMatchHandshake(DataManager data, string p1FactionOverride = null)
+        {
+            string p0 = ResolveValidFaction(data, _localFactionId, preferredIndex: 0);
+            string p1 = ResolveValidFaction(data, p1FactionOverride, preferredIndex: 1, excludeId: p0);
+            ulong seed = _seedOverride != 0
+                ? _seedOverride
+                : MatchHandshake.GenerateSeed((ulong)(++_matchCounter));
+            return new MatchHandshake
+            {
+                Seed = seed,
+                P0FactionId = p0,
+                P1FactionId = p1,
+                MapId = BattleView.ActiveMapId,
+                WeatherId = BattleView.ActiveWeatherId,
+                SimHz = _configuredSimHz
+            };
+        }
+
+        MatchHandshake NormalizeHandshake(DataManager data, MatchHandshake handshake)
+        {
+            string p0 = ResolveValidFaction(data, handshake.P0FactionId, preferredIndex: 0);
+            string p1 = ResolveValidFaction(data, handshake.P1FactionId, preferredIndex: 1, excludeId: p0);
+            var map = MapWeatherCatalog.GetMap(handshake.MapId);
+            var weather = MapWeatherCatalog.GetWeather(
+                string.IsNullOrEmpty(handshake.WeatherId) ? map.DefaultWeatherId : handshake.WeatherId);
+            return new MatchHandshake
+            {
+                Seed = handshake.Seed == 0 ? MatchHandshake.GenerateSeed((ulong)(++_matchCounter)) : handshake.Seed,
+                P0FactionId = p0,
+                P1FactionId = p1,
+                MapId = map.MapId,
+                WeatherId = weather.Id,
+                SimHz = handshake.SimHz > 0 ? Mathf.Clamp(handshake.SimHz, 1, 125) : 10
+            };
+        }
+
+        void CreateWorldInstance(DataManager data, MatchHandshake handshake)
+        {
+            var normalized = NormalizeHandshake(data, handshake);
+            BattleView.ActiveMapId = normalized.MapId;
+            BattleView.ActiveWeatherId = normalized.WeatherId;
+            if (!_rpcSelfTest && _moveProbe == null && _netMode != NetMode.None)
+                _runner.SimHz = normalized.SimHz;
+
+            World = new GameWorld(data, normalized.Seed);
             bool p0Ai = _moveProbe == null && _netMode == NetMode.None && _runner.Player0AiAssist;
             bool p1Ai = _moveProbe == null && _netMode == NetMode.None;
-            string f0 = _netMode == NetMode.Client ? "china" : _localFactionId;
-            string f1 = _netMode == NetMode.Client ? _localFactionId : "italy";
-            World.AddPlayer(0, f0, "PlayerA", isAi: p0Ai);
-            World.AddPlayer(1, f1, "PlayerB", isAi: p1Ai);
+            World.AddPlayer(0, normalized.P0FactionId, "PlayerA", isAi: p0Ai);
+            World.AddPlayer(1, normalized.P1FactionId, "PlayerB", isAi: p1Ai);
 
             if (_moveProbe != null) _moveProbe.Spawn(World);
             else SetupStandardWorld();
@@ -257,7 +365,7 @@ namespace GlobalFire.Runtime
         void Start()
         {
             Trace($"LIFECYCLE_START enabled={enabled} activeInHierarchy={gameObject.activeInHierarchy} isReady={IsReady}");
-            if (World == null) return;
+            if (_netMode == NetMode.None && World == null) return;
 
             if (_moveProbe == null)
             {
@@ -266,12 +374,18 @@ namespace GlobalFire.Runtime
                 {
                     gameObject.AddComponent<TerrainView>();
                     gameObject.AddComponent<BattleFeedback>();
-                    if (_scene != null) StartCoroutine(VisualRun());
+                    if (_netMode == NetMode.None && _scene != null) StartCoroutine(VisualRun());
                 }
-                _runner.AutoPlay = AutoPlay;
-                _runner.Start(() => World, _net, Trace, hasMoveProbe: false);
+                if (_netMode == NetMode.None)
+                {
+                    _runner.AutoPlay = AutoPlay;
+                    _runner.Start(() => World, _net, Trace, hasMoveProbe: false);
+                }
             }
-            else SyncVisuals();
+            else if (World != null)
+            {
+                SyncVisuals();
+            }
 
             if (_netMode != NetMode.None)
                 _net.Start(_netMode, _sessionName, _rpcSelfTest, _moveProbe != null, Trace);
@@ -386,9 +500,11 @@ namespace GlobalFire.Runtime
         void QueueLobbyReconfig(int modeChoice, string sessionName, string factionId, bool pureHuman10Hz)
         {
             if (_scene != null) return;
+            var data = DataManager.Instance;
+            string fallbackFaction = PickDefaultFaction(data, 0);
             _pendingNetMode = modeChoice == 1 ? NetMode.Host : modeChoice == 2 ? NetMode.Client : NetMode.None;
             _pendingSession = string.IsNullOrWhiteSpace(sessionName) ? "GlobalFireMatch" : sessionName.Trim();
-            _pendingFaction = string.IsNullOrWhiteSpace(factionId) ? "china" : factionId;
+            _pendingFaction = string.IsNullOrWhiteSpace(factionId) ? fallbackFaction : factionId;
             _pendingPureHuman = pureHuman10Hz;
             _hasPendingReconfig = true;
         }
@@ -411,9 +527,93 @@ namespace GlobalFire.Runtime
             _localFactionId = _pendingFaction;
             _runner.PureHuman10Hz = _pendingPureHuman;
 
-            RebuildMatch(_netMode == NetMode.None && !_runner.PureHuman10Hz);
-            if (_netMode != NetMode.None)
-                _net.Start(_netMode, _sessionName, false, false, Trace);
+            if (_netMode == NetMode.None)
+            {
+                RebuildMatch(!_runner.PureHuman10Hz);
+                return;
+            }
+
+            ClearVisualsAndWorld();
+            BattleView.CanControlMatch = false;
+            BattleView.IsPaused = false;
+            BattleView.AiAssist = false;
+            BattleView.SimSpeed = 1f;
+            BattleView.LobbySessionName = _sessionName;
+            BattleView.LobbyFactionId = _localFactionId;
+            BattleView.LobbyHuman10Hz = _runner.PureHuman10Hz;
+            BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
+            BattleView.Frame = new PresentationFrame { LocalFactionId = _localFactionId };
+            BattleView.PushNotice(Loc.Get("notice.joined_room", _sessionName));
+
+            _net.Start(_netMode, _sessionName, false, false, Trace);
+        }
+
+        void ClearVisualsAndWorld(bool resetHandshake = true)
+        {
+            _runner.ClearLocal();
+            _runner.ClearAi();
+            _net.ResetQueues(resetHandshake);
+
+            foreach (var pair in _visuals)
+            {
+                if (!pair.Value) continue;
+                if (_pool != null) _pool.Release(pair.Value);
+                else Destroy(pair.Value.gameObject);
+            }
+            _visuals.Clear();
+            UnitRuntime.ResetIds();
+            World = null;
+
+            BattleView.SelectedId = -1;
+            BattleView.SelectedIds.Clear();
+            BattleView.PendingCardId = null;
+            BattleView.PendingBuildId = null;
+            BattleView.PendingAttackMove = false;
+            BattleView.Notices.Clear();
+        }
+
+        void ApplyNetworkHandshakeAndStartWorld(MatchHandshake handshake)
+        {
+            if (!_runner.Stop(1000))
+            {
+                Trace("HANDSHAKE_ABORTED old logic thread did not terminate within 1000ms");
+                return;
+            }
+
+            _net.NotifyHandshakeReady();
+            ClearVisualsAndWorld(resetHandshake: false);
+
+            var data = DataManager.Instance ?? DataManager.Boot(null, useResources: true);
+            var normalized = NormalizeHandshake(data, handshake);
+            CreateWorldInstance(data, normalized);
+            int rebuilt = RebuildAllVisuals();
+
+            AutoPlay = true;
+            _runner.AutoPlay = true;
+            _runner.Player0AiAssist = false;
+            _runner.NetMode = _netMode;
+            _runner.SimHz = normalized.SimHz;
+            BattleView.CanControlMatch = false;
+            BattleView.IsPaused = false;
+            BattleView.AiAssist = false;
+            BattleView.SimSpeed = 1f;
+            BattleView.LobbySessionName = _sessionName;
+            BattleView.LobbyFactionId = _localFactionId;
+            BattleView.LobbyHuman10Hz = _runner.PureHuman10Hz;
+            BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
+
+            PublishFrame();
+            BattleView.Frame = _runner.ReadFrame();
+            _cameraRig?.Home();
+
+            Trace($"NET_HANDSHAKE_APPLIED role={_netMode} seed={normalized.Seed} p0={World.FindPlayer(0)?.FactionId} p1={World.FindPlayer(1)?.FactionId} map={BattleView.ActiveMapId} weather={BattleView.ActiveWeatherId} hz={_runner.SimHz}");
+            Trace($"WORLD_READY units={World.Combat.Units.Count} points={World.Economy.Points.Count} visuals={rebuilt}");
+
+            _net.NotifyMatchStarted();
+            if (_moveProbe == null)
+                _runner.Start(() => World, _net, Trace, hasMoveProbe: false);
+            else
+                SyncVisuals();
         }
 
         void RestartSinglePlayerMatch()
@@ -435,30 +635,11 @@ namespace GlobalFire.Runtime
                 return;
             }
 
-            _runner.ClearLocal();
-            _runner.ClearAi();
-            _net.ResetQueues();
-
-            foreach (var pair in _visuals)
-            {
-                if (!pair.Value) continue;
-                if (_pool != null) _pool.Release(pair.Value);
-                else Destroy(pair.Value.gameObject);
-            }
-            _visuals.Clear();
-
-            UnitRuntime.ResetIds();
-            _matchCounter++;
+            ClearVisualsAndWorld();
             var data = DataManager.Instance ?? DataManager.Boot(null, useResources: true);
-            CreateWorldInstance(data, 20261211UL + (ulong)_matchCounter);
+            var soloHandshake = BuildMatchHandshake(data);
+            CreateWorldInstance(data, soloHandshake);
             RebuildAllVisuals();
-
-            BattleView.SelectedId = -1;
-            BattleView.SelectedIds.Clear();
-            BattleView.PendingCardId = null;
-            BattleView.PendingBuildId = null;
-            BattleView.PendingAttackMove = false;
-            BattleView.Notices.Clear();
 
             AutoPlay = true;
             _runner.AutoPlay = true;
@@ -488,7 +669,6 @@ namespace GlobalFire.Runtime
 
         void Update()
         {
-            if (World == null) return;
             _runner.AutoPlay = AutoPlay;
             if (_hasPendingReconfig)
             {
@@ -501,36 +681,54 @@ namespace GlobalFire.Runtime
                 return;
             }
 
-            if (_moveProbe != null)
-            {
-                if (!NetworkMatchBridge.NetworkReady(_netMode)) return;
-                if (!NetworkGateOpen)
-                {
-                    NetworkGateOpen = true;
-                    _net.AttachHeartbeat(_netMode, Trace);
-                    Trace($"NET_GATE_OPEN mode={_netMode} players={CommandRelay.Instance.ConnectedPlayers}");
-                }
-                int probeTick = World.Tick;
-                _net.ProcessHostInbox(probeTick, moveOnly: true, Trace);
-                _net.FlushChecksumReport();
-                // movetest 模式下 LogicLoop 不跑 World.Step，心跳计算挂进 MoveProbe
-                // 的每逻辑步 pump 回调，保证 NET_CHECKSUM 对账在 E2E 验收中可观测。
-                _moveProbe.Update(World, CommandRelay.Instance, _visuals, () =>
-                {
-                    _net.PumpCommands(World, _moveProbe, Trace);
-                    _net.TickChecksumHeartbeat(World, Trace);
-                });
-                return;
-            }
-
             if (_netMode != NetMode.None)
             {
+                BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
+                if (_net.PumpHandshake(
+                    _netMode,
+                    _localFactionId,
+                    clientFaction => BuildMatchHandshake(
+                        DataManager.Instance ?? DataManager.Boot(null, useResources: true),
+                        clientFaction),
+                    out var receivedHandshake,
+                    Trace))
+                {
+                    ApplyNetworkHandshakeAndStartWorld(receivedHandshake);
+                }
+
+                if (World == null) return;
+
+                if (_moveProbe != null)
+                {
+                    if (!NetworkMatchBridge.NetworkReady(_netMode)) return;
+                    if (!NetworkGateOpen)
+                    {
+                        NetworkGateOpen = true;
+                        _net.AttachHeartbeat(_netMode, Trace);
+                        Trace($"NET_GATE_OPEN mode={_netMode} players={CommandRelay.Instance.ConnectedPlayers}");
+                    }
+                    int probeTick = World.Tick;
+                    _net.ProcessHostInbox(probeTick, moveOnly: true, Trace);
+                    _net.FlushChecksumReport();
+                    // movetest 模式下 LogicLoop 不跑 World.Step，心跳计算挂进 MoveProbe
+                    // 的每逻辑步 pump 回调，保证 NET_CHECKSUM 对账在 E2E 验收中可观测。
+                    _moveProbe.Update(World, CommandRelay.Instance, _visuals, () =>
+                    {
+                        _net.PumpCommands(World, _moveProbe, Trace);
+                        _net.TickChecksumHeartbeat(World, Trace);
+                    });
+                    return;
+                }
+
                 _net.ProcessHostInbox(_runner.NetTickSnapshot, moveOnly: false, Trace);
                 // 校验和上报必须主线程调 Rpc（逻辑线程只入队）
                 _net.FlushChecksumReport();
                 BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
+                SyncVisuals();
+                return;
             }
 
+            if (World == null) return;
             SyncVisuals();
         }
 
