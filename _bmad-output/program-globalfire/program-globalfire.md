@@ -62,21 +62,25 @@ status: active
   - `803d158` `PresentationFrame` 纯化、战争迷雾裁剪、`PlacementRules`、`TelemetryService` 与 8×8 平衡模拟器（`BalanceSimulator.cs`）。
   - `af73cc2` `WorldSnapshot` 序列化、子系统校验和及断线重连/AI 托管。
   - `ae88f39` 修复 `MoveProbe` 战争迷雾裁剪并让 `net_check.py` 对 Player 日志异常判失败。
-- **Phase 2A 已合入 `main`（`85e0953` + 本轮收口修复）**：
+- **Phase 2A 已合入并收口至 `main`（`85e0953` → `b7f50f1` → `dcd7cf0` → `2d28dcb` → `885ce1c`）**：
   - `85e0953` 迁移 HUD 至 5 层 UGUI Canvas（`UguiHudView.cs`）、可重绑键位配置（`InputBindingConfig.cs`）与 4 总线 `AudioService` + 9 个程序化 WAV 资源。
-  - 补齐 `harness/asset-ledger.json`（35 条登记）、外置 `UguiHudView.cs` 14 处裸中文至 `Loc` JSON（UI 扫描归零），并修复 `CommandRelay.RpcChecksumReport` 回弹与 `NetworkMatchBridge` 延后消费 Bug。
-- **最新验证结果（2026-12-22 18:24）**：
-  - **快速 CI（`Reports/ci-20261222-182312` / `Reports/ci-latest.md`）**：**PASS**（8 PASS / 0 FAIL / 3 SKIP；架构门禁 PASS、golden/Texture 门禁 PASS、`check_asset_ledger.py` PASS、`harness check/visual-check/selftest` PASS）。
-    - **EditMode**：**224 passed / 0 failed**；覆盖率 **67.83%**（`8800/12973` 行）。
+  - `b7f50f1` 补齐 `harness/asset-ledger.json`（35 条登记）、外置 `UguiHudView.cs` 14 处裸中文至 `Loc` JSON（UI 扫描归零），并修复 `CommandRelay.RpcChecksumReport` 回弹与 `NetworkMatchBridge` 延后消费 Bug（双进程 `net-inject` tick `100..800` 双端 8/8 一致）。
+  - `dcd7cf0` 修复结算标题 `ResOutcome` 裁剪、提升左下信息框对比度，并更新 `capture.py`/`test_cli.py` 适配中国阵营步枪兵 `$51`。
+  - `2d28dcb` 修复 3 项 UGUI 视觉回归（得分/建造进度条 `anchorMax`、战术/情报电光蓝可用高亮、雷达白色视口框），落地双键位预设（默认 `ClassicRa2` / 一键切换 `ModernRts`，均零冲突）与 14 项自定义键位弹窗。
+  - `885ce1c` 刷新 4 张 golden 锁定基线（`style0~style3`）。
+- **最新验证结果（2026-12-22 19:14）**：
+  - **全量 CI（`Reports/ci-20261222-191027` / `Reports/ci-latest.md`）**：**PASS（13 PASS / 0 FAIL / 0 SKIP）**。
+    - 显示 / Fusion IVT / 架构门禁 / golden 基线完整性 / Texture 门禁 / golden 画面门禁：全部 **PASS**。
+    - **EditMode**：**225 passed / 0 failed**；覆盖率 **67.34%**（`8917/13241` 行）。
     - **PlayMode**：**8 passed / 0 failed**。
-    - **性能基线**：`10u=0.014ms`、`40u=0.135ms`、`pathfind_ms=12.534`、`100units_combat_step_ms=0.915`、`eventbus 2000x8=1.08ms`、`after_5000_ticks units=20 over=False`。
-  - **Linux 构建（待本轮重打验证）**：上一轮 `ae88f39` 为 `PASS`（`Reports/build_result.txt`）。
-  - **双进程联机验收（上一轮 `ae88f39` 基线，待本轮重跑验证 Host 校验和修复）**：
-    - `net-move`（`Reports/net-move-srm2cuzw`）：双端 `applied=10 rejected=0 late=0 tick=43`，`MOVE_PROBE PASS`。
-    - `net-mixed`（`Reports/net-mixed-y0t2nmd4`）：双端 `applied=14 rejected=0 late=0 tick=144`。
-    - `net-inject`（`Reports/net-inject-20261222-171647.json`）：注入 `delay=11, reorder=3` 后双端 `applied=14 rejected=0 late=0 tick=228`。
+    - **独立性能基准（+15% 阈值）**：**PASS**（`deterministic_random_100k_ms: 0.26788 ms`、`gameworld_step_40u_ms: 1.332393 ms`；`10u=0.014ms`、`40u=0.136ms`、`pathfind_ms=12.581`、`100units_combat_step_ms=0.923`）。
+    - **三平台构建（Linux / Windows / macOS）**：**PASS**。
+    - **发货版 Linux 实跑**：**PASS**（自然终局 `GAME_ENDED winner=1 reason=beacon_score score=1000 tick=1367`）。
+  - **双进程联机验收（`b7f50f1` 基线）**：
+    - `net-move`（`Reports/net-move-w3qd722q`）：`MOVE_PROBE PASS + NET_CHECKSUM observed`。
+    - `net-mixed`（`Reports/net-mixed-n7z28bb3`）：`PASS applied=14 rejected=0 late=0`，双端 tick `100..800` 一致。
+    - `net-inject`（`Reports/net-inject-20261222-183142.json`）：注入 `delay=11, reorder=3` 后 `host_checksums` 与 `client_checksums` 在 tick `100..800` 全部 **8/8 精确一致**。
 - **下一步 / 待办**：
-  1. 重建 Linux 包并实跑 `net_check.py`（`--mixed` + `--inject`）验证 `host_checksums` 与 `client_checksums` 双端严格对账。
-  2. 执行 `capture --run p2a --size 1280x720` 视觉回归核验新 5 层 UGUI HUD。
-  3. 执行全量 `./ci.sh`（三平台构建、独立性能基准与构建产物实跑），并关注 `after_5000_ticks` 自然终局验证。
-  4. 推进 P5 视听与内容侧（正式合规美术/音频资产、新手教程与 8×8 平衡性收敛）；择机推送 `main` 至 `origin/main`。
+  1. 推进 Wave 3 玩法收敛（运行 `BalanceSimulator.cs` 输出 8×8 胜率矩阵、补齐 5 分钟 1v1 AI 新手引导与大厅/设置体验打磨）。
+  2. 推进 Wave 4 视听量产（补齐剩余 7 项核心单位/建筑 Golden Slice 经 CEO 拍板后，启动 Gemini AI / CC0 合规 8 方向/序列帧量产与音频迭代，关闭 `harness/tasks.json` 的 `A06`）。
+  3. 择机推送 `main` 至 `origin/main` 备份（当前领先 24 个提交）。
