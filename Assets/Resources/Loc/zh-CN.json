@@ -190,5 +190,21 @@
   "net.status.error": "连接异常：{0}",
   "net.status.connecting": "正在连接 Photon 房间…",
   "net.status.synced": "联机已同步 ({0}, 玩家 {1}/2)",
-  "net.status.waiting": "等待对手加入 ({0}, 玩家 {1}/2)"
+  "net.status.waiting": "等待对手加入 ({0}, 玩家 {1}/2)",
+
+  "notice.build_canceled_refund": "取消 {0}，返还 ${1}",
+  "hud.legend.colorblind": "●己方  ▲敌方  ◆信标",
+  "hud.ctrl.symbols_on": "符号:开",
+  "hud.ctrl.symbols_off": "符号:关",
+  "hud.lang.switch": "EN",
+  "lobby.room_or_diff": "房间 / 难度",
+  "lobby.diff.easy": "简单 Easy",
+  "lobby.diff.normal": "标准 Normal",
+  "lobby.diff.hard": "困难 Hard",
+  "lobby.controls": "操控设置",
+  "lobby.cb_on": "色盲符号:开",
+  "lobby.cb_off": "色盲符号:关",
+  "lobby.edge_on": "边缘滚屏:开",
+  "lobby.edge_off": "边缘滚屏:关",
+  "lobby.master_volume": "主音量:{0}%"
 }

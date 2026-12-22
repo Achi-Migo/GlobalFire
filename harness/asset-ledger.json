@@ -181,5 +181,77 @@
     "shippable": true,
     "status": "original",
     "notes": "SIL Open Font License 1.1 开源可商用中文字体（简体中文 BMP 21,758 字形子集，5.95 MiB），版权全文见 Assets/Fonts/OFL.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/bgm_battle_loop.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_alert.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_build_complete.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_explosion.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_prism_beam.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_rifle.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_tank_cannon.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_tesla_arc.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/sfx_ui_click.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
   }
 ]

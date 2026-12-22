@@ -199,16 +199,21 @@ namespace GlobalFire.Runtime
         public void TickChecksumHeartbeat(GameWorld world, Action<string> trace)
         {
             if (_heartbeat == null || world == null) return;
+
+            // 每逻辑 tick 都消费对端校验和，保证收到回复后立即比对落盘（不延后到下一个 100-tick 整点）
+            lock (_checksumLock)
+            {
+                if (_checksumInbox.Count > 0)
+                {
+                    for (int i = 0; i < _checksumInbox.Count; i++)
+                        _heartbeat.ReceivePeer(_checksumInbox[i].value, _checksumInbox[i].tick);
+                    _checksumInbox.Clear();
+                }
+            }
+
             if (!ChecksumHeartbeat.ShouldCompute(world.Tick)) return;
 
             ChecksumHistory.Record(world);
-
-            lock (_checksumLock)
-            {
-                for (int i = 0; i < _checksumInbox.Count; i++)
-                    _heartbeat.ReceivePeer(_checksumInbox[i].value, _checksumInbox[i].tick);
-                _checksumInbox.Clear();
-            }
 
             var local = _heartbeat.Tick(world);
             if (local == null) return;

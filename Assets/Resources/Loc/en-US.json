@@ -190,5 +190,21 @@
   "net.status.error": "Connection Error: {0}",
   "net.status.connecting": "Connecting to Photon room...",
   "net.status.synced": "Synced ({0}, Players {1}/2)",
-  "net.status.waiting": "Waiting for opponent ({0}, Players {1}/2)"
+  "net.status.waiting": "Waiting for opponent ({0}, Players {1}/2)",
+
+  "notice.build_canceled_refund": "Canceled {0}, refunded ${1}",
+  "hud.legend.colorblind": "●Ally  ▲Enemy  ◆Beacon",
+  "hud.ctrl.symbols_on": "Sym:On",
+  "hud.ctrl.symbols_off": "Sym:Off",
+  "hud.lang.switch": "中文",
+  "lobby.room_or_diff": "Room / Diff",
+  "lobby.diff.easy": "Easy",
+  "lobby.diff.normal": "Normal",
+  "lobby.diff.hard": "Hard",
+  "lobby.controls": "Controls",
+  "lobby.cb_on": "CB Symbols:On",
+  "lobby.cb_off": "CB Symbols:Off",
+  "lobby.edge_on": "Edge Pan:On",
+  "lobby.edge_off": "Edge Pan:Off",
+  "lobby.master_volume": "Master:{0}%"
 }

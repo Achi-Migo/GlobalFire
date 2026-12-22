@@ -369,7 +369,7 @@ namespace GlobalFire.UI
             if (_model.CancelLastForDef(itemKey, out refundedCredits))
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
-                _uiState?.PushNotice(Loc.GetOr("notice.build_canceled_refund", $"取消 {itemKey}，返还 ${refundedCredits}"));
+                _uiState?.PushNotice(Loc.Get("notice.build_canceled_refund", itemKey, refundedCredits));
                 return true;
             }
             return false;
@@ -966,7 +966,7 @@ namespace GlobalFire.UI
 
             // 1. 模式选择
             float y = 96f;
-            CreateTextAt("LblMode", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = "对战模式";
+            CreateTextAt("LblMode", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = Loc.Get("lobby.mode");
             string[] modeKeys = { "lobby.mode.solo", "lobby.mode.host", "lobby.mode.client" };
             for (int i = 0; i < 3; i++)
             {
@@ -985,9 +985,9 @@ namespace GlobalFire.UI
 
             // 2. 房间代号 + 难度
             y += 48f;
-            CreateTextAt("LblRoom", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = "房间 / 难度";
+            CreateTextAt("LblRoom", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = Loc.Get("lobby.room_or_diff");
             _roomInput = CreateInputField(panel, "RoomInput", 165f, y, 260f, 34f, "GlobalFireMatch");
-            string[] diffNames = { "简单 Easy", "标准 Normal", "困难 Hard" };
+            string[] diffNames = { Loc.Get("lobby.diff.easy"), Loc.Get("lobby.diff.normal"), Loc.Get("lobby.diff.hard") };
             for (int i = 0; i < 3; i++)
             {
                 int d = i;
@@ -1005,7 +1005,7 @@ namespace GlobalFire.UI
 
             // 3. 地图与天气
             y += 50f;
-            CreateTextAt("LblMap", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = "战场地图";
+            CreateTextAt("LblMap", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = Loc.Get("lobby.map");
             var maps = MapWeatherCatalog.Maps;
             for (int i = 0; i < 4 && i < maps.Length; i++)
             {
@@ -1031,13 +1031,13 @@ namespace GlobalFire.UI
             y += 74f;
             _lobbyPanelRt = panel;
             _lobbyFactionsY = y;
-            CreateTextAt("LblFaction", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = "我方阵营";
+            CreateTextAt("LblFaction", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = Loc.Get("lobby.faction");
             RebuildLobbyFactions(panel, y, DataManager.Instance ?? DataManager.LatestValid);
             _lobbyPassiveTxt = CreateTextAt("Passive", panel, 165f, y + 96f, 740f, 26f, 14, FontStyle.Normal, DimSteel, TextAnchor.MiddleLeft);
 
             // 5. 操控节拍 + 边缘滚屏 + 4 轨音量
             y += 134f;
-            CreateTextAt("LblCadence", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = "操控设置";
+            CreateTextAt("LblCadence", panel, 28f, y, 130f, 32f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = Loc.Get("lobby.controls");
             var cadBtn = CreateMetalButton("CadenceBtn", panel, 165f, y, 340f, 34f, CyanGlow, out _lobbyCadenceTxt);
             cadBtn.onClick.AddListener(() =>
             {
@@ -1248,7 +1248,7 @@ namespace GlobalFire.UI
             SetTextIfChanged(_topTime, ref _cTopTime, model.TimeText);
 
             string legend = ColorblindMode
-                ? "●己方  ▲敌方  ◆信标"
+                ? Loc.Get("hud.legend.colorblind")
                 : string.Empty;
             SetTextIfChanged(_topShapeLegend, ref _cTopLegend, legend);
 
@@ -1425,8 +1425,8 @@ namespace GlobalFire.UI
             var cw = MapWeatherCatalog.GetWeather(_uiState.ActiveWeatherId);
             string cwShort = Loc.GetOr($"weather.{cw.Id}.short", cw.ShortLabel);
             _ctrlWeatherTxt.text = Loc.Get("hud.ctrl.weather", cwShort);
-            _ctrlCbTxt.text = ColorblindMode ? "符号:开" : "符号:关";
-            _ctrlLangTxt.text = string.Equals(Loc.CurrentLanguage, "zh-CN", StringComparison.OrdinalIgnoreCase) ? "EN" : "中文";
+            _ctrlCbTxt.text = Loc.Get(ColorblindMode ? "hud.ctrl.symbols_on" : "hud.ctrl.symbols_off");
+            _ctrlLangTxt.text = Loc.Get("hud.lang.switch");
             _ctrlRestartTxt.text = Loc.Get("hud.ctrl.restart");
 
             float[] speeds = { 1f, 2f, 4f };
@@ -1595,8 +1595,8 @@ namespace GlobalFire.UI
                     RebuildLobbyFactions(_lobbyPanelRt, _lobbyFactionsY, data);
                 _lobbyHeaderTxt.text = Loc.Get("lobby.header");
                 _lobbySubtitleTxt.text = string.IsNullOrEmpty(_uiState.LobbyStatusText) ? Loc.Get("lobby.subtitle") : _uiState.LobbyStatusText;
-                _lobbyLangTxt.text = string.Equals(Loc.CurrentLanguage, "zh-CN", StringComparison.OrdinalIgnoreCase) ? "EN" : "中文";
-                _lobbyCbTxt.text = ColorblindMode ? "色盲符号:开" : "色盲符号:关";
+                _lobbyLangTxt.text = Loc.Get("hud.lang.switch");
+                _lobbyCbTxt.text = Loc.Get(ColorblindMode ? "lobby.cb_on" : "lobby.cb_off");
 
                 for (int i = 0; i < 3; i++)
                 {
@@ -1628,9 +1628,9 @@ namespace GlobalFire.UI
                     _lobbyPassiveTxt.text = Loc.Get("lobby.passive", chosen.DisplayPassive);
 
                 _lobbyCadenceTxt.text = Loc.Get(_lobbyHuman10HzDraft ? "lobby.cadence.human10hz" : "lobby.cadence.ai_assist");
-                _lobbyEdgeTxt.text = InputBindingConfig.Active.EdgeScrollEnabled ? "边缘滚屏:开" : "边缘滚屏:关";
+                _lobbyEdgeTxt.text = Loc.Get(InputBindingConfig.Active.EdgeScrollEnabled ? "lobby.edge_on" : "lobby.edge_off");
                 float mVol = AudioService.Instance != null ? AudioService.Instance.GetVolume(AudioBus.Master) : 0.85f;
-                _lobbySfxVolTxt.text = $"主音量:{Mathf.RoundToInt(mVol * 100f)}%";
+                _lobbySfxVolTxt.text = Loc.Get("lobby.master_volume", Mathf.RoundToInt(mVol * 100f));
                 _lobbyStartTxt.text = Loc.Get(_lobbyModeChoice == 0 ? "lobby.btn.start_solo" : "lobby.btn.connect_ready");
             }
 

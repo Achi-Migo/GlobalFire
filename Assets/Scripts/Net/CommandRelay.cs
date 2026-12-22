@@ -396,8 +396,17 @@ namespace GlobalFire.Net
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
         public void RpcChecksumReport(int tick, uint value, RpcInfo info = default)
         {
-            if (!info.Source.IsValid) return;
-            RpcChecksumBroadcast(tick, value);
+            if (!info.Source.IsValid || !Runner.IsPlayerValid(info.Source)) return;
+            if (info.Source == Runner.LocalPlayer)
+            {
+                // Host 发出的校验和只广播给远端 Client（InvokeLocal=false 防自收自比）
+                RpcChecksumBroadcast(tick, value);
+            }
+            else
+            {
+                // Client 发出的校验和在 Host 本地直接投递给 ChecksumReceived（不回弹给 Client）
+                ChecksumReceived?.Invoke(tick, value);
+            }
         }
 
         /// <summary>Host → 全网：把任一端的校验和广播出去，供对端配对比对。</summary>

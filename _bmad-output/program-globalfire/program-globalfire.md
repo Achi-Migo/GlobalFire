@@ -43,16 +43,40 @@ status: active
 4. **URP 与性能底线**：严禁 HDRP API；资源受控、对象池复用、`Update` 零每帧实例化材质。
 5. **每次交付必须过门禁**：`./ci.sh --fast`（全量时 `./ci.sh`）、`.githooks/check_gates.py`、联机变更必过 `python3 tools/net_check.py --mixed`。
 
-## 4. 当前进展快照（2026-12-21）
+## 4. 当前进展快照（2026-12-22）
 
-- **CEO 2026-12-21 五项拍板已落盘**：
+- **CEO 2026-12-21 五项拍板已落盘**（`d9a38a9`）：
   1. 暂缓 Steam 发行/商店合规与 Unity 6 升级（维持 Unity `2022.3.62f1`）。
   2. 暂不做单人战役，聚焦 1v1 联机/人机遭遇战闭环。
   3. `WorldSnapshot` 仅服务联机断线重连、AI 托管与回放。
   4. 基础反作弊仅做确定性锁步（含 `WorldChecksum` 心跳）+ 表现层迷雾裁剪。
   5. 美术与音频采用 Gemini AI + CC0 / SIL-OFL-1.1 免费合规资源。
-- **Phase 0 Wave 1 已落地并复核全绿**：`0A`（`1d748a7`）/ `0B`（`fa38840`）/ `0C`（`8372f12`）已合入 `main`。`./ci.sh --fast` 实跑 exit `0`（报告 `Reports/ci-20261221-201831`，总耗时 `3m1s`，8 PASS / 0 FAIL / 3 SKIP）：
-  - **EditMode**：**173 passed / 0 failed**（`+37 new`）；代码覆盖率 **34.64%**（`2784/8036` 行，`>= baseline 32.63%`，较合入前 `+2.13pp`）。
-  - **PlayMode**：**8 passed / 0 failed**（`+3 new`）。
-  - **静态门禁**：`harness check` / `visual-check` / `selftest`、`Assets/Data` 与 `Assets/Resources/Data` 双份同步、`Assets/Scripts/UI/` 与 `Assets/Scripts/Runtime/` 裸中文扫描（`HITS=0`）全部 PASS。
-- **进行中 / 下一步**：Batch 0D（跨线程安全、`GameBootstrap` 拆分 `MatchSessionRunner`、Photon 回调加固、`MoveBatch` 批量指令与 RTS 操控防冲突）实施中；随后推进全量 CI 发货版验证（含 `after_5000_ticks` 自然终局与无插桩性能基线确认）。
+- **Phase 0 已全部收口合入 `main`**：
+  - `1d748a7` 修复 `Main.unity` 脏构建、URP 质量档、僵尸包与 CI 冷启动。
+  - `fa38840` 外置 i18n 字符串（`zh-CN` / `en-US`）与 SIL-OFL 字体。
+  - `8372f12` 修复模拟内核矿车/溅射/经济缺陷并消除寻路 GC。
+  - `a0ec04d` 跨线程安全加固、`GameBootstrap` 拆分 `MatchSessionRunner`、Photon 回调加固、`MoveBatch` 批量指令与 RTS 输入冲突修复。
+- **Phase 1 已合入 `main`（至 `ae88f39`）**：
+  - `b152735` 数据驱动 8 国阵营、`ISkill`、卡牌 `castRange`、3 档情报与 `buildTime` 建造队列。
+  - `8df344c` 主机对局握手同步、`SkirmishAiDirector` 指令化与 `NetConditionInjector`。
+  - `803d158` `PresentationFrame` 纯化、战争迷雾裁剪、`PlacementRules`、`TelemetryService` 与 8×8 平衡模拟器（`BalanceSimulator.cs`）。
+  - `af73cc2` `WorldSnapshot` 序列化、子系统校验和及断线重连/AI 托管。
+  - `ae88f39` 修复 `MoveProbe` 战争迷雾裁剪并让 `net_check.py` 对 Player 日志异常判失败。
+- **Phase 2A 已合入 `main`（`85e0953` + 本轮收口修复）**：
+  - `85e0953` 迁移 HUD 至 5 层 UGUI Canvas（`UguiHudView.cs`）、可重绑键位配置（`InputBindingConfig.cs`）与 4 总线 `AudioService` + 9 个程序化 WAV 资源。
+  - 补齐 `harness/asset-ledger.json`（35 条登记）、外置 `UguiHudView.cs` 14 处裸中文至 `Loc` JSON（UI 扫描归零），并修复 `CommandRelay.RpcChecksumReport` 回弹与 `NetworkMatchBridge` 延后消费 Bug。
+- **最新验证结果（2026-12-22 18:24）**：
+  - **快速 CI（`Reports/ci-20261222-182312` / `Reports/ci-latest.md`）**：**PASS**（8 PASS / 0 FAIL / 3 SKIP；架构门禁 PASS、golden/Texture 门禁 PASS、`check_asset_ledger.py` PASS、`harness check/visual-check/selftest` PASS）。
+    - **EditMode**：**224 passed / 0 failed**；覆盖率 **67.83%**（`8800/12973` 行）。
+    - **PlayMode**：**8 passed / 0 failed**。
+    - **性能基线**：`10u=0.014ms`、`40u=0.135ms`、`pathfind_ms=12.534`、`100units_combat_step_ms=0.915`、`eventbus 2000x8=1.08ms`、`after_5000_ticks units=20 over=False`。
+  - **Linux 构建（待本轮重打验证）**：上一轮 `ae88f39` 为 `PASS`（`Reports/build_result.txt`）。
+  - **双进程联机验收（上一轮 `ae88f39` 基线，待本轮重跑验证 Host 校验和修复）**：
+    - `net-move`（`Reports/net-move-srm2cuzw`）：双端 `applied=10 rejected=0 late=0 tick=43`，`MOVE_PROBE PASS`。
+    - `net-mixed`（`Reports/net-mixed-y0t2nmd4`）：双端 `applied=14 rejected=0 late=0 tick=144`。
+    - `net-inject`（`Reports/net-inject-20261222-171647.json`）：注入 `delay=11, reorder=3` 后双端 `applied=14 rejected=0 late=0 tick=228`。
+- **下一步 / 待办**：
+  1. 重建 Linux 包并实跑 `net_check.py`（`--mixed` + `--inject`）验证 `host_checksums` 与 `client_checksums` 双端严格对账。
+  2. 执行 `capture --run p2a --size 1280x720` 视觉回归核验新 5 层 UGUI HUD。
+  3. 执行全量 `./ci.sh`（三平台构建、独立性能基准与构建产物实跑），并关注 `after_5000_ticks` 自然终局验证。
+  4. 推进 P5 视听与内容侧（正式合规美术/音频资产、新手教程与 8×8 平衡性收敛）；择机推送 `main` 至 `origin/main`。
