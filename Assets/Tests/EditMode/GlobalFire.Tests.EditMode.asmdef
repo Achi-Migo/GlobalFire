@@ -3,6 +3,7 @@
     "rootNamespace": "GlobalFire.Tests",
     "references": [
         "GlobalFire",
+        "GlobalFire.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.PerformanceTesting"

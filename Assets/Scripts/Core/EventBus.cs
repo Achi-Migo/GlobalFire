@@ -10,9 +10,21 @@ namespace GlobalFire.Core
     public static class EventBus
     {
         static readonly object Gate = new();
+        static readonly object MainThreadGate = new();
         static readonly Dictionary<Type, object> Handlers = new();
         static readonly List<string> DebugLog = new();
+        static readonly Queue<Action> MainThreadQueue = new();
+        static readonly List<Action> DrainScratch = new(32);
+
         public static bool EnableDebug { get; set; }
+
+        public static int MainThreadQueueCount
+        {
+            get
+            {
+                lock (MainThreadGate) return MainThreadQueue.Count;
+            }
+        }
 
         public static void Subscribe<T>(Action<T> handler) where T : struct
         {
@@ -58,6 +70,49 @@ namespace GlobalFire.Core
             }
         }
 
+        /// <summary>将回调安全投递到主线程延迟消费队列（供逻辑线程向 UI/表现层转发，零跨线程集合修改）。</summary>
+        public static void EnqueueMainThread(Action action)
+        {
+            if (action == null) return;
+            lock (MainThreadGate)
+            {
+                MainThreadQueue.Enqueue(action);
+            }
+        }
+
+        /// <summary>将强类型事件回调投递到主线程延迟消费队列。</summary>
+        public static void EnqueueMainThread<T>(T evt, Action<T> handler) where T : struct
+        {
+            if (handler == null) return;
+            EnqueueMainThread(() => handler(evt));
+        }
+
+        /// <summary>在主线程排空并执行延迟队列中的回调，返回本次执行条数。</summary>
+        public static int DrainMainThread(int maxActions = int.MaxValue)
+        {
+            if (maxActions <= 0) return 0;
+
+            DrainScratch.Clear();
+            lock (MainThreadGate)
+            {
+                int take = Math.Min(maxActions, MainThreadQueue.Count);
+                for (int i = 0; i < take; i++)
+                    DrainScratch.Add(MainThreadQueue.Dequeue());
+            }
+
+            int executed = DrainScratch.Count;
+            for (int i = 0; i < executed; i++)
+            {
+                try { DrainScratch[i](); }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"EventBus 主线程回调异常: {e}");
+                }
+            }
+            DrainScratch.Clear();
+            return executed;
+        }
+
         public static int HandlerCount<T>() where T : struct
         {
             lock (Gate)
@@ -80,6 +135,10 @@ namespace GlobalFire.Core
             {
                 Handlers.Clear();
                 DebugLog.Clear();
+            }
+            lock (MainThreadGate)
+            {
+                MainThreadQueue.Clear();
             }
         }
     }

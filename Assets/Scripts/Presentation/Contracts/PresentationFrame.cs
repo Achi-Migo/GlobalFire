@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using GlobalFire.Core;
 using GlobalFire.Economy;
+using GlobalFire.Intel;
 using GlobalFire.Net;
 using GlobalFire.Units;
 
@@ -14,7 +17,10 @@ namespace GlobalFire.Presentation
         public float Hp, MaxHp;
         public bool IsBuilding;
         public UnitState State;
+        public float FacingAngle;
+        public float TurretAngle;
     }
+
     public struct PointView
     {
         public int Id, OwnerId, ContestedBy;
@@ -22,73 +28,254 @@ namespace GlobalFire.Presentation
         public Vector2 Position;
         public float CaptureProgress;
     }
+
     public struct IntelBlipView
     {
         public int UnitId;
         public Vector2 Position;
         public string DefId;
     }
+
+    public struct PlayerScoreView
+    {
+        public int PlayerId;
+        public float Score;
+        public string FactionId;
+    }
+
     // Borrowed for the current render frame only. Consumers copy individual values, not collections.
     public sealed class PresentationFrame
     {
         readonly List<UnitView> units = new(128);
         readonly List<PointView> points = new(16);
         readonly List<IntelBlipView> intelBlips = new(64);
+        readonly List<PlayerScoreView> playerScores = new(8);
+        readonly List<UnitRuntime> sightScratch = new(64);
+        readonly HashSet<int> intelRevealedUnits = new();
+
         public IReadOnlyList<UnitView> Units => units;
         public IReadOnlyList<PointView> Points => points;
         public IReadOnlyList<IntelBlipView> IntelBlips => intelBlips;
+        public IReadOnlyList<PlayerScoreView> PlayerScores => playerScores;
+
         public int Tick, PlayerId, Resources, TacticalPoints, WinnerId, UnitCap;
         public float Time, Score, EnemyScore, WinScore, ActiveIntelExpiresAt;
         public string EndReason, LocalFactionId, ActiveIntelCardId;
         public bool IsOver, ActiveIntelIsFake, ActiveIntelVerified;
-        public void Capture(GameWorld w, int player)
+
+        public float GetPlayerScore(int playerId)
         {
-            Tick = w.Tick; Time = w.Time; PlayerId = player; Resources = w.Economy.Resources[player];
-            TacticalPoints = w.Economy.TacticalPoints[player]; Score = w.Economy.Score[player];
-            EnemyScore = w.Economy.Score[1 - player]; WinScore = w.BeaconWinScore;
-            WinnerId = w.WinnerId; IsOver = w.IsOver; EndReason = w.EndReason;
+            for (int i = 0; i < playerScores.Count; i++)
+                if (playerScores[i].PlayerId == playerId) return playerScores[i].Score;
+            return 0f;
+        }
+
+        public void Capture(GameWorld w, int player) => Capture(w, player, fogOfWar: true);
+
+        public void Capture(GameWorld w, int player, bool fogOfWar)
+        {
+            Tick = w.Tick;
+            Time = w.Time;
+            PlayerId = player;
+            Resources = w.Economy.Resources.TryGetValue(player, out var res) ? res : 0;
+            TacticalPoints = w.Economy.TacticalPoints.TryGetValue(player, out var tp) ? tp : 0;
+            Score = w.Economy.Score.TryGetValue(player, out var sc) ? sc : 0f;
+            WinScore = w.BeaconWinScore;
+            WinnerId = w.WinnerId;
+            IsOver = w.IsOver;
+            EndReason = w.EndReason;
             var pState = w.FindPlayer(player);
             UnitCap = pState?.UnitCap ?? 60;
             LocalFactionId = pState?.FactionId ?? "china";
-            units.Clear(); points.Clear(); intelBlips.Clear();
-            ActiveIntelCardId = null; ActiveIntelExpiresAt = 0f; ActiveIntelIsFake = false; ActiveIntelVerified = false;
-            foreach (var u in w.Combat.Units)
-                if (!u.IsDead) units.Add(new UnitView
-                {
-                    Id = u.Id, OwnerId = u.OwnerId, TargetUnitId = u.TargetUnitId,
-                    DefId = u.DefId, Position = u.Position, Velocity = u.Velocity,
-                    Hp = u.Hp, MaxHp = u.MaxHp, IsBuilding = u.IsBuilding, State = u.State
-                });
-            foreach (var p in w.Economy.Points)
-                points.Add(new PointView
-                {
-                    Id = p.Id, OwnerId = p.OwnerId, Kind = p.Kind, Position = p.Position,
-                    ContestedBy = p.ContestedBy, CaptureProgress = p.CaptureProgress
-                });
 
-            // 严格私有视图裁剪：只下发归属当前 player 的最新未过期且签名校验通过的情报包
+            units.Clear();
+            points.Clear();
+            intelBlips.Clear();
+            playerScores.Clear();
+            sightScratch.Clear();
+            intelRevealedUnits.Clear();
+            ActiveIntelCardId = null;
+            ActiveIntelExpiresAt = 0f;
+            ActiveIntelIsFake = false;
+            ActiveIntelVerified = false;
+
+            // 动态玩家计分（支持 1..N 人及非连续 PlayerId，消除 Score[1 - player] 硬编码越界）
+            float maxEnemyScore = 0f;
+            bool hasEnemy = false;
+            for (int i = 0; i < w.Players.Count; i++)
+            {
+                var ps = w.Players[i];
+                float psScore = w.Economy.Score.TryGetValue(ps.Id, out var sVal) ? sVal : 0f;
+                playerScores.Add(new PlayerScoreView
+                {
+                    PlayerId = ps.Id,
+                    Score = psScore,
+                    FactionId = ps.FactionId
+                });
+                if (ps.Id != player && (!hasEnemy || psScore > maxEnemyScore))
+                {
+                    maxEnemyScore = psScore;
+                    hasEnemy = true;
+                }
+            }
+            foreach (var kv in w.Economy.Score)
+            {
+                bool exists = false;
+                for (int i = 0; i < playerScores.Count; i++)
+                {
+                    if (playerScores[i].PlayerId == kv.Key) { exists = true; break; }
+                }
+                if (!exists)
+                {
+                    playerScores.Add(new PlayerScoreView { PlayerId = kv.Key, Score = kv.Value, FactionId = "" });
+                    if (kv.Key != player && (!hasEnemy || kv.Value > maxEnemyScore))
+                    {
+                        maxEnemyScore = kv.Value;
+                        hasEnemy = true;
+                    }
+                }
+            }
+            EnemyScore = hasEnemy ? maxEnemyScore : 0f;
+
+            // 严格私有情报视图裁剪：只下发归属当前 player 的最新未过期且签名校验通过的情报包；
+            // 同时收集真实有效情报探测到的敌方单位 ID 供战争迷雾裁剪使用。
             var issued = w.Intel.Issued;
+            bool capturedLatestIntel = false;
             for (int i = issued.Count - 1; i >= 0; i--)
             {
                 var pkg = issued[i];
                 if (pkg.OwnerId != player || pkg.ExpiresAt <= w.Time) continue;
-                bool verified = Intel.IntelSystem.VerifySignature(pkg);
-                ActiveIntelCardId = pkg.CardId;
-                ActiveIntelExpiresAt = pkg.ExpiresAt;
-                ActiveIntelIsFake = pkg.IsFake;
-                ActiveIntelVerified = verified;
-                if (verified)
+                bool verified = IntelSystem.VerifySignature(pkg);
+
+                if (!capturedLatestIntel)
+                {
+                    capturedLatestIntel = true;
+                    ActiveIntelCardId = pkg.CardId;
+                    ActiveIntelExpiresAt = pkg.ExpiresAt;
+                    ActiveIntelIsFake = pkg.IsFake;
+                    ActiveIntelVerified = verified;
+                    if (verified)
+                    {
+                        for (int j = 0; j < pkg.Contacts.Count; j++)
+                        {
+                            var c = pkg.Contacts[j];
+                            intelBlips.Add(new IntelBlipView { UnitId = c.UnitId, Position = c.ReportedPosition, DefId = c.ReportedDefId });
+                        }
+                    }
+                }
+
+                if (verified && !pkg.IsFake)
                 {
                     for (int j = 0; j < pkg.Contacts.Count; j++)
                     {
                         var c = pkg.Contacts[j];
-                        intelBlips.Add(new IntelBlipView { UnitId = c.UnitId, Position = c.ReportedPosition, DefId = c.ReportedDefId });
+                        if (c.IsReal) intelRevealedUnits.Add(c.UnitId);
                     }
                 }
-                break;
+            }
+
+            if (fogOfWar && player >= 0)
+            {
+                for (int i = 0; i < w.Combat.Units.Count; i++)
+                {
+                    var ally = w.Combat.Units[i];
+                    if (!ally.IsDead && ally.OwnerId == player)
+                        sightScratch.Add(ally);
+                }
+            }
+
+            for (int i = 0; i < w.Combat.Units.Count; i++)
+            {
+                var u = w.Combat.Units[i];
+                if (u.IsDead) continue;
+                if (fogOfWar && player >= 0 && u.OwnerId != player && u.OwnerId >= 0)
+                {
+                    if (!IsEnemyVisible(u)) continue;
+                }
+
+                float facing = ComputeFacingAngle(u, w);
+                float turret = ComputeTurretAngle(u, w, facing);
+                units.Add(new UnitView
+                {
+                    Id = u.Id,
+                    OwnerId = u.OwnerId,
+                    TargetUnitId = u.TargetUnitId,
+                    DefId = u.DefId,
+                    Position = u.Position,
+                    Velocity = u.Velocity,
+                    Hp = u.Hp,
+                    MaxHp = u.MaxHp,
+                    IsBuilding = u.IsBuilding,
+                    State = u.State,
+                    FacingAngle = facing,
+                    TurretAngle = turret
+                });
+            }
+
+            for (int i = 0; i < w.Economy.Points.Count; i++)
+            {
+                var p = w.Economy.Points[i];
+                points.Add(new PointView
+                {
+                    Id = p.Id,
+                    OwnerId = p.OwnerId,
+                    Kind = p.Kind,
+                    Position = p.Position,
+                    ContestedBy = p.ContestedBy,
+                    CaptureProgress = p.CaptureProgress
+                });
             }
         }
+
+        bool IsEnemyVisible(UnitRuntime enemy)
+        {
+            if (intelRevealedUnits.Contains(enemy.Id)) return true;
+            for (int i = 0; i < sightScratch.Count; i++)
+            {
+                var ally = sightScratch[i];
+                float view = ally.Def != null ? ally.Def.view : 0f;
+                if (view <= 0f) continue;
+                if ((enemy.Position - ally.Position).sqrMagnitude <= view * view)
+                    return true;
+            }
+            return false;
+        }
+
+        static float ComputeFacingAngle(UnitRuntime u, GameWorld w)
+        {
+            if (!u.IsBuilding)
+            {
+                if (u.Velocity.sqrMagnitude > 0.0001f)
+                    return AngleDeg(u.Velocity);
+                if (u.HasMoveOrder && (u.MoveTarget - u.Position).sqrMagnitude > 0.0001f)
+                    return AngleDeg(u.MoveTarget - u.Position);
+                if (u.HasAttackMoveOrder && (u.AttackMoveTarget - u.Position).sqrMagnitude > 0.0001f)
+                    return AngleDeg(u.AttackMoveTarget - u.Position);
+                if (u.TargetUnitId >= 0)
+                {
+                    var t = w.Combat.FindById(u.TargetUnitId);
+                    if (t != null && !t.IsDead && (t.Position - u.Position).sqrMagnitude > 0.0001f)
+                        return AngleDeg(t.Position - u.Position);
+                }
+            }
+            return u.OwnerId == 0 ? 0f : 180f;
+        }
+
+        static float ComputeTurretAngle(UnitRuntime u, GameWorld w, float fallbackFacing)
+        {
+            if (u.TargetUnitId >= 0)
+            {
+                var t = w.Combat.FindById(u.TargetUnitId);
+                if (t != null && !t.IsDead && (t.Position - u.Position).sqrMagnitude > 0.0001f)
+                    return AngleDeg(t.Position - u.Position);
+            }
+            return fallbackFacing;
+        }
+
+        static float AngleDeg(Vector2 dir) =>
+            Mathf.Repeat(Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg, 360f);
     }
+
     public sealed class FrameExchange
     {
         readonly object gate = new();
@@ -104,90 +291,52 @@ namespace GlobalFire.Presentation
             lock (gate) { if (fresh) { (display, ready) = (ready, display); fresh = false; } return display; }
         }
     }
-    // Main thread only; assigned by the active bootstrap. No world references.
+
+    /// <summary>
+    /// 表现层与 UI 静态兼容门面：可变状态已下沉至独立实例 <see cref="State"/>（<see cref="HudUiState"/>），
+    /// 此处保留兼容性转发属性以保证现有引导/脚本零破坏。
+    /// </summary>
     public static class BattleView
     {
-        public static PresentationFrame Frame;
-        public static System.Action<PlayerCommand> Submit;
-        public static System.Func<Vector2, bool> OverHud; // bottom-left screen coordinates
-        public static int SelectedId = -1;
-        public static readonly List<int> SelectedIds = new();
-        public static string PendingCardId;
-        public static string PendingBuildId;
-        /// <summary>攻击移动待命标志（A 键武装）：置位后下一次左键落点提交 AttackMove 指令。</summary>
-        public static bool PendingAttackMove;
+        public static HudUiState State { get; } = new();
 
-        public static bool CanControlMatch;
-        public static bool IsPaused;
-        public static float SimSpeed = 1f;
-        public static bool AiAssist = true;
-        public static bool SoundEnabled;
-        public static bool ShowLobby;
-        public static string LobbySessionName = "GlobalFireMatch";
-        public static string LobbyFactionId = "china";
-        public static bool LobbyHuman10Hz = true;
-        public static string LobbyStatusText = "";
-        public static string ActiveMapId = "mediterranean_sun";
-        public static string ActiveWeatherId = "sunny_coast";
-        public static System.Action TogglePause;
-        public static System.Action<float> SetSpeed;
-        public static System.Action ToggleAiAssist;
-        public static System.Action ToggleSound;
-        public static System.Action RestartMatch;
-        public static System.Action NotifyHumanInput;
-        public static System.Action<int, string, string, bool> ApplyLobbyConfig;
+        public static PresentationFrame Frame { get => State.Frame; set => State.Frame = value; }
+        public static Action<PlayerCommand> Submit { get => State.Submit; set => State.Submit = value; }
+        public static Func<Vector2, bool> OverHud { get => State.OverHud; set => State.OverHud = value; }
+        public static int SelectedId { get => State.SelectedId; set => State.SelectedId = value; }
+        public static List<int> SelectedIds => State.SelectedIds;
+        public static string PendingCardId { get => State.PendingCardId; set => State.PendingCardId = value; }
+        public static string PendingBuildId { get => State.PendingBuildId; set => State.PendingBuildId = value; }
+        public static bool PendingAttackMove { get => State.PendingAttackMove; set => State.PendingAttackMove = value; }
 
-        public static readonly List<string> Notices = new();
-        const int MaxNotices = 5;
+        public static bool CanControlMatch { get => State.CanControlMatch; set => State.CanControlMatch = value; }
+        public static bool IsPaused { get => State.IsPaused; set => State.IsPaused = value; }
+        public static float SimSpeed { get => State.SimSpeed; set => State.SimSpeed = value; }
+        public static bool AiAssist { get => State.AiAssist; set => State.AiAssist = value; }
+        public static bool SoundEnabled { get => State.SoundEnabled; set => State.SoundEnabled = value; }
+        public static bool ShowLobby { get => State.ShowLobby; set => State.ShowLobby = value; }
+        public static string LobbySessionName { get => State.LobbySessionName; set => State.LobbySessionName = value; }
+        public static string LobbyFactionId { get => State.LobbyFactionId; set => State.LobbyFactionId = value; }
+        public static bool LobbyHuman10Hz { get => State.LobbyHuman10Hz; set => State.LobbyHuman10Hz = value; }
+        public static string LobbyStatusText { get => State.LobbyStatusText; set => State.LobbyStatusText = value; }
+        public static string ActiveMapId { get => State.ActiveMapId; set => State.ActiveMapId = value; }
+        public static string ActiveWeatherId { get => State.ActiveWeatherId; set => State.ActiveWeatherId = value; }
 
-        public static bool CanPlaceBuilding(PresentationFrame frame, Vector2 pos)
-        {
-            if (frame == null || !MapBuilder.IsBuildSpotClear(pos)) return false;
-            for (int i = 0; i < frame.Points.Count; i++)
-                if ((frame.Points[i].Position - pos).sqrMagnitude < 24f * 24f) return false;
-            for (int i = 0; i < frame.Units.Count; i++)
-            {
-                var u = frame.Units[i];
-                if (!u.IsBuilding || u.Hp <= 0f) continue;
-                if ((u.Position - pos).sqrMagnitude < 28f * 28f) return false;
-            }
-            return true;
-        }
+        public static Action TogglePause { get => State.TogglePause; set => State.TogglePause = value; }
+        public static Action<float> SetSpeed { get => State.SetSpeed; set => State.SetSpeed = value; }
+        public static Action ToggleAiAssist { get => State.ToggleAiAssist; set => State.ToggleAiAssist = value; }
+        public static Action ToggleSound { get => State.ToggleSound; set => State.ToggleSound = value; }
+        public static Action RestartMatch { get => State.RestartMatch; set => State.RestartMatch = value; }
+        public static Action NotifyHumanInput { get => State.NotifyHumanInput; set => State.NotifyHumanInput = value; }
+        public static Action<int, string, string, bool> ApplyLobbyConfig { get => State.ApplyLobbyConfig; set => State.ApplyLobbyConfig = value; }
 
-        public static void PushNotice(string msg)
-        {
-            if (string.IsNullOrEmpty(msg)) return;
-            Notices.Add(msg);
-            while (Notices.Count > MaxNotices) Notices.RemoveAt(0);
-        }
+        public static List<string> Notices => State.Notices;
 
-        public static void Reset()
-        {
-            Frame = null;
-            Submit = null;
-            OverHud = null;
-            SelectedId = -1;
-            SelectedIds.Clear();
-            PendingCardId = null;
-            PendingBuildId = null;
-            PendingAttackMove = false;
-            CanControlMatch = false;
-            IsPaused = false;
-            SimSpeed = 1f;
-            AiAssist = true;
-            SoundEnabled = false;
-            ShowLobby = false;
-            LobbyStatusText = "";
-            ActiveMapId = "mediterranean_sun";
-            ActiveWeatherId = "sunny_coast";
-            TogglePause = null;
-            SetSpeed = null;
-            ToggleAiAssist = null;
-            ToggleSound = null;
-            RestartMatch = null;
-            NotifyHumanInput = null;
-            ApplyLobbyConfig = null;
-            Notices.Clear();
-        }
+        public static bool CanPlaceBuilding(PresentationFrame frame, Vector2 pos) =>
+            PlacementRules.CanBuildAt(frame, pos);
+
+        public static void PushNotice(string msg) => State.PushNotice(msg);
+
+        public static void Reset() => State.Reset();
     }
 }

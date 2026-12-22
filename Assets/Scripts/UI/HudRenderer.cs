@@ -12,6 +12,12 @@ namespace GlobalFire.UI
     public class HudRenderer : MonoBehaviour
     {
         public HudModel Model = new();
+        HudUiState _uiState;
+        public HudUiState UiState
+        {
+            get => _uiState ?? BattleView.State;
+            set => _uiState = value ?? BattleView.State;
+        }
         public Rect TrainRect => layout.Train;
         public Rect MapRect => layout.Map;
         public Rect SidebarRect => layout.Sidebar;
@@ -113,15 +119,16 @@ namespace GlobalFire.UI
         string _lobbyFactionDraft = "china";
         bool _lobbyHuman10HzDraft = true;
 
-        void OnEnable() { BattleView.OverHud = Over; }
-        void OnDisable() { if (BattleView.OverHud == Over) BattleView.OverHud = null; }
+        void OnEnable() { UiState.OverHud = Over; }
+        void OnDisable() { if (UiState.OverHud == Over) UiState.OverHud = null; }
         void OnDestroy() { _icons?.Dispose(); _icons = null; }
         void Start() { cam = Camera.main; if (cam) rig = cam.GetComponent<RtsCamera>(); }
 
         void LateUpdate()
         {
+            EventBus.DrainMainThread();
             layout = new Layout(Screen.width, Screen.height);
-            f = BattleView.Frame;
+            f = UiState.Frame;
             if (f != null)
             {
                 if (!f.IsOver && f.Tick < _lastTickChecked) _inspectField = false;
@@ -133,10 +140,10 @@ namespace GlobalFire.UI
         bool Over(Vector2 screen)
         {
             var p = new Vector2(screen.x, Screen.height - screen.y);
-            if (BattleView.ShowLobby || (Model.IsOver && !_inspectField)) return true;
+            if (UiState.ShowLobby || (Model.IsOver && !_inspectField)) return true;
             if (layout.Sidebar.Contains(p) || layout.Top.Contains(p) || layout.Info.Contains(p))
                 return true;
-            if (BattleView.CanControlMatch && Screen.width >= 760 && layout.Controls.Contains(p))
+            if (UiState.CanControlMatch && Screen.width >= 760 && layout.Controls.Contains(p))
                 return true;
             return false;
         }

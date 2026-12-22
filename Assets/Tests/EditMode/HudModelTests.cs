@@ -3,6 +3,7 @@ using UnityEngine;
 using GlobalFire;
 using GlobalFire.Core;
 using GlobalFire.Economy;
+using GlobalFire.Presentation;
 using GlobalFire.UI;
 
 namespace GlobalFire.Tests
@@ -34,11 +35,13 @@ namespace GlobalFire.Tests
         public void 资源事件只处理本玩家()
         {
             EventBus.Publish(new ResourceChanged { OwnerId = 0, Amount = 500, TacticalPoints = 30 });
+            EventBus.DrainMainThread();
             Assert.AreEqual(500, _hud.Resources);
             Assert.AreEqual(30, _hud.TacticalPoints);
 
             // 敌方事件不应改动本地数值
             EventBus.Publish(new ResourceChanged { OwnerId = 1, Amount = 9999, TacticalPoints = 888 });
+            EventBus.DrainMainThread();
             Assert.AreEqual(500, _hud.Resources, "敌方资源变化不应影响本玩家 HUD");
             Assert.AreEqual(30, _hud.TacticalPoints);
         }
@@ -49,11 +52,13 @@ namespace GlobalFire.Tests
             EventBus.Publish(new UnitSpawned { UnitId = 1, OwnerId = 0, DefId = "rifle" });
             EventBus.Publish(new UnitSpawned { UnitId = 2, OwnerId = 0, DefId = "tank" });
             EventBus.Publish(new UnitSpawned { UnitId = 3, OwnerId = 1, DefId = "rifle" });
+            EventBus.DrainMainThread();
 
             Assert.AreEqual(2, _hud.AliveUnits, "本方应有 2 个单位");
             Assert.AreEqual(1, _hud.EnemyAlive, "敌方应有 1 个单位");
 
             EventBus.Publish(new UnitDied { UnitId = 1, OwnerId = 0, DefId = "rifle", KillerId = 3 });
+            EventBus.DrainMainThread();
             Assert.AreEqual(1, _hud.AliveUnits);
             Assert.AreEqual(1, _hud.EnemyAlive);
         }
@@ -64,6 +69,7 @@ namespace GlobalFire.Tests
             // 没有出兵就直接报阵亡，属于异常数据
             EventBus.Publish(new UnitDied { UnitId = 99, OwnerId = 0, DefId = "rifle", KillerId = -1 });
             EventBus.Publish(new UnitDied { UnitId = 98, OwnerId = 1, DefId = "rifle", KillerId = -1 });
+            EventBus.DrainMainThread();
 
             Assert.AreEqual(0, _hud.AliveUnits, "本方兵力不应为负");
             Assert.AreEqual(0, _hud.EnemyAlive, "敌方兵力不应为负");
@@ -73,9 +79,11 @@ namespace GlobalFire.Tests
         public void 占领事件写入日志且区分敌我()
         {
             EventBus.Publish(new StructureCaptured { StructureId = 1, OwnerId = 0, Kind = "Beacon" });
+            EventBus.DrainMainThread();
             Assert.That(_hud.Feed[^1], Does.Contain("我方"));
 
             EventBus.Publish(new StructureCaptured { StructureId = 2, OwnerId = 1, Kind = "OilRig" });
+            EventBus.DrainMainThread();
             Assert.That(_hud.Feed[^1], Does.Contain("敌方"));
         }
 
@@ -83,9 +91,11 @@ namespace GlobalFire.Tests
         public void 卡牌反噬在日志中标记()
         {
             EventBus.Publish(new CardActivated { OwnerId = 0, CardId = "mis_fire", Backfired = true });
+            EventBus.DrainMainThread();
             Assert.That(_hud.Feed[^1], Does.Contain("反噬"));
 
             EventBus.Publish(new CardActivated { OwnerId = 0, CardId = "tea_time", Backfired = false });
+            EventBus.DrainMainThread();
             Assert.That(_hud.Feed[^1], Does.Not.Contain("反噬"));
         }
 
@@ -93,6 +103,7 @@ namespace GlobalFire.Tests
         public void 对局结束写入结果字段()
         {
             EventBus.Publish(new GameEnded { WinnerId = 0, Reason = "beacon_score", FinalScore = 1002 });
+            EventBus.DrainMainThread();
 
             Assert.IsTrue(_hud.IsOver);
             Assert.AreEqual(0, _hud.WinnerId);
@@ -105,6 +116,7 @@ namespace GlobalFire.Tests
             const int capacity = 6;
             for (int i = 0; i < 20; i++)
                 EventBus.Publish(new UnitSpawned { UnitId = i, OwnerId = 0, DefId = $"u{i}" });
+            EventBus.DrainMainThread();
 
             Assert.LessOrEqual(_hud.Feed.Count, capacity, $"日志应限制在 {capacity} 条，实际 {_hud.Feed.Count}");
             // 最旧的应已被淘汰：最后 6 条对应 defId u14..u19
@@ -119,12 +131,15 @@ namespace GlobalFire.Tests
             world.Clock.Reset();
             for (int i = 0; i < 9000; i++) world.Clock.Advance();   // 900.0 秒
 
-            _hud.SyncFrom(world);
+            var frame = new PresentationFrame();
+            frame.Capture(world, 0, fogOfWar: false);
+            _hud.Apply(frame);
             Assert.AreEqual("15:00", _hud.TimeText, $"900 秒应格式化为 15:00，实际 {_hud.TimeText}");
 
             world.Clock.Reset();
             for (int i = 0; i < 654; i++) world.Clock.Advance();    // 65.4 秒
-            _hud.SyncFrom(world);
+            frame.Capture(world, 0, fogOfWar: false);
+            _hud.Apply(frame);
             Assert.AreEqual("01:05", _hud.TimeText, $"65.4 秒应格式化为 01:05，实际 {_hud.TimeText}");
         }
 
@@ -135,6 +150,7 @@ namespace GlobalFire.Tests
 
             EventBus.Publish(new UnitSpawned { UnitId = 5, OwnerId = 0, DefId = "tank" });
             EventBus.Publish(new GameEnded { WinnerId = 1, Reason = "time_limit", FinalScore = 0 });
+            EventBus.DrainMainThread();
 
             Assert.AreEqual(0, _hud.AliveUnits, "解绑后不应再响应出兵");
             Assert.IsFalse(_hud.IsOver, "解绑后不应再响应结束");
@@ -151,7 +167,9 @@ namespace GlobalFire.Tests
             for (int i = 0; i < 2; i++) world.Combat.Spawn("rifle", 1, Vector2.one);
             MapBuilder.Build(world);
 
-            _hud.SyncFrom(world);
+            var frame = new PresentationFrame();
+            frame.Capture(world, 0, fogOfWar: false);
+            _hud.Apply(frame);
 
             Assert.AreEqual(1234, _hud.Resources);
             Assert.AreEqual(56, _hud.TacticalPoints);

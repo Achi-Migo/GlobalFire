@@ -12,6 +12,12 @@ namespace GlobalFire.UI
     {
         public Camera Cam;
         public event System.Action SelectionChanged;
+        HudUiState _uiState;
+        public HudUiState UiState
+        {
+            get => _uiState ?? BattleView.State;
+            set => _uiState = value ?? BattleView.State;
+        }
         static readonly Plane Ground = new(Vector3.up, Vector3.zero);
         static readonly Color BoxFill = new(0.28f, 0.95f, 0.88f, 0.14f);
         static readonly Color BoxEdge = new(0.28f, 0.95f, 0.88f, 0.90f);
@@ -273,20 +279,20 @@ namespace GlobalFire.UI
 
         void PlaceBuilding(PresentationFrame frame, string buildId, Vector2 pos)
         {
-            if (BattleView.Submit == null || DataManager.Instance == null) return;
-            if (!BattleView.CanPlaceBuilding(frame, pos))
+            if (UiState.Submit == null || DataManager.Instance == null) return;
+            if (!PlacementRules.CanBuildAt(frame, pos, defId: buildId, data: DataManager.Instance))
             {
-                BattleView.PushNotice(Loc.Get("notice.build_invalid"));
+                UiState.PushNotice(Loc.Get("notice.build_invalid"));
                 return;
             }
             var def = DataManager.Instance.Unit(buildId);
             if (frame.Resources < def.cost)
             {
-                BattleView.PushNotice(Loc.Get("notice.build_no_funds", def.DisplayName, def.cost));
-                BattleView.PendingBuildId = null;
+                UiState.PushNotice(Loc.Get("notice.build_no_funds", def.DisplayName, def.cost));
+                UiState.PendingBuildId = null;
                 return;
             }
-            BattleView.Submit(new PlayerCommand
+            UiState.Submit(new PlayerCommand
             {
                 Kind = CommandKind.Build,
                 PlayerId = frame.PlayerId,
@@ -294,9 +300,9 @@ namespace GlobalFire.UI
                 X = pos.x,
                 Y = pos.y
             });
-            BattleView.PushNotice(Loc.Get("notice.build_ordered", def.DisplayName));
+            UiState.PushNotice(Loc.Get("notice.build_ordered", def.DisplayName));
             ShowOrderMarker(pos, isAttack: false);
-            BattleView.PendingBuildId = null;
+            UiState.PendingBuildId = null;
         }
 
         void HandleSingleOrDoubleClick(PresentationFrame frame, Vector2 pixel)
@@ -861,9 +867,9 @@ namespace GlobalFire.UI
         void UpdateBuildGhost(float minSize)
         {
             if (_buildGhost == null) return;
-            var frame = BattleView.Frame;
-            bool active = !BattleView.ShowLobby && frame != null && !frame.IsOver &&
-                          !string.IsNullOrEmpty(BattleView.PendingBuildId) && Cam != null;
+            var frame = UiState.Frame;
+            bool active = !UiState.ShowLobby && frame != null && !frame.IsOver &&
+                          !string.IsNullOrEmpty(UiState.PendingBuildId) && Cam != null;
             if (!active)
             {
                 _buildGhost.gameObject.SetActive(false);
@@ -875,8 +881,8 @@ namespace GlobalFire.UI
                 _buildGhost.gameObject.SetActive(false);
                 return;
             }
-            bool valid = BattleView.CanPlaceBuilding(frame, groundPos);
-            if (DataManager.Instance != null && DataManager.Instance.Units.TryGetValue(BattleView.PendingBuildId, out var def))
+            bool valid = PlacementRules.CanBuildAt(frame, groundPos, defId: UiState.PendingBuildId, data: DataManager.Instance);
+            if (DataManager.Instance != null && DataManager.Instance.Units.TryGetValue(UiState.PendingBuildId, out var def))
                 valid = valid && frame.Resources >= def.cost;
             _buildGhost.gameObject.SetActive(true);
             _buildGhost.position = new Vector3(groundPos.x, 4f, groundPos.y);
