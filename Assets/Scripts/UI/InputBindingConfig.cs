@@ -5,6 +5,12 @@ using UnityEngine;
 
 namespace GlobalFire.UI
 {
+    public enum KeyPreset
+    {
+        ClassicRa2 = 0,
+        ModernRts = 1
+    }
+
     public enum InputActionId
     {
         TrainRifle,
@@ -31,7 +37,12 @@ namespace GlobalFire.UI
         Group7,
         Group8,
         Group9,
-        Group0
+        Group0,
+        TabProduction,
+        TabDefense,
+        TabTactical,
+        TabIntel,
+        SelectSameType
     }
 
     /// <summary>
@@ -51,6 +62,7 @@ namespace GlobalFire.UI
         [Serializable]
         public sealed class SerializedProfile
         {
+            public int preset = (int)KeyPreset.ClassicRa2;
             public List<BindingEntry> bindings = new();
             public bool edgeScrollEnabled = true;
             public float edgeScrollSpeed = 280f;
@@ -96,6 +108,7 @@ namespace GlobalFire.UI
         public KeyCode GamepadPrevTab { get; set; } = KeyCode.JoystickButton4;
         public KeyCode GamepadNextTab { get; set; } = KeyCode.JoystickButton5;
 
+        public KeyPreset Preset { get; set; } = KeyPreset.ClassicRa2;
         public bool ColorblindMode { get; set; }
         public string Language { get; set; } = "zh-CN";
 
@@ -115,33 +128,7 @@ namespace GlobalFire.UI
 
         public void ResetToDefaults()
         {
-            _keys.Clear();
-            _keys[InputActionId.TrainRifle] = KeyCode.Q;
-            _keys[InputActionId.TrainTank] = KeyCode.W;
-            _keys[InputActionId.TrainSniper] = KeyCode.E;
-            _keys[InputActionId.TrainMiner] = KeyCode.R;
-            _keys[InputActionId.BuildBunker] = KeyCode.B;
-            _keys[InputActionId.AttackMove] = KeyCode.A;
-            _keys[InputActionId.Pause] = KeyCode.P;
-            _keys[InputActionId.Cancel] = KeyCode.Escape;
-            _keys[InputActionId.CameraHome] = KeyCode.Home;
-            _keys[InputActionId.CameraOverview] = KeyCode.Space;
-            _keys[InputActionId.PanUp] = KeyCode.W;
-            _keys[InputActionId.PanDown] = KeyCode.S;
-            _keys[InputActionId.PanLeft] = KeyCode.A;
-            _keys[InputActionId.PanRight] = KeyCode.D;
-            _keys[InputActionId.PanBoost] = KeyCode.LeftShift;
-            _keys[InputActionId.Group1] = KeyCode.Alpha1;
-            _keys[InputActionId.Group2] = KeyCode.Alpha2;
-            _keys[InputActionId.Group3] = KeyCode.Alpha3;
-            _keys[InputActionId.Group4] = KeyCode.Alpha4;
-            _keys[InputActionId.Group5] = KeyCode.Alpha5;
-            _keys[InputActionId.Group6] = KeyCode.Alpha6;
-            _keys[InputActionId.Group7] = KeyCode.Alpha7;
-            _keys[InputActionId.Group8] = KeyCode.Alpha8;
-            _keys[InputActionId.Group9] = KeyCode.Alpha9;
-            _keys[InputActionId.Group0] = KeyCode.Alpha0;
-
+            ApplyPreset(KeyPreset.ClassicRa2);
             EdgeScrollEnabled = true;
             EdgeScrollSpeed = 280f;
             EdgeScrollMarginPx = 14f;
@@ -160,6 +147,110 @@ namespace GlobalFire.UI
             Language = "zh-CN";
         }
 
+        /// <summary>切换键位预设（保持零冲突），不覆盖边缘滚屏/语言/色盲等个人偏好。</summary>
+        public void ApplyPreset(KeyPreset preset)
+        {
+            Preset = preset;
+            _keys.Clear();
+
+            // 公共编队与系统键位
+            _keys[InputActionId.Pause] = KeyCode.P;
+            _keys[InputActionId.Cancel] = KeyCode.Escape;
+            _keys[InputActionId.CameraOverview] = KeyCode.Space;
+            _keys[InputActionId.PanBoost] = KeyCode.LeftShift;
+            _keys[InputActionId.Group1] = KeyCode.Alpha1;
+            _keys[InputActionId.Group2] = KeyCode.Alpha2;
+            _keys[InputActionId.Group3] = KeyCode.Alpha3;
+            _keys[InputActionId.Group4] = KeyCode.Alpha4;
+            _keys[InputActionId.Group5] = KeyCode.Alpha5;
+            _keys[InputActionId.Group6] = KeyCode.Alpha6;
+            _keys[InputActionId.Group7] = KeyCode.Alpha7;
+            _keys[InputActionId.Group8] = KeyCode.Alpha8;
+            _keys[InputActionId.Group9] = KeyCode.Alpha9;
+            _keys[InputActionId.Group0] = KeyCode.Alpha0;
+
+            // 方向键平移（两套预设均零冲突，同时支持鼠标中键拖动与边缘滚屏）
+            _keys[InputActionId.PanUp] = KeyCode.UpArrow;
+            _keys[InputActionId.PanDown] = KeyCode.DownArrow;
+            _keys[InputActionId.PanLeft] = KeyCode.LeftArrow;
+            _keys[InputActionId.PanRight] = KeyCode.RightArrow;
+
+            if (preset == KeyPreset.ModernRts)
+            {
+                _keys[InputActionId.TabProduction] = KeyCode.None;
+                _keys[InputActionId.TabDefense] = KeyCode.None;
+                _keys[InputActionId.TabTactical] = KeyCode.None;
+                _keys[InputActionId.TabIntel] = KeyCode.None;
+                _keys[InputActionId.TrainRifle] = KeyCode.Q;
+                _keys[InputActionId.TrainTank] = KeyCode.W;
+                _keys[InputActionId.TrainSniper] = KeyCode.E;
+                _keys[InputActionId.TrainMiner] = KeyCode.R;
+                _keys[InputActionId.BuildBunker] = KeyCode.B;
+                _keys[InputActionId.AttackMove] = KeyCode.A;
+                _keys[InputActionId.CameraHome] = KeyCode.Home;
+                _keys[InputActionId.SelectSameType] = KeyCode.T;
+            }
+            else
+            {
+                // ClassicRa2（默认）：Q/W/E/R 切四页签，H 回基地，T 选同兵种，Ctrl+Shift+左键攻击移动
+                _keys[InputActionId.TabProduction] = KeyCode.Q;
+                _keys[InputActionId.TabDefense] = KeyCode.W;
+                _keys[InputActionId.TabTactical] = KeyCode.E;
+                _keys[InputActionId.TabIntel] = KeyCode.R;
+                _keys[InputActionId.TrainRifle] = KeyCode.None;
+                _keys[InputActionId.TrainTank] = KeyCode.None;
+                _keys[InputActionId.TrainSniper] = KeyCode.None;
+                _keys[InputActionId.TrainMiner] = KeyCode.None;
+                _keys[InputActionId.BuildBunker] = KeyCode.None;
+                _keys[InputActionId.AttackMove] = KeyCode.None;
+                _keys[InputActionId.CameraHome] = KeyCode.H;
+                _keys[InputActionId.SelectSameType] = KeyCode.T;
+            }
+        }
+
+        public KeyPreset TogglePreset()
+        {
+            var next = Preset == KeyPreset.ClassicRa2 ? KeyPreset.ModernRts : KeyPreset.ClassicRa2;
+            ApplyPreset(next);
+            return next;
+        }
+
+        /// <summary>检测当前键位是否存在任何非 None 重复冲突。</summary>
+        public bool HasConflicts()
+        {
+            var seen = new HashSet<KeyCode>();
+            foreach (var kv in _keys)
+            {
+                if (kv.Value == KeyCode.None) continue;
+                if (!seen.Add(kv.Value)) return true;
+            }
+            return false;
+        }
+
+        public static string FormatKey(KeyCode k) => k switch
+        {
+            KeyCode.None => string.Empty,
+            KeyCode.UpArrow => "↑",
+            KeyCode.DownArrow => "↓",
+            KeyCode.LeftArrow => "←",
+            KeyCode.RightArrow => "→",
+            KeyCode.Space => "Spc",
+            KeyCode.Escape => "Esc",
+            KeyCode.LeftShift => "LSh",
+            KeyCode.RightShift => "RSh",
+            KeyCode.Alpha0 => "0",
+            KeyCode.Alpha1 => "1",
+            KeyCode.Alpha2 => "2",
+            KeyCode.Alpha3 => "3",
+            KeyCode.Alpha4 => "4",
+            KeyCode.Alpha5 => "5",
+            KeyCode.Alpha6 => "6",
+            KeyCode.Alpha7 => "7",
+            KeyCode.Alpha8 => "8",
+            KeyCode.Alpha9 => "9",
+            _ => k.ToString()
+        };
+
         public KeyCode GetKey(InputActionId action) =>
             _keys.TryGetValue(action, out var k) ? k : KeyCode.None;
 
@@ -175,12 +266,10 @@ namespace GlobalFire.UI
             KeyCode prevKey = GetKey(action);
             if (prevKey == newKey) return true;
 
-            bool isCameraPan = IsCameraPanAction(action);
             InputActionId? conflict = null;
             foreach (var kv in _keys)
             {
                 if (kv.Key == action) continue;
-                if (IsCameraPanAction(kv.Key) != isCameraPan) continue;
                 if (kv.Value == newKey)
                 {
                     conflict = kv.Key;
@@ -198,8 +287,19 @@ namespace GlobalFire.UI
             return true;
         }
 
-        static bool IsCameraPanAction(InputActionId action) => action is
-            InputActionId.PanUp or InputActionId.PanDown or InputActionId.PanLeft or InputActionId.PanRight or InputActionId.PanBoost;
+        public int ResolveTabIndex(Func<KeyCode, bool> isKeyDown)
+        {
+            if (isKeyDown == null) return -1;
+            KeyCode k0 = GetKey(InputActionId.TabProduction);
+            if (k0 != KeyCode.None && isKeyDown(k0)) return 0;
+            KeyCode k1 = GetKey(InputActionId.TabDefense);
+            if (k1 != KeyCode.None && isKeyDown(k1)) return 1;
+            KeyCode k2 = GetKey(InputActionId.TabTactical);
+            if (k2 != KeyCode.None && isKeyDown(k2)) return 2;
+            KeyCode k3 = GetKey(InputActionId.TabIntel);
+            if (k3 != KeyCode.None && isKeyDown(k3)) return 3;
+            return -1;
+        }
 
         public int DetectGroupKeyDown(Func<KeyCode, bool> isKeyDown, out bool pressed)
         {
@@ -220,10 +320,14 @@ namespace GlobalFire.UI
         public string ResolveTrainDef(Func<KeyCode, bool> isKeyDown)
         {
             if (isKeyDown == null) return null;
-            if (isKeyDown(GetKey(InputActionId.TrainRifle))) return "rifle";
-            if (isKeyDown(GetKey(InputActionId.TrainTank))) return "tank";
-            if (isKeyDown(GetKey(InputActionId.TrainSniper))) return "sniper";
-            if (isKeyDown(GetKey(InputActionId.TrainMiner))) return "miner";
+            KeyCode r = GetKey(InputActionId.TrainRifle);
+            if (r != KeyCode.None && isKeyDown(r)) return "rifle";
+            KeyCode t = GetKey(InputActionId.TrainTank);
+            if (t != KeyCode.None && isKeyDown(t)) return "tank";
+            KeyCode s = GetKey(InputActionId.TrainSniper);
+            if (s != KeyCode.None && isKeyDown(s)) return "sniper";
+            KeyCode m = GetKey(InputActionId.TrainMiner);
+            if (m != KeyCode.None && isKeyDown(m)) return "miner";
             return null;
         }
 
@@ -231,6 +335,7 @@ namespace GlobalFire.UI
         {
             var profile = new SerializedProfile
             {
+                preset = (int)Preset,
                 edgeScrollEnabled = EdgeScrollEnabled,
                 edgeScrollSpeed = EdgeScrollSpeed,
                 edgeScrollMarginPx = EdgeScrollMarginPx,
@@ -256,13 +361,17 @@ namespace GlobalFire.UI
         public void Import(SerializedProfile profile)
         {
             if (profile == null) return;
+            var preset = Enum.IsDefined(typeof(KeyPreset), profile.preset)
+                ? (KeyPreset)profile.preset
+                : KeyPreset.ClassicRa2;
             ResetToDefaults();
+            ApplyPreset(preset);
             if (profile.bindings != null)
             {
                 for (int i = 0; i < profile.bindings.Count; i++)
                 {
                     var b = profile.bindings[i];
-                    if (Enum.TryParse<InputActionId>(b.action, out var act) && b.keyCode > 0)
+                    if (Enum.TryParse<InputActionId>(b.action, out var act) && b.keyCode >= 0)
                         _keys[act] = (KeyCode)b.keyCode;
                 }
             }

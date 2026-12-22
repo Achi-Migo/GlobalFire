@@ -119,7 +119,7 @@ namespace GlobalFire.UI
                     ClearSelection();
             }
 
-            if (BattleView.ShowLobby)
+            if (BattleView.ShowLobby || BattleView.State.IsRebindingKey)
             {
                 _dragging = false;
                 MarqueeActive = false;
@@ -127,7 +127,8 @@ namespace GlobalFire.UI
                 return;
             }
 
-            if (BattleView.CanControlMatch && Input.GetKeyDown(cfg.GetKey(InputActionId.Pause)))
+            KeyCode pauseKey = cfg.GetKey(InputActionId.Pause);
+            if (BattleView.CanControlMatch && pauseKey != KeyCode.None && Input.GetKeyDown(pauseKey))
                 BattleView.TogglePause?.Invoke();
 
             HandleHotkeys(frame);
@@ -141,10 +142,13 @@ namespace GlobalFire.UI
             Vector2 pixel = Input.mousePosition;
             bool inside = Cam.pixelRect.Contains(pixel) && BattleView.OverHud?.Invoke(pixel) != true;
 
-            // Left button: build placement OR card cast OR attack-move commit OR click/double-click/box-select
+            // Left button: Ctrl+Shift attack-move (Classic RA2) OR armed attack-move OR build/card OR select
             if (Input.GetMouseButtonDown(0) && inside)
             {
-                if (BattleView.PendingAttackMove)
+                bool ctrlShiftAm = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
+                    && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+                    && BattleView.SelectedIds.Count > 0;
+                if (BattleView.PendingAttackMove || ctrlShiftAm)
                 {
                     if (TryGround(pixel, out var amTarget))
                     {
@@ -262,7 +266,8 @@ namespace GlobalFire.UI
                 return;
             }
 
-            if (Input.GetKeyDown(cfg.GetKey(InputActionId.AttackMove)))
+            KeyCode amKey = cfg.GetKey(InputActionId.AttackMove);
+            if (amKey != KeyCode.None && Input.GetKeyDown(amKey))
             {
                 BattleView.PendingAttackMove = !BattleView.PendingAttackMove;
                 BattleView.PendingCardId = null;
@@ -272,7 +277,8 @@ namespace GlobalFire.UI
                 return;
             }
 
-            if (Input.GetKeyDown(cfg.GetKey(InputActionId.BuildBunker)))
+            KeyCode bunkerKey = cfg.GetKey(InputActionId.BuildBunker);
+            if (bunkerKey != KeyCode.None && Input.GetKeyDown(bunkerKey))
             {
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = BattleView.PendingBuildId == "bunker" ? null : "bunker";
@@ -280,6 +286,21 @@ namespace GlobalFire.UI
             }
 
             if (ctrl) return;
+
+            int tabIdx = cfg.ResolveTabIndex(Input.GetKeyDown);
+            if (tabIdx >= 0)
+            {
+                BattleView.State.SelectTab?.Invoke(tabIdx);
+                return;
+            }
+
+            KeyCode sameKey = cfg.GetKey(InputActionId.SelectSameType);
+            if (sameKey != KeyCode.None && Input.GetKeyDown(sameKey) && BattleView.SelectedId >= 0
+                && TryFindUnit(frame, BattleView.SelectedId, out var selUnit) && !selUnit.IsBuilding)
+            {
+                SelectVisibleSameType(frame, selUnit.DefId);
+                return;
+            }
 
             string trainId = cfg.ResolveTrainDef(Input.GetKeyDown);
             if (trainId == null) return;
@@ -360,20 +381,26 @@ namespace GlobalFire.UI
 
             if (isDouble && TryFindUnit(frame, picked, out var proto) && !proto.IsBuilding)
             {
-                _scratch.Clear();
-                for (int i = 0; i < frame.Units.Count; i++)
-                {
-                    var u = frame.Units[i];
-                    if (u.OwnerId != frame.PlayerId || u.Hp <= 0 || u.DefId != proto.DefId) continue;
-                    var vp = Cam.WorldToViewportPoint(new Vector3(u.Position.x, 0f, u.Position.y));
-                    if (vp.z > 0 && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f)
-                        _scratch.Add(u.Id);
-                }
-                SetSelection(_scratch);
+                SelectVisibleSameType(frame, proto.DefId);
                 return;
             }
 
             SelectUnit(picked);
+        }
+
+        void SelectVisibleSameType(PresentationFrame frame, string defId)
+        {
+            if (Cam == null) return;
+            _scratch.Clear();
+            for (int i = 0; i < frame.Units.Count; i++)
+            {
+                var u = frame.Units[i];
+                if (u.OwnerId != frame.PlayerId || u.Hp <= 0 || u.DefId != defId) continue;
+                var vp = Cam.WorldToViewportPoint(new Vector3(u.Position.x, 0f, u.Position.y));
+                if (vp.z > 0 && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f)
+                    _scratch.Add(u.Id);
+            }
+            SetSelection(_scratch);
         }
 
         void BoxSelect(PresentationFrame frame, Vector2 a, Vector2 b)

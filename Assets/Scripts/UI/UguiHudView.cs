@@ -216,12 +216,24 @@ namespace GlobalFire.UI
         readonly Image[] _ctrlSpeedBgs = new Image[3];
 
         // 弹窗层引用
-        GameObject _lobbyModalGo, _resultModalGo, _inspectBarGo, _marqueeGo, _radialGo;
+        GameObject _lobbyModalGo, _resultModalGo, _inspectBarGo, _marqueeGo, _radialGo, _keybindModalGo;
         RectTransform _marqueeRect, _lobbyPanelRt;
         float _lobbyFactionsY;
         InputField _roomInput;
         Text _lobbyHeaderTxt, _lobbySubtitleTxt, _lobbyMapNameTxt, _lobbyPassiveTxt, _lobbyCadenceTxt, _lobbyStartTxt;
-        Text _lobbyEdgeTxt, _lobbySfxVolTxt, _lobbyLangTxt, _lobbyCbTxt;
+        Text _lobbyEdgeTxt, _lobbySfxVolTxt, _lobbyLangTxt, _lobbyCbTxt, _lobbyPresetTxt, _lobbyKeybindBtnTxt;
+        Text _keybindHeaderTxt, _keybindHintTxt, _keybindPresetTxt, _keybindResetTxt, _keybindCloseTxt;
+        InputActionId? _rebindingAction;
+        static readonly InputActionId[] CustomizableActions =
+        {
+            InputActionId.TabProduction, InputActionId.TabDefense, InputActionId.TabTactical, InputActionId.TabIntel,
+            InputActionId.TrainRifle, InputActionId.TrainTank, InputActionId.TrainSniper, InputActionId.TrainMiner,
+            InputActionId.BuildBunker, InputActionId.AttackMove, InputActionId.CameraHome, InputActionId.SelectSameType,
+            InputActionId.Pause, InputActionId.CameraOverview
+        };
+        readonly Text[] _keybindLabels = new Text[14];
+        readonly Text[] _keybindKeyTexts = new Text[14];
+        readonly Image[] _keybindBtnBgs = new Image[14];
         Text _resultHeaderTxt, _resultOutcomeTxt, _resultReasonTxt, _resultScoreTxt;
         GameObject _resultBtnsGo;
 
@@ -248,6 +260,8 @@ namespace GlobalFire.UI
             _uiState = uiState;
             _cameraProvider = cameraProvider;
             _onInspectToggle = onInspectToggle;
+            if (_uiState != null)
+                _uiState.SelectTab = idx => SelectTab((HudTab)Mathf.Clamp(idx, 0, 3));
             EnsureBuilt();
         }
 
@@ -403,6 +417,7 @@ namespace GlobalFire.UI
 
             UpdateMarqueeAndRadial();
             UpdateRadarSweepVisual();
+            PollKeybindCapture();
             if (AudioService.Instance != null && Camera.main != null)
                 AudioService.Instance.SyncListenerFocusFromCamera(Camera.main);
 
@@ -676,9 +691,9 @@ namespace GlobalFire.UI
                 new Vector2(0f, 0f), new Vector2(0f, 0f), BrightGold, raycast: false);
             _topScoreFill.rectTransform.pivot = new Vector2(0f, 0.5f);
             _topScoreFill.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _topScoreFill.rectTransform.anchorMax = new Vector2(1f, 1f);
-            _topScoreFill.type = Image.Type.Filled;
-            _topScoreFill.fillMethod = Image.FillMethod.Horizontal;
+            _topScoreFill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            _topScoreFill.rectTransform.offsetMin = Vector2.zero;
+            _topScoreFill.rectTransform.offsetMax = Vector2.zero;
 
             _topTime = CreateTextAt("Time", topProxy, mainW - 135f, 6f, 120f, 44f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
 
@@ -841,12 +856,12 @@ namespace GlobalFire.UI
             glow.rectTransform.offsetMin = new Vector2(2f, 2f);
             glow.rectTransform.offsetMax = new Vector2(-2f, -2f);
 
-            // 建造时间进度条（贴底）
-            var progBg = AddSolidImage("ProgressFill", rt, new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0f, 26f), new Vector2(-4f, 6f), new Color(0.28f, 0.85f, 1f, 0.92f), raycast: false);
-            progBg.type = Image.Type.Filled;
-            progBg.fillMethod = Image.FillMethod.Horizontal;
-            progBg.fillAmount = 0f;
+            // 建造时间进度条（贴底，纯色无 sprite 用 anchorMax 伸缩避免 Image.Type.Filled 失效）
+            var progBg = AddSolidImage("ProgressFill", rt, new Vector2(0f, 0f), new Vector2(0f, 0f),
+                new Vector2(0f, 26f), new Vector2(0f, 6f), new Color(0.28f, 0.85f, 1f, 0.92f), raycast: false);
+            progBg.rectTransform.pivot = new Vector2(0f, 0.5f);
+            progBg.rectTransform.offsetMin = new Vector2(2f, 23f);
+            progBg.rectTransform.offsetMax = new Vector2(-2f, 29f);
 
             // 铭牌底带
             AddSolidImage("Nameplate", rt, new Vector2(0f, 0f), new Vector2(1f, 0f),
@@ -914,6 +929,9 @@ namespace GlobalFire.UI
 
             // 5. 复盘返回条
             BuildInspectBar(root);
+
+            // 6. 自定义键位模态窗口（支持双预设一键切换 + 单键重绑）
+            BuildKeybindModal(root);
         }
 
         void BuildRadialWheel(Transform root)
@@ -1068,8 +1086,26 @@ namespace GlobalFire.UI
                 _model?.TouchRevision();
             });
 
-            // 6. 开战 / 返回按钮
-            y += 66f;
+            // 6. 键位预设切换 + 自定义键位入口
+            y += 46f;
+            var presetBtn = CreateMetalButton("KeyPresetBtn", panel, 165f, y, 250f, 34f, BrightGold, out _lobbyPresetTxt);
+            presetBtn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlayUi("sfx_ui_click");
+                InputBindingConfig.Active.TogglePreset();
+                InputBindingConfig.Active.SaveToPrefs();
+                _model?.TouchRevision();
+            });
+
+            var keybindBtn = CreateMetalButton("KeybindOpenBtn", panel, 428f, y, 200f, 34f, CyanGlow, out _lobbyKeybindBtnTxt);
+            keybindBtn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlayUi("sfx_ui_click");
+                SetKeybindModalVisible(true);
+            });
+
+            // 7. 开战 / 返回按钮
+            y += 58f;
             var startBtn = CreateMetalButton("StartBtn", panel, 240f, y, 210f, 48f, BrightGold, out _lobbyStartTxt);
             startBtn.onClick.AddListener(() =>
             {
@@ -1101,6 +1137,110 @@ namespace GlobalFire.UI
             });
 
             _lobbyModalGo.SetActive(false);
+        }
+
+        void BuildKeybindModal(Transform root)
+        {
+            var backdrop = CreateStretchRect("KeybindBackdrop", root, 0f, 0f, 0f, 0f);
+            backdrop.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.62f);
+            _keybindModalGo = backdrop.gameObject;
+
+            var panel = CreateRect("KeybindPanel", backdrop, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(740f, 560f));
+            AddBevelPanel(panel, SteelBody, CyanGlow, BevelLo, 2f, raycast: true, withBrushedSteel: true);
+
+            _keybindHeaderTxt = CreateTextAt("KbHeader", panel, 24f, 16f, 420f, 32f, 22, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
+            _keybindHintTxt = CreateTextAt("KbHint", panel, 24f, 50f, 690f, 24f, 14, FontStyle.Normal, CrispWhite, TextAnchor.MiddleLeft);
+
+            var presetBtn = CreateMetalButton("KbPresetBtn", panel, 24f, 84f, 240f, 34f, BrightGold, out _keybindPresetTxt);
+            presetBtn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlayUi("sfx_ui_click");
+                CancelKeybindCapture();
+                InputBindingConfig.Active.TogglePreset();
+                InputBindingConfig.Active.SaveToPrefs();
+                _model?.TouchRevision();
+            });
+
+            var resetBtn = CreateMetalButton("KbResetBtn", panel, 276f, 84f, 190f, 34f, CyanGlow, out _keybindResetTxt);
+            resetBtn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlayUi("sfx_ui_click");
+                CancelKeybindCapture();
+                InputBindingConfig.Active.ApplyPreset(InputBindingConfig.Active.Preset);
+                InputBindingConfig.Active.SaveToPrefs();
+                _model?.TouchRevision();
+            });
+
+            var closeBtn = CreateMetalButton("KbCloseBtn", panel, 596f, 84f, 120f, 34f, CrispWhite, out _keybindCloseTxt);
+            closeBtn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlayUi("sfx_ui_click");
+                SetKeybindModalVisible(false);
+            });
+
+            for (int i = 0; i < CustomizableActions.Length; i++)
+            {
+                int idx = i;
+                int col = i / 7;
+                int row = i % 7;
+                float x = 24f + col * 356f;
+                float y = 136f + row * 54f;
+                _keybindLabels[i] = CreateTextAt($"KbLbl_{i}", panel, x, y, 165f, 36f, 15, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
+                var b = CreateMetalButton($"KbBtn_{i}", panel, x + 170f, y, 156f, 36f, BlueGlow, out _keybindKeyTexts[i]);
+                _keybindBtnBgs[i] = b.GetComponent<Image>();
+                b.onClick.AddListener(() =>
+                {
+                    AudioService.Instance?.PlayUi("sfx_ui_click");
+                    _rebindingAction = CustomizableActions[idx];
+                    if (_uiState != null) _uiState.IsRebindingKey = true;
+                    _model?.TouchRevision();
+                });
+            }
+
+            _keybindModalGo.SetActive(false);
+        }
+
+        void SetKeybindModalVisible(bool visible)
+        {
+            if (_keybindModalGo == null) return;
+            if (!visible) CancelKeybindCapture();
+            _keybindModalGo.SetActive(visible);
+            _model?.TouchRevision();
+        }
+
+        void CancelKeybindCapture()
+        {
+            _rebindingAction = null;
+            if (_uiState != null) _uiState.IsRebindingKey = false;
+        }
+
+        void PollKeybindCapture()
+        {
+            if (!_rebindingAction.HasValue) return;
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                CancelKeybindCapture();
+                _model?.TouchRevision();
+                return;
+            }
+            if (!Input.anyKeyDown) return;
+
+            for (int k = (int)KeyCode.Backspace; k <= (int)KeyCode.RightArrow; k++)
+            {
+                var kc = (KeyCode)k;
+                if (kc == KeyCode.Escape || kc == KeyCode.LeftControl || kc == KeyCode.RightControl
+                    || kc == KeyCode.LeftShift || kc == KeyCode.RightShift || kc == KeyCode.LeftAlt || kc == KeyCode.RightAlt)
+                    continue;
+                if (Input.GetKeyDown(kc))
+                {
+                    InputBindingConfig.Active.TryRebind(_rebindingAction.Value, kc, allowSwap: true);
+                    InputBindingConfig.Active.SaveToPrefs();
+                    CancelKeybindCapture();
+                    _model?.TouchRevision();
+                    return;
+                }
+            }
         }
 
         void RebuildLobbyFactions(Transform panel, float startY, DataManager data)
@@ -1211,6 +1351,9 @@ namespace GlobalFire.UI
             {
                 int h = 17;
                 h = h * 31 + (int)ActiveTab;
+                h = h * 31 + (int)InputBindingConfig.Active.Preset;
+                h = h * 31 + (_rebindingAction.HasValue ? (int)_rebindingAction.Value + 1 : 0);
+                h = h * 31 + (_keybindModalGo != null && _keybindModalGo.activeSelf ? 1 : 0);
                 h = h * 31 + (int)SelectedDifficulty;
                 h = h * 31 + (_inspectField ? 1 : 0);
                 h = h * 31 + (ColorblindMode ? 1 : 0);
@@ -1257,7 +1400,9 @@ namespace GlobalFire.UI
             if (Mathf.Abs(_cScoreRatio - scoreRatio) > 0.002f)
             {
                 _cScoreRatio = scoreRatio;
-                _topScoreFill.fillAmount = scoreRatio;
+                _topScoreFill.rectTransform.anchorMax = new Vector2(scoreRatio, 1f);
+                _topScoreFill.rectTransform.offsetMin = Vector2.zero;
+                _topScoreFill.rectTransform.offsetMax = Vector2.zero;
                 DirtyWriteCount++;
             }
 
@@ -1351,7 +1496,10 @@ namespace GlobalFire.UI
 
             SetTextIfChanged(_infoTitle, ref _cInfoTitle, title);
             SetTextIfChanged(_infoBody, ref _cInfoBody, body);
-            SetTextIfChanged(_infoHotkeys, ref _cInfoHotkeys, Loc.Get("info.hotkey_bar"));
+            string hkKey = InputBindingConfig.Active.Preset == KeyPreset.ClassicRa2
+                ? "info.hotkey_bar.ra2"
+                : "info.hotkey_bar.modern";
+            SetTextIfChanged(_infoHotkeys, ref _cInfoHotkeys, Loc.Get(hkKey));
         }
 
         void SyncTargetingBanner(DataManager data)
@@ -1536,7 +1684,9 @@ namespace GlobalFire.UI
                 if (Mathf.Abs(slot.LastProgress - prog) > 0.01f)
                 {
                     slot.LastProgress = prog;
-                    slot.ProgressFill.fillAmount = prog;
+                    slot.ProgressFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(prog), 0f);
+                    slot.ProgressFill.rectTransform.offsetMin = new Vector2(2f, 23f);
+                    slot.ProgressFill.rectTransform.offsetMax = new Vector2(-2f, 29f);
                     DirtyWriteCount++;
                 }
 
@@ -1574,7 +1724,7 @@ namespace GlobalFire.UI
             bool canCast = (frame == null || !frame.IsOver) && tp >= c.cost;
             bool armed = _uiState != null && _uiState.PendingCardId == cardId;
             bool activeIntel = frame != null && frame.ActiveIntelCardId == cardId && frame.ActiveIntelExpiresAt > frame.Time;
-            Color bg = armed ? SovietRed : activeIntel ? BlueTabActive : canCast ? SteelPlate : DarkWell;
+            Color bg = armed ? SovietRed : activeIntel ? BlueTabActive : canCast ? BlueTab : SteelPlate;
 
             SetTextIfChanged(strip.Label, ref strip.LastText, shortText);
             if (strip.LastColor != bg)
@@ -1632,7 +1782,35 @@ namespace GlobalFire.UI
                 _lobbyEdgeTxt.text = Loc.Get(InputBindingConfig.Active.EdgeScrollEnabled ? "lobby.edge_on" : "lobby.edge_off");
                 float mVol = AudioService.Instance != null ? AudioService.Instance.GetVolume(AudioBus.Master) : 0.85f;
                 _lobbySfxVolTxt.text = Loc.Get("lobby.master_volume", Mathf.RoundToInt(mVol * 100f));
+                _lobbyPresetTxt.text = Loc.Get(InputBindingConfig.Active.Preset == KeyPreset.ClassicRa2
+                    ? "keybind.preset.ra2"
+                    : "keybind.preset.modern");
+                _lobbyKeybindBtnTxt.text = Loc.Get("keybind.btn.open");
                 _lobbyStartTxt.text = Loc.Get(_lobbyModeChoice == 0 ? "lobby.btn.start_solo" : "lobby.btn.connect_ready");
+            }
+
+            if (_keybindModalGo != null && _keybindModalGo.activeSelf)
+            {
+                var cfg = InputBindingConfig.Active;
+                _keybindHeaderTxt.text = Loc.Get("keybind.header");
+                _keybindHintTxt.text = Loc.Get("keybind.hint");
+                _keybindPresetTxt.text = Loc.Get(cfg.Preset == KeyPreset.ClassicRa2
+                    ? "keybind.preset.ra2"
+                    : "keybind.preset.modern");
+                _keybindResetTxt.text = Loc.Get("keybind.btn.reset");
+                _keybindCloseTxt.text = Loc.Get("keybind.btn.close");
+
+                for (int i = 0; i < CustomizableActions.Length; i++)
+                {
+                    var act = CustomizableActions[i];
+                    _keybindLabels[i].text = Loc.Get($"keybind.act.{act}");
+                    bool waiting = _rebindingAction.HasValue && _rebindingAction.Value == act;
+                    string keyStr = waiting
+                        ? Loc.Get("keybind.wait")
+                        : InputBindingConfig.FormatKey(cfg.GetKey(act));
+                    _keybindKeyTexts[i].text = string.IsNullOrEmpty(keyStr) ? Loc.Get("keybind.unset") : keyStr;
+                    _keybindBtnBgs[i].color = waiting ? BrightGold : SteelPlate;
+                }
             }
 
             bool isOver = !showLobby && frame != null && frame.IsOver;
@@ -1774,8 +1952,52 @@ namespace GlobalFire.UI
                 }
             }
 
+            // 5. 当前相机白色视口矩形框
+            if (cam != null)
+            {
+                var ground = new Plane(Vector3.up, Vector3.zero);
+                var corners = new Vector2Int[4];
+                int hits = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    var ray = cam.ViewportPointToRay(new Vector3(i == 1 || i == 2 ? 1f : 0f, i >= 2 ? 1f : 0f));
+                    if (ground.Raycast(ray, out float distance))
+                    {
+                        var hit = ray.GetPoint(distance);
+                        corners[i] = WorldToRadarPx(new Vector2(hit.x, hit.z));
+                        hits++;
+                    }
+                }
+                if (hits == 4)
+                {
+                    Color32 camCol = CrispWhite;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var a = corners[i];
+                        var b = corners[(i + 1) % 4];
+                        DrawRadarLine(a.x, a.y, b.x, b.y, camCol);
+                    }
+                }
+            }
+
             _radarTex.SetPixels32(_radarPixels);
             _radarTex.Apply(false, false);
+        }
+
+        void DrawRadarLine(int x0, int y0, int x1, int y1, Color32 col)
+        {
+            int dx = Mathf.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+            int dy = -Mathf.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+            int err = dx + dy;
+            while (true)
+            {
+                if (x0 >= 0 && x0 < RadarRes && y0 >= 0 && y0 < RadarRes)
+                    _radarPixels[y0 * RadarRes + x0] = col;
+                if (x0 == x1 && y0 == y1) break;
+                int e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x0 += sx; }
+                if (e2 <= dx) { err += dx; y0 += sy; }
+            }
         }
 
         void FillRadarBackground()
@@ -2017,12 +2239,12 @@ namespace GlobalFire.UI
             var cfg = InputBindingConfig.Active;
             return itemKey switch
             {
-                "rifle" => cfg.GetKey(InputActionId.TrainRifle).ToString(),
-                "tank" => cfg.GetKey(InputActionId.TrainTank).ToString(),
-                "sniper" => cfg.GetKey(InputActionId.TrainSniper).ToString(),
-                "miner" => cfg.GetKey(InputActionId.TrainMiner).ToString(),
-                "bunker" => cfg.GetKey(InputActionId.BuildBunker).ToString(),
-                "hq" => "H",
+                "rifle" => InputBindingConfig.FormatKey(cfg.GetKey(InputActionId.TrainRifle)),
+                "tank" => InputBindingConfig.FormatKey(cfg.GetKey(InputActionId.TrainTank)),
+                "sniper" => InputBindingConfig.FormatKey(cfg.GetKey(InputActionId.TrainSniper)),
+                "miner" => InputBindingConfig.FormatKey(cfg.GetKey(InputActionId.TrainMiner)),
+                "bunker" => InputBindingConfig.FormatKey(cfg.GetKey(InputActionId.BuildBunker)),
+                "hq" => InputBindingConfig.FormatKey(cfg.GetKey(InputActionId.CameraHome)),
                 _ => ""
             };
         }

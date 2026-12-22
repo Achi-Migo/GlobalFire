@@ -163,7 +163,7 @@ namespace GlobalFire.UI
 
         static bool Finite(float x) => !float.IsNaN(x) && !float.IsInfinity(x);
 
-        public static bool ShouldBlockInput() => BattleView.ShowLobby;
+        public static bool ShouldBlockInput() => BattleView.ShowLobby || BattleView.State.IsRebindingKey;
 
         void Update()
         {
@@ -174,8 +174,10 @@ namespace GlobalFire.UI
             }
 
             var cfg = InputConfig;
-            if (Input.GetKeyDown(cfg.GetKey(InputActionId.CameraHome))) { Home(); return; }
-            if (Input.GetKeyDown(cfg.GetKey(InputActionId.CameraOverview)))
+            KeyCode homeKey = cfg.GetKey(InputActionId.CameraHome);
+            if (homeKey != KeyCode.None && Input.GetKeyDown(homeKey)) { Home(); return; }
+            KeyCode overviewKey = cfg.GetKey(InputActionId.CameraOverview);
+            if (overviewKey != KeyCode.None && Input.GetKeyDown(overviewKey))
             {
                 if (_overview) Home();
                 else
@@ -205,15 +207,20 @@ namespace GlobalFire.UI
             }
 
             Vector2 axis = Vector2.zero;
-            if (Input.GetKey(cfg.GetKey(InputActionId.PanUp)) || Input.GetKey(KeyCode.UpArrow)) axis.y++;
-            if (Input.GetKey(cfg.GetKey(InputActionId.PanDown)) || Input.GetKey(KeyCode.DownArrow)) axis.y--;
-            if (Input.GetKey(cfg.GetKey(InputActionId.PanLeft)) || Input.GetKey(KeyCode.LeftArrow)) axis.x--;
-            if (Input.GetKey(cfg.GetKey(InputActionId.PanRight)) || Input.GetKey(KeyCode.RightArrow)) axis.x++;
+            KeyCode panUp = cfg.GetKey(InputActionId.PanUp);
+            KeyCode panDown = cfg.GetKey(InputActionId.PanDown);
+            KeyCode panLeft = cfg.GetKey(InputActionId.PanLeft);
+            KeyCode panRight = cfg.GetKey(InputActionId.PanRight);
+            if (panUp != KeyCode.None && Input.GetKey(panUp)) axis.y++;
+            if (panDown != KeyCode.None && Input.GetKey(panDown)) axis.y--;
+            if (panLeft != KeyCode.None && Input.GetKey(panLeft)) axis.x--;
+            if (panRight != KeyCode.None && Input.GetKey(panRight)) axis.x++;
 
             if (axis == Vector2.zero && cfg.GamepadEnabled)
-                axis = ReadGamepadAxisSafe(cfg.GamepadDeadzone);
+                axis = ReadGamepadAxisSafe(cfg, cfg.GamepadDeadzone);
 
-            bool boost = Input.GetKey(cfg.GetKey(InputActionId.PanBoost));
+            KeyCode boostKey = cfg.GetKey(InputActionId.PanBoost);
+            bool boost = boostKey != KeyCode.None && Input.GetKey(boostKey);
             if (axis != Vector2.zero)
             {
                 PanByAxis(axis, Time.unscaledDeltaTime, boost, useEdgeSpeed: false);
@@ -235,16 +242,22 @@ namespace GlobalFire.UI
             }
         }
 
-        static Vector2 ReadGamepadAxisSafe(float deadzone)
+        static Vector2 ReadGamepadAxisSafe(InputBindingConfig cfg, float deadzone)
         {
             try
             {
-                // 只读取不与键盘 WASD/Arrow 冲突或已接入的手柄摇杆，防止键盘按 WASD 重复叠加
+                // 只读取不与当前键盘平移键冲突的手柄摇杆，防止重复叠加
                 float gx = Input.GetAxisRaw("Horizontal");
                 float gy = Input.GetAxisRaw("Vertical");
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow))
+                KeyCode pl = cfg.GetKey(InputActionId.PanLeft);
+                KeyCode pr = cfg.GetKey(InputActionId.PanRight);
+                KeyCode pu = cfg.GetKey(InputActionId.PanUp);
+                KeyCode pd = cfg.GetKey(InputActionId.PanDown);
+                if ((pl != KeyCode.None && Input.GetKey(pl)) || (pr != KeyCode.None && Input.GetKey(pr))
+                    || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow))
                     gx = 0f;
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow))
+                if ((pu != KeyCode.None && Input.GetKey(pu)) || (pd != KeyCode.None && Input.GetKey(pd))
+                    || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow))
                     gy = 0f;
                 Vector2 v = new Vector2(gx, gy);
                 return v.magnitude >= deadzone ? v : Vector2.zero;

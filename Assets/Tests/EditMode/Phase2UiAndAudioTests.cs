@@ -209,9 +209,57 @@ namespace GlobalFire.Tests
         }
 
         [Test]
+        public void 双键位预设零冲突与一键切换与Tab热键联动()
+        {
+            var cfg = InputBindingConfig.CreateDefault();
+            Assert.AreEqual(KeyPreset.ClassicRa2, cfg.Preset, "默认预设应为经典红警 2");
+            Assert.IsFalse(cfg.HasConflicts(), "经典红警 2 预设必须零键位冲突");
+            Assert.AreEqual(KeyCode.Q, cfg.GetKey(InputActionId.TabProduction));
+            Assert.AreEqual(KeyCode.W, cfg.GetKey(InputActionId.TabDefense));
+            Assert.AreEqual(KeyCode.E, cfg.GetKey(InputActionId.TabTactical));
+            Assert.AreEqual(KeyCode.R, cfg.GetKey(InputActionId.TabIntel));
+            Assert.AreEqual(KeyCode.H, cfg.GetKey(InputActionId.CameraHome));
+            Assert.AreEqual(KeyCode.T, cfg.GetKey(InputActionId.SelectSameType));
+            Assert.AreEqual(KeyCode.UpArrow, cfg.GetKey(InputActionId.PanUp));
+            Assert.AreEqual(KeyCode.None, cfg.GetKey(InputActionId.TrainTank));
+            Assert.AreEqual(KeyCode.None, cfg.GetKey(InputActionId.AttackMove));
+            Assert.AreEqual(0, cfg.ResolveTabIndex(k => k == KeyCode.Q));
+            Assert.AreEqual(1, cfg.ResolveTabIndex(k => k == KeyCode.W));
+            Assert.AreEqual(2, cfg.ResolveTabIndex(k => k == KeyCode.E));
+            Assert.AreEqual(3, cfg.ResolveTabIndex(k => k == KeyCode.R));
+
+            // 一键切换现代 RTS 预设且保留个人偏好
+            cfg.EdgeScrollEnabled = false;
+            cfg.ColorblindMode = true;
+            Assert.AreEqual(KeyPreset.ModernRts, cfg.TogglePreset());
+            Assert.IsFalse(cfg.HasConflicts(), "现代 RTS 预设必须零键位冲突");
+            Assert.IsFalse(cfg.EdgeScrollEnabled);
+            Assert.IsTrue(cfg.ColorblindMode);
+            Assert.AreEqual(KeyCode.Q, cfg.GetKey(InputActionId.TrainRifle));
+            Assert.AreEqual(KeyCode.W, cfg.GetKey(InputActionId.TrainTank));
+            Assert.AreEqual(KeyCode.A, cfg.GetKey(InputActionId.AttackMove));
+            Assert.AreEqual(KeyCode.UpArrow, cfg.GetKey(InputActionId.PanUp));
+            Assert.AreEqual(KeyCode.None, cfg.GetKey(InputActionId.TabProduction));
+
+            // JSON 往返保留预设与 KeyCode.None
+            string json = cfg.ToJson();
+            var loaded = new InputBindingConfig();
+            Assert.IsTrue(loaded.FromJson(json));
+            Assert.AreEqual(KeyPreset.ModernRts, loaded.Preset);
+            Assert.AreEqual(KeyCode.None, loaded.GetKey(InputActionId.TabProduction));
+            Assert.AreEqual(KeyCode.W, loaded.GetKey(InputActionId.TrainTank));
+
+            // 切回经典红警 2
+            Assert.AreEqual(KeyPreset.ClassicRa2, loaded.TogglePreset());
+            Assert.AreEqual(KeyCode.H, loaded.GetKey(InputActionId.CameraHome));
+            Assert.IsFalse(loaded.HasConflicts());
+        }
+
+        [Test]
         public void 改键配置持久化与边缘滚屏灵敏度与手柄轮盘交互()
         {
             var cfg = InputBindingConfig.CreateDefault();
+            cfg.ApplyPreset(KeyPreset.ModernRts);
             Assert.IsTrue(cfg.TryRebind(InputActionId.TrainRifle, KeyCode.Z, allowSwap: true));
             Assert.AreEqual(KeyCode.Z, cfg.GetKey(InputActionId.TrainRifle));
             Assert.IsFalse(cfg.TryRebind(InputActionId.TrainRifle, KeyCode.None));

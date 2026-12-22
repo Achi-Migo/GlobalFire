@@ -44,6 +44,8 @@ namespace GlobalFire.Presentation
         public Action RestartMatch;
         public Action NotifyHumanInput;
         public Action<int, string, string, bool> ApplyLobbyConfig;
+        public Action<int> SelectTab;
+        public bool IsRebindingKey;
 
         public List<string> Notices { get; } = new();
 
@@ -80,6 +82,8 @@ namespace GlobalFire.Presentation
             RestartMatch = null;
             NotifyHumanInput = null;
             ApplyLobbyConfig = null;
+            SelectTab = null;
+            IsRebindingKey = false;
             Notices.Clear();
         }
     }
