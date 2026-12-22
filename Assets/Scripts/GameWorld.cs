@@ -715,5 +715,91 @@ namespace GlobalFire
         }
 
         public int AliveCount(int owner) => Combat.CountAlive(owner);
+
+        public IReadOnlyDictionary<int, PathAgent.PathState> Paths => _paths;
+        public IReadOnlyDictionary<int, Vector2> PathTargets => _pathTargets;
+        public IReadOnlyDictionary<int, Vector2> Refineries => _refineries;
+        public IReadOnlyDictionary<int, int> MinerUpdatedTicks => _minerUpdatedTick;
+        public IReadOnlyDictionary<int, List<ProductionOrder>> ProductionQueues => _productionQueues;
+        public int NextUnitId => _nextUnitId;
+        public int NextOrderId => _nextOrderId;
+
+        /// <summary>切换指定玩家的 AI 托管标记（用于断线 AI 托管与重连交回）。</summary>
+        public bool SetPlayerAi(int playerId, bool isAi)
+        {
+            var p = FindPlayer(playerId);
+            if (p == null) return false;
+            p.IsAI = isAi;
+            return true;
+        }
+
+        /// <summary>快照恢复专用：清空并写入世界元状态、玩家、路径、精炼厂、矿车去重表与生产队列。</summary>
+        public void RestoreWorldState(
+            int nextUnitId,
+            int nextOrderId,
+            bool isOver,
+            int winnerId,
+            string endReason,
+            float matchTimeLimit,
+            float beaconWinScore,
+            NavigationGrid nav,
+            IReadOnlyList<PlayerState> players,
+            IReadOnlyDictionary<int, PathAgent.PathState> paths,
+            IReadOnlyDictionary<int, Vector2> pathTargets,
+            IReadOnlyDictionary<int, Vector2> refineries,
+            IReadOnlyDictionary<int, int> minerUpdatedTicks,
+            IReadOnlyDictionary<int, List<ProductionOrder>> productionQueues)
+        {
+            _nextUnitId = nextUnitId;
+            _nextOrderId = nextOrderId;
+            IsOver = isOver;
+            WinnerId = winnerId;
+            EndReason = endReason;
+            MatchTimeLimit = matchTimeLimit;
+            BeaconWinScore = beaconWinScore;
+            Nav = nav;
+
+            Players.Clear();
+            if (players != null)
+            {
+                for (int i = 0; i < players.Count; i++)
+                    Players.Add(players[i]);
+            }
+
+            _paths.Clear();
+            if (paths != null)
+            {
+                foreach (var kv in paths)
+                    _paths[kv.Key] = kv.Value;
+            }
+
+            _pathTargets.Clear();
+            if (pathTargets != null)
+            {
+                foreach (var kv in pathTargets)
+                    _pathTargets[kv.Key] = kv.Value;
+            }
+
+            _refineries.Clear();
+            if (refineries != null)
+            {
+                foreach (var kv in refineries)
+                    _refineries[kv.Key] = kv.Value;
+            }
+
+            _minerUpdatedTick.Clear();
+            if (minerUpdatedTicks != null)
+            {
+                foreach (var kv in minerUpdatedTicks)
+                    _minerUpdatedTick[kv.Key] = kv.Value;
+            }
+
+            _productionQueues.Clear();
+            if (productionQueues != null)
+            {
+                foreach (var kv in productionQueues)
+                    _productionQueues[kv.Key] = kv.Value;
+            }
+        }
     }
 }

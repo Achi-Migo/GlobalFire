@@ -85,6 +85,15 @@ namespace GlobalFire.Combat
     /// <summary>战斗中枢：索敌、伤害结算、阵营被动与 ISkill 技能派发（全数据驱动）。</summary>
     public class CombatSystem
     {
+        public struct UnitBuffSnapshot
+        {
+            public int UnitId;
+            public float Until;
+            public float SpeedBonus;
+            public float ReloadMultiplier;
+            public float DamageMultiplier;
+        }
+
         struct UnitBuffState
         {
             public float Until;
@@ -110,6 +119,9 @@ namespace GlobalFire.Combat
         public IReadOnlyList<UnitRuntime> AliveUnits => _aliveUnits;
         public IReadOnlyDictionary<string, ISkill> SkillRegistry => _skillRegistry;
         public IReadOnlyList<(int owner, string skillId, float castAt)> SkillCastLog => _skillCastLog;
+        public IReadOnlyDictionary<int, FactionDef> PlayerFactions => _playerFactions;
+        public IReadOnlyDictionary<int, SkillRuntime> PlayerSkills => _playerSkills;
+        public int FallbackNextId => _fallbackNextId;
 
         public CombatSystem(DataManager data, DeterministicRandom rng, Func<int> allocateUnitId = null)
         {
@@ -570,5 +582,75 @@ namespace GlobalFire.Combat
             if (write < _aliveUnits.Count)
                 _aliveUnits.RemoveRange(write, _aliveUnits.Count - write);
         }
+
+        /// <summary>导出当前生效/记录的单位 Buff 快照列表（按 unitId 升序）。</summary>
+        public void CopyUnitBuffs(List<UnitBuffSnapshot> output)
+        {
+            if (output == null) return;
+            output.Clear();
+            foreach (var pair in _unitBuffs)
+            {
+                output.Add(new UnitBuffSnapshot
+                {
+                    UnitId = pair.Key,
+                    Until = pair.Value.Until,
+                    SpeedBonus = pair.Value.SpeedBonus,
+                    ReloadMultiplier = pair.Value.ReloadMultiplier,
+                    DamageMultiplier = pair.Value.DamageMultiplier
+                });
+            }
+            output.Sort((a, b) => a.UnitId.CompareTo(b.UnitId));
+        }
+
+        /// <summary>快照重建前清空所有可变战斗状态。</summary>
+        public void ClearForRestore(int fallbackNextId)
+        {
+            Units.Clear();
+            _aliveUnits.Clear();
+            _unitsById.Clear();
+            _playerFactions.Clear();
+            _playerSkills.Clear();
+            _unitBuffs.Clear();
+            _skillCastLog.Clear();
+            _fallbackNextId = fallbackNextId;
+        }
+
+        /// <summary>快照恢复专用：按列表原序插入单位并重建索引（不触发事件总线）。</summary>
+        public void RestoreUnit(UnitRuntime unit)
+        {
+            if (unit == null) return;
+            Units.Add(unit);
+            _unitsById[unit.Id] = unit;
+            if (!unit.IsDead)
+                _aliveUnits.Add(unit);
+        }
+
+        /// <summary>快照恢复专用：重建玩家阵营被动与主动技能冷却时间。</summary>
+        public void RestoreFactionAndSkill(int playerId, string factionId, string skillId, float readyAt)
+        {
+            if (!string.IsNullOrEmpty(factionId) && _data.Factions.TryGetValue(factionId, out var faction))
+                _playerFactions[playerId] = faction;
+
+            if (!string.IsNullOrEmpty(skillId) && _skillRegistry.TryGetValue(skillId, out var skill))
+            {
+                _playerSkills[playerId] = new SkillRuntime(skill) { ReadyAt = readyAt };
+            }
+        }
+
+        /// <summary>快照恢复专用：写入单位技能增益。</summary>
+        public void RestoreUnitBuff(in UnitBuffSnapshot buff)
+        {
+            _unitBuffs[buff.UnitId] = new UnitBuffState
+            {
+                Until = buff.Until,
+                SpeedBonus = buff.SpeedBonus,
+                ReloadMultiplier = buff.ReloadMultiplier,
+                DamageMultiplier = buff.DamageMultiplier
+            };
+        }
+
+        /// <summary>快照恢复专用：写入技能释放日志。</summary>
+        public void RestoreSkillCastLogEntry(int owner, string skillId, float castAt) =>
+            _skillCastLog.Add((owner, skillId, castAt));
     }
 }

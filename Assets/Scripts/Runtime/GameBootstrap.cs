@@ -110,16 +110,22 @@ namespace GlobalFire.Runtime
             {
                 Application.runInBackground = true;
                 _moveProbe = new MoveProbe();
+                _net.EnableAiTakeoverOnDisconnect = false;
                 GameSpeedBonus = 1f;
                 _runner.SimSpeed = 1f;
             }
             else if (_netMode != NetMode.None && !_rpcSelfTest)
             {
-                // 正式真人联机局默认采用 10Hz 纯手操，严禁托管 AI 抢操作
+                // 正式真人联机局默认采用 10Hz 纯手操，严禁托管 AI 抢操作；远端掉线时允许按开关托管
                 _runner.PureHuman10Hz = true;
                 _runner.Player0AiAssist = false;
+                _net.EnableAiTakeoverOnDisconnect = true;
                 GameSpeedBonus = 1f;
                 _runner.SimSpeed = 1f;
+            }
+            else if (_netMode != NetMode.None && _rpcSelfTest)
+            {
+                _net.EnableAiTakeoverOnDisconnect = false;
             }
 
             var injectSpec = NetConditionConfig.ResolveSpecFromEnvironmentAndArgs(args);
@@ -718,6 +724,42 @@ namespace GlobalFire.Runtime
                         _net.TickChecksumHeartbeat(World, Trace);
                     });
                     return;
+                }
+
+                _net.UpdateReconnectAndTakeover(_netMode, World, _runner.NetTickSnapshot, Trace);
+                _net.FlushTakeoverCommands();
+                _net.FlushSnapshotChunks();
+                _net.PollInboundSnapshotChunks(Trace);
+
+                if (_netMode == NetMode.Client)
+                {
+                    if (_net.TryConsumePendingReconnectWorld(
+                        DataManager.Instance ?? DataManager.Boot(null, useResources: true),
+                        out var restoredWorld,
+                        out var restoredSnap,
+                        out var restoreErr))
+                    {
+                        if (_runner.Stop(1000))
+                        {
+                            foreach (var pair in _visuals)
+                            {
+                                if (!pair.Value) continue;
+                                if (_pool != null) _pool.Release(pair.Value);
+                                else Destroy(pair.Value.gameObject);
+                            }
+                            _visuals.Clear();
+                            World = restoredWorld;
+                            RebuildAllVisuals();
+                            PublishFrame();
+                            BattleView.Frame = _runner.ReadFrame();
+                            Trace($"NET_SNAPSHOT_RECOVERED tick={restoredSnap.Tick} checksum={restoredSnap.Checksum:X8}");
+                            _runner.Start(() => World, _net, Trace, hasMoveProbe: false);
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(restoreErr))
+                    {
+                        Trace($"NET_SNAPSHOT_RECOVER_FAIL {restoreErr}");
+                    }
                 }
 
                 _net.ProcessHostInbox(_runner.NetTickSnapshot, moveOnly: false, Trace);

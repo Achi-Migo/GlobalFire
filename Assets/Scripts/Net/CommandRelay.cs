@@ -44,12 +44,17 @@ namespace GlobalFire.Net
         readonly List<PlayerCommand> _confirmed = new();
         readonly object _queueLock = new();
         readonly object _handshakeLock = new();
+        readonly object _snapshotLock = new();
+        readonly List<SnapshotChunk> _snapshotChunksInbox = new();
 
         NetConditionInjector _injector;
         bool _hasClientHello;
         string _clientHelloFaction;
         bool _hasMatchHandshake;
         MatchHandshake _matchHandshake;
+        bool _hasSnapshotRequest;
+        int _snapshotRequestFromTick;
+        uint _nextSnapshotId = 1;
 
         volatile int _localPlayerId;
         volatile bool _isHost;
@@ -67,6 +72,9 @@ namespace GlobalFire.Net
         public bool IsHost { get => _isHost; private set => _isHost = value; }
 
         public const int MaxBatchChunkSize = 48;
+        public const int SnapshotChunkBytes = SnapshotChunker.DefaultChunkBytes;
+
+        public event Action<SnapshotChunk> SnapshotChunkReceived;
 
         /// <summary>
         /// 当前房间内活跃玩家数。由 FixedUpdateNetwork 在 Fusion 仿真线程更新，
@@ -129,6 +137,13 @@ namespace GlobalFire.Net
                 _clientHelloFaction = null;
                 _hasMatchHandshake = false;
                 _matchHandshake = default;
+            }
+            lock (_snapshotLock)
+            {
+                _hasSnapshotRequest = false;
+                _snapshotRequestFromTick = 0;
+                _snapshotChunksInbox.Clear();
+                _nextSnapshotId = 1;
             }
         }
 
@@ -399,6 +414,101 @@ namespace GlobalFire.Net
 
         /// <summary>发送本端校验和到对端（经 Host 中继）。</summary>
         public void SendChecksum(int tick, uint value) => RpcChecksumReport(tick, value);
+
+        // --------------------- 分片快照下发与重连接收通道 ---------------------
+
+        /// <summary>断线重连 Client 向 Host 请求全量快照。</summary>
+        public void RequestSnapshot(int fromTick) => RpcRequestSnapshot(fromTick);
+
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RpcRequestSnapshot(int fromTick, RpcInfo info = default)
+        {
+            if (!info.Source.IsValid || !Runner.IsPlayerValid(info.Source)) return;
+            lock (_snapshotLock)
+            {
+                _hasSnapshotRequest = true;
+                _snapshotRequestFromTick = fromTick;
+            }
+            Debug.Log($"[Relay] 收到重连快照请求 player={info.Source.AsIndex} fromTick={fromTick}");
+        }
+
+        public bool TryConsumeSnapshotRequest(out int fromTick)
+        {
+            lock (_snapshotLock)
+            {
+                if (!_hasSnapshotRequest)
+                {
+                    fromTick = 0;
+                    return false;
+                }
+                fromTick = _snapshotRequestFromTick;
+                _hasSnapshotRequest = false;
+                return true;
+            }
+        }
+
+        /// <summary>Host 主线程：将 WorldSnapshot 序列化并分片广播给重连客户端。</summary>
+        public int BroadcastSnapshot(WorldSnapshot snapshot, int maxChunkBytes = SnapshotChunkBytes)
+        {
+            if (snapshot == null) return 0;
+            uint snapshotId;
+            lock (_snapshotLock) snapshotId = _nextSnapshotId++;
+            var bytes = snapshot.ToBytes();
+            return SendSnapshotChunks(bytes, snapshotId, snapshot.Tick, snapshot.Checksum, maxChunkBytes);
+        }
+
+        public int SendSnapshotChunks(byte[] bytes, uint snapshotId, int tick, uint checksum, int maxChunkBytes = SnapshotChunkBytes)
+        {
+            if (bytes == null || bytes.Length == 0) return 0;
+            var chunks = SnapshotChunker.Split(bytes, snapshotId, tick, checksum, maxChunkBytes);
+            for (int i = 0; i < chunks.Count; i++)
+            {
+                var c = chunks[i];
+                RpcSnapshotChunk(c.SnapshotId, c.Tick, c.WorldChecksum, c.TotalBytes, c.ChunkSize, c.ChunkIndex, c.TotalChunks, c.Payload);
+            }
+            Debug.Log($"[Relay] 下发快照分片 id={snapshotId} tick={tick} bytes={bytes.Length} chunks={chunks.Count} checksum={checksum:X8}");
+            return chunks.Count;
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All, InvokeLocal = false)]
+        public void RpcSnapshotChunk(
+            uint snapshotId,
+            int tick,
+            uint checksum,
+            int totalBytes,
+            int chunkSize,
+            int chunkIndex,
+            int totalChunks,
+            byte[] payload,
+            RpcInfo info = default)
+        {
+            if (payload == null || payload.Length == 0) return;
+            var copy = new byte[payload.Length];
+            Buffer.BlockCopy(payload, 0, copy, 0, payload.Length);
+            var chunk = new SnapshotChunk(snapshotId, tick, checksum, totalBytes, chunkSize, chunkIndex, totalChunks, copy);
+            lock (_snapshotLock) _snapshotChunksInbox.Add(chunk);
+            SnapshotChunkReceived?.Invoke(chunk);
+        }
+
+        public int DrainSnapshotChunks(List<SnapshotChunk> output)
+        {
+            if (output == null) return 0;
+            lock (_snapshotLock)
+            {
+                if (_snapshotChunksInbox.Count == 0) return 0;
+                int n = _snapshotChunksInbox.Count;
+                output.AddRange(_snapshotChunksInbox);
+                _snapshotChunksInbox.Clear();
+                return n;
+            }
+        }
+
+        /// <summary>无图形端到端分片通道自检：校验分片、乱序重组、字节反序列化与校验和一致。</summary>
+        public static (bool ok, string detail) SelfTestChunkChannel(
+            GameWorld world,
+            Core.DataManager data,
+            int chunkBytes = SnapshotChunkBytes) =>
+            SnapshotChunker.SelfTestChunkChannel(world, data, chunkBytes);
 
         // 仅 P1 测试：回调和消费都在主线程；只保留最新权威帧。
         internal int PositionTick { get; private set; }

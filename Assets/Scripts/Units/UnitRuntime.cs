@@ -21,7 +21,7 @@ namespace GlobalFire.Units
         public int OwnerId { get; }
 
         public float Hp { get; private set; }
-        public float MaxHp { get; }
+        public float MaxHp { get; private set; }
         public Vector2 Position;
         public Vector2 Velocity;
         public bool IsBuilding => Def.speed <= 0f;
@@ -114,6 +114,49 @@ namespace GlobalFire.Units
 
         public float CurrentSpeed(GameClock clock) =>
             IsSlowed(clock) ? Def.speed * SlowFactor : Def.speed;
+
+        /// <summary>从 WorldSnapshot 无损恢复单位全部可变字段，不触碰静态 ID 计数器与事件总线。</summary>
+        public void RestoreSnapshotState(
+            float restoredHp,
+            float restoredMaxHp,
+            Vector2 position,
+            Vector2 velocity,
+            UnitState state,
+            int targetUnitId,
+            Vector2 moveTarget,
+            bool hasMoveOrder,
+            Vector2 attackMoveTarget,
+            bool hasAttackMoveOrder,
+            float attackCooldown,
+            float stunUntil,
+            float slowUntil,
+            float slowFactor,
+            float armorBoostUntil,
+            int carryAmount,
+            float carryFraction,
+            bool mineTrip,
+            int assignedMineId)
+        {
+            MaxHp = restoredMaxHp;
+            Hp = restoredHp;
+            Position = position;
+            Velocity = velocity;
+            State = state;
+            TargetUnitId = targetUnitId;
+            MoveTarget = moveTarget;
+            HasMoveOrder = hasMoveOrder;
+            AttackMoveTarget = attackMoveTarget;
+            HasAttackMoveOrder = hasAttackMoveOrder;
+            AttackCooldown = attackCooldown;
+            StunUntil = stunUntil;
+            SlowUntil = slowUntil;
+            SlowFactor = slowFactor;
+            ArmorBoostUntil = armorBoostUntil;
+            CarryAmount = carryAmount;
+            CarryFraction = carryFraction;
+            MineTrip = mineTrip;
+            AssignedMineId = assignedMineId;
+        }
     }
 
     /// <summary>固定步长游戏时钟。逻辑层只用它，不用 Time.deltaTime（确定性要求）。</summary>
@@ -133,5 +176,6 @@ namespace GlobalFire.Units
 
         public void Advance() => Tick++;
         public void Reset() => Tick = 0;
+        public void Restore(int tick) => Tick = tick;
     }
 }

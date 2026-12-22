@@ -52,6 +52,9 @@ namespace GlobalFire.Economy
 
         readonly List<(int owner, int pointId)> _captureEvents = new();
         public IReadOnlyList<(int owner, int pointId)> CaptureEvents => _captureEvents;
+        public IReadOnlyDictionary<int, float> ResourceAccumulators => _resourceAccum;
+        public IReadOnlyDictionary<int, float> TacticalAccumulators => _tacticalAccum;
+        public IReadOnlyDictionary<int, float> GatherMultipliers => _gatherMultipliers;
 
         public EconomySystem(DataManager data)
         {
@@ -243,5 +246,47 @@ namespace GlobalFire.Economy
                 if (p.Kind == kind && (pred == null || pred(p))) return p;
             return null;
         }
+
+        /// <summary>快照重建前清空经济状态。</summary>
+        public void ClearForRestore(float beaconScorePerSecond)
+        {
+            Resources.Clear();
+            TacticalPoints.Clear();
+            Score.Clear();
+            _resourceAccum.Clear();
+            _tacticalAccum.Clear();
+            _gatherMultipliers.Clear();
+            Points.Clear();
+            _captureEvents.Clear();
+            BeaconScorePerSecond = beaconScorePerSecond;
+        }
+
+        /// <summary>快照恢复专用：恢复玩家资源/战术点/分数/小数采集累加器与采集倍率。</summary>
+        public void RestorePlayerEconomy(
+            int playerId,
+            int resources,
+            int tactical,
+            float score,
+            float resourceAccum,
+            float tacticalAccum,
+            float gatherMultiplier)
+        {
+            Resources[playerId] = resources;
+            TacticalPoints[playerId] = tactical;
+            Score[playerId] = score;
+            _resourceAccum[playerId] = resourceAccum;
+            _tacticalAccum[playerId] = tacticalAccum;
+            _gatherMultipliers[playerId] = gatherMultiplier > 0f ? gatherMultiplier : 1f;
+        }
+
+        /// <summary>快照恢复专用：按原顺序恢复占领点位。</summary>
+        public void RestorePoint(CapturePoint point)
+        {
+            if (point != null) Points.Add(point);
+        }
+
+        /// <summary>快照恢复专用：恢复占领事件日志。</summary>
+        public void RestoreCaptureEvent(int owner, int pointId) =>
+            _captureEvents.Add((owner, pointId));
     }
 }

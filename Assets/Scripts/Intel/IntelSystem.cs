@@ -215,6 +215,42 @@ namespace GlobalFire.Intel
             return removed;
         }
 
+        /// <summary>快照恢复专用：清空并写入历史下发情报列表。</summary>
+        public void ClearAndRestore(IReadOnlyList<IntelPackage> packages)
+        {
+            Issued.Clear();
+            if (packages == null) return;
+            for (int i = 0; i < packages.Count; i++)
+            {
+                var src = packages[i];
+                if (src == null) continue;
+                var copy = new IntelPackage
+                {
+                    OwnerId = src.OwnerId,
+                    CardId = src.CardId,
+                    Tier = src.Tier,
+                    IsFake = src.IsFake,
+                    ExpiresAt = src.ExpiresAt,
+                    PayloadHash = src.PayloadHash
+                };
+                if (src.Contacts != null)
+                {
+                    for (int j = 0; j < src.Contacts.Count; j++)
+                    {
+                        var c = src.Contacts[j];
+                        copy.Contacts.Add(new IntelContact
+                        {
+                            UnitId = c.UnitId,
+                            ReportedPosition = c.ReportedPosition,
+                            ReportedDefId = c.ReportedDefId,
+                            IsReal = c.IsReal
+                        });
+                    }
+                }
+                Issued.Add(copy);
+            }
+        }
+
         public static ulong Hash(IntelPackage p)
         {
             unchecked

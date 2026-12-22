@@ -31,10 +31,26 @@ namespace GlobalFire.Nav
         readonly BinaryHeap _open = new();
         readonly List<int> _reversedScratch = new();
         int _searchVersion;
+        uint _blockedHash;
+        bool _blockedHashDirty = true;
 
         public int WalkableCells { get; private set; }
         public int BlockedCells { get; private set; }
         public int FindPathCallCount { get; private set; }
+
+        /// <summary>栅格障碍布局的确定性 FNV-1a 哈希（随 SetBlocked 惰性更新）。</summary>
+        public uint BlockedHash
+        {
+            get
+            {
+                if (_blockedHashDirty)
+                {
+                    _blockedHash = ComputeBlockedHash();
+                    _blockedHashDirty = false;
+                }
+                return _blockedHash;
+            }
+        }
 
         public NavigationGrid(Vector2 origin, int width, int height, float cellSize)
         {
@@ -69,8 +85,71 @@ namespace GlobalFire.Nav
             if (_blocked[i] == blocked) return;
 
             _blocked[i] = blocked;
+            _blockedHashDirty = true;
             if (blocked) { BlockedCells++; WalkableCells--; }
             else { BlockedCells--; WalkableCells++; }
+        }
+
+        /// <summary>导出障碍位图（每 8 格打包为 1 字节）用于快照序列化。</summary>
+        public byte[] ExportBlockedBitset()
+        {
+            int bitCount = _blocked.Length;
+            var bytes = new byte[(bitCount + 7) / 8];
+            for (int i = 0; i < bitCount; i++)
+            {
+                if (_blocked[i])
+                    bytes[i >> 3] |= (byte)(1 << (i & 7));
+            }
+            return bytes;
+        }
+
+        /// <summary>从快照位图无损重建导航栅格。</summary>
+        public static NavigationGrid FromBlockedBitset(
+            Vector2 origin, int width, int height, float cellSize,
+            byte[] bitset, int findPathCallCount = 0)
+        {
+            var grid = new NavigationGrid(origin, width, height, cellSize);
+            int bitCount = grid._blocked.Length;
+            int blockedCount = 0;
+            if (bitset != null)
+            {
+                int limit = Math.Min(bitCount, bitset.Length * 8);
+                for (int i = 0; i < limit; i++)
+                {
+                    if ((bitset[i >> 3] & (1 << (i & 7))) != 0)
+                    {
+                        grid._blocked[i] = true;
+                        blockedCount++;
+                    }
+                }
+            }
+            grid.BlockedCells = blockedCount;
+            grid.WalkableCells = bitCount - blockedCount;
+            grid.FindPathCallCount = findPathCallCount;
+            grid._blockedHashDirty = true;
+            return grid;
+        }
+
+        uint ComputeBlockedHash()
+        {
+            const uint fnvOffset = 2166136261u;
+            const uint fnvPrime = 16777619u;
+            uint h = fnvOffset;
+            void MixUInt(uint v)
+            {
+                h = (h ^ (v & 0xFF)) * fnvPrime;
+                h = (h ^ ((v >> 8) & 0xFF)) * fnvPrime;
+                h = (h ^ ((v >> 16) & 0xFF)) * fnvPrime;
+                h = (h ^ ((v >> 24) & 0xFF)) * fnvPrime;
+            }
+            MixUInt(unchecked((uint)Width));
+            MixUInt(unchecked((uint)Height));
+            MixUInt(unchecked((uint)BitConverter.SingleToInt32Bits(Origin.x)));
+            MixUInt(unchecked((uint)BitConverter.SingleToInt32Bits(Origin.y)));
+            MixUInt(unchecked((uint)BitConverter.SingleToInt32Bits(CellSize)));
+            for (int i = 0; i < _blocked.Length; i++)
+                h = (h ^ (_blocked[i] ? 1u : 0u)) * fnvPrime;
+            return h;
         }
 
         public void BlockRect(Vector2 center, Vector2 size)

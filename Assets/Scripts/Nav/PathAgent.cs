@@ -31,6 +31,21 @@ namespace GlobalFire.Nav
                 Cursor = 0;
                 Unreachable = false;
             }
+
+            public PathState Clone()
+            {
+                var copy = new PathState
+                {
+                    FinalTarget = FinalTarget,
+                    Cursor = Cursor,
+                    Version = Version,
+                    LastPathTick = LastPathTick,
+                    Unreachable = Unreachable,
+                    ComputeCount = ComputeCount
+                };
+                copy.Waypoints.AddRange(Waypoints);
+                return copy;
+            }
         }
 
         /// <summary>计算路径并写入单位的路径状态。返回是否成功找到路径。</summary>

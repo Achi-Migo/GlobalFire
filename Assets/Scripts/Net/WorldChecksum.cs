@@ -1,50 +1,273 @@
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using UnityEngine;
 using GlobalFire.Combat;
 using GlobalFire.Economy;
+using GlobalFire.Nav;
 using GlobalFire.Units;
 
 namespace GlobalFire.Net
 {
+    /// <summary>校验和子系统标识，用于在双端校验和分叉时精确定位具体子系统。</summary>
+    public enum ChecksumSubsystem
+    {
+        Rng,
+        Units,
+        Eco,
+        Points,
+        Meta
+    }
+
+    /// <summary>单 tick 确定性世界校验和与 5 大子系统子哈希。</summary>
+    public readonly struct SubsystemChecksums : IEquatable<SubsystemChecksums>
+    {
+        public readonly int Tick;
+        public readonly uint Total;
+        public readonly uint Rng;
+        public readonly uint Units;
+        public readonly uint Eco;
+        public readonly uint Points;
+        public readonly uint Meta;
+
+        public SubsystemChecksums(int tick, uint total, uint rng, uint units, uint eco, uint points, uint meta)
+        {
+            Tick = tick;
+            Total = total;
+            Rng = rng;
+            Units = units;
+            Eco = eco;
+            Points = points;
+            Meta = meta;
+        }
+
+        public List<ChecksumSubsystem> DiffSubsystems(in SubsystemChecksums other)
+        {
+            var diff = new List<ChecksumSubsystem>(5);
+            if (Rng != other.Rng) diff.Add(ChecksumSubsystem.Rng);
+            if (Units != other.Units) diff.Add(ChecksumSubsystem.Units);
+            if (Eco != other.Eco) diff.Add(ChecksumSubsystem.Eco);
+            if (Points != other.Points) diff.Add(ChecksumSubsystem.Points);
+            if (Meta != other.Meta) diff.Add(ChecksumSubsystem.Meta);
+            return diff;
+        }
+
+        public string FormatDiff(in SubsystemChecksums other)
+        {
+            var diff = DiffSubsystems(in other);
+            if (diff.Count == 0 && Total == other.Total) return "match";
+            if (diff.Count == 0) return $"total_only(local={Total:X8},peer={other.Total:X8})";
+            var names = new string[diff.Count];
+            for (int i = 0; i < diff.Count; i++)
+                names[i] = diff[i].ToString();
+            return string.Join(",", names);
+        }
+
+        public bool Equals(SubsystemChecksums other) =>
+            Tick == other.Tick &&
+            Total == other.Total &&
+            Rng == other.Rng &&
+            Units == other.Units &&
+            Eco == other.Eco &&
+            Points == other.Points &&
+            Meta == other.Meta;
+
+        public override bool Equals(object obj) => obj is SubsystemChecksums other && Equals(other);
+
+        public override int GetHashCode() => HashCode.Combine(Tick, Total, Rng, Units, Eco, Points, Meta);
+
+        public override string ToString() =>
+            $"tick={Tick} total={Total:X8} rng={Rng:X8} units={Units:X8} eco={Eco:X8} points={Points:X8} meta={Meta:X8}";
+    }
+
     /// <summary>
-    /// 确定性世界校验和：把一个 GameWorld 的完整可变状态折叠成 32 位 FNV-1a 哈希。
-    ///
-    /// 用途：
-    /// 1) 双端漂移检测——Host 与 Client 用同种子、同已确认指令序列各自推演，
-    ///    在同一逻辑 tick 上算出的 checksum 必须相等，不等即说明确定性被破坏。
-    /// 2) 重连恢复——快照恢复后重算 checksum，与 Host 权威值比对，确认恢复无损。
+    /// 多 tick 滑动窗口环形缓存：记录最近 N 个 tick 的子系统校验和，
+    /// 当发生联机分叉时用于回溯定位最早分叉 tick 及具体子系统。
+    /// </summary>
+    public sealed class ChecksumRingBuffer
+    {
+        readonly SubsystemChecksums[] _ring;
+        int _head;
+        int _count;
+
+        public int Capacity => _ring.Length;
+        public int Count => _count;
+
+        public ChecksumRingBuffer(int capacity = 128)
+        {
+            if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity));
+            _ring = new SubsystemChecksums[capacity];
+        }
+
+        public SubsystemChecksums Record(GameWorld world)
+        {
+            var cs = WorldChecksum.ComputeBreakdown(world);
+            Record(in cs);
+            return cs;
+        }
+
+        public void Record(in SubsystemChecksums entry)
+        {
+            _ring[_head] = entry;
+            _head = (_head + 1) % _ring.Length;
+            if (_count < _ring.Length) _count++;
+        }
+
+        public bool TryGetLatest(out SubsystemChecksums entry)
+        {
+            if (_count == 0)
+            {
+                entry = default;
+                return false;
+            }
+            int idx = (_head - 1 + _ring.Length) % _ring.Length;
+            entry = _ring[idx];
+            return true;
+        }
+
+        public bool TryGet(int tick, out SubsystemChecksums entry)
+        {
+            // 从最新条目往回找，命中率最高
+            for (int i = 0; i < _count; i++)
+            {
+                int idx = (_head - 1 - i + _ring.Length) % _ring.Length;
+                if (_ring[idx].Tick == tick)
+                {
+                    entry = _ring[idx];
+                    return true;
+                }
+            }
+            entry = default;
+            return false;
+        }
+
+        public void CopyOrdered(List<SubsystemChecksums> output)
+        {
+            if (output == null) return;
+            output.Clear();
+            int start = (_head - _count + _ring.Length) % _ring.Length;
+            for (int i = 0; i < _count; i++)
+                output.Add(_ring[(start + i) % _ring.Length]);
+        }
+
+        public bool TryFindFirstDivergence(
+            ChecksumRingBuffer peer,
+            out int tick,
+            out List<ChecksumSubsystem> divergentSubsystems,
+            out string detail)
+        {
+            tick = -1;
+            divergentSubsystems = null;
+            detail = "none";
+            if (peer == null || _count == 0 || peer._count == 0) return false;
+
+            int start = (_head - _count + _ring.Length) % _ring.Length;
+            int earliestTick = int.MaxValue;
+            SubsystemChecksums earliestLocal = default;
+            SubsystemChecksums earliestPeer = default;
+            bool found = false;
+
+            for (int i = 0; i < _count; i++)
+            {
+                var local = _ring[(start + i) % _ring.Length];
+                if (!peer.TryGet(local.Tick, out var peerEntry)) continue;
+                if (local.Total == peerEntry.Total &&
+                    local.Rng == peerEntry.Rng &&
+                    local.Units == peerEntry.Units &&
+                    local.Eco == peerEntry.Eco &&
+                    local.Points == peerEntry.Points &&
+                    local.Meta == peerEntry.Meta)
+                    continue;
+
+                if (local.Tick < earliestTick)
+                {
+                    earliestTick = local.Tick;
+                    earliestLocal = local;
+                    earliestPeer = peerEntry;
+                    found = true;
+                }
+            }
+
+            if (!found) return false;
+
+            tick = earliestTick;
+            divergentSubsystems = earliestLocal.DiffSubsystems(in earliestPeer);
+            detail = DiagnoseMismatch(in earliestLocal, in earliestPeer);
+            return true;
+        }
+
+        public static string DiagnoseMismatch(in SubsystemChecksums local, in SubsystemChecksums peer)
+        {
+            string subs = local.FormatDiff(in peer);
+            return $"tick={local.Tick} subsystems=[{subs}] " +
+                   $"local(total={local.Total:X8},rng={local.Rng:X8},units={local.Units:X8},eco={local.Eco:X8},points={local.Points:X8},meta={local.Meta:X8}) " +
+                   $"peer(total={peer.Total:X8},rng={peer.Rng:X8},units={peer.Units:X8},eco={peer.Eco:X8},points={peer.Points:X8},meta={peer.Meta:X8})";
+        }
+
+        public void Clear()
+        {
+            Array.Clear(_ring, 0, _ring.Length);
+            _head = 0;
+            _count = 0;
+        }
+    }
+
+    /// <summary>
+    /// 确定性世界校验和：把 GameWorld 的全部可变状态按 5 个子系统
+    /// （Rng / Units / Eco / Points / Meta）折叠成 32 位 FNV-1a 哈希与总校验和。
     ///
     /// 确定性约束：
-    /// - 只用整数运算（FNV-1a），float 先按 IEEE-754 原始位折叠，不做浮点求和，
-    ///   避免不同平台/不同运算顺序产生舍入差异。
-    /// - 字典按 key 排序后折叠；点位按 Id 排序；单位按列表顺序（spawn 顺序，
-    ///   双端确定性一致，且单位只 Add 不 Remove）。
-    /// - 只用整数位运算与 float 原始位，不碰引擎侧非确定随机 API 或 Time.deltaTime。
-    ///
-    /// 本类不接触任何 Photon/Fusion 类型，可在 EditMode 单测里直接调用。
+    /// - 只用整数位运算（FNV-1a），float 先按 IEEE-754 原始位折叠；
+    /// - 所有字典先按 key 排序后折叠；点位按 Id 排序；单位按列表顺序；
+    /// - 纯只读计算，不修改任何世界字段、不触碰引擎随机源或 Time.deltaTime。
     /// </summary>
     public static class WorldChecksum
     {
         const uint FnvOffset = 2166136261u;
         const uint FnvPrime = 16777619u;
 
-        /// <summary>计算当前世界在其当前 tick 的确定性校验和。</summary>
-        public static uint Compute(GameWorld world)
+        /// <summary>计算当前世界在其当前 tick 的确定性总校验和。</summary>
+        public static uint Compute(GameWorld world) => ComputeBreakdown(world).Total;
+
+        /// <summary>计算当前世界在其当前 tick 的 5 大子系统子哈希与总校验和。</summary>
+        public static SubsystemChecksums ComputeBreakdown(GameWorld world)
+        {
+            if (world == null) throw new ArgumentNullException(nameof(world));
+
+            uint rng = ComputeRng(world);
+            uint units = ComputeUnits(world);
+            uint eco = ComputeEco(world);
+            uint points = ComputePoints(world);
+            uint meta = ComputeMeta(world);
+
+            var totalHasher = Hasher.Start();
+            totalHasher.UInt(rng);
+            totalHasher.UInt(units);
+            totalHasher.UInt(eco);
+            totalHasher.UInt(points);
+            totalHasher.UInt(meta);
+
+            return new SubsystemChecksums(world.Tick, totalHasher.Value, rng, units, eco, points, meta);
+        }
+
+        static uint ComputeRng(GameWorld world)
+        {
+            var h = Hasher.Start();
+            FoldRng(ref h, world.ServerRng);
+            FoldRng(ref h, world.Combat.Rng);
+            return h.Value;
+        }
+
+        static uint ComputeUnits(GameWorld world)
         {
             var h = Hasher.Start();
 
-            h.Int(world.Tick);
-
-            // 两个独立随机源：World.ServerRng（Intel/Card）与 Combat.Rng（战斗）。
-            // RNG 内部状态必须纳入，否则相同单位状态但不同随机流不会被发现。
-            FoldRng(ref h, world.ServerRng);
-            FoldRng(ref h, world.Combat.Rng);
-
-            // 单位：数量 + 每个单位的全部玩法相关可变字段。
+            // 1. 所有单位（含已死亡槽位，保持序列顺序）
             var units = world.Combat.Units;
             h.Int(units.Count);
-            foreach (var u in units)
+            for (int i = 0; i < units.Count; i++)
             {
+                var u = units[i];
                 h.Int(u.Id);
                 h.Int(u.OwnerId);
                 h.String(u.DefId);
@@ -59,7 +282,6 @@ namespace GlobalFire.Net
                 h.Float(u.MoveTarget.x);
                 h.Float(u.MoveTarget.y);
                 h.Bool(u.HasMoveOrder);
-                // 攻击移动状态（A+左键）同样纳入校验和：双端若对该状态推演分叉必须被检出
                 h.Float(u.AttackMoveTarget.x);
                 h.Float(u.AttackMoveTarget.y);
                 h.Bool(u.HasAttackMoveOrder);
@@ -74,30 +296,263 @@ namespace GlobalFire.Net
                 h.Int(u.AssignedMineId);
             }
 
-            // 经济：资源、战术点、分数（按玩家号排序）。
-            FoldIntDict(ref h, world.Economy.Resources);
-            FoldIntDict(ref h, world.Economy.TacticalPoints);
-            FoldFloatDict(ref h, world.Economy.Score);
+            // 2. 单位技能 Buff（已排序）
+            var buffs = new List<CombatSystem.UnitBuffSnapshot>();
+            world.Combat.CopyUnitBuffs(buffs);
+            h.Int(buffs.Count);
+            for (int i = 0; i < buffs.Count; i++)
+            {
+                var b = buffs[i];
+                h.Int(b.UnitId);
+                h.Float(b.Until);
+                h.Float(b.SpeedBonus);
+                h.Float(b.ReloadMultiplier);
+                h.Float(b.DamageMultiplier);
+            }
 
-            // 占点：按 Id 排序后折叠占领/进度/摧毁状态。
-            var points = world.Economy.Points;
-            var sortedPoints = new List<CapturePoint>(points);
+            // 3. 阵营被动与主动技能冷却
+            var factionKeys = new List<int>(world.Combat.PlayerFactions.Keys);
+            factionKeys.Sort();
+            h.Int(factionKeys.Count);
+            for (int i = 0; i < factionKeys.Count; i++)
+            {
+                int k = factionKeys[i];
+                h.Int(k);
+                h.String(world.Combat.PlayerFactions[k]?.id);
+            }
+
+            var skillKeys = new List<int>(world.Combat.PlayerSkills.Keys);
+            skillKeys.Sort();
+            h.Int(skillKeys.Count);
+            for (int i = 0; i < skillKeys.Count; i++)
+            {
+                int k = skillKeys[i];
+                var rt = world.Combat.PlayerSkills[k];
+                h.Int(k);
+                h.String(rt?.Skill?.Id);
+                h.Float(rt?.ReadyAt ?? 0f);
+            }
+
+            var skillLog = world.Combat.SkillCastLog;
+            h.Int(skillLog.Count);
+            for (int i = 0; i < skillLog.Count; i++)
+            {
+                h.Int(skillLog[i].owner);
+                h.String(skillLog[i].skillId);
+                h.Float(skillLog[i].castAt);
+            }
+
+            // 4. Nav 路径状态（_paths 与 _pathTargets）
+            var pathKeys = new List<int>(world.Paths.Keys);
+            pathKeys.Sort();
+            h.Int(pathKeys.Count);
+            for (int i = 0; i < pathKeys.Count; i++)
+            {
+                int uid = pathKeys[i];
+                var st = world.Paths[uid];
+                h.Int(uid);
+                h.Float(st.FinalTarget.x);
+                h.Float(st.FinalTarget.y);
+                h.Int(st.Cursor);
+                h.Int(st.Version);
+                h.Int(st.LastPathTick);
+                h.Bool(st.Unreachable);
+                h.Int(st.ComputeCount);
+                h.Int(st.Waypoints.Count);
+                for (int w = 0; w < st.Waypoints.Count; w++)
+                {
+                    h.Float(st.Waypoints[w].x);
+                    h.Float(st.Waypoints[w].y);
+                }
+            }
+
+            var targetKeys = new List<int>(world.PathTargets.Keys);
+            targetKeys.Sort();
+            h.Int(targetKeys.Count);
+            for (int i = 0; i < targetKeys.Count; i++)
+            {
+                int uid = targetKeys[i];
+                var pt = world.PathTargets[uid];
+                h.Int(uid);
+                h.Float(pt.x);
+                h.Float(pt.y);
+            }
+
+            // 5. 矿车同 tick 更新去重记录
+            var minerKeys = new List<int>(world.MinerUpdatedTicks.Keys);
+            minerKeys.Sort();
+            h.Int(minerKeys.Count);
+            for (int i = 0; i < minerKeys.Count; i++)
+            {
+                int uid = minerKeys[i];
+                h.Int(uid);
+                h.Int(world.MinerUpdatedTicks[uid]);
+            }
+
+            return h.Value;
+        }
+
+        static uint ComputeEco(GameWorld world)
+        {
+            var h = Hasher.Start();
+            var eco = world.Economy;
+
+            FoldIntDict(ref h, eco.Resources);
+            FoldIntDict(ref h, eco.TacticalPoints);
+            FoldFloatDict(ref h, eco.Score);
+            FoldFloatDict(ref h, eco.ResourceAccumulators);
+            FoldFloatDict(ref h, eco.TacticalAccumulators);
+            FoldFloatDict(ref h, eco.GatherMultipliers);
+            h.Float(eco.BeaconScorePerSecond);
+
+            // 精炼厂坐标
+            var refKeys = new List<int>(world.Refineries.Keys);
+            refKeys.Sort();
+            h.Int(refKeys.Count);
+            for (int i = 0; i < refKeys.Count; i++)
+            {
+                int owner = refKeys[i];
+                var pos = world.Refineries[owner];
+                h.Int(owner);
+                h.Float(pos.x);
+                h.Float(pos.y);
+            }
+
+            // 生产队列（按玩家号排序，队内保持 FIFO 序）
+            var qKeys = new List<int>(world.ProductionQueues.Keys);
+            qKeys.Sort();
+            h.Int(qKeys.Count);
+            for (int i = 0; i < qKeys.Count; i++)
+            {
+                int owner = qKeys[i];
+                var q = world.ProductionQueues[owner];
+                h.Int(owner);
+                h.Int(q.Count);
+                for (int j = 0; j < q.Count; j++)
+                {
+                    var o = q[j];
+                    h.Int(o.OrderId);
+                    h.Int(o.OwnerId);
+                    h.String(o.DefId);
+                    h.Float(o.SpawnPos.x);
+                    h.Float(o.SpawnPos.y);
+                    h.Int(o.PaidCost);
+                    h.Float(o.TotalTime);
+                    h.Float(o.RemainingTime);
+                }
+            }
+
+            return h.Value;
+        }
+
+        static uint ComputePoints(GameWorld world)
+        {
+            var h = Hasher.Start();
+
+            // 占点按 Id 排序
+            var sortedPoints = new List<CapturePoint>(world.Economy.Points);
             sortedPoints.Sort((a, b) => a.Id.CompareTo(b.Id));
             h.Int(sortedPoints.Count);
-            foreach (var p in sortedPoints)
+            for (int i = 0; i < sortedPoints.Count; i++)
             {
+                var p = sortedPoints[i];
                 h.Int(p.Id);
                 h.Int((int)p.Kind);
+                h.Float(p.Position.x);
+                h.Float(p.Position.y);
+                h.Float(p.CaptureRadius);
                 h.Int(p.OwnerId);
                 h.Float(p.CaptureProgress);
                 h.Int(p.ContestedBy);
+                h.Float(p.ScoreWeight);
+                h.Float(p.TacticalRate);
+                h.Float(p.ResourceRate);
                 h.Bool(p.Destroyed);
                 h.Int(p.LinkedUnitId);
             }
 
-            // 终局状态。
+            // 占领事件日志
+            var capEvents = world.Economy.CaptureEvents;
+            h.Int(capEvents.Count);
+            for (int i = 0; i < capEvents.Count; i++)
+            {
+                h.Int(capEvents[i].owner);
+                h.Int(capEvents[i].pointId);
+            }
+
+            return h.Value;
+        }
+
+        static uint ComputeMeta(GameWorld world)
+        {
+            var h = Hasher.Start();
+
+            h.Int(world.Tick);
+            h.Float(world.Clock.FixedStep);
+            h.Int(world.NextUnitId);
+            h.Int(world.NextOrderId);
+            h.Int(world.Combat.FallbackNextId);
+
+            // 玩家列表（按玩家 Id 升序保证确定性）
+            var players = new List<PlayerState>(world.Players);
+            players.Sort((a, b) => a.Id.CompareTo(b.Id));
+            h.Int(players.Count);
+            for (int i = 0; i < players.Count; i++)
+            {
+                var p = players[i];
+                h.Int(p.Id);
+                h.String(p.FactionId);
+                h.String(p.Name);
+                h.Float(p.HpBonus);
+                h.Bool(p.IsAI);
+                h.Int(p.UnitCap);
+            }
+
+            // 情报下发历史
+            var issued = world.Intel.Issued;
+            h.Int(issued.Count);
+            for (int i = 0; i < issued.Count; i++)
+            {
+                var pkg = issued[i];
+                h.Int(pkg.OwnerId);
+                h.String(pkg.CardId);
+                h.Int(pkg.Tier);
+                h.Bool(pkg.IsFake);
+                h.Float(pkg.ExpiresAt);
+                h.ULong(pkg.PayloadHash);
+                h.Int(pkg.Contacts.Count);
+                for (int j = 0; j < pkg.Contacts.Count; j++)
+                {
+                    var c = pkg.Contacts[j];
+                    h.Int(c.UnitId);
+                    h.Float(c.ReportedPosition.x);
+                    h.Float(c.ReportedPosition.y);
+                    h.String(c.ReportedDefId);
+                    h.Bool(c.IsReal);
+                }
+            }
+
+            // 卡牌释放历史
+            var castLog = world.Cards.CastLog;
+            h.Int(castLog.Count);
+            for (int i = 0; i < castLog.Count; i++)
+            {
+                h.Int(castLog[i].owner);
+                h.String(castLog[i].cardId);
+                h.Float(castLog[i].castAt);
+            }
+
+            // 终局与对局限制参数
             h.Bool(world.IsOver);
             h.Int(world.WinnerId);
+            h.String(world.EndReason);
+            h.Float(world.MatchTimeLimit);
+            h.Float(world.BeaconWinScore);
+
+            // 导航栅格状态
+            h.Bool(world.Nav != null);
+            if (world.Nav != null)
+                h.UInt(world.Nav.BlockedHash);
 
             return h.Value;
         }
@@ -109,25 +564,27 @@ namespace GlobalFire.Net
             h.ULong(s1);
         }
 
-        static void FoldIntDict(ref Hasher h, Dictionary<int, int> dict)
+        static void FoldIntDict(ref Hasher h, IReadOnlyDictionary<int, int> dict)
         {
             h.Int(dict.Count);
             var keys = new List<int>(dict.Keys);
             keys.Sort();
-            foreach (var k in keys)
+            for (int i = 0; i < keys.Count; i++)
             {
+                var k = keys[i];
                 h.Int(k);
                 h.Int(dict[k]);
             }
         }
 
-        static void FoldFloatDict(ref Hasher h, Dictionary<int, float> dict)
+        static void FoldFloatDict(ref Hasher h, IReadOnlyDictionary<int, float> dict)
         {
             h.Int(dict.Count);
             var keys = new List<int>(dict.Keys);
             keys.Sort();
-            foreach (var k in keys)
+            for (int i = 0; i < keys.Count; i++)
             {
+                var k = keys[i];
                 h.Int(k);
                 h.Float(dict[k]);
             }
@@ -139,7 +596,6 @@ namespace GlobalFire.Net
             uint _h;
             public uint Value => _h;
 
-            // C# 9 不支持 struct 无参构造/字段初始化器，用静态工厂替代。
             public static Hasher Start() => new Hasher { _h = FnvOffset };
 
             public void UInt(uint v)
@@ -166,14 +622,10 @@ namespace GlobalFire.Net
             {
                 if (s == null) { Int(-1); return; }
                 Int(s.Length);
-                foreach (var c in s) UInt(c);   // char ≤ 0xFFFF，单折叠即可且确定
+                for (int i = 0; i < s.Length; i++) UInt(s[i]);
             }
         }
 
-        /// <summary>
-        /// 用显式布局联合体把 float 重解释为 int，取 IEEE-754 原始位，
-        /// 不依赖 BitConverter.SingleToInt32Bits 的运行时 profile，也不产生分配。
-        /// </summary>
         [StructLayout(LayoutKind.Explicit)]
         struct FloatBits
         {

@@ -182,5 +182,14 @@ namespace GlobalFire.Cards
                 yield return u;
             }
         }
+
+        /// <summary>快照恢复专用：清空并重建卡牌释放日志。</summary>
+        public void ClearAndRestore(IReadOnlyList<(int owner, string cardId, float castAt)> entries)
+        {
+            CastLog.Clear();
+            if (entries == null) return;
+            for (int i = 0; i < entries.Count; i++)
+                CastLog.Add(entries[i]);
+        }
     }
 }
