@@ -20,7 +20,28 @@ namespace GlobalFire.UI
         Vector2 _center, _dragOrigin;
         float _perspHalfView;
         bool _dragging, _focused, _overview;
+        InputBindingConfig _inputConfig;
         Camera Cam => _cam ? _cam : (_cam = GetComponent<Camera>());
+
+        public InputBindingConfig InputConfig
+        {
+            get => _inputConfig ?? InputBindingConfig.Active;
+            set => _inputConfig = value;
+        }
+
+        public bool EdgeScrollEnabled
+        {
+            get => InputConfig.EdgeScrollEnabled;
+            set => InputConfig.EdgeScrollEnabled = value;
+        }
+
+        public float PanSensitivity
+        {
+            get => InputConfig.CameraPanSensitivity;
+            set => InputConfig.CameraPanSensitivity = Mathf.Clamp(value, 0.2f, 4f);
+        }
+
+        public Vector2 CurrentFocus => _center + Vector2.up * HudLift;
 
         void Awake()
         {
@@ -97,11 +118,46 @@ namespace GlobalFire.UI
             if (Mathf.Abs(scrollDelta) < 0.001f) return;
             Arm(Cam);
             _overview = false;
-            float factor = Mathf.Pow(ZoomStep, -scrollDelta);
+            float sens = InputConfig != null ? InputConfig.CameraZoomSensitivity : 1f;
+            float factor = Mathf.Pow(ZoomStep, -scrollDelta * sens);
             if (Cam.orthographic)
                 Cam.orthographicSize = Mathf.Clamp(Cam.orthographicSize * factor, MinHeight, MaxHeight);
             else
                 _perspHalfView = Mathf.Clamp(ActivePerspHalfView * factor, MinPerspHalfView, MaxPerspHalfView);
+            Apply();
+        }
+
+        /// <summary>计算鼠标边缘滚屏方向向量（不含灵敏度；供 Update 与 EditMode 单测共用）。</summary>
+        public Vector2 ComputeEdgeScrollAxis(Vector2 cursor, Rect pixelRect, bool overHud)
+        {
+            var cfg = InputConfig;
+            if (cfg == null || !cfg.EdgeScrollEnabled || overHud) return Vector2.zero;
+            if (!pixelRect.Contains(cursor)) return Vector2.zero;
+            // Xvfb / 无头初始鼠标在 (0,0) 时不触发边缘漂移
+            if (cursor.sqrMagnitude < 0.25f) return Vector2.zero;
+
+            float margin = Mathf.Max(2f, cfg.EdgeScrollMarginPx);
+            Vector2 axis = Vector2.zero;
+            if (cursor.x <= pixelRect.xMin + margin) axis.x -= 1f;
+            else if (cursor.x >= pixelRect.xMax - margin) axis.x += 1f;
+            if (cursor.y <= pixelRect.yMin + margin) axis.y -= 1f;
+            else if (cursor.y >= pixelRect.yMax - margin) axis.y += 1f;
+            return axis;
+        }
+
+        /// <summary>按输入方向轴平移相机（受灵敏度与视野尺度调节）。</summary>
+        public void PanByAxis(Vector2 axis, float deltaTime, bool boost = false, bool useEdgeSpeed = false)
+        {
+            if (axis.sqrMagnitude < 0.0001f || deltaTime <= 0f) return;
+            Arm(Cam);
+            _overview = false;
+            var cfg = InputConfig;
+            float baseSpeed = useEdgeSpeed && cfg != null ? cfg.EdgeScrollSpeed : MoveSpeed;
+            float sens = cfg != null ? cfg.CameraPanSensitivity : 1f;
+            float viewExtent = Cam.orthographic ? Cam.orthographicSize : ActivePerspHalfView;
+            float speed = baseSpeed * sens * (viewExtent / 155f);
+            if (boost) speed *= 1.8f;
+            _center += axis.normalized * (speed * Mathf.Min(0.08f, deltaTime));
             Apply();
         }
 
@@ -117,8 +173,9 @@ namespace GlobalFire.UI
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Home)) { Home(); return; }
-            if (Input.GetKeyDown(KeyCode.Space))
+            var cfg = InputConfig;
+            if (Input.GetKeyDown(cfg.GetKey(InputActionId.CameraHome))) { Home(); return; }
+            if (Input.GetKeyDown(cfg.GetKey(InputActionId.CameraOverview)))
             {
                 if (_overview) Home();
                 else
@@ -136,7 +193,8 @@ namespace GlobalFire.UI
             }
 
             Vector2 cursor = Input.mousePosition;
-            bool free = Cam.pixelRect.Contains(cursor) && BattleView.OverHud?.Invoke(cursor) != true;
+            bool overHud = BattleView.OverHud?.Invoke(cursor) == true;
+            bool free = Cam.pixelRect.Contains(cursor) && !overHud;
             if (!free || !Input.GetMouseButton(2)) _dragging = false;
             if (free && Input.GetMouseButtonDown(2)) _dragging = TryGround(cursor, out _dragOrigin);
             if (_dragging && TryGround(cursor, out var dragPoint))
@@ -147,17 +205,24 @@ namespace GlobalFire.UI
             }
 
             Vector2 axis = Vector2.zero;
-            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) axis.y++;
-            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) axis.y--;
-            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) axis.x--;
-            if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) axis.x++;
+            if (Input.GetKey(cfg.GetKey(InputActionId.PanUp)) || Input.GetKey(KeyCode.UpArrow)) axis.y++;
+            if (Input.GetKey(cfg.GetKey(InputActionId.PanDown)) || Input.GetKey(KeyCode.DownArrow)) axis.y--;
+            if (Input.GetKey(cfg.GetKey(InputActionId.PanLeft)) || Input.GetKey(KeyCode.LeftArrow)) axis.x--;
+            if (Input.GetKey(cfg.GetKey(InputActionId.PanRight)) || Input.GetKey(KeyCode.RightArrow)) axis.x++;
+
+            if (axis == Vector2.zero && cfg.GamepadEnabled)
+                axis = ReadGamepadAxisSafe(cfg.GamepadDeadzone);
+
+            bool boost = Input.GetKey(cfg.GetKey(InputActionId.PanBoost));
             if (axis != Vector2.zero)
             {
-                float viewExtent = Cam.orthographic ? Cam.orthographicSize : ActivePerspHalfView;
-                float speed = MoveSpeed * (viewExtent / 155f);
-                if (Input.GetKey(KeyCode.LeftShift)) speed *= 1.8f;
-                _center += axis.normalized * (speed * Mathf.Min(0.08f, Time.unscaledDeltaTime));
-                Apply();
+                PanByAxis(axis, Time.unscaledDeltaTime, boost, useEdgeSpeed: false);
+            }
+            else if (Application.isFocused)
+            {
+                Vector2 edgeAxis = ComputeEdgeScrollAxis(cursor, Cam.pixelRect, overHud);
+                if (edgeAxis != Vector2.zero)
+                    PanByAxis(edgeAxis, Time.unscaledDeltaTime, boost, useEdgeSpeed: true);
             }
 
             float scroll = free ? Input.mouseScrollDelta.y : 0f;
@@ -167,6 +232,26 @@ namespace GlobalFire.UI
             {
                 _center += anchor - after;
                 Apply();
+            }
+        }
+
+        static Vector2 ReadGamepadAxisSafe(float deadzone)
+        {
+            try
+            {
+                // 只读取不与键盘 WASD/Arrow 冲突或已接入的手柄摇杆，防止键盘按 WASD 重复叠加
+                float gx = Input.GetAxisRaw("Horizontal");
+                float gy = Input.GetAxisRaw("Vertical");
+                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow))
+                    gx = 0f;
+                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow))
+                    gy = 0f;
+                Vector2 v = new Vector2(gx, gy);
+                return v.magnitude >= deadzone ? v : Vector2.zero;
+            }
+            catch
+            {
+                return Vector2.zero;
             }
         }
 

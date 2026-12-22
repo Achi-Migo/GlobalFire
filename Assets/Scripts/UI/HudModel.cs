@@ -7,6 +7,20 @@ using GlobalFire.Presentation;
 
 namespace GlobalFire.UI
 {
+    public sealed class HudBuildQueueItem
+    {
+        public int OrderId;
+        public string DefId;
+        public int PaidCredits;
+        public float TotalTime;
+        public float RemainingTime;
+        public bool Dispatched;
+
+        public float Progress01 => TotalTime > 0.001f
+            ? Mathf.Clamp01(1f - RemainingTime / TotalTime)
+            : 1f;
+    }
+
     /// <summary>
     /// HUD 数据模型：通过 EventBus 主线程延迟消费队列更新 UI 状态，
     /// 确保逻辑线程零跨线程修改 UI 集合，且不持有 GameWorld 或 UnityEngine.UI 引用。
@@ -33,12 +47,25 @@ namespace GlobalFire.UI
         public int EnemyAlive;
         public int BeaconsOwned;
         public int BeaconsTotal;
+        public int UnitCap;
+        public float WinScore = 1000f;
+        public string LocalFactionId = "china";
+        public string ActiveIntelCardId = "";
+        public float ActiveIntelExpiresAt;
+        public bool ActiveIntelIsFake;
+
+        // 生产队列状态（用于 BuildGridCanvas 的 buildTime 进度与点击取消退款）
+        readonly List<HudBuildQueueItem> _buildQueue = new();
+        int _nextOrderId = 1;
+        public IReadOnlyList<HudBuildQueueItem> BuildQueue => _buildQueue;
+        public int ReservedCredits { get; private set; }
+        public int RefundedCredits { get; private set; }
 
         // 近期事件（供滚动日志，仅允许在主线程读写）
         public readonly List<string> Feed = new();
         const int FeedCapacity = 6;
 
-        /// <summary>事件计数，用于界面判断是否需要重绘</summary>
+        /// <summary>事件/状态脏版本计数，用于界面先比后写，避免每帧无条件 Rebuild</summary>
         public int Revision { get; private set; }
 
         bool _bound;
@@ -92,9 +119,12 @@ namespace GlobalFire.UI
         void OnResource(ResourceChanged e)
         {
             if (e.OwnerId != PlayerId) return;
-            Resources = e.Amount;
-            TacticalPoints = e.TacticalPoints;
-            Revision++;
+            if (Resources != e.Amount || TacticalPoints != e.TacticalPoints)
+            {
+                Resources = e.Amount;
+                TacticalPoints = e.TacticalPoints;
+                Revision++;
+            }
         }
 
         void OnSpawned(UnitSpawned e)
@@ -133,7 +163,11 @@ namespace GlobalFire.UI
 
         void OnTick(TickAdvanced e)
         {
-            Tick = e.Tick;
+            if (Tick != e.Tick)
+            {
+                Tick = e.Tick;
+                Revision++;
+            }
         }
 
         void Push(string msg)
@@ -143,34 +177,203 @@ namespace GlobalFire.UI
             Revision++;
         }
 
+        public void TouchRevision() => Revision++;
+
+        public HudBuildQueueItem EnqueueBuildOrder(string defId, int paidCredits, float buildTime, bool alreadyDispatched)
+        {
+            if (string.IsNullOrEmpty(defId)) return null;
+            float duration = Mathf.Max(0.1f, buildTime);
+            int cleanPaid = Mathf.Max(0, paidCredits);
+            var item = new HudBuildQueueItem
+            {
+                OrderId = _nextOrderId++,
+                DefId = defId,
+                PaidCredits = cleanPaid,
+                TotalTime = duration,
+                RemainingTime = duration,
+                Dispatched = alreadyDispatched
+            };
+            _buildQueue.Add(item);
+            if (!alreadyDispatched)
+                ReservedCredits += cleanPaid;
+            Revision++;
+            return item;
+        }
+
+        public void StepBuildQueue(float deltaTime, Action<HudBuildQueueItem> onDispatchReady = null)
+        {
+            if (deltaTime <= 0f || _buildQueue.Count == 0) return;
+            bool changed = false;
+
+            var head = _buildQueue[0];
+            float prevRem = head.RemainingTime;
+            head.RemainingTime = Mathf.Max(0f, head.RemainingTime - deltaTime);
+            if (Mathf.Abs(head.RemainingTime - prevRem) > 0.0001f)
+                changed = true;
+
+            if (head.RemainingTime <= 0.001f)
+            {
+                _buildQueue.RemoveAt(0);
+                if (!head.Dispatched)
+                {
+                    ReservedCredits = Mathf.Max(0, ReservedCredits - head.PaidCredits);
+                    onDispatchReady?.Invoke(head);
+                }
+                changed = true;
+            }
+
+            if (changed) Revision++;
+        }
+
+        public bool CancelBuildOrder(int orderId, out int refundedCredits)
+        {
+            refundedCredits = 0;
+            for (int i = _buildQueue.Count - 1; i >= 0; i--)
+            {
+                var item = _buildQueue[i];
+                if (item.OrderId != orderId) continue;
+                _buildQueue.RemoveAt(i);
+                if (!item.Dispatched)
+                    ReservedCredits = Mathf.Max(0, ReservedCredits - item.PaidCredits);
+                refundedCredits = item.PaidCredits;
+                RefundedCredits += refundedCredits;
+                Revision++;
+                return true;
+            }
+            return false;
+        }
+
+        public bool CancelLastForDef(string defId, out int refundedCredits)
+        {
+            refundedCredits = 0;
+            if (string.IsNullOrEmpty(defId)) return false;
+            for (int i = _buildQueue.Count - 1; i >= 0; i--)
+            {
+                var item = _buildQueue[i];
+                if (!string.Equals(item.DefId, defId, StringComparison.Ordinal)) continue;
+                if (item.Dispatched && HasQueuedFollowup(defId, i)) continue;
+                return CancelBuildOrder(item.OrderId, out refundedCredits);
+            }
+            return false;
+        }
+
+        bool HasQueuedFollowup(string defId, int skipIndex)
+        {
+            for (int i = 0; i < _buildQueue.Count; i++)
+            {
+                if (i != skipIndex && string.Equals(_buildQueue[i].DefId, defId, StringComparison.Ordinal) && !_buildQueue[i].Dispatched)
+                    return true;
+            }
+            return false;
+        }
+
+        public int GetQueueCount(string defId)
+        {
+            int count = 0;
+            for (int i = 0; i < _buildQueue.Count; i++)
+            {
+                if (string.Equals(_buildQueue[i].DefId, defId, StringComparison.Ordinal))
+                    count++;
+            }
+            return count;
+        }
+
+        public float GetHeadProgress01(string defId)
+        {
+            for (int i = 0; i < _buildQueue.Count; i++)
+            {
+                if (string.Equals(_buildQueue[i].DefId, defId, StringComparison.Ordinal))
+                    return _buildQueue[i].Progress01;
+            }
+            return 0f;
+        }
+
+        public void ClearBuildQueue()
+        {
+            if (_buildQueue.Count == 0 && ReservedCredits == 0) return;
+            _buildQueue.Clear();
+            ReservedCredits = 0;
+            Revision++;
+        }
+
+        public int EffectiveDisplayCredits => Mathf.Max(0, Resources - ReservedCredits);
+
+        public float PowerRatio => UnitCap > 0
+            ? Mathf.Clamp01(1f - (float)AliveUnits / Mathf.Max(1, UnitCap) * 0.55f)
+            : 0.88f;
+
+        public int PowerLitSegments(int totalSegments = 20) =>
+            Mathf.Clamp(Mathf.RoundToInt(PowerRatio * totalSegments), 0, totalSegments);
+
         public void Apply(PresentationFrame f)
         {
             if (f == null) return;
-            PlayerId = f.PlayerId;
-            Resources = f.Resources;
-            TacticalPoints = f.TacticalPoints;
-            Score = Mathf.RoundToInt(f.Score);
-            EnemyScore = Mathf.RoundToInt(f.EnemyScore);
-            Tick = f.Tick;
-            MatchTime = f.Time;
-            IsOver = f.IsOver;
-            WinnerId = f.WinnerId;
-            EndReason = f.EndReason ?? "";
-            AliveUnits = EnemyAlive = BeaconsOwned = BeaconsTotal = 0;
+
+            int newScore = Mathf.RoundToInt(f.Score);
+            int newEnemyScore = Mathf.RoundToInt(f.EnemyScore);
+            string newReason = f.EndReason ?? "";
+            string newFaction = f.LocalFactionId ?? "china";
+            string newIntelCard = f.ActiveIntelCardId ?? "";
+
+            int alive = 0, enemy = 0, beaconsOwned = 0, beaconsTotal = 0;
             for (int i = 0; i < f.Units.Count; i++)
             {
                 var u = f.Units[i];
                 if (u.IsBuilding) continue;
-                if (u.OwnerId == PlayerId) AliveUnits++;
-                else EnemyAlive++;
+                if (u.OwnerId == f.PlayerId) alive++;
+                else enemy++;
             }
             for (int i = 0; i < f.Points.Count; i++)
             {
                 var p = f.Points[i];
                 if (p.Kind != StructureKind.Beacon) continue;
-                BeaconsTotal++;
-                if (p.OwnerId == PlayerId) BeaconsOwned++;
+                beaconsTotal++;
+                if (p.OwnerId == f.PlayerId) beaconsOwned++;
             }
+
+            bool dirty = PlayerId != f.PlayerId
+                      || Resources != f.Resources
+                      || TacticalPoints != f.TacticalPoints
+                      || Score != newScore
+                      || EnemyScore != newEnemyScore
+                      || Tick != f.Tick
+                      || Mathf.Abs(MatchTime - f.Time) > 0.05f
+                      || IsOver != f.IsOver
+                      || WinnerId != f.WinnerId
+                      || !string.Equals(EndReason, newReason, StringComparison.Ordinal)
+                      || AliveUnits != alive
+                      || EnemyAlive != enemy
+                      || BeaconsOwned != beaconsOwned
+                      || BeaconsTotal != beaconsTotal
+                      || UnitCap != f.UnitCap
+                      || Mathf.Abs(WinScore - f.WinScore) > 0.01f
+                      || !string.Equals(LocalFactionId, newFaction, StringComparison.Ordinal)
+                      || !string.Equals(ActiveIntelCardId, newIntelCard, StringComparison.Ordinal)
+                      || Mathf.Abs(ActiveIntelExpiresAt - f.ActiveIntelExpiresAt) > 0.05f
+                      || ActiveIntelIsFake != f.ActiveIntelIsFake;
+
+            PlayerId = f.PlayerId;
+            Resources = f.Resources;
+            TacticalPoints = f.TacticalPoints;
+            Score = newScore;
+            EnemyScore = newEnemyScore;
+            Tick = f.Tick;
+            MatchTime = f.Time;
+            IsOver = f.IsOver;
+            WinnerId = f.WinnerId;
+            EndReason = newReason;
+            AliveUnits = alive;
+            EnemyAlive = enemy;
+            BeaconsOwned = beaconsOwned;
+            BeaconsTotal = beaconsTotal;
+            UnitCap = f.UnitCap;
+            WinScore = f.WinScore;
+            LocalFactionId = newFaction;
+            ActiveIntelCardId = newIntelCard;
+            ActiveIntelExpiresAt = f.ActiveIntelExpiresAt;
+            ActiveIntelIsFake = f.ActiveIntelIsFake;
+
+            if (dirty) Revision++;
         }
 
         public string TimeText => $"{Mathf.FloorToInt(MatchTime / 60f):00}:{Mathf.FloorToInt(MatchTime % 60f):00}";

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GlobalFire.Core;
 using GlobalFire.Net;
 using GlobalFire.Presentation;
+using GlobalFire.Presentation.Audio;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -36,6 +37,26 @@ namespace GlobalFire.UI
         Vector2 _dragStart, _dragEnd;
         float _lastClickTime = -10f;
         int _lastClickId = -1;
+        InputBindingConfig _inputConfig;
+
+        public static bool MarqueeActive { get; private set; }
+        public static Rect MarqueeScreenRect { get; private set; }
+
+        public InputBindingConfig InputConfig
+        {
+            get => _inputConfig ?? InputBindingConfig.Active;
+            set => _inputConfig = value;
+        }
+
+        // 手柄虚拟光标与战术轮盘状态
+        public static readonly string[] RadialActionIds =
+        {
+            "rifle", "tank", "sniper", "miner", "bunker", "attack_move", "tea_time", "heat_scan"
+        };
+        public Vector2 GamepadCursorPos { get; private set; }
+        public bool GamepadCursorVisible { get; private set; }
+        public bool GamepadRadialOpen { get; private set; }
+        public int GamepadRadialIndex { get; private set; } = -1;
 
         // ---- 编队系统（ControlGroup）与造兵热键分离 ----
         // 键位决策：
@@ -73,15 +94,20 @@ namespace GlobalFire.UI
             if (frame == null || frame.IsOver)
             {
                 _dragging = false;
+                MarqueeActive = false;
+                GamepadRadialOpen = false;
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = null;
                 ClearSelection();
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape))
+            var cfg = InputConfig;
+            if (Input.GetKeyDown(cfg.GetKey(InputActionId.Cancel)))
             {
-                if (BattleView.ShowLobby)
+                if (GamepadRadialOpen)
+                    GamepadRadialOpen = false;
+                else if (BattleView.ShowLobby)
                     BattleView.ShowLobby = false;
                 else if (BattleView.PendingAttackMove)
                     BattleView.PendingAttackMove = false;
@@ -96,15 +122,22 @@ namespace GlobalFire.UI
             if (BattleView.ShowLobby)
             {
                 _dragging = false;
+                MarqueeActive = false;
+                GamepadRadialOpen = false;
                 return;
             }
 
-            if (BattleView.CanControlMatch && Input.GetKeyDown(KeyCode.P))
+            if (BattleView.CanControlMatch && Input.GetKeyDown(cfg.GetKey(InputActionId.Pause)))
                 BattleView.TogglePause?.Invoke();
 
             HandleHotkeys(frame);
+            PollGamepadInput(frame);
 
-            if (Cam == null) return;
+            if (Cam == null)
+            {
+                MarqueeActive = false;
+                return;
+            }
             Vector2 pixel = Input.mousePosition;
             bool inside = Cam.pixelRect.Contains(pixel) && BattleView.OverHud?.Invoke(pixel) != true;
 
@@ -113,8 +146,6 @@ namespace GlobalFire.UI
             {
                 if (BattleView.PendingAttackMove)
                 {
-                    // 攻击移动模式：左键落点提交 AttackMove 指令（经 BattleView.Submit →
-                    // CommandRelay/CommandScheduler 链路，联机语义与单机一致）
                     if (TryGround(pixel, out var amTarget))
                     {
                         BattleView.NotifyHumanInput?.Invoke();
@@ -149,15 +180,33 @@ namespace GlobalFire.UI
             if (_dragging)
             {
                 _dragEnd = pixel;
+                if (Vector2.Distance(_dragStart, _dragEnd) >= 10f)
+                {
+                    float mx = Mathf.Min(_dragStart.x, _dragEnd.x);
+                    float my = Mathf.Min(_dragStart.y, _dragEnd.y);
+                    float mw = Mathf.Abs(_dragEnd.x - _dragStart.x);
+                    float mh = Mathf.Abs(_dragEnd.y - _dragStart.y);
+                    MarqueeActive = true;
+                    MarqueeScreenRect = new Rect(mx, my, mw, mh);
+                }
+                else
+                {
+                    MarqueeActive = false;
+                }
                 if (Input.GetMouseButtonUp(0))
                 {
                     _dragging = false;
+                    MarqueeActive = false;
                     BattleView.NotifyHumanInput?.Invoke();
                     if (Vector2.Distance(_dragStart, _dragEnd) >= 10f)
                         BoxSelect(frame, _dragStart, _dragEnd);
                     else if (inside)
                         HandleSingleOrDoubleClick(frame, pixel);
                 }
+            }
+            else
+            {
+                MarqueeActive = false;
             }
 
             // Right button: cancel build/card/attack-move targeting OR issue move / attack order
@@ -190,12 +239,13 @@ namespace GlobalFire.UI
         void HandleHotkeys(PresentationFrame frame)
         {
             if (BattleView.Submit == null || DataManager.Instance == null) return;
+            var cfg = InputConfig;
 
             // ---- 编队键位：Ctrl+数字 编入 / Ctrl+Shift+数字 加入 / 裸数字专供选中(+双击居中) ----
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             if (ctrl)
             {
-                int assignGroup = DigitGroupKey(out bool digitPressed);
+                int assignGroup = cfg.DetectGroupKeyDown(Input.GetKeyDown, out bool digitPressed);
                 if (digitPressed)
                 {
                     bool additive = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -205,15 +255,14 @@ namespace GlobalFire.UI
             }
 
             // 裸数字 1-0 专供编队选择（+双击居中），严禁落入造兵
-            int selectGroup = DigitGroupKey(out bool selectDigit);
+            int selectGroup = cfg.DetectGroupKeyDown(Input.GetKeyDown, out bool selectDigit);
             if (selectDigit)
             {
                 HandleBareGroupSelect(frame, selectGroup);
                 return;
             }
 
-            // A 键武装攻击移动模式（与建造 B / 造兵 QWER 不冲突）
-            if (Input.GetKeyDown(KeyCode.A))
+            if (Input.GetKeyDown(cfg.GetKey(InputActionId.AttackMove)))
             {
                 BattleView.PendingAttackMove = !BattleView.PendingAttackMove;
                 BattleView.PendingCardId = null;
@@ -223,7 +272,7 @@ namespace GlobalFire.UI
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.B))
+            if (Input.GetKeyDown(cfg.GetKey(InputActionId.BuildBunker)))
             {
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = BattleView.PendingBuildId == "bunker" ? null : "bunker";
@@ -232,11 +281,7 @@ namespace GlobalFire.UI
 
             if (ctrl) return;
 
-            string trainId = ResolveTrainHotkey(
-                Input.GetKeyDown(KeyCode.Q),
-                Input.GetKeyDown(KeyCode.W),
-                Input.GetKeyDown(KeyCode.E),
-                Input.GetKeyDown(KeyCode.R));
+            string trainId = cfg.ResolveTrainDef(Input.GetKeyDown);
             if (trainId == null) return;
 
             var def = DataManager.Instance.Unit(trainId);
@@ -789,23 +834,179 @@ namespace GlobalFire.UI
             _destination.rotation = Quaternion.Euler(0, 45f + age * 90f, 0);
         }
 
-        void OnGUI()
+        void PollGamepadInput(PresentationFrame frame)
         {
-            if (!_dragging || Vector2.Distance(_dragStart, _dragEnd) < 10f) return;
-            float x = Mathf.Min(_dragStart.x, _dragEnd.x);
-            float w = Mathf.Abs(_dragEnd.x - _dragStart.x);
-            float y = Screen.height - Mathf.Max(_dragStart.y, _dragEnd.y);
-            float h = Mathf.Abs(_dragEnd.y - _dragStart.y);
-            var rect = new Rect(x, y, w, h);
+            var cfg = InputConfig;
+            if (!cfg.GamepadEnabled) return;
 
-            GUI.color = BoxFill;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = BoxEdge;
-            GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width, 1.5f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(rect.x, rect.yMax - 1.5f, rect.width, 1.5f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(rect.x, rect.y, 1.5f, rect.height), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(rect.xMax - 1.5f, rect.y, 1.5f, rect.height), Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            Vector2 stick = Vector2.zero;
+            try
+            {
+                float sx = Input.GetAxisRaw("Mouse X");
+                float sy = Input.GetAxisRaw("Mouse Y");
+                // 仅当有真实手柄按键时由模拟轴驱动；此处保持零异常容错
+                if (Input.GetKey(cfg.GamepadConfirm) || Input.GetKey(cfg.GamepadCancel) || Input.GetKey(cfg.GamepadRadialToggle))
+                    stick = new Vector2(sx, sy);
+            }
+            catch { }
+
+            bool toggleRadial = Input.GetKeyDown(cfg.GamepadRadialToggle);
+            bool confirm = Input.GetKeyDown(cfg.GamepadConfirm);
+            bool cancel = Input.GetKeyDown(cfg.GamepadCancel);
+            bool atkMove = Input.GetKeyDown(cfg.GamepadAttackMove);
+            if (!toggleRadial && !confirm && !cancel && !atkMove && stick.sqrMagnitude < cfg.GamepadDeadzone * cfg.GamepadDeadzone)
+                return;
+
+            StepGamepadInput(frame, stick, stick, toggleRadial, confirm, cancel, atkMove, Time.unscaledDeltaTime);
+        }
+
+        /// <summary>
+        /// 手柄光标与 8 扇区战术轮盘交互（支持实时手柄输入与 EditMode 确定性单测）。
+        /// </summary>
+        public void StepGamepadInput(
+            PresentationFrame frame,
+            Vector2 cursorStick,
+            Vector2 radialStick,
+            bool toggleRadial,
+            bool confirmPressed,
+            bool cancelPressed,
+            bool attackMovePressed,
+            float deltaTime)
+        {
+            var cfg = InputConfig;
+            if (frame == null || frame.IsOver || !cfg.GamepadEnabled) return;
+
+            if (GamepadCursorPos == Vector2.zero && Screen.width > 0 && Screen.height > 0)
+                GamepadCursorPos = new Vector2(Screen.width * 0.42f, Screen.height * 0.5f);
+
+            if (toggleRadial)
+            {
+                GamepadRadialOpen = !GamepadRadialOpen;
+                if (GamepadRadialOpen && GamepadRadialIndex < 0) GamepadRadialIndex = 0;
+                AudioService.Instance?.PlayUi("sfx_ui_click");
+            }
+
+            if (cancelPressed)
+            {
+                if (GamepadRadialOpen) { GamepadRadialOpen = false; return; }
+                BattleView.PendingAttackMove = false;
+                BattleView.PendingBuildId = null;
+                BattleView.PendingCardId = null;
+                ClearSelection();
+                return;
+            }
+
+            if (attackMovePressed)
+            {
+                BattleView.PendingAttackMove = !BattleView.PendingAttackMove;
+                GamepadRadialOpen = false;
+            }
+
+            if (GamepadRadialOpen)
+            {
+                if (radialStick.magnitude >= cfg.GamepadDeadzone)
+                    GamepadRadialIndex = ResolveRadialSector(radialStick, RadialActionIds.Length);
+                if (confirmPressed && GamepadRadialIndex >= 0 && GamepadRadialIndex < RadialActionIds.Length)
+                {
+                    ExecuteRadialAction(frame, RadialActionIds[GamepadRadialIndex]);
+                    GamepadRadialOpen = false;
+                }
+                return;
+            }
+
+            if (cursorStick.magnitude >= cfg.GamepadDeadzone && deltaTime > 0f)
+            {
+                GamepadCursorVisible = true;
+                GamepadCursorPos += cursorStick.normalized * (cfg.GamepadCursorSpeed * deltaTime);
+                float maxX = Mathf.Max(100f, Screen.width);
+                float maxY = Mathf.Max(100f, Screen.height);
+                GamepadCursorPos = new Vector2(
+                    Mathf.Clamp(GamepadCursorPos.x, 0f, maxX),
+                    Mathf.Clamp(GamepadCursorPos.y, 0f, maxY));
+            }
+
+            if (confirmPressed && Cam != null)
+            {
+                GamepadCursorVisible = true;
+                if (BattleView.PendingAttackMove && TryGround(GamepadCursorPos, out var amTarget))
+                {
+                    OrderAttackMoveSelected(frame, amTarget);
+                    BattleView.PendingAttackMove = false;
+                }
+                else
+                {
+                    int friendly = PickUnit(frame, GamepadCursorPos, friendly: true);
+                    if (friendly >= 0) SelectUnit(friendly);
+                    else if (TryGround(GamepadCursorPos, out var moveTarget))
+                        OrderAttackOrMoveSelected(frame, moveTarget, -1);
+                }
+            }
+        }
+
+        public static int ResolveRadialSector(Vector2 stick, int sectorCount)
+        {
+            if (sectorCount <= 0 || stick.sqrMagnitude < 0.0001f) return -1;
+            float angle = Mathf.Atan2(stick.x, stick.y) * Mathf.Rad2Deg;
+            if (angle < 0f) angle += 360f;
+            float sectorDeg = 360f / sectorCount;
+            return Mathf.FloorToInt(Mathf.Repeat(angle + sectorDeg * 0.5f, 360f) / sectorDeg) % sectorCount;
+        }
+
+        void ExecuteRadialAction(PresentationFrame frame, string actionId)
+        {
+            if (string.IsNullOrEmpty(actionId)) return;
+            if (actionId == "attack_move")
+            {
+                BattleView.PendingAttackMove = true;
+                BattleView.PendingBuildId = null;
+                BattleView.PendingCardId = null;
+                return;
+            }
+            if (actionId == "bunker")
+            {
+                BattleView.PendingBuildId = "bunker";
+                BattleView.PendingCardId = null;
+                return;
+            }
+            if (actionId == "tea_time" || actionId == "heat_scan")
+            {
+                if (BattleView.Submit != null)
+                {
+                    var pos = MapBuilder.PlayerSpawn(frame.PlayerId);
+                    BattleView.Submit(new PlayerCommand
+                    {
+                        Kind = CommandKind.Card,
+                        PlayerId = frame.PlayerId,
+                        StrA = actionId,
+                        X = pos.x,
+                        Y = pos.y
+                    });
+                }
+                return;
+            }
+            if (BattleView.Submit != null && DataManager.Instance != null && DataManager.Instance.Units.TryGetValue(actionId, out var def))
+            {
+                if (frame.Resources >= GameWorld.GetFactionUnitCost(frame.LocalFactionId, def))
+                {
+                    var spawn = MapBuilder.PlayerSpawn(frame.PlayerId);
+                    BattleView.Submit(new PlayerCommand
+                    {
+                        Kind = CommandKind.Train,
+                        PlayerId = frame.PlayerId,
+                        StrA = actionId,
+                        X = spawn.x,
+                        Y = spawn.y
+                    });
+                }
+            }
+        }
+
+        void OnDisable()
+        {
+            _dragging = false;
+            MarqueeActive = false;
+            GamepadRadialOpen = false;
+            ClearSelection();
         }
 
         Transform Marker(string label, Material ink)
@@ -908,7 +1109,6 @@ namespace GlobalFire.UI
             return go.transform;
         }
 
-        void OnDisable() => ClearSelection();
         void OnDestroy()
         {
             for (int i = 0; i < _rings.Count; i++)

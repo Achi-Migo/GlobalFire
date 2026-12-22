@@ -1,0 +1,12 @@
+License: project-owned-procedural
+Generator: tools/audio/gen_sfx.py (deterministic seed 20261222)
+Copyright (c) 2026 GlobalFire Project
+
+All WAV audio assets in Assets/Audio/Resources/ (sfx_rifle.wav, sfx_tank_cannon.wav,
+sfx_prism_beam.wav, sfx_tesla_arc.wav, sfx_explosion.wav, sfx_ui_click.wav,
+sfx_build_complete.wav, sfx_alert.wav, bgm_battle_loop.wav) were generated offline
+from pure mathematical multi-layer waveform synthesis using Python standard library
+modules (math, wave, struct, random) with zero third-party samples or recordings.
+
+Permission is granted for unrestricted commercial and non-commercial use,
+modification, and redistribution within the GlobalFire project.
