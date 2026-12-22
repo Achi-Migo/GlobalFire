@@ -315,7 +315,17 @@ namespace GlobalFire.Runtime
             }
         }
 
-        void PublishFrame() => _runner.PublishFrame(World, _netMode == NetMode.Client ? 1 : 0);
+        void PublishFrame()
+        {
+            if (_moveProbe != null && World != null)
+            {
+                var frame = BattleView.Frame ?? new PresentationFrame();
+                frame.Capture(World, _netMode == NetMode.Client ? 1 : 0, fogOfWar: false);
+                BattleView.Frame = frame;
+                return;
+            }
+            _runner.PublishFrame(World, _netMode == NetMode.Client ? 1 : 0);
+        }
 
         void SubmitIntent(PlayerCommand cmd)
         {
@@ -609,7 +619,7 @@ namespace GlobalFire.Runtime
             BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
 
             PublishFrame();
-            BattleView.Frame = _runner.ReadFrame();
+            if (_moveProbe == null) BattleView.Frame = _runner.ReadFrame();
             _cameraRig?.Home();
 
             Trace($"NET_HANDSHAKE_APPLIED role={_netMode} seed={normalized.Seed} p0={World.FindPlayer(0)?.FactionId} p1={World.FindPlayer(1)?.FactionId} map={BattleView.ActiveMapId} weather={BattleView.ActiveWeatherId} hz={_runner.SimHz}");
@@ -664,7 +674,7 @@ namespace GlobalFire.Runtime
             BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
 
             PublishFrame();
-            BattleView.Frame = _runner.ReadFrame();
+            if (_moveProbe == null) BattleView.Frame = _runner.ReadFrame();
             _cameraRig?.Home();
             BattleView.PushNotice(_netMode == NetMode.None
                 ? Loc.Get("notice.match_started")
@@ -776,7 +786,9 @@ namespace GlobalFire.Runtime
 
         void SyncVisuals()
         {
-            var frame = BattleView.Frame = _runner.ReadFrame();
+            var frame = _moveProbe != null && BattleView.Frame != null
+                ? BattleView.Frame
+                : (BattleView.Frame = _runner.ReadFrame());
             _seen.Clear();
             for (int i = 0; i < frame.Units.Count; i++)
             {

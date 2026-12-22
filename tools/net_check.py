@@ -28,6 +28,7 @@ STATS = re.compile(r'\[RpcTest\]\s+(Host|Client)\b.*?(?:战斗单位|units)\s*=\
                    r'.*?(?:建筑|buildings)\s*=\s*(\d+).*?(?:战术点|tactical(?:Points)?)\s*=\s*(\d+)'
                    r'.*?CastLog\s*=\s*(\d+)', re.I)
 READY = re.compile(r'\[Photon\] 已进入对局 mode=Host\b')
+LOG_EXCEPTION = re.compile(r'(?:\b(?:[A-Za-z0-9_.]*Exception)\s*:|LOGIC_THREAD_ERROR|Crash!!!)')
 DEFAULT_INJECT_SPEC = 'delay_ms=120,jitter_ms=40,reorder_pct=20,seed=20261221'
 
 
@@ -49,6 +50,18 @@ def collect_checksums(text):
     return {int(m[1]): m[2].upper() for m in CHECKSUM.finditer(text)}
 
 
+def check_log_exceptions(role, text):
+    lines = text.splitlines()
+    for idx, line in enumerate(lines):
+        if '[RpcTest]' in line:
+            continue
+        if LOG_EXCEPTION.search(line):
+            start = max(0, idx - 1)
+            end = min(len(lines), idx + 6)
+            context = '\n'.join(lines[start:end])
+            raise ValueError(f'{role}: unhandled exception in log:\n{context}')
+
+
 def check(host, client, mixed, inject_cfg=None):
     """Return (complete, diagnostic) or (complete, diagnostic, meta). Incomplete logs may still be growing."""
     inject_mode = inject_cfg is not None
@@ -67,6 +80,7 @@ def check(host, client, mixed, inject_cfg=None):
         max_late = math.ceil(delay_budget / 100.0) * 2 + 4
 
     for role, text in [('Host', host), ('Client', client)]:
+        check_log_exceptions(role, text)
         ticks = Counter()
         for line in text.splitlines():
             if 'NET_INJECT' in line:
@@ -270,6 +284,8 @@ def run(mixed, timeout, inject_spec=None, inject_report=False):
                     if not effective_mixed:
                         host, client, reason = wait_checksum_grace(
                             logs, children, deadline)
+                        check_log_exceptions('Host', host)
+                        check_log_exceptions('Client', client)
                     if inject_report and inject_cfg is not None:
                         report_path = write_inject_report(reports, inject_spec, inject_cfg, host, client, reason)
                         reason = f'{reason} report={report_path.name}'

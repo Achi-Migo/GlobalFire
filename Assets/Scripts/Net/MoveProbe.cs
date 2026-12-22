@@ -52,7 +52,11 @@ namespace GlobalFire.Net
                 if (relay.IsHost && world.Tick % 10 == 0)
                 {
                     // Client sees its own squad only; never include the opposing formation.
-                    for (int i = 0; i < Count; i++) _positions[i] = world.Combat.FindById(_ids[i]).Position;
+                    for (int i = 0; i < Count; i++)
+                    {
+                        var unit = world.Combat.FindById(_ids[i]);
+                        if (unit != null) _positions[i] = unit.Position;
+                    }
                     relay.RpcMovePositions(world.Tick, _ids, _positions);
                     Debug.Log($"MOVE_SNAPSHOT tick={world.Tick} count={Count} owner=1 y0={_positions[0].y:F3}");
                 }
@@ -60,7 +64,9 @@ namespace GlobalFire.Net
 
             if (relay.IsHost)
             {
-                foreach (var u in world.Combat.Units) visuals[u.Id].position = Visual(u.Position);
+                foreach (var u in world.Combat.Units)
+                    if (!u.IsDead && visuals.TryGetValue(u.Id, out var t) && t != null)
+                        t.position = Visual(u.Position);
                 return;
             }
             if (relay.PositionTick == 0) return;
@@ -68,7 +74,7 @@ namespace GlobalFire.Net
             for (int i = 0; i < Count; i++)
             {
                 if (relay.PositionIds[i] != _ids[i]) { _failed = true; return; }
-                var t = visuals[_ids[i]];
+                if (!visuals.TryGetValue(_ids[i], out var t) || t == null) { _failed = true; continue; }
                 var target = Visual(relay.Positions[i]);
                 if (i == 0 && !_done)
                 {

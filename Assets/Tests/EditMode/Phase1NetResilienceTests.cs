@@ -289,5 +289,24 @@ namespace GlobalFire.Tests
             Assert.AreEqual(30, parsedEnv.JitterMs);
             Assert.AreEqual(999UL, parsedEnv.Seed);
         }
+
+        [Test]
+        public void MoveProbe开启迷雾时剔除敌方单位而关闭迷雾时保留全量单位()
+        {
+            UnitRuntime.ResetIds();
+            var w = NewWorld(2026, (0, "france"), (1, "germany"));
+            for (int side = 0; side < 2; side++)
+            for (int i = 0; i < 10; i++)
+                w.Combat.Spawn("rifle", side, new Vector2((i - 4.5f) * 40f, side == 0 ? -160f : 160f));
+            Assert.AreEqual(20, w.Combat.Units.Count);
+
+            var fogFrame = new GlobalFire.Presentation.PresentationFrame();
+            fogFrame.Capture(w, 0, fogOfWar: true);
+            Assert.AreEqual(10, fogFrame.Units.Count, "开启战争迷雾时 Host 仅应观测己方 10 个单位");
+
+            var probeFrame = new GlobalFire.Presentation.PresentationFrame();
+            probeFrame.Capture(w, 0, fogOfWar: false);
+            Assert.AreEqual(20, probeFrame.Units.Count, "MoveProbe 探针模式关闭迷雾时应保留全部 20 个单位");
+        }
     }
 }
