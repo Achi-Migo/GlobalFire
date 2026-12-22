@@ -742,8 +742,8 @@ namespace GlobalFire.UI
             _infoAccent = AddSolidImage("InfoAccent", infoProxy, new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, -2f), new Vector2(-4f, 3f), AlliedBlue, raycast: false);
             _infoTitle = CreateTextAt("InfoTitle", infoProxy, 16f, 8f, 528f, 30f, 19, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
-            _infoBody = CreateTextAt("InfoBody", infoProxy, 16f, 42f, 528f, 28f, 15, FontStyle.Bold, DimSteel, TextAnchor.MiddleLeft);
-            _infoHotkeys = CreateTextAt("InfoHotkeys", infoProxy, 16f, 74f, 528f, 24f, 13, FontStyle.Bold, AlliedBlue, TextAnchor.MiddleLeft);
+            _infoBody = CreateTextAt("InfoBody", infoProxy, 16f, 42f, 528f, 28f, 15, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
+            _infoHotkeys = CreateTextAt("InfoHotkeys", infoProxy, 16f, 74f, 528f, 24f, 13, FontStyle.Bold, CyanGlow, TextAnchor.MiddleLeft);
 
             // 指令提示横幅（位于信息栏上方）
             _bannerRoot = CreateRect("TargetingBanner", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
@@ -1143,7 +1143,8 @@ namespace GlobalFire.UI
             AddBevelPanel(panel, SteelBody, BlueRim, BevelLo, 2f, raycast: true, withBrushedSteel: true);
 
             _resultHeaderTxt = CreateTextAt("ResHeader", panel, 20f, 22f, 580f, 28f, 18, FontStyle.Bold, BrightGold, TextAnchor.MiddleCenter);
-            _resultOutcomeTxt = CreateTextAt("ResOutcome", panel, 20f, 64f, 580f, 64f, 48, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
+            _resultOutcomeTxt = CreateTextAt("ResOutcome", panel, 20f, 56f, 580f, 88f, 48, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
+            _resultOutcomeTxt.verticalOverflow = VerticalWrapMode.Overflow;
             _resultReasonTxt = CreateTextAt("ResReason", panel, 20f, 144f, 580f, 30f, 19, FontStyle.Bold, DimSteel, TextAnchor.MiddleCenter);
             _resultScoreTxt = CreateTextAt("ResScore", panel, 20f, 202f, 580f, 36f, 24, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
 

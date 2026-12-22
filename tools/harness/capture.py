@@ -27,7 +27,8 @@ def points(line, w, h):
 
 
 def check_action(action, line):
-    if action == 'train' and not re.search(r'\bbefore=800\s+after=740\b', line):
+    # Base rifle cost is $60; default player faction (china) applies -15% infantry discount ($51).
+    if action == 'train' and not re.search(r'\bbefore=800\s+after=749\b', line):
         raise ValueError('unexpected training cost: ' + line)
 
 

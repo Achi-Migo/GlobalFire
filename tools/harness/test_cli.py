@@ -16,7 +16,7 @@ class Tests(unittest.TestCase):
             capture.points(line,998,720)
 
     def test_actions(self):
-        capture.check_action('train','VISUAL_ACTION kind=train before=800 after=740')
+        capture.check_action('train','VISUAL_ACTION kind=train before=800 after=749')
         with self.assertRaises(ValueError):
             capture.check_action('train','VISUAL_ACTION kind=train before=800 after=800')
         with self.assertRaises(ValueError):
