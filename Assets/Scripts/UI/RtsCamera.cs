@@ -107,8 +107,16 @@ namespace GlobalFire.UI
 
         static bool Finite(float x) => !float.IsNaN(x) && !float.IsInfinity(x);
 
+        public static bool ShouldBlockInput() => BattleView.ShowLobby;
+
         void Update()
         {
+            if (ShouldBlockInput())
+            {
+                _dragging = false;
+                return;
+            }
+
             if (Input.GetKeyDown(KeyCode.Home)) { Home(); return; }
             if (Input.GetKeyDown(KeyCode.Space))
             {

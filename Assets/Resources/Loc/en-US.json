@@ -128,7 +128,7 @@
   "info.unit_state.moving": "Moving",
   "info.unit_state.idle": "Idle",
   "info.unit_stats": "HP {0}/{1} · ATK {2} · RNG {3}",
-  "info.hotkey_bar": "WASD Pan · HOME HQ · SPACE Map · 1-4 Train",
+  "info.hotkey_bar": "WASD Pan · QWER Train · 1-0 Groups (2x Center) · B Bunker · A Atk-Move",
 
   "result.draw": "DRAW",
   "result.victory": "VICTORY",

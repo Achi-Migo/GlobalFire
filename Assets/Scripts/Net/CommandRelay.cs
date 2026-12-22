@@ -42,15 +42,20 @@ namespace GlobalFire.Net
         readonly List<PlayerCommand> _confirmed = new();
         readonly object _queueLock = new();
 
+        volatile int _localPlayerId;
+        volatile bool _isHost;
+
         /// <summary>本端玩家号。Host 为 0，Client 为 1。</summary>
-        public int LocalPlayerId { get; private set; }
+        public int LocalPlayerId { get => _localPlayerId; private set => _localPlayerId = value; }
 
         /// <summary>
         /// 是否为本局 Host（状态权威方）。在主线程 Spawned 时从 Fusion 的
         /// HasStateAuthority 缓存成普通 bool，供逻辑线程安全读取——
         /// Fusion 的 NetworkBehaviour 属性不是线程安全的，跨线程直接读可能取到 false。
         /// </summary>
-        public bool IsHost { get; private set; }
+        public bool IsHost { get => _isHost; private set => _isHost = value; }
+
+        public const int MaxBatchChunkSize = 48;
 
         /// <summary>
         /// 当前房间内活跃玩家数。由 FixedUpdateNetwork 在 Fusion 仿真线程更新，
@@ -62,12 +67,14 @@ namespace GlobalFire.Net
 
         public override void Spawned()
         {
-            _instance = this;
+            // 先写 IsHost/LocalPlayerId，最后再原子赋值 volatile _instance = this，
+            // 保证逻辑线程看到 IsActive == true 时不会读到未初始化的身份字段。
             IsHost = HasStateAuthority;
             // 游戏槽位与 Fusion PlayerRef 解耦：Fusion Host 的 Actor/AsIndex 从 1 起，
             // 而玩法逻辑用 0/1。2 人 Host 模式下角色固定——StateAuthority 方即玩家 0，
             // 加入的客户端即玩家 1。
             LocalPlayerId = IsHost ? 0 : 1;
+            _instance = this;
             Debug.Log($"[Relay] 就绪 gamePlayer={LocalPlayerId} isHost={IsHost} authority={HasStateAuthority} fusionLocal={Runner.LocalPlayer.AsIndex}");
         }
 
@@ -90,6 +97,19 @@ namespace GlobalFire.Net
         /// </summary>
         public void SendCommand(PlayerCommand cmd)
         {
+            if (cmd.Kind == CommandKind.MoveBatch || cmd.Kind == CommandKind.AttackMoveBatch)
+            {
+                var ids = cmd.UnitIds;
+                if (ids == null || ids.Length == 0) return;
+                for (int offset = 0; offset < ids.Length; offset += MaxBatchChunkSize)
+                {
+                    int len = Math.Min(MaxBatchChunkSize, ids.Length - offset);
+                    var chunk = new int[len];
+                    Array.Copy(ids, offset, chunk, 0, len);
+                    RpcSubmitBatch(cmd.Kind, cmd.PlayerId, cmd.Tick, chunk, cmd.StrA ?? "", cmd.X, cmd.Y);
+                }
+                return;
+            }
             // claimedPlayerId 仅保留协议兼容；身份只取 Fusion 来源。
             RpcSubmit(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.IntA, cmd.StrA ?? "", cmd.X, cmd.Y);
         }
@@ -156,6 +176,68 @@ namespace GlobalFire.Net
             lock (_queueLock) _confirmed.Add(cmd);
         }
 
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RpcSubmitBatch(CommandKind kind, int claimedPlayerId, int tick,
+                                   int[] unitIds, string strA, float x, float y, RpcInfo info = default)
+        {
+            if (!info.Source.IsValid || !Runner.IsPlayerValid(info.Source))
+            {
+                Debug.LogWarning("NET_CMD_REJECT invalid_source");
+                return;
+            }
+            if (unitIds == null || unitIds.Length == 0 || unitIds.Length > MaxBatchChunkSize)
+            {
+                Debug.LogWarning("NET_CMD_REJECT invalid_batch_size");
+                return;
+            }
+
+            int sender = info.Source == Runner.LocalPlayer ? 0 : 1;
+            var copy = new int[unitIds.Length];
+            Array.Copy(unitIds, copy, unitIds.Length);
+
+            var cmd = new PlayerCommand
+            {
+                Kind = kind,
+                PlayerId = sender,
+                Tick = tick,
+                UnitIds = copy,
+                StrA = strA,
+                X = x,
+                Y = y
+            };
+
+            int countAfter;
+            lock (_queueLock)
+            {
+                _inbox.Add(cmd);
+                countAfter = _inbox.Count;
+            }
+            Debug.Log($"[Relay] 收到来自 gamePlayer={sender} 的 {kind} 批量指令 count={copy.Length} tick={tick}（inbox={countAfter}）");
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RpcBroadcastBatch(CommandKind kind, int playerId, int tick,
+                                      int[] unitIds, string strA, float x, float y, RpcInfo info = default)
+        {
+            int[] copy = null;
+            if (unitIds != null && unitIds.Length > 0)
+            {
+                copy = new int[unitIds.Length];
+                Array.Copy(unitIds, copy, unitIds.Length);
+            }
+            var cmd = new PlayerCommand
+            {
+                Kind = kind,
+                PlayerId = playerId,
+                Tick = tick,
+                UnitIds = copy,
+                StrA = strA,
+                X = x,
+                Y = y
+            };
+            lock (_queueLock) _confirmed.Add(cmd);
+        }
+
         /// <summary>
         /// 校验和心跳交换（P4）：双端各自把本端校验和上报到 Host（StateAuthority），
         /// Host 再广播给全网。两端拿到「同一逻辑 tick 的双端值」后由
@@ -201,6 +283,11 @@ namespace GlobalFire.Net
         /// <summary>Host 主线程：校验通过后调用，把权威指令广播给全网（含自己）。</summary>
         public void Broadcast(PlayerCommand cmd)
         {
+            if (cmd.Kind == CommandKind.MoveBatch || cmd.Kind == CommandKind.AttackMoveBatch)
+            {
+                RpcBroadcastBatch(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.UnitIds ?? Array.Empty<int>(), cmd.StrA ?? "", cmd.X, cmd.Y);
+                return;
+            }
             RpcBroadcast(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.IntA, cmd.StrA ?? "", cmd.X, cmd.Y);
         }
 

@@ -80,13 +80,40 @@ namespace GlobalFire.Net
         public Vector2 Target => new Vector2(TargetX, TargetY);
     }
 
+    /// <summary>
+    /// 批量移动指令：把框选的多个单位聚合成单条指令，避免 MaxCommandsPerTick 限流静默丢包。
+    /// </summary>
+    [Serializable]
+    public struct MoveBatchCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public int[] UnitIds;
+        public float TargetX;
+        public float TargetY;
+        public string OrderMeta;
+    }
+
+    /// <summary>
+    /// 批量攻击移动指令（A+左键框选多单位）。
+    /// </summary>
+    [Serializable]
+    public struct AttackMoveBatchCommand
+    {
+        public int PlayerId;
+        public int Tick;
+        public int[] UnitIds;
+        public float TargetX;
+        public float TargetY;
+    }
+
     /// <summary>指令种类标记，用于统一传输与校验。</summary>
     /// <remarks>
     /// AttackMove 与 Move 的传输字段完全相同（IntA=单位id，X/Y=目标点），
     /// 仅语义不同：Move 全程不索敌，AttackMove 沿路主动索敌。
     /// 追加在枚举末尾保持既有数值不变，CommandRelay 按枚举值序列化，老版本兼容。
     /// </remarks>
-    public enum CommandKind { Move, Train, Build, Card, AttackMove }
+    public enum CommandKind { Move, Train, Build, Card, AttackMove, MoveBatch, AttackMoveBatch }
 
     /// <summary>
     /// 统一指令载体。实际传输时序列化为这个结构，
@@ -101,7 +128,8 @@ namespace GlobalFire.Net
 
         // 通用字段（避免装箱，按 Kind 解释）
         public int IntA;        // 单位 id / 无用
-        public string StrA;     // DefId / CardId
+        public int[] UnitIds;   // 批量移动单位 id 列表（MoveBatch / AttackMoveBatch）
+        public string StrA;     // DefId / CardId / OrderMeta
         public float X;
         public float Y;
     }
@@ -143,6 +171,18 @@ namespace GlobalFire.Net
             IntA = c.UnitId, X = c.TargetX, Y = c.TargetY
         };
 
+        public static PlayerCommand FromMoveBatch(MoveBatchCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.MoveBatch, PlayerId = c.PlayerId, Tick = c.Tick,
+            UnitIds = c.UnitIds, StrA = c.OrderMeta, X = c.TargetX, Y = c.TargetY
+        };
+
+        public static PlayerCommand FromAttackMoveBatch(AttackMoveBatchCommand c) => new PlayerCommand
+        {
+            Kind = CommandKind.AttackMoveBatch, PlayerId = c.PlayerId, Tick = c.Tick,
+            UnitIds = c.UnitIds, X = c.TargetX, Y = c.TargetY
+        };
+
         /// <summary>把通用指令还原为具体结构，供服务端执行。</summary>
         public static MoveCommand ToMove(PlayerCommand c) => new MoveCommand
         {
@@ -155,6 +195,18 @@ namespace GlobalFire.Net
         {
             PlayerId = c.PlayerId, Tick = c.Tick,
             UnitId = c.IntA, TargetX = c.X, TargetY = c.Y
+        };
+
+        public static MoveBatchCommand ToMoveBatch(PlayerCommand c) => new MoveBatchCommand
+        {
+            PlayerId = c.PlayerId, Tick = c.Tick,
+            UnitIds = c.UnitIds, OrderMeta = c.StrA, TargetX = c.X, TargetY = c.Y
+        };
+
+        public static AttackMoveBatchCommand ToAttackMoveBatch(PlayerCommand c) => new AttackMoveBatchCommand
+        {
+            PlayerId = c.PlayerId, Tick = c.Tick,
+            UnitIds = c.UnitIds, TargetX = c.X, TargetY = c.Y
         };
     }
 }

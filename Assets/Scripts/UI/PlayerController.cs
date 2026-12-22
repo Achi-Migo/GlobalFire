@@ -31,15 +31,16 @@ namespace GlobalFire.UI
         float _lastClickTime = -10f;
         int _lastClickId = -1;
 
-        // ---- 编队系统（ControlGroup）----
-        // 键位决策（与造兵快捷键冲突规避）：
-        //   裸数字 1-4 已被造兵占用（rifle/tank/sniper/miner），故编队走 Ctrl 组合键：
+        // ---- 编队系统（ControlGroup）与造兵热键分离 ----
+        // 键位决策：
         //   Ctrl+数字(1-9/0)      = 把当前选中单位编入该组（替换）；
         //   Ctrl+Shift+数字       = 加入该组而不替换（保留旧成员）；
-        //   裸数字                = 选中该组全部存活单位（跨地图全选，不切屏）。
-        //   Ctrl+数字与裸数字在 GetKeyDown 层面互不冲突，造兵语义完整保留。
+        //   裸数字(1-9/0)         = 专供编队选择（双击居中），不再触发造兵；
+        //   Q/W/E/R               = 造兵快捷键（步枪兵/坦克/狙击手/矿车）。
         // 组数来自数据表 gameplay.json（controlGroupCount），懒加载以适配 DataManager 启动时序。
         ControlGroups _controlGroups;
+        float _lastGroupTapTime = -10f;
+        int _lastGroupTapIndex = -1;
 
         ControlGroups Groups => _controlGroups ??= new ControlGroups(
             DataManager.Instance != null ? DataManager.Instance.Gameplay.controlGroupCount
@@ -184,8 +185,7 @@ namespace GlobalFire.UI
         {
             if (BattleView.Submit == null || DataManager.Instance == null) return;
 
-            // ---- 编队键位：Ctrl+数字 编入 / Ctrl+Shift+数字 加入 / 裸数字 选中组 ----
-            // 数字键 1-9 与 0 映射为 0 基组号（Alpha1→0 … Alpha9→8, Alpha0→9）。
+            // ---- 编队键位：Ctrl+数字 编入 / Ctrl+Shift+数字 加入 / 裸数字专供选中(+双击居中) ----
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             if (ctrl)
             {
@@ -198,7 +198,15 @@ namespace GlobalFire.UI
                 }
             }
 
-            // A 键武装攻击移动模式（与建造 B / 卡牌等现有热键不冲突）
+            // 裸数字 1-0 专供编队选择（+双击居中），严禁落入造兵
+            int selectGroup = DigitGroupKey(out bool selectDigit);
+            if (selectDigit)
+            {
+                HandleBareGroupSelect(frame, selectGroup);
+                return;
+            }
+
+            // A 键武装攻击移动模式（与建造 B / 造兵 QWER 不冲突）
             if (Input.GetKeyDown(KeyCode.A))
             {
                 BattleView.PendingAttackMove = !BattleView.PendingAttackMove;
@@ -216,19 +224,13 @@ namespace GlobalFire.UI
                 return;
             }
 
-            // 裸数字：先尝试编队选中（组内有存活单位即消费该键），否则落到造兵。
-            // 这样 1-4 造兵语义保留，同时组存在时数字键优先选组（红警惯例）。
-            int selectGroup = DigitGroupKey(out bool selectDigit);
-            if (selectDigit)
-            {
-                if (TrySelectControlGroup(selectGroup)) return;
-            }
+            if (ctrl) return;
 
-            string trainId = null;
-            if (Input.GetKeyDown(KeyCode.Alpha1)) trainId = "rifle";
-            else if (Input.GetKeyDown(KeyCode.Alpha2)) trainId = "tank";
-            else if (Input.GetKeyDown(KeyCode.Alpha3)) trainId = "sniper";
-            else if (Input.GetKeyDown(KeyCode.Alpha4)) trainId = "miner";
+            string trainId = ResolveTrainHotkey(
+                Input.GetKeyDown(KeyCode.Q),
+                Input.GetKeyDown(KeyCode.W),
+                Input.GetKeyDown(KeyCode.E),
+                Input.GetKeyDown(KeyCode.R));
             if (trainId == null) return;
 
             var def = DataManager.Instance.Unit(trainId);
@@ -244,6 +246,30 @@ namespace GlobalFire.UI
                 Y = spawn.y
             });
         }
+
+        public static string ResolveTrainHotkey(bool q, bool w, bool e, bool r)
+        {
+            if (q) return "rifle";
+            if (w) return "tank";
+            if (e) return "sniper";
+            if (r) return "miner";
+            return null;
+        }
+
+        public static int MapGroupDigitKey(KeyCode key) => key switch
+        {
+            KeyCode.Alpha1 => 0,
+            KeyCode.Alpha2 => 1,
+            KeyCode.Alpha3 => 2,
+            KeyCode.Alpha4 => 3,
+            KeyCode.Alpha5 => 4,
+            KeyCode.Alpha6 => 5,
+            KeyCode.Alpha7 => 6,
+            KeyCode.Alpha8 => 7,
+            KeyCode.Alpha9 => 8,
+            KeyCode.Alpha0 => 9,
+            _ => -1
+        };
 
         void PlaceBuilding(PresentationFrame frame, string buildId, Vector2 pos)
         {
@@ -467,6 +493,34 @@ namespace GlobalFire.UI
         void OrderAttackOrMoveSelected(PresentationFrame frame, Vector2 target, int enemyId)
         {
             if (BattleView.Submit == null) return;
+            CollectOwnedMovableSelection(frame);
+            if (_scratch.Count == 0) return;
+
+            Vector2 clamped = ClampOrderTarget(target);
+            string orderMeta = enemyId >= 0 ? $"atk:{enemyId}" : "";
+
+            if (_scratch.Count == 1)
+            {
+                BattleView.Submit(new PlayerCommand
+                {
+                    Kind = CommandKind.Move,
+                    PlayerId = frame.PlayerId,
+                    Tick = 0,
+                    IntA = _scratch[0],
+                    StrA = orderMeta,
+                    X = clamped.x,
+                    Y = clamped.y
+                });
+            }
+            else
+            {
+                SubmitBatchOrder(CommandKind.MoveBatch, frame.PlayerId, _scratch, clamped, orderMeta);
+            }
+            ShowOrderMarker(target, isAttack: enemyId >= 0);
+        }
+
+        void CollectOwnedMovableSelection(PresentationFrame frame)
+        {
             _scratch.Clear();
             for (int i = 0; i < BattleView.SelectedIds.Count; i++)
             {
@@ -475,55 +529,66 @@ namespace GlobalFire.UI
             }
             if (_scratch.Count == 0 && Owned(BattleView.SelectedId, out var single) && !single.IsBuilding)
                 _scratch.Add(single.Id);
-            if (_scratch.Count == 0) return;
+        }
 
-            int count = _scratch.Count;
-            int cols = Mathf.CeilToInt(Mathf.Sqrt(count));
-            const float spacing = 26f;
-            string orderMeta = enemyId >= 0 ? $"atk:{enemyId}" : "";
+        static Vector2 ClampOrderTarget(Vector2 target)
+        {
+            target.x = Mathf.Clamp(target.x, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
+            target.y = Mathf.Clamp(target.y, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
+            return target;
+        }
 
-            for (int i = 0; i < count; i++)
+        static void SubmitBatchOrder(CommandKind kind, int playerId, List<int> unitIds, Vector2 target, string orderMeta)
+        {
+            int total = unitIds.Count;
+            int chunkSize = CommandRelay.MaxBatchChunkSize;
+            int chunkCount = (total + chunkSize - 1) / chunkSize;
+            for (int c = 0; c < chunkCount; c++)
             {
-                Vector2 offset = Vector2.zero;
-                if (count > 1 && enemyId < 0)
+                int offset = c * chunkSize;
+                int len = Mathf.Min(chunkSize, total - offset);
+                var slice = new int[len];
+                for (int i = 0; i < len; i++) slice[i] = unitIds[offset + i];
+
+                Vector2 chunkTarget = target;
+                if (chunkCount > 1 && string.IsNullOrEmpty(orderMeta))
                 {
-                    int r = i / cols, c = i % cols;
-                    offset = new Vector2((c - (cols - 1) * 0.5f) * spacing, (r - (cols - 1) * 0.5f) * spacing);
+                    float shift = (c - (chunkCount - 1) * 0.5f) * 140f;
+                    chunkTarget = ClampOrderTarget(target + new Vector2(shift, 0f));
                 }
-                Vector2 dest = target + offset;
-                dest.x = Mathf.Clamp(dest.x, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
-                dest.y = Mathf.Clamp(dest.y, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
 
                 BattleView.Submit(new PlayerCommand
                 {
-                    Kind = CommandKind.Move,
-                    PlayerId = frame.PlayerId,
+                    Kind = kind,
+                    PlayerId = playerId,
                     Tick = 0,
-                    IntA = _scratch[i],
+                    UnitIds = slice,
                     StrA = orderMeta,
-                    X = dest.x,
-                    Y = dest.y
+                    X = chunkTarget.x,
+                    Y = chunkTarget.y
                 });
             }
-            ShowOrderMarker(target, isAttack: enemyId >= 0);
         }
 
         // ---- 编队与攻击移动辅助 ----
 
-        /// <summary>把当前数字键（Alpha1-9/Alpha0，含小键盘）映射为 0 基组号。</summary>
+        /// <summary>把当前数字键（Alpha1-9/Alpha0）映射为 0 基组号。</summary>
         static int DigitGroupKey(out bool pressed)
         {
             pressed = false;
-            if (Input.GetKeyDown(KeyCode.Alpha1)) { pressed = true; return 0; }
-            if (Input.GetKeyDown(KeyCode.Alpha2)) { pressed = true; return 1; }
-            if (Input.GetKeyDown(KeyCode.Alpha3)) { pressed = true; return 2; }
-            if (Input.GetKeyDown(KeyCode.Alpha4)) { pressed = true; return 3; }
-            if (Input.GetKeyDown(KeyCode.Alpha5)) { pressed = true; return 4; }
-            if (Input.GetKeyDown(KeyCode.Alpha6)) { pressed = true; return 5; }
-            if (Input.GetKeyDown(KeyCode.Alpha7)) { pressed = true; return 6; }
-            if (Input.GetKeyDown(KeyCode.Alpha8)) { pressed = true; return 7; }
-            if (Input.GetKeyDown(KeyCode.Alpha9)) { pressed = true; return 8; }
-            if (Input.GetKeyDown(KeyCode.Alpha0)) { pressed = true; return 9; }
+            KeyCode[] keys =
+            {
+                KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5,
+                KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8, KeyCode.Alpha9, KeyCode.Alpha0
+            };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (Input.GetKeyDown(keys[i]))
+                {
+                    pressed = true;
+                    return MapGroupDigitKey(keys[i]);
+                }
+            }
             return -1;
         }
 
@@ -555,7 +620,33 @@ namespace GlobalFire.UI
                 : Loc.Get("notice.group_assigned", group + 1, _scratch.Count));
         }
 
-        /// <summary>选中指定编队组的全部存活单位（跨地图，不切屏）。组空/全灭返回 false。</summary>
+        void HandleBareGroupSelect(PresentationFrame frame, int group)
+        {
+            float now = Time.unscaledTime;
+            bool isDoubleTap = group == _lastGroupTapIndex && (now - _lastGroupTapTime) < 0.35f;
+            _lastGroupTapIndex = group;
+            _lastGroupTapTime = now;
+
+            if (!TrySelectControlGroup(group)) return;
+            if (!isDoubleTap || Cam == null) return;
+
+            var rig = Cam.GetComponent<RtsCamera>();
+            if (rig == null) return;
+
+            Vector2 sum = Vector2.zero;
+            int count = 0;
+            for (int i = 0; i < BattleView.SelectedIds.Count; i++)
+            {
+                if (TryFindUnit(frame, BattleView.SelectedIds[i], out var u))
+                {
+                    sum += u.Position;
+                    count++;
+                }
+            }
+            if (count > 0) rig.Focus(sum / count);
+        }
+
+        /// <summary>选中指定编队组的全部存活单位（跨地图）。组空/全灭返回 false。</summary>
         bool TrySelectControlGroup(int group)
         {
             var members = Groups.Members(group);
@@ -579,53 +670,36 @@ namespace GlobalFire.UI
         }
 
         /// <summary>
-        /// 攻击移动指令：对当前选中的全部非建筑单位提交 AttackMove。
-        /// 与 OrderAttackOrMoveSelected 同样的多单位散开编队，但指令走
-        /// CommandKind.AttackMove，沿路主动索敌、到达后清除状态。
+        /// 攻击移动指令：对当前选中的全部非建筑单位提交 AttackMove / AttackMoveBatch。
         /// </summary>
         void OrderAttackMoveSelected(PresentationFrame frame, Vector2 target)
         {
             if (BattleView.Submit == null) return;
-            _scratch.Clear();
-            for (int i = 0; i < BattleView.SelectedIds.Count; i++)
-            {
-                int id = BattleView.SelectedIds[i];
-                if (Owned(id, out var u) && !u.IsBuilding) _scratch.Add(id);
-            }
-            if (_scratch.Count == 0 && Owned(BattleView.SelectedId, out var single) && !single.IsBuilding)
-                _scratch.Add(single.Id);
+            CollectOwnedMovableSelection(frame);
             if (_scratch.Count == 0)
             {
                 BattleView.PushNotice(Loc.Get("notice.attack_move_none"));
                 return;
             }
 
+            Vector2 clamped = ClampOrderTarget(target);
             int count = _scratch.Count;
-            int cols = Mathf.CeilToInt(Mathf.Sqrt(count));
-            const float spacing = 26f;
-
-            for (int i = 0; i < count; i++)
+            if (count == 1)
             {
-                Vector2 offset = Vector2.zero;
-                if (count > 1)
-                {
-                    int r = i / cols, c = i % cols;
-                    offset = new Vector2((c - (cols - 1) * 0.5f) * spacing, (r - (cols - 1) * 0.5f) * spacing);
-                }
-                Vector2 dest = target + offset;
-                dest.x = Mathf.Clamp(dest.x, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
-                dest.y = Mathf.Clamp(dest.y, -MapBuilder.Half + 8f, MapBuilder.Half - 8f);
-
                 BattleView.Submit(new PlayerCommand
                 {
                     Kind = CommandKind.AttackMove,
                     PlayerId = frame.PlayerId,
                     Tick = 0,
-                    IntA = _scratch[i],
+                    IntA = _scratch[0],
                     StrA = "",
-                    X = dest.x,
-                    Y = dest.y
+                    X = clamped.x,
+                    Y = clamped.y
                 });
+            }
+            else
+            {
+                SubmitBatchOrder(CommandKind.AttackMoveBatch, frame.PlayerId, _scratch, clamped, "");
             }
             ShowOrderMarker(target, isAttack: true);
             BattleView.PushNotice(Loc.Get("notice.attack_move_ordered", count));

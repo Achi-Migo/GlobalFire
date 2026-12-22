@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Fusion;
+using Fusion.Sockets;
 
 namespace GlobalFire.Net
 {
     /// <summary>
-    /// Photon 传输适配器：把 PlayerCommand 收发接到 Fusion。
+    /// Photon 传输适配器：把 PlayerCommand 收发接到 Fusion，并实现 INetworkRunnerCallbacks 响应掉线与房间关闭。
     ///
     /// 设计要点：本类只负责"传输"，不解释指令语义。
     /// 指令的校验与执行仍在 CommandValidator / CommandExecutor，
@@ -16,11 +17,12 @@ namespace GlobalFire.Net
     /// AppId 不从资产读取，而是启动时由 PhotonConfig 注入，
     /// 避免密钥进版本库。
     /// </summary>
-    public class PhotonTransport : MonoBehaviour
+    public class PhotonTransport : MonoBehaviour, INetworkRunnerCallbacks
     {
         public static PhotonTransport Instance { get; private set; }
 
         NetworkRunner _runner;
+        int _sessionEpoch;
         readonly SessionStateMachine _state = new SessionStateMachine();
         readonly List<PlayerCommand> _pending = new();
 
@@ -29,6 +31,7 @@ namespace GlobalFire.Net
 
         public SessionStateMachine State => _state;
         public bool IsRunning => _runner != null && _runner.IsRunning;
+        public bool HasRunner => _runner != null;
 
         /// <summary>收到的远端指令（每个 tick 处理完清空）。</summary>
         public IReadOnlyList<PlayerCommand> PendingCommands => _pending;
@@ -40,6 +43,7 @@ namespace GlobalFire.Net
 
         void OnDestroy()
         {
+            Shutdown();
             if (Instance == this) Instance = null;
         }
 
@@ -86,6 +90,10 @@ namespace GlobalFire.Net
 
         async System.Threading.Tasks.Task StartRunner(GameMode mode, string sessionOverride = null)
         {
+            // 先清理残留 runner 与递增 epoch，防止重入或异步 StartGame 完成后污染新会话
+            CleanupRunner();
+            int myEpoch = ++_sessionEpoch;
+
             // 注入 AppId 到 Photon 全局设置。
             // 资产 PhotonAppSettings.asset 里的 AppIdFusion 故意留空（不进版本库），
             // 因此必须在这里从本地配置写入，否则 Fusion 会以 InvalidAuthentication 失败。
@@ -97,11 +105,15 @@ namespace GlobalFire.Net
             }
 
             if (_state.State == SessionState.Offline) _state.TryTransition(SessionState.Lobby);
+            else if (_state.State == SessionState.Disconnected || _state.State == SessionState.Ended)
+                _state.TryTransition(SessionState.Lobby);
             _state.TryTransition(SessionState.Connecting);
 
             var go = new GameObject("PhotonRunner");
-            _runner = go.AddComponent<NetworkRunner>();
-            _runner.ProvideInput = true;
+            var runner = go.AddComponent<NetworkRunner>();
+            runner.ProvideInput = true;
+            runner.AddCallbacks(this);
+            _runner = runner;
 
             // 接管当前已加载的场景（NetworkSceneManagerDefault.FindSceneToTakeOver），
             // 而不是重新加载场景 0——否则会重启 GameBootstrap。
@@ -116,13 +128,19 @@ namespace GlobalFire.Net
                     : Environment.GetEnvironmentVariable("GF_SESSION")?.Trim();
                 if (string.IsNullOrEmpty(session)) session = "GlobalFireMatch";
                 Debug.Log($"[Photon] session={session} mode={mode}");
-                var result = await _runner.StartGame(new StartGameArgs
+                var result = await runner.StartGame(new StartGameArgs
                 {
                     GameMode = mode,
                     SessionName = session,
                     Scene = scene,
                     PlayerCount = 2,
                 });
+
+                if (myEpoch != _sessionEpoch || this == null || _runner != runner)
+                {
+                    DisposeRunnerInstance(runner);
+                    return;
+                }
 
                 if (result.Ok)
                 {
@@ -133,12 +151,40 @@ namespace GlobalFire.Net
                 {
                     _state.Fail(result.ShutdownReason.ToString());
                     Debug.LogError($"[Photon] 启动失败: {result.ShutdownReason}");
+                    CleanupRunner();
                 }
             }
             catch (Exception e)
             {
+                if (myEpoch != _sessionEpoch || this == null || _runner != runner)
+                {
+                    DisposeRunnerInstance(runner);
+                    return;
+                }
                 _state.Fail(e.Message);
                 Debug.LogError($"[Photon] 异常: {e.Message}");
+                CleanupRunner();
+            }
+        }
+
+        void CleanupRunner()
+        {
+            var runner = _runner;
+            _runner = null;
+            DisposeRunnerInstance(runner);
+        }
+
+        void DisposeRunnerInstance(NetworkRunner runner)
+        {
+            if (runner == null) return;
+            GameObject runnerGo = null;
+            try { runnerGo = runner.gameObject; } catch { }
+            try { runner.RemoveCallbacks(this); } catch { }
+            try { runner.Shutdown(); } catch { }
+            if (runnerGo != null)
+            {
+                if (Application.isPlaying) Destroy(runnerGo);
+                else DestroyImmediate(runnerGo);
             }
         }
 
@@ -208,13 +254,76 @@ namespace GlobalFire.Net
 
         public void Shutdown()
         {
-            if (_runner != null)
-            {
-                _runner.Shutdown();
-
-            }
+            _sessionEpoch++;
+            CleanupRunner();
             _state.Reset();
             _pending.Clear();
         }
+
+        // ---- INetworkRunnerCallbacks ----
+
+        public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
+
+        public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
+        {
+            if (runner != _runner) return;
+            Debug.LogWarning($"[Photon] 玩家离开 player={player.AsIndex}");
+            if (_state.State == SessionState.InMatch && player != runner.LocalPlayer)
+                _state.Fail($"player_left:{player.AsIndex}");
+        }
+
+        public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason)
+        {
+            if (runner != _runner) return;
+            Debug.LogWarning($"[Photon] 服务器断开连接: {reason}");
+            _state.Fail($"disconnected:{reason}");
+        }
+
+        public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason)
+        {
+            if (runner != _runner) return;
+            _runner = null;
+            if (runner != null)
+            {
+                try
+                {
+                    var go = runner.gameObject;
+                    if (go != null)
+                    {
+                        if (Application.isPlaying) Destroy(go);
+                        else DestroyImmediate(go);
+                    }
+                }
+                catch { }
+            }
+            if (_state.State == SessionState.InMatch || _state.State == SessionState.Connecting ||
+                (shutdownReason != ShutdownReason.Ok && _state.State != SessionState.Offline && _state.State != SessionState.Disconnected))
+            {
+                _state.Fail($"shutdown:{shutdownReason}");
+            }
+        }
+
+        public void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason)
+        {
+            if (runner != _runner) return;
+            Debug.LogWarning($"[Photon] 连接失败: {reason}");
+        }
+
+        public void OnInput(NetworkRunner runner, NetworkInput input) { }
+        public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
+        public void OnConnectedToServer(NetworkRunner runner) { }
+        public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }
+#pragma warning disable CS0618
+        public void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message) { }
+#pragma warning restore CS0618
+        public void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) { }
+        public void OnCustomAuthenticationResponse(NetworkRunner runner, Dictionary<string, object> data) { }
+        public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
+        public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data) { }
+        public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
+        public void OnSceneLoadDone(NetworkRunner runner) { }
+        public void OnSceneLoadStart(NetworkRunner runner) { }
+        public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
+        public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
     }
 }

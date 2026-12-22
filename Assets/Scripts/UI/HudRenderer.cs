@@ -66,6 +66,7 @@ namespace GlobalFire.UI
 
         Layout layout;
         readonly string[] types = { "rifle", "tank", "sniper" };
+        readonly string[] trainHotkeys = { "Q", "W", "E" };
         readonly string[] cardIds = { "french_salute", "pasta_slip", "tea_time", "mis_fire" };
         readonly string[] cardLabelKeys = { "card.french_salute.short", "card.pasta_slip.short", "card.tea_time.short", "card.mis_fire.short" };
         readonly string[] intelIds = { "heat_scan", "spy_satellite", "god_view", "emergency_repair" };
@@ -676,7 +677,7 @@ namespace GlobalFire.UI
                 var d = data.Unit(types[i]);
                 int unitPrice = GameWorld.GetFactionUnitCost(f.LocalFactionId, d);
                 bool enabled = !f.IsOver && hasCap && f.Resources >= unitPrice;
-                if (DrawBuildCard(b, types[i], (i + 1).ToString(), d.DisplayName, $"${unitPrice}", enabled, false, BrightGold))
+                if (DrawBuildCard(b, types[i], trainHotkeys[i], d.DisplayName, $"${unitPrice}", enabled, false, BrightGold))
                 {
                     BattleView.NotifyHumanInput?.Invoke();
                     var p = MapBuilder.PlayerSpawn(f.PlayerId);
@@ -688,7 +689,7 @@ namespace GlobalFire.UI
             var minerDef = data.Unit("miner");
             bool canMiner = !f.IsOver && hasCap && f.Resources >= minerDef.cost;
             var bMiner = new Rect(TrainRect.x + (cw + gap), TrainRect.y + (ch + gap), cw, ch);
-            if (DrawBuildCard(bMiner, "miner", "4", minerDef.DisplayName, $"${minerDef.cost}", canMiner, false, AlliedBlue))
+            if (DrawBuildCard(bMiner, "miner", "R", minerDef.DisplayName, $"${minerDef.cost}", canMiner, false, AlliedBlue))
             {
                 BattleView.NotifyHumanInput?.Invoke();
                 var p = MapBuilder.PlayerSpawn(f.PlayerId);
@@ -700,7 +701,7 @@ namespace GlobalFire.UI
             bool canBunker = !f.IsOver && f.Resources >= bunkerDef.cost;
             bool buildArmed = BattleView.PendingBuildId == "bunker";
             var bBunker = new Rect(TrainRect.x, TrainRect.y + 2 * (ch + gap), cw, ch);
-            if (DrawBuildCard(bBunker, "bunker", "5", bunkerDef.DisplayName, $"${bunkerDef.cost}", canBunker || buildArmed, buildArmed, CyanGlow) && canBunker)
+            if (DrawBuildCard(bBunker, "bunker", "B", bunkerDef.DisplayName, $"${bunkerDef.cost}", canBunker || buildArmed, buildArmed, CyanGlow) && canBunker)
             {
                 BattleView.NotifyHumanInput?.Invoke();
                 BattleView.PendingCardId = null;
@@ -709,7 +710,7 @@ namespace GlobalFire.UI
 
             // 第 6 格：定位主基地
             var bView = new Rect(TrainRect.x + (cw + gap), TrainRect.y + 2 * (ch + gap), cw, ch);
-            if (DrawBuildCard(bView, "hq", "6", Loc.Get("hud.card.locate_hq"), "HOME", true, false, BlueGlow) && rig)
+            if (DrawBuildCard(bView, "hq", "H", Loc.Get("hud.card.locate_hq"), "HOME", true, false, BlueGlow) && rig)
                 rig.Home();
         }
 

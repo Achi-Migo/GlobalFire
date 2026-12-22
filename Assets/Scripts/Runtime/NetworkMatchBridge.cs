@@ -24,6 +24,8 @@ namespace GlobalFire.Runtime
         // 与 CommandRelay 的指令队列同一套「主线程入队、逻辑线程消费」模式。
         readonly object _checksumLock = new();
         readonly List<(int tick, uint value)> _checksumInbox = new();
+        readonly List<(int tick, uint value)> _checksumOutbox = new();
+        readonly List<(int tick, uint value)> _checksumFlushScratch = new();
         ChecksumHeartbeat _heartbeat;
         CommandRelay _heartbeatRelay;          // 订阅/退订用
 
@@ -33,7 +35,11 @@ namespace GlobalFire.Runtime
             _scheduler = null;
             _executor = null;
             DetachHeartbeat();
-            lock (_checksumLock) _checksumInbox.Clear();
+            lock (_checksumLock)
+            {
+                _checksumInbox.Clear();
+                _checksumOutbox.Clear();
+            }
         }
 
         /// <summary>联机开局后挂载心跳（幂等）。单机模式不调用，零开销直通。</summary>
@@ -93,23 +99,25 @@ namespace GlobalFire.Runtime
             var local = _heartbeat.Tick(world);
             if (local == null) return;
 
-            var relay = CommandRelay.Instance;
-            if (relay == null) return;
-            // 主线程才能调 Rpc：上报排入主线程队列，由 Update 消费。
-            _pendingChecksumReport = (world.Tick, local.Value);
+            // 主线程才能调 Rpc：用 lock 保护队列排入待上报列表，由 Update 消费，避免跨线程撕裂。
+            lock (_checksumLock)
+                _checksumOutbox.Add((world.Tick, local.Value));
         }
-
-        (int tick, uint value)? _pendingChecksumReport;
 
         /// <summary>主线程 Update 调用：把待上报校验和经 Rpc 发出。</summary>
         public void FlushChecksumReport()
         {
-            if (_pendingChecksumReport == null) return;
-            var (tick, value) = _pendingChecksumReport.Value;
-            _pendingChecksumReport = null;
+            _checksumFlushScratch.Clear();
+            lock (_checksumLock)
+            {
+                if (_checksumOutbox.Count == 0) return;
+                _checksumFlushScratch.AddRange(_checksumOutbox);
+                _checksumOutbox.Clear();
+            }
             var relay = CommandRelay.Instance;
             if (relay == null) return;
-            relay.SendChecksum(tick, value);
+            for (int i = 0; i < _checksumFlushScratch.Count; i++)
+                relay.SendChecksum(_checksumFlushScratch[i].tick, _checksumFlushScratch[i].value);
         }
 
         public void Start(GameBootstrap.NetMode mode, string sessionName, bool rpcSelfTest, bool moveOnly, Action<string> trace)

@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.IO;
-using System.Threading;
 using UnityEngine;
 using GlobalFire.Core;
 using GlobalFire.Units;
@@ -15,8 +12,8 @@ using GlobalFire.Presentation;
 namespace GlobalFire.Runtime
 {
     /// <summary>
-    /// 场景装配与主生命周期入口：协调数据加载、确定性逻辑线程、网络桥接与表现层同步。
-    /// 逻辑推进、遭遇战 AI 与 Photon 桥接已分别拆至 Match/SkirmishAiDirector/NetworkMatchBridge。
+    /// 场景装配与主生命周期入口：协调数据加载、MatchSessionRunner 逻辑线程、网络桥接与表现层同步。
+    /// 逻辑推进、遭遇战 AI 与 Photon 桥接已分别拆至 MatchSessionRunner/SkirmishAiDirector/NetworkMatchBridge。
     /// </summary>
     public partial class GameBootstrap : MonoBehaviour
     {
@@ -33,54 +30,27 @@ namespace GlobalFire.Runtime
 
         bool _rpcSelfTest;
         MoveProbe _moveProbe;
-        bool _netGateLogged;
-        volatile int _netTickSnapshot;
 
-        readonly SkirmishAiDirector _ai = new();
+        readonly MatchSessionRunner _runner = new();
         readonly NetworkMatchBridge _net = new();
-        readonly FrameExchange _exchange = new();
-        readonly ConcurrentQueue<PlayerCommand> _local = new();
         readonly Dictionary<int, Transform> _visuals = new();
-        readonly List<(int owner, UnitRuntime unit)> _miners = new();
         readonly List<int> _removed = new();
         readonly HashSet<int> _seen = new();
 
-        Vector2 _refinery0, _refinery1;
         Transform _root;
         PlayerController _player;
-
-        volatile bool _player0AiAssist = true;
-        volatile bool _pureHuman10Hz;
-        volatile bool _userSetSpeed;
-        volatile bool _clearCaptureAssignPending;
-        volatile bool _pendingRestart;
-        volatile float _simSpeed = 4f;
 
         int _matchCounter;
         string _sessionName = "GlobalFireMatch";
         string _localFactionId = "china";
         bool _hasPendingReconfig;
+        bool _pendingRestart;
         NetMode _pendingNetMode;
         string _pendingSession;
         string _pendingFaction;
         bool _pendingPureHuman;
 
-        Thread _logicThread;
-        volatile bool _logicRun;
-
-        static string _traceRoleSuffix = "";
-        static string TracePath => Path.Combine(Application.persistentDataPath, $"runtime_trace{_traceRoleSuffix}.log");
-
-        static void Trace(string msg)
-        {
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(TracePath) ?? ".");
-                File.AppendAllText(TracePath, $"{DateTime.Now:HH:mm:ss.fff} {msg}\n");
-            }
-            catch { }
-            Debug.Log(msg);
-        }
+        static void Trace(string msg) => MatchSessionRunner.Trace(msg);
 
         void Awake()
         {
@@ -88,12 +58,13 @@ namespace GlobalFire.Runtime
             BattleView.Reset();
 
             var args = Environment.GetCommandLineArgs();
+            string traceSuffix = "";
             foreach (var a in args)
             {
-                if (a == "-gfhost") _traceRoleSuffix = ".host";
-                if (a == "-gfclient") _traceRoleSuffix = ".client";
+                if (a == "-gfhost") traceSuffix = ".host";
+                if (a == "-gfclient") traceSuffix = ".client";
             }
-            try { File.WriteAllText(TracePath, ""); } catch { }
+            MatchSessionRunner.InitTrace(traceSuffix, truncate: true);
 
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -101,10 +72,10 @@ namespace GlobalFire.Runtime
                 if (args[i] == "-speed" && float.TryParse(args[i + 1], out var sp))
                 {
                     GameSpeedBonus = Mathf.Clamp(sp, 0.5f, 32f);
-                    _userSetSpeed = true;
+                    _runner.UserSetSpeed = true;
                 }
             }
-            _simSpeed = GameSpeedBonus;
+            _runner.SimSpeed = GameSpeedBonus;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -112,6 +83,10 @@ namespace GlobalFire.Runtime
                 if (args[i] == "-gfclient") _netMode = NetMode.Client;
                 if (args[i] == "-gfrpctest") _rpcSelfTest = true;
             }
+            if (_netMode == NetMode.Client && _localFactionId == "china")
+                _localFactionId = "italy";
+            _runner.NetMode = _netMode;
+            _runner.RpcSelfTest = _rpcSelfTest;
 
             _sessionName = Environment.GetEnvironmentVariable("GF_SESSION")?.Trim();
             if (string.IsNullOrEmpty(_sessionName)) _sessionName = "GlobalFireMatch";
@@ -121,15 +96,15 @@ namespace GlobalFire.Runtime
                 Application.runInBackground = true;
                 _moveProbe = new MoveProbe();
                 GameSpeedBonus = 1f;
-                _simSpeed = 1f;
+                _runner.SimSpeed = 1f;
             }
             else if (_netMode != NetMode.None && !_rpcSelfTest)
             {
                 // 正式真人联机局默认采用 10Hz 纯手操，严禁托管 AI 抢操作
-                _pureHuman10Hz = true;
-                _player0AiAssist = false;
+                _runner.PureHuman10Hz = true;
+                _runner.Player0AiAssist = false;
                 GameSpeedBonus = 1f;
-                _simSpeed = 1f;
+                _runner.SimSpeed = 1f;
             }
 
             Trace($"BOOTSTRAP_AWAKE autoplay={AutoPlay} speed={GameSpeedBonus} net={_netMode}");
@@ -146,11 +121,12 @@ namespace GlobalFire.Runtime
 
             CreateWorldInstance(data, 20261211UL);
             ConfigureCapture(args);
+            _runner.AutoPlay = AutoPlay;
             _root = new GameObject("Units").transform;
             if (!_legacy) _pool = _root.gameObject.AddComponent<UnitPool>();
 
             PublishFrame();
-            BattleView.Frame = _exchange.Read();
+            BattleView.Frame = _runner.ReadFrame();
             BattleView.Submit = SubmitIntent;
             EventBus.Subscribe<StructureCaptured>(OnCaptured);
             EventBus.Subscribe<GameEnded>(OnEnded);
@@ -162,7 +138,7 @@ namespace GlobalFire.Runtime
         void CreateWorldInstance(DataManager data, ulong seed)
         {
             World = new GameWorld(data, seed);
-            bool p0Ai = _moveProbe == null && _netMode == NetMode.None && _player0AiAssist;
+            bool p0Ai = _moveProbe == null && _netMode == NetMode.None && _runner.Player0AiAssist;
             bool p1Ai = _moveProbe == null && _netMode == NetMode.None;
             string f0 = _netMode == NetMode.Client ? "china" : _localFactionId;
             string f1 = _netMode == NetMode.Client ? _localFactionId : "italy";
@@ -193,15 +169,14 @@ namespace GlobalFire.Runtime
             World.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
             World.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
 
-            _miners.Clear();
             for (int p = 0; p < 2; p++)
             {
                 var spawn = MapBuilder.PlayerSpawn(p);
+                World.RegisterRefinery(p, spawn);
                 for (int i = 0; i < 2; i++)
                 {
                     var offset = new Vector2(i * 40f - 20f, 0f);
-                    var m = World.Combat.Spawn("miner", p, spawn + offset);
-                    if (m != null) _miners.Add((p, m));
+                    World.Combat.Spawn("miner", p, spawn + offset);
                 }
             }
 
@@ -215,10 +190,7 @@ namespace GlobalFire.Runtime
                 World.Combat.Spawn(defId, 1, MapBuilder.PlayerSpawn(1) + new Vector2(-ox, -oy));
             }
 
-            _refinery0 = MapBuilder.PlayerSpawn(0);
-            _refinery1 = MapBuilder.PlayerSpawn(1);
-
-            if (!_pureHuman10Hz)
+            if (!_runner.PureHuman10Hz)
             {
                 foreach (var u in World.Combat.Units)
                 {
@@ -229,32 +201,20 @@ namespace GlobalFire.Runtime
             }
         }
 
-        void PublishFrame() => _exchange.Publish(World, _netMode == NetMode.Client ? 1 : 0);
+        void PublishFrame() => _runner.PublishFrame(World, _netMode == NetMode.Client ? 1 : 0);
 
         void SubmitIntent(PlayerCommand cmd)
         {
             if (BattleView.Frame.IsOver) return;
             cmd.PlayerId = BattleView.Frame.PlayerId;
+            if (cmd.Tick <= 0) cmd.Tick = BattleView.Frame.Tick;
             if (_netMode != NetMode.None)
             {
                 if (NetworkGateOpen && CommandRelay.IsActive && NetworkMatchBridge.NetworkReady(_netMode))
                     CommandRelay.Instance.SendCommand(cmd);
                 return;
             }
-            if (_local.Count < 128) _local.Enqueue(cmd);
-        }
-
-        void ProcessLocal()
-        {
-            if (_local.IsEmpty) return;
-            var exec = new CommandExecutor(World);
-            while (_local.TryDequeue(out var cmd))
-            {
-                int before = World.Economy.Resources[cmd.PlayerId];
-                if (exec.Execute(cmd))
-                    Trace($"VISUAL_ACTION kind={cmd.Kind.ToString().ToLowerInvariant()} before={before} after={World.Economy.Resources[cmd.PlayerId]}");
-            }
-            PublishFrame();
+            _runner.EnqueueLocal(cmd);
         }
 
         void OnCaptured(StructureCaptured e) =>
@@ -308,7 +268,8 @@ namespace GlobalFire.Runtime
                     gameObject.AddComponent<BattleFeedback>();
                     if (_scene != null) StartCoroutine(VisualRun());
                 }
-                StartLogicThread();
+                _runner.AutoPlay = AutoPlay;
+                _runner.Start(() => World, _net, Trace, hasMoveProbe: false);
             }
             else SyncVisuals();
 
@@ -326,7 +287,7 @@ namespace GlobalFire.Runtime
 
             var cam = Camera.main;
             if (cam == null)
-                Trace("UI_WARN 未找到主相机，HUD 仍会渲染但无法拾取");
+                Trace("UI_WARN MainCamera missing; HUD renders without world picking");
             else
             {
                 if (cam.GetComponent<RtsCamera>() == null)
@@ -345,12 +306,12 @@ namespace GlobalFire.Runtime
             {
                 BattleView.CanControlMatch = _netMode == NetMode.None;
                 BattleView.IsPaused = !AutoPlay;
-                BattleView.SimSpeed = _simSpeed;
-                BattleView.AiAssist = _player0AiAssist;
+                BattleView.SimSpeed = _runner.SimSpeed;
+                BattleView.AiAssist = _runner.Player0AiAssist;
                 BattleView.SoundEnabled = !BattleFeedback.MuteSounds;
                 BattleView.LobbySessionName = _sessionName;
                 BattleView.LobbyFactionId = _localFactionId;
-                BattleView.LobbyHuman10Hz = _pureHuman10Hz;
+                BattleView.LobbyHuman10Hz = _runner.PureHuman10Hz;
                 BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
                 BattleView.TogglePause = TogglePause;
                 BattleView.SetSpeed = SetSimSpeed;
@@ -366,14 +327,14 @@ namespace GlobalFire.Runtime
         void OnHumanInput()
         {
             if (_netMode != NetMode.None || _scene != null || Application.isBatchMode) return;
-            if (_player0AiAssist)
+            if (_runner.Player0AiAssist)
             {
-                _player0AiAssist = false;
-                _clearCaptureAssignPending = true;
+                _runner.Player0AiAssist = false;
+                _runner.RequestClearAiCaptureAssign();
                 BattleView.AiAssist = false;
-                if (!_userSetSpeed)
+                if (!_runner.UserSetSpeed)
                 {
-                    _simSpeed = 1f;
+                    _runner.SimSpeed = 1f;
                     GameSpeedBonus = 1f;
                     BattleView.SimSpeed = 1f;
                 }
@@ -385,6 +346,7 @@ namespace GlobalFire.Runtime
         {
             if (_netMode != NetMode.None || _scene != null) return;
             AutoPlay = !AutoPlay;
+            _runner.AutoPlay = AutoPlay;
             BattleView.IsPaused = !AutoPlay;
             BattleView.PushNotice(Loc.Get(AutoPlay ? "notice.match_resumed" : "notice.match_paused"));
         }
@@ -392,19 +354,21 @@ namespace GlobalFire.Runtime
         void SetSimSpeed(float speed)
         {
             if (_netMode != NetMode.None || _scene != null) return;
-            _userSetSpeed = true;
-            _simSpeed = Mathf.Clamp(speed, 0.5f, 16f);
-            GameSpeedBonus = _simSpeed;
-            BattleView.SimSpeed = _simSpeed;
+            _runner.UserSetSpeed = true;
+            float clamped = Mathf.Clamp(speed, 0.5f, 16f);
+            _runner.SimSpeed = clamped;
+            GameSpeedBonus = clamped;
+            BattleView.SimSpeed = clamped;
         }
 
         void ToggleAiAssist()
         {
             if (_netMode != NetMode.None || _scene != null) return;
-            _player0AiAssist = !_player0AiAssist;
-            if (!_player0AiAssist) _clearCaptureAssignPending = true;
-            BattleView.AiAssist = _player0AiAssist;
-            BattleView.PushNotice(Loc.Get(_player0AiAssist ? "notice.ai_assist_on" : "notice.manual_mode_on"));
+            bool next = !_runner.Player0AiAssist;
+            _runner.Player0AiAssist = next;
+            if (!next) _runner.RequestClearAiCaptureAssign();
+            BattleView.AiAssist = next;
+            BattleView.PushNotice(Loc.Get(next ? "notice.ai_assist_on" : "notice.manual_mode_on"));
         }
 
         void ToggleSound()
@@ -432,18 +396,22 @@ namespace GlobalFire.Runtime
         void ApplyPendingLobbyReconfig()
         {
             _hasPendingReconfig = false;
-            _logicRun = false;
-            _logicThread?.Join(1000);
+            if (!_runner.Stop(1000))
+            {
+                Trace("RECONFIG_ABORTED logic thread did not terminate within 1000ms");
+                return;
+            }
             _net.Shutdown();
             NetworkGateOpen = false;
-            _netGateLogged = false;
+            _runner.NetGateLogged = false;
 
             _netMode = _pendingNetMode;
+            _runner.NetMode = _netMode;
             _sessionName = _pendingSession;
             _localFactionId = _pendingFaction;
-            _pureHuman10Hz = _pendingPureHuman;
+            _runner.PureHuman10Hz = _pendingPureHuman;
 
-            RebuildMatch(_netMode == NetMode.None && !_pureHuman10Hz);
+            RebuildMatch(_netMode == NetMode.None && !_runner.PureHuman10Hz);
             if (_netMode != NetMode.None)
                 _net.Start(_netMode, _sessionName, false, false, Trace);
         }
@@ -451,17 +419,24 @@ namespace GlobalFire.Runtime
         void RestartSinglePlayerMatch()
         {
             _pendingRestart = false;
-            _logicRun = false;
-            _logicThread?.Join(1000);
+            if (!_runner.Stop(1000))
+            {
+                Trace("RESTART_ABORTED logic thread did not terminate within 1000ms");
+                return;
+            }
             RebuildMatch(aiAssistOnStart: false);
         }
 
         void RebuildMatch(bool aiAssistOnStart)
         {
-            while (_local.TryDequeue(out _)) { }
-            _ai.Clear();
-            _clearCaptureAssignPending = false;
-            _miners.Clear();
+            if (!_runner.Stop(1000))
+            {
+                Trace("REBUILD_ABORTED old logic thread did not terminate within 1000ms");
+                return;
+            }
+
+            _runner.ClearLocal();
+            _runner.ClearAi();
             _net.ResetQueues();
 
             foreach (var pair in _visuals)
@@ -482,118 +457,39 @@ namespace GlobalFire.Runtime
             BattleView.SelectedIds.Clear();
             BattleView.PendingCardId = null;
             BattleView.PendingBuildId = null;
+            BattleView.PendingAttackMove = false;
             BattleView.Notices.Clear();
 
             AutoPlay = true;
-            _player0AiAssist = aiAssistOnStart;
-            _userSetSpeed = true;
-            _simSpeed = 1f;
+            _runner.AutoPlay = true;
+            _runner.Player0AiAssist = aiAssistOnStart;
+            _runner.UserSetSpeed = true;
+            _runner.SimSpeed = 1f;
+            _runner.NetMode = _netMode;
             GameSpeedBonus = 1f;
             BattleView.CanControlMatch = _netMode == NetMode.None;
             BattleView.IsPaused = false;
-            BattleView.AiAssist = _player0AiAssist;
+            BattleView.AiAssist = _runner.Player0AiAssist;
             BattleView.SimSpeed = 1f;
             BattleView.LobbySessionName = _sessionName;
             BattleView.LobbyFactionId = _localFactionId;
-            BattleView.LobbyHuman10Hz = _pureHuman10Hz;
+            BattleView.LobbyHuman10Hz = _runner.PureHuman10Hz;
             BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
 
             PublishFrame();
-            BattleView.Frame = _exchange.Read();
+            BattleView.Frame = _runner.ReadFrame();
             _cameraRig?.Home();
             BattleView.PushNotice(_netMode == NetMode.None
                 ? Loc.Get("notice.match_started")
                 : Loc.Get("notice.joined_room", _sessionName));
-            StartLogicThread();
+            _runner.Start(() => World, _net, Trace, hasMoveProbe: false);
             Trace($"WORLD_RESTARTED match={_matchCounter} mode={_netMode} units={World.Combat.Units.Count}");
-        }
-
-        void StartLogicThread()
-        {
-            _logicRun = true;
-            _logicThread = new Thread(LogicLoop) { IsBackground = true, Name = "GlobalFireLogic" };
-            _logicThread.Start();
-        }
-
-        void LogicLoop()
-        {
-            int n = 0;
-            while (_logicRun)
-            {
-                int stepMs = _netMode != NetMode.None
-                    ? ((_moveProbe != null || _rpcSelfTest) ? 8 : 100)
-                    : Mathf.Clamp(Mathf.RoundToInt(100f / Mathf.Max(0.5f, _simSpeed)), 8, 200);
-                try
-                {
-                    if (World == null || World.IsOver) { Thread.Sleep(20); continue; }
-
-                    if (_netMode != NetMode.None && !NetworkMatchBridge.NetworkReady(_netMode))
-                    {
-                        Thread.Sleep(50);
-                        continue;
-                    }
-                    if (_netMode != NetMode.None && !_netGateLogged)
-                    {
-                        _netGateLogged = true;
-                        NetworkGateOpen = true;
-                        _net.AttachHeartbeat(_netMode, Trace);
-                        Trace($"NET_GATE_OPEN mode={_netMode} players={CommandRelay.Instance?.ConnectedPlayers ?? 0}");
-                    }
-
-                    ProcessLocal();
-                    if (!AutoPlay) { Thread.Sleep(50); continue; }
-
-                    var rigPoint = World.Economy.FindPoint(StructureKind.OilRig);
-                    if (rigPoint != null)
-                    {
-                        var units = World.Combat.Units;
-                        for (int i = 0; i < units.Count; i++)
-                        {
-                            var u = units[i];
-                            if (u.IsDead || u.DefId != "miner") continue;
-                            World.UpdateMiner(u, rigPoint, u.OwnerId == 0 ? _refinery0 : _refinery1);
-                        }
-                    }
-
-                    if (_clearCaptureAssignPending)
-                    {
-                        _ai.Clear();
-                        _clearCaptureAssignPending = false;
-                    }
-                    if (n % 20 == 0)
-                    {
-                        bool ai0 = _player0AiAssist && (!_pureHuman10Hz || _netMode == NetMode.None);
-                        bool ai1 = _netMode == NetMode.None || _rpcSelfTest;
-                        _ai.Step(World, ai0, ai1);
-                    }
-
-                    _netTickSnapshot = World.Tick;
-                    if (_netMode != NetMode.None)
-                    {
-                        _net.PumpCommands(World, _moveProbe, Trace);
-                        // 校验和心跳（P4）：仅联机模式，每 100 tick 一次；单机零开销直通
-                        _net.TickChecksumHeartbeat(World, Trace);
-                    }
-                    World.Step();
-                    PublishFrame();
-                    n++;
-
-                    if (n == 1) Trace($"LOGIC_THREAD_START tick={World.Tick}");
-                    if (n % 200 == 0)
-                        Trace($"TICK tick={World.Tick} t={World.Time:F1}s alive={World.Combat.CountAlive(0)}v{World.Combat.CountAlive(1)} res0={World.Economy.Resources[0]}");
-                }
-                catch (Exception e)
-                {
-                    Trace($"LOGIC_THREAD_ERROR {e.GetType().Name}: {e.Message}");
-                    _logicRun = false;
-                }
-                Thread.Sleep(stepMs);
-            }
         }
 
         void Update()
         {
             if (World == null) return;
+            _runner.AutoPlay = AutoPlay;
             if (_hasPendingReconfig)
             {
                 ApplyPendingLobbyReconfig();
@@ -614,8 +510,8 @@ namespace GlobalFire.Runtime
                     _net.AttachHeartbeat(_netMode, Trace);
                     Trace($"NET_GATE_OPEN mode={_netMode} players={CommandRelay.Instance.ConnectedPlayers}");
                 }
-                _netTickSnapshot = World.Tick;
-                _net.ProcessHostInbox(_netTickSnapshot, moveOnly: true, Trace);
+                int probeTick = World.Tick;
+                _net.ProcessHostInbox(probeTick, moveOnly: true, Trace);
                 _net.FlushChecksumReport();
                 // movetest 模式下 LogicLoop 不跑 World.Step，心跳计算挂进 MoveProbe
                 // 的每逻辑步 pump 回调，保证 NET_CHECKSUM 对账在 E2E 验收中可观测。
@@ -629,7 +525,7 @@ namespace GlobalFire.Runtime
 
             if (_netMode != NetMode.None)
             {
-                _net.ProcessHostInbox(_netTickSnapshot, moveOnly: false, Trace);
+                _net.ProcessHostInbox(_runner.NetTickSnapshot, moveOnly: false, Trace);
                 // 校验和上报必须主线程调 Rpc（逻辑线程只入队）
                 _net.FlushChecksumReport();
                 BattleView.LobbyStatusText = _net.StatusSummary(_netMode);
@@ -640,7 +536,7 @@ namespace GlobalFire.Runtime
 
         void SyncVisuals()
         {
-            var frame = BattleView.Frame = _exchange.Read();
+            var frame = BattleView.Frame = _runner.ReadFrame();
             _seen.Clear();
             for (int i = 0; i < frame.Units.Count; i++)
             {
@@ -667,8 +563,7 @@ namespace GlobalFire.Runtime
 
         void OnDestroy()
         {
-            _logicRun = false;
-            _logicThread?.Join(1000);
+            _runner.Stop(1000);
             _net.Shutdown();
             BattleView.Reset();
             EventBus.Unsubscribe<StructureCaptured>(OnCaptured);

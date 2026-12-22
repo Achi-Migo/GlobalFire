@@ -128,7 +128,7 @@
   "info.unit_state.moving": "行军中",
   "info.unit_state.idle": "待命",
   "info.unit_stats": "生命 {0}/{1} · 攻击 {2} · 射程 {3}",
-  "info.hotkey_bar": "WASD 平移 · HOME 基地 · SPACE 全图 · 1-4 造兵",
+  "info.hotkey_bar": "WASD 平移 · QWER 造兵 · 1-0 编队(双击居中) · B 地堡 · A 攻移",
 
   "result.draw": "平局",
   "result.victory": "胜利",
