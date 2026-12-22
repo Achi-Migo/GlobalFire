@@ -18,6 +18,7 @@ namespace GlobalFire.EditorTools
         public int MaxTicks = 1200;
         public int SampleIntervalTicks = 100;
         public bool UseNavigation;
+        public int AiDifficulty = 1;
     }
 
     [Serializable]
@@ -101,17 +102,19 @@ namespace GlobalFire.EditorTools
             var args = Environment.GetCommandLineArgs();
             int seeds = 2;
             int maxTicks = 1200;
+            int aiDiff = 1;
             string outPath = DefaultReportPath;
 
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-gfseeds" && int.TryParse(args[i + 1], out var s) && s > 0) seeds = s;
                 else if (args[i] == "-gfmaxticks" && int.TryParse(args[i + 1], out var m) && m > 0) maxTicks = m;
+                else if (args[i] == "-gfai" && int.TryParse(args[i + 1], out var a)) aiDiff = Mathf.Clamp(a, 0, 2);
                 else if (args[i] == "-gfout" && !string.IsNullOrWhiteSpace(args[i + 1])) outPath = args[i + 1];
             }
 
             var data = DataManager.Boot(Path.Combine(Directory.GetCurrentDirectory(), "Assets/Data"), useResources: false);
-            var report = RunAndSave(data, outPath, new BalanceConfig { SeedsPerMatchup = seeds, MaxTicks = maxTicks });
+            var report = RunAndSave(data, outPath, new BalanceConfig { SeedsPerMatchup = seeds, MaxTicks = maxTicks, AiDifficulty = aiDiff });
             Debug.Log($"BALANCE_REPORT total={report.totalMatches} avgDuration={report.averageDurationSec:F2}s path={outPath}");
 
             if (Application.isBatchMode)
@@ -183,7 +186,7 @@ namespace GlobalFire.EditorTools
                     for (int s = 0; s < seedsPerMatchup; s++)
                     {
                         var result = SimulateMatch(
-                            data, fa, fb, seedCursor++, maxTicks, sampleInterval, sharedNav,
+                            data, fa, fb, seedCursor++, maxTicks, sampleInterval, config.AiDifficulty, sharedNav,
                             resourceBuckets[fa], resourceBuckets[fb]);
 
                         report.totalMatches++;
@@ -281,6 +284,7 @@ namespace GlobalFire.EditorTools
             ulong seed,
             int maxTicks,
             int sampleInterval,
+            int aiDifficulty,
             Nav.NavigationGrid sharedNav,
             Dictionary<int, (double sum, int count)> curveA,
             Dictionary<int, (double sum, int count)> curveB)
@@ -311,7 +315,7 @@ namespace GlobalFire.EditorTools
                 }
             }
 
-            var ai = new SkirmishAiDirector();
+            var ai = new SkirmishAiDirector { DifficultyLevel = aiDifficulty };
             var exec = new CommandExecutor(world);
             var cmdBuffer = new List<PlayerCommand>(8);
 

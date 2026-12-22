@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using GlobalFire.Economy;
 using GlobalFire.Net;
 
@@ -67,51 +68,89 @@ namespace GlobalFire.Runtime
                 if (owner == 0 && !controlPlayer0) continue;
                 if (owner == 1 && !controlPlayer1) continue;
 
+                // 清理已死亡或已占领目标点的旧指派，防止单位占完己方信标后原地挂机
                 CapturePoint best = null;
                 float bestDist = float.MaxValue;
+                CapturePoint contested = null;
+                float contestedDist = float.MaxValue;
+                var spawnPos = MapBuilder.PlayerSpawn(owner);
+
                 foreach (var p in world.Economy.Points)
                 {
-                    if (p.Destroyed || p.Kind != StructureKind.Beacon) continue;
+                    if (p.Destroyed) continue;
                     if (p.OwnerId == owner) continue;
-                    float minD = float.MaxValue;
-                    foreach (var u in world.Combat.Units)
+                    if (p.Kind == StructureKind.Beacon)
                     {
-                        if (u.IsDead || u.OwnerId != owner || u.IsBuilding || u.DefId == "miner") continue;
-                        var d = (u.Position - p.Position).magnitude;
-                        if (d < minD) minD = d;
+                        float minD = float.MaxValue;
+                        foreach (var u in world.Combat.Units)
+                        {
+                            if (u.IsDead || u.OwnerId != owner || u.IsBuilding || u.DefId == "miner") continue;
+                            var d = (u.Position - p.Position).magnitude;
+                            if (d < minD) minD = d;
+                        }
+                        if (minD < bestDist) { bestDist = minD; best = p; }
                     }
-                    if (minD < bestDist) { bestDist = minD; best = p; }
+                    else if (p.Kind == StructureKind.OilRig)
+                    {
+                        float d = (p.Position - spawnPos).magnitude;
+                        if (d < contestedDist) { contestedDist = d; contested = p; }
+                    }
                 }
-                if (best == null) continue;
 
+                // 优先派主力去最近的未占信标；其余空闲战斗单位（Normal/Hard）向油井/敌方信标或敌方基地发起攻移
+                Vector2 fallbackTarget = contested != null
+                    ? contested.Position
+                    : MapBuilder.PlayerHq(1 - owner);
                 int assigned = 0;
                 int maxAssign = MaxAssignPerBeacon;
                 foreach (var u in world.Combat.Units)
                 {
-                    if (assigned >= maxAssign) break;
                     if (u.IsDead || u.OwnerId != owner || u.IsBuilding || u.DefId == "miner") continue;
-                    if (_captureAssign.TryGetValue(u.Id, out var assignedId) && assignedId == best.Id)
+
+                    if (best != null && assigned < maxAssign)
                     {
+                        if (_captureAssign.TryGetValue(u.Id, out var assignedId) && assignedId == best.Id)
+                        {
+                            assigned++;
+                            continue;
+                        }
+
+                        output.Add(CommandCodec.FromMove(new MoveCommand
+                        {
+                            PlayerId = owner,
+                            Tick = world.Tick,
+                            UnitId = u.Id,
+                            TargetX = best.Position.x,
+                            TargetY = best.Position.y
+                        }));
+                        _captureAssign[u.Id] = best.Id;
                         assigned++;
                         continue;
                     }
 
-                    output.Add(CommandCodec.FromMove(new MoveCommand
+                    // Normal/Hard：剩余未占领信标的空闲战斗单位推进中路争夺与接敌
+                    if (DifficultyLevel >= 1 && !u.HasAttackMoveOrder && !u.HasMoveOrder && u.TargetUnitId < 0)
                     {
-                        PlayerId = owner,
-                        Tick = world.Tick,
-                        UnitId = u.Id,
-                        TargetX = best.Position.x,
-                        TargetY = best.Position.y
-                    }));
-                    _captureAssign[u.Id] = best.Id;
-                    assigned++;
+                        Vector2 pushTarget = best != null ? best.Position : fallbackTarget;
+                        int targetKey = best != null ? best.Id : (contested != null ? contested.Id : -100 - owner);
+                        if (_captureAssign.TryGetValue(u.Id, out var prevKey) && prevKey == targetKey)
+                            continue;
+
+                        output.Add(CommandCodec.FromAttackMove(new AttackMoveCommand
+                        {
+                            PlayerId = owner,
+                            Tick = world.Tick,
+                            UnitId = u.Id,
+                            TargetX = pushTarget.x,
+                            TargetY = pushTarget.y
+                        }));
+                        _captureAssign[u.Id] = targetKey;
+                    }
                 }
 
                 // Hard 难度额外主动补充兵力（仍走标准 Train 指令）
                 if (DifficultyLevel >= 2 && world.Tick > 0 && world.Tick % 60 == 0)
                 {
-                    var spawn = MapBuilder.PlayerSpawn(owner);
                     string unitDef = (world.Tick / 60) % 3 == 0 ? "tank" : "rifle";
                     output.Add(new PlayerCommand
                     {
@@ -119,8 +158,8 @@ namespace GlobalFire.Runtime
                         PlayerId = owner,
                         Tick = world.Tick,
                         StrA = unitDef,
-                        X = spawn.x,
-                        Y = spawn.y
+                        X = spawnPos.x,
+                        Y = spawnPos.y
                     });
                 }
             }
