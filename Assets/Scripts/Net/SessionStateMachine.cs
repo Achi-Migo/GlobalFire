@@ -116,11 +116,11 @@ namespace GlobalFire.Net
                     return $"非法批量单位列表 count={cmd.UnitIds?.Length ?? 0}";
             }
 
-            // 5. 每 tick 指令数限制
-            var key = (cmd.PlayerId, cmd.Tick);
+            // 5. 每权威 tick 指令数限制：按服务端 tick 计数，禁止用客户端自报 tick 绕过
+            var key = (cmd.PlayerId, authoritativeTick);
             _counts.TryGetValue(key, out var n);
             if (n >= MaxCommandsPerTick)
-                return $"tick={cmd.Tick} 指令过多（>{MaxCommandsPerTick}）";
+                return $"tick={authoritativeTick} 指令过多（>{MaxCommandsPerTick}）";
             _counts[key] = n + 1;
 
             return null;
@@ -193,8 +193,11 @@ namespace GlobalFire.Net
                 case CommandKind.Train:
                 {
                     if (string.IsNullOrEmpty(cmd.StrA) || !_world.Data.Units.ContainsKey(cmd.StrA)) return false;
-                    return _world.TrainUnit(cmd.PlayerId, cmd.StrA,
-                        new Vector2(cmd.X, cmd.Y)) != null;
+                    return _world.QueueTrainUnit(cmd.PlayerId, cmd.StrA, _world.ResolveTrainSpawn(cmd.PlayerId)) != null;
+                }
+                case CommandKind.CancelTrain:
+                {
+                    return _world.CancelTrainUnit(cmd.PlayerId, cmd.IntA);
                 }
                 case CommandKind.Build:
                 {

@@ -1,5 +1,8 @@
+GlobalFire.Tests.Play.InputLatencyProbeTests.训练指令端到端延迟在2帧预算内
 GlobalFire.Tests.Play.RuntimeSceneTests.URP管线已配置且无HDRP
 GlobalFire.Tests.Play.RuntimeSceneTests.主场景文件存在
 GlobalFire.Tests.Play.RuntimeSceneTests.场景可加载且数据从Resources读取
 GlobalFire.Tests.Play.RuntimeSceneTests.场景含GameBootstrap并成功启动世界
 GlobalFire.Tests.Play.RuntimeSceneTests.运行时逻辑随时间推进
+GlobalFire.Tests.Play.Visual.TerrainAttachedTests.地图切换驱动差异化天气与湿润积水效果
+GlobalFire.Tests.Play.Visual.TerrainAttachedTests.地形桌面含毡面障碍与指挥场坪

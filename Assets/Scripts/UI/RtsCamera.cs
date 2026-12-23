@@ -242,10 +242,27 @@ namespace GlobalFire.UI
             }
         }
 
+        public static bool HasPhysicalGamepad()
+        {
+            var names = Input.GetJoystickNames();
+            if (names == null) return false;
+            for (int i = 0; i < names.Length; i++)
+                if (!string.IsNullOrEmpty(names[i])) return true;
+            return false;
+        }
+
+        public static Vector2 FilterGamepadAxis(bool hasGamepad, float gx, float gy, float deadzone)
+        {
+            if (!hasGamepad) return Vector2.zero;
+            var v = new Vector2(gx, gy);
+            return v.magnitude >= deadzone ? v : Vector2.zero;
+        }
+
         static Vector2 ReadGamepadAxisSafe(InputBindingConfig cfg, float deadzone)
         {
             try
             {
+                if (!HasPhysicalGamepad()) return Vector2.zero;
                 // 只读取不与当前键盘平移键冲突的手柄摇杆，防止重复叠加
                 float gx = Input.GetAxisRaw("Horizontal");
                 float gy = Input.GetAxisRaw("Vertical");
@@ -259,8 +276,7 @@ namespace GlobalFire.UI
                 if ((pu != KeyCode.None && Input.GetKey(pu)) || (pd != KeyCode.None && Input.GetKey(pd))
                     || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow))
                     gy = 0f;
-                Vector2 v = new Vector2(gx, gy);
-                return v.magnitude >= deadzone ? v : Vector2.zero;
+                return FilterGamepadAxis(true, gx, gy, deadzone);
             }
             catch
             {

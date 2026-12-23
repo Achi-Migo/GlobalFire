@@ -14,6 +14,20 @@ namespace GlobalFire.Core
         public const float MinPointDistance = 24f;
         public const float MinBuildingDistance = 28f;
 
+        public static bool IsPlayerBuildable(UnitDef def) =>
+            def != null &&
+            def.armor == "building" &&
+            def.faction != "neutral" &&
+            def.cost > 0 &&
+            def.id != "hq";
+
+        public static bool IsPlayerTrainable(UnitDef def) =>
+            def != null &&
+            def.armor != "building" &&
+            def.faction != "neutral" &&
+            def.cost > 0 &&
+            def.speed > 0f;
+
         static readonly Lazy<NavigationGrid> DefaultMapNav = new(MapBuilder.BuildNav);
 
         /// <summary>校验世界坐标是否位于地图边界内、无静态障碍且导航网格可通行。</summary>
@@ -37,7 +51,7 @@ namespace GlobalFire.Core
             if (!string.IsNullOrEmpty(defId))
             {
                 var dm = data ?? DataManager.Instance ?? DataManager.LatestValid;
-                if (dm == null || !dm.Units.TryGetValue(defId, out var def) || def.armor != "building")
+                if (dm == null || !dm.Units.TryGetValue(defId, out var def) || !IsPlayerBuildable(def))
                     return false;
             }
             if (!IsSpotWalkableAndClear(pos, nav)) return false;
@@ -63,9 +77,9 @@ namespace GlobalFire.Core
         /// <summary>基于逻辑世界状态的权威建造校验（与 GameWorld.CanBuildAt 口径完全一致）。</summary>
         public static bool CanBuildAt(GameWorld world, int ownerId, string defId, Vector2 pos)
         {
-            if (world == null || string.IsNullOrEmpty(defId)) return false;
+            if (world == null || world.IsOver || string.IsNullOrEmpty(defId)) return false;
             if (world.FindPlayer(ownerId) == null) return false;
-            if (!world.Data.Units.TryGetValue(defId, out var def) || def.armor != "building")
+            if (!world.Data.Units.TryGetValue(defId, out var def) || !IsPlayerBuildable(def))
                 return false;
             if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return false;
             if (!MapBuilder.IsBuildSpotClear(pos)) return false;

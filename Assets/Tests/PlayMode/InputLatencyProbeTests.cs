@@ -234,7 +234,7 @@ namespace GlobalFire.Tests.Play
                 Y = spawn.y
             });
 
-            // 等待表现层首帧反映：单位数 +1 且资源下降
+            // 等待表现层首帧反映：入队即扣费，队列出现即视为输入生效
             float measureDeadline = Time.realtimeSinceStartup + 5f;
             while (Time.realtimeSinceStartup < measureDeadline)
             {
@@ -242,7 +242,7 @@ namespace GlobalFire.Tests.Play
                 var f = BattleView.Frame;
                 if (f == null || f.IsOver) continue;
                 if (_submitStamps.Count == 0) continue;
-                if (CountCombatUnitsFromFrame(f, 0) > _unitsBefore && f.Resources < _resBefore)
+                if (f.ProductionQueue.Count > 0 && f.Resources < _resBefore)
                 {
                     _lastSampleMs = (Stopwatch.GetTimestamp() - _submitStamps[0])
                         * 1000.0 / Stopwatch.Frequency;

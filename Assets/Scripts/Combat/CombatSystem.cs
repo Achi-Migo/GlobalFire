@@ -274,6 +274,7 @@ namespace GlobalFire.Combat
         public void PerformAttack(UnitRuntime attacker, UnitRuntime victim, GameClock clock)
         {
             if (attacker.IsDead || victim.IsDead) return;
+            if (attacker.IsStunned(clock)) return;
 
             bool skipAttack = false;
 

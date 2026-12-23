@@ -380,13 +380,29 @@ namespace GlobalFire.UI
                 return true;
             }
 
-            if (_model.CancelLastForDef(itemKey, out refundedCredits))
+            int orderId = -1;
+            int paid = 0;
+            var queue = _model.BuildQueue;
+            for (int i = queue.Count - 1; i >= 0; i--)
             {
-                AudioService.Instance?.PlayUi("sfx_ui_click");
-                _uiState?.PushNotice(Loc.Get("notice.build_canceled_refund", itemKey, refundedCredits));
-                return true;
+                if (!string.Equals(queue[i].DefId, itemKey, StringComparison.Ordinal)) continue;
+                orderId = queue[i].OrderId;
+                paid = queue[i].PaidCredits;
+                break;
             }
-            return false;
+            if (orderId < 0 || _uiState?.Submit == null) return false;
+
+            var frame = _uiState.Frame;
+            _uiState.Submit(new PlayerCommand
+            {
+                Kind = CommandKind.CancelTrain,
+                PlayerId = frame != null ? frame.PlayerId : _model.PlayerId,
+                IntA = orderId
+            });
+            refundedCredits = paid;
+            AudioService.Instance?.PlayUi("sfx_ui_click");
+            _uiState.PushNotice(Loc.Get("notice.build_canceled_refund", itemKey, refundedCredits));
+            return true;
         }
 
         public void SyncView(PresentationFrame frame, DataManager data, float deltaTime)
@@ -394,26 +410,6 @@ namespace GlobalFire.UI
             if (!HasBuilt) EnsureBuilt();
             var model = _model;
             if (model == null) return;
-
-            if (deltaTime > 0f)
-            {
-                model.StepBuildQueue(deltaTime, ready =>
-                {
-                    if (_uiState?.Submit != null && frame != null && !frame.IsOver)
-                    {
-                        var p = MapBuilder.PlayerSpawn(frame.PlayerId);
-                        _uiState.Submit(new PlayerCommand
-                        {
-                            Kind = CommandKind.Train,
-                            PlayerId = frame.PlayerId,
-                            StrA = ready.DefId,
-                            X = p.x,
-                            Y = p.y
-                        });
-                        AudioService.Instance?.PlayUi("sfx_build_complete");
-                    }
-                });
-            }
 
             UpdateMarqueeAndRadial();
             UpdateRadarSweepVisual();
@@ -2108,31 +2104,22 @@ namespace GlobalFire.UI
             }
 
             int unitPrice = GameWorld.GetFactionUnitCost(_model.LocalFactionId, def, data);
-            if (_model.EffectiveDisplayCredits < unitPrice) return;
+            if (frame.Resources < unitPrice) return;
             if (frame.UnitCap > 0 && _model.AliveUnits + _model.BuildQueue.Count >= frame.UnitCap) return;
+            if (_uiState?.Submit == null) return;
 
             AudioService.Instance?.PlayUi("sfx_ui_click");
             _uiState.NotifyHumanInput?.Invoke();
 
-            bool alreadyQueued = _model.GetQueueCount(itemKey) > 0;
-            if (!alreadyQueued)
+            var p = MapBuilder.PlayerSpawn(frame.PlayerId);
+            _uiState.Submit(new PlayerCommand
             {
-                // 首个点击即时派发 Train，确保输入延迟探针与 capture.py 零中断
-                var p = MapBuilder.PlayerSpawn(frame.PlayerId);
-                _uiState.Submit?.Invoke(new PlayerCommand
-                {
-                    Kind = CommandKind.Train,
-                    PlayerId = frame.PlayerId,
-                    StrA = itemKey,
-                    X = p.x,
-                    Y = p.y
-                });
-                _model.EnqueueBuildOrder(itemKey, unitPrice, def.buildTime, alreadyDispatched: true);
-            }
-            else
-            {
-                _model.EnqueueBuildOrder(itemKey, unitPrice, def.buildTime, alreadyDispatched: false);
-            }
+                Kind = CommandKind.Train,
+                PlayerId = frame.PlayerId,
+                StrA = itemKey,
+                X = p.x,
+                Y = p.y
+            });
         }
 
         static bool IntelCardIdsListContains(string cid)

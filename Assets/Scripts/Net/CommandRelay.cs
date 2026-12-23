@@ -545,6 +545,18 @@ namespace GlobalFire.Net
             RpcBroadcast(cmd.Kind, cmd.PlayerId, cmd.Tick, cmd.IntA, cmd.StrA ?? "", cmd.X, cmd.Y);
         }
 
+        /// <summary>
+        /// Host 权威内部入箱：仅 Host 可调用，保留指令自带的 PlayerId。
+        /// 供断线 AI 托管使用，禁止走会按 Fusion 来源覆写身份的 RpcSubmit。
+        /// </summary>
+        public bool EnqueueHostAuthorityCommand(PlayerCommand cmd)
+        {
+            if (!IsHost) return false;
+            if (cmd.PlayerId < 0 || cmd.PlayerId > 1) return false;
+            lock (_queueLock) _inbox.Add(cmd);
+            return true;
+        }
+
         /// <summary>Host 主线程取出待校验指令。线程安全。</summary>
         public List<PlayerCommand> DrainInbox()
         {

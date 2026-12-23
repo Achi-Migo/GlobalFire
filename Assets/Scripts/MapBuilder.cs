@@ -32,9 +32,9 @@ namespace GlobalFire
                 eco.AddPoint(StructureKind.Expansion,
                     new Vector2(s * -20f, s * -640f), 10f);
 
-                // 近点扩张：斜向中路，形成第一个争夺焦点
+                // 近点扩张：斜向中路，避开 (±300,±300) 废墟障碍，形成第一个争夺焦点
                 eco.AddPoint(StructureKind.Expansion,
-                    new Vector2(s * -320f, s * -320f), 10f);
+                    new Vector2(s * -400f, s * -180f), 10f);
 
                 // 远端扩张：贴近上路/下路信标区
                 eco.AddPoint(StructureKind.Expansion,
@@ -168,6 +168,9 @@ namespace GlobalFire
         public static List<CapturePoint> BuildWithNav(GameWorld world, out NavigationGrid nav)
         {
             var points = Build(world);
+            var issues = ValidateLayout(points);
+            if (issues.Count > 0)
+                throw new System.InvalidOperationException("地图布局非法: " + string.Join("; ", issues));
             nav = BuildNav();
             world.EnableNavigation(nav);
             return points;

@@ -230,6 +230,20 @@ namespace GlobalFire.Tests
             Assert.IsNull(v.Validate(cmd, 10));
         }
 
+        [Test]
+        public void 同一权威tick内伪造客户端tick不能绕过限流()
+        {
+            var v = new CommandValidator();
+            v.MaxCommandsPerTick = 3;
+            for (int i = 0; i < 3; i++)
+            {
+                var okCmd = CommandCodec.FromMove(new MoveCommand { PlayerId = 0, Tick = 1 + i, UnitId = i });
+                Assert.IsNull(v.Validate(okCmd, 20), $"第 {i + 1} 条应通过");
+            }
+            var over = CommandCodec.FromMove(new MoveCommand { PlayerId = 0, Tick = 99 });
+            Assert.IsNotNull(v.Validate(over, 20), "同一权威 tick 内更换客户端 tick 仍应被限流");
+        }
+
         // -------------------------------------------- 指令执行
 
         [Test]
@@ -281,7 +295,8 @@ namespace GlobalFire.Tests
             });
 
             Assert.IsTrue(exec.Execute(cmd));
-            Assert.AreEqual(before + 1, w.Combat.CountAlive(0));
+            Assert.AreEqual(before, w.Combat.CountAlive(0), "训练指令应先入队，不得立刻出兵");
+            Assert.AreEqual(1, w.GetProductionQueue(0).Count);
         }
 
         [Test]
@@ -363,6 +378,45 @@ namespace GlobalFire.Tests
                 PlayerId = 0, Tick = w.Tick, DefId = "nonexistent_unit", SpawnX = 0f, SpawnY = 0f
             });
             Assert.IsFalse(exec.Execute(cmd));
+        }
+
+        [Test]
+        public void 混合自检指令在标准开局世界可全部执行()
+        {
+            var w = NewWorld();
+            MapBuilder.BuildWithNav(w, out _);
+            w.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+            w.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
+            var spawn = MapBuilder.PlayerSpawn(1);
+            var ids = new System.Collections.Generic.List<int>();
+            ids.Add(w.Combat.Spawn("miner", 1, spawn + new Vector2(-20f, 0f)).Id);
+            ids.Add(w.Combat.Spawn("miner", 1, spawn + new Vector2(20f, 0f)).Id);
+            for (int i = 0; i < 8; i++)
+            {
+                var ox = (i - 3.5f) * 60f;
+                var u = w.Combat.Spawn(i % 2 == 0 ? "tank" : "rifle", 1, spawn + new Vector2(-ox, -60f));
+                ids.Add(u.Id);
+            }
+            w.Economy.Resources[1] = 800;
+            w.Economy.TacticalPoints[1] = 300;
+            for (int t = 0; t < 70; t++) w.Step();
+            var exec = new CommandExecutor(w);
+            int moved = 0;
+            foreach (var id in ids)
+            {
+                if (moved >= 10) break;
+                Assert.IsTrue(exec.Execute(new PlayerCommand
+                {
+                    Kind = CommandKind.Move, PlayerId = 1, IntA = id, X = -120f + moved * 8f, Y = 200f
+                }), "Move " + id);
+                moved++;
+            }
+            Assert.IsTrue(exec.Execute(new PlayerCommand { Kind = CommandKind.Train, PlayerId = 1, StrA = "rifle", X = spawn.x, Y = spawn.y }), "Train1");
+            Assert.IsTrue(exec.Execute(new PlayerCommand { Kind = CommandKind.Train, PlayerId = 1, StrA = "rifle", X = spawn.x + 30f, Y = spawn.y }), "Train2");
+            Assert.IsTrue(w.CanBuildAt(1, "bunker", new Vector2(spawn.x + 90f, spawn.y - 90f)), "CanBuild bunker");
+            Assert.IsTrue(exec.Execute(new PlayerCommand { Kind = CommandKind.Build, PlayerId = 1, StrA = "bunker", X = spawn.x + 90f, Y = spawn.y - 90f }), "Build");
+            var hq = MapBuilder.PlayerHq(1);
+            Assert.IsTrue(exec.Execute(new PlayerCommand { Kind = CommandKind.Card, PlayerId = 1, StrA = "french_salute", X = hq.x, Y = hq.y }), "Card");
         }
 
         static GameWorld NewWorld()

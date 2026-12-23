@@ -31,6 +31,8 @@ xml_ok = (
 )
 if not xml_ok:
     sys.exit(f'{xml}: incomplete or failed suite; Unity exit={code}')
+if code in (134, 139) or code < 0:
+    sys.exit(f'{xml}: native crash exit={code}; suite XML ignored')
 if code:
     print(f'note: Unity exit={code} ignored; suite XML complete')
 print(f'{xml.stem}: {len(cases)} passed; +{sum((seen - expected).values())} new')

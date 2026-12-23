@@ -367,6 +367,38 @@ namespace GlobalFire.Tests
             Assert.Less(avgMs, 16.0, $"100 单位交战单 tick 均值 {avgMs:F3}ms 超出 16ms 预算");
         }
 
+        [Test]
+        public void 地堡对射程内敌人开火且自身不移动()
+        {
+            var w = NewWorld(301, (0, "china"), (1, "italy"));
+            var bunker = w.Combat.Spawn("bunker", 0, Vector2.zero);
+            var enemy = w.Combat.Spawn("rifle", 1, new Vector2(10f, 0f));
+            float hpBefore = enemy.Hp;
+            var posBefore = bunker.Position;
+
+            Advance(w, 20);
+
+            Assert.Less(enemy.Hp, hpBefore, "地堡应对射程内敌人造成伤害");
+            Assert.AreEqual(posBefore, bunker.Position, "地堡不得追击移动");
+        }
+
+        [Test]
+        public void 眩晕期间单位不能攻击()
+        {
+            var w = NewWorld(302, (0, "china"), (1, "germany"));
+            var attacker = w.Combat.Spawn("rifle", 0, Vector2.zero);
+            var victim = w.Combat.Spawn("rifle", 1, new Vector2(8f, 0f));
+            attacker.StunUntil = w.Clock.Now + 2f;
+            float hpBefore = victim.Hp;
+
+            Assert.IsFalse(attacker.CanAttack(w.Clock));
+            w.Combat.PerformAttack(attacker, victim, w.Clock);
+            Assert.AreEqual(hpBefore, victim.Hp, 0.001f, "眩晕期间 PerformAttack 不得造成伤害");
+
+            Advance(w, 5);
+            Assert.AreEqual(hpBefore, victim.Hp, 0.001f, "眩晕持续期内世界步进也不得开火");
+        }
+
         static void CopyDataFiles(string dstDir)
         {
             foreach (var file in Directory.GetFiles(TestPaths.DataDir, "*.json"))

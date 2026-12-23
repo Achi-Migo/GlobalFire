@@ -99,7 +99,7 @@ namespace GlobalFire.Units
         }
 
         public bool CanAttack(GameClock clock) =>
-            AttackCooldown <= clock.Now && !IsDead && !IsBuilding && Def.damage > 0;
+            AttackCooldown <= clock.Now && !IsDead && Def.damage > 0 && !IsStunned(clock);
 
         public void BeginAttack(GameClock clock)
         {

@@ -337,5 +337,36 @@ namespace GlobalFire.Tests
             Assert.AreNotSame(sa, sb, "不同单位应有独立路径状态");
             Assert.AreNotEqual(sa.FinalTarget, sb.FinalTarget, "目标应各自独立");
         }
+
+        [Test]
+        public void 地图资源点与HQ均不被障碍覆盖且近点分矿可寻路()
+        {
+            var data = new DataManager(TestPaths.DataDir);
+            data.Load();
+            var w = new GameWorld(data, 103);
+            w.AddPlayer(0, "china", "A");
+            w.AddPlayer(1, "italy", "B");
+            var points = MapBuilder.BuildWithNav(w, out var nav);
+
+            var issues = MapBuilder.ValidateLayout(points);
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+
+            foreach (var p in points)
+            {
+                Assert.IsFalse(MapBuilder.PointBlockedByObstacle(p.Position),
+                    $"{p.Kind}@{p.Position} 不得落在障碍内");
+                Assert.IsTrue(nav.IsWorldWalkable(p.Position),
+                    $"{p.Kind}@{p.Position} 必须可通行");
+            }
+
+            var near0 = new Vector2(-400f, -180f);
+            var near1 = new Vector2(400f, 180f);
+            Assert.IsTrue(nav.NearestWalkable(MapBuilder.PlayerHq(0), out var hq0));
+            Assert.IsTrue(nav.NearestWalkable(near0, out var mine0));
+            Assert.Greater(nav.FindPath(hq0, mine0).Count, 0, "玩家0 应能寻路到近点分矿");
+            Assert.IsTrue(nav.NearestWalkable(MapBuilder.PlayerHq(1), out var hq1));
+            Assert.IsTrue(nav.NearestWalkable(near1, out var mine1));
+            Assert.Greater(nav.FindPath(hq1, mine1).Count, 0, "玩家1 应能寻路到近点分矿");
+        }
     }
 }

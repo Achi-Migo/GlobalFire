@@ -73,7 +73,11 @@ namespace GlobalFire.Tests
             Assert.AreEqual(1, ap1, "tick 40 应执行该训练指令");
             Assert.AreEqual(0, rj1);
             Assert.AreEqual(0, late1, "按时执行不应记迟到");
-            Assert.AreEqual(before + 1, w.Combat.CountAlive(0), "到期后应产生 1 个新单位");
+            Assert.AreEqual(before, w.Combat.CountAlive(0), "训练指令到期后应先入队");
+            Assert.AreEqual(1, w.GetProductionQueue(0).Count);
+            int ticksRequired = Mathf.RoundToInt(w.Data.Unit("rifle").buildTime / w.Clock.FixedStep);
+            Advance(w, ticksRequired);
+            Assert.AreEqual(before + 1, w.Combat.CountAlive(0), "buildTime 到期后应产生 1 个新单位");
             Assert.AreEqual(0, sched.PendingCount, "执行后队列应清空");
 
             return w;

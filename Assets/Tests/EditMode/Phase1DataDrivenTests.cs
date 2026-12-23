@@ -343,5 +343,37 @@ namespace GlobalFire.Tests
             Assert.IsNotNull(w.TrainUnit(1, "rifle", Vector2.zero));
             Assert.IsNotNull(w.BuildStructure(1, "bunker", new Vector2(-180f, -680f)));
         }
+
+        [Test]
+        public void 权威训练与建造拒绝总部中立与非法坐标()
+        {
+            var w = NewWorld(902, (0, "china"), (1, "italy"));
+            MapBuilder.BuildWithNav(w, out _);
+            w.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+            w.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
+            w.Economy.Resources[0] = 5000;
+
+            Assert.IsNull(w.TrainUnit(0, "hq", MapBuilder.PlayerSpawn(0)));
+            Assert.IsNull(w.QueueTrainUnit(0, "hq", MapBuilder.PlayerSpawn(0)));
+            Assert.IsNull(w.QueueTrainUnit(0, "bunker", MapBuilder.PlayerSpawn(0)));
+            Assert.IsFalse(w.CanBuildAt(0, "hq", new Vector2(-200f, -680f)));
+            Assert.IsNull(w.BuildStructure(0, "hq", new Vector2(-200f, -680f)));
+            Assert.IsFalse(w.CanBuildAt(0, "oilrig", new Vector2(-200f, -680f)));
+            Assert.IsFalse(w.CanBuildAt(0, "beacon", new Vector2(-200f, -680f)));
+            Assert.IsFalse(w.CanBuildAt(0, "bunker", new Vector2(float.NaN, 0f)));
+
+            var exec = new GlobalFire.Net.CommandExecutor(w);
+            Assert.IsFalse(exec.Execute(new GlobalFire.Net.PlayerCommand
+            {
+                Kind = GlobalFire.Net.CommandKind.Train, PlayerId = 0, StrA = "hq", X = 900f, Y = 900f
+            }));
+            Assert.IsTrue(exec.Execute(new GlobalFire.Net.PlayerCommand
+            {
+                Kind = GlobalFire.Net.CommandKind.Train, PlayerId = 0, StrA = "rifle", X = 900f, Y = 900f
+            }));
+            Assert.AreEqual(1, w.GetProductionQueue(0).Count);
+            Assert.AreNotEqual(new Vector2(900f, 900f), w.GetProductionQueue(0)[0].SpawnPos,
+                "Host 应忽略客户端上报的训练坐标");
+        }
     }
 }

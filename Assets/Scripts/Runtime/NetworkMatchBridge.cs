@@ -102,6 +102,14 @@ namespace GlobalFire.Runtime
         public bool IsPlayerAiTakeover(int playerId) =>
             playerId == 0 ? _aiTakeoverPlayer0 : (playerId == 1 && _aiTakeoverPlayer1);
 
+        public static bool CanAcceptHostTakeoverCommand(bool isHost, int playerId, bool takeover0, bool takeover1)
+        {
+            if (!isHost) return false;
+            if (playerId == 0) return takeover0;
+            if (playerId == 1) return takeover1;
+            return false;
+        }
+
         public void ResetQueues(bool resetHandshake = true)
         {
             _validator = null;
@@ -456,9 +464,15 @@ namespace GlobalFire.Runtime
                 _takeoverOutbox.Clear();
             }
             var relay = CommandRelay.Instance;
-            if (relay == null) return;
+            if (relay == null || !relay.IsHost) return;
             for (int i = 0; i < _takeoverFlushScratch.Count; i++)
-                relay.SendCommand(_takeoverFlushScratch[i]);
+            {
+                var cmd = _takeoverFlushScratch[i];
+                if (!CanAcceptHostTakeoverCommand(
+                        relay.IsHost, cmd.PlayerId, _aiTakeoverPlayer0, _aiTakeoverPlayer1))
+                    continue;
+                relay.EnqueueHostAuthorityCommand(cmd);
+            }
         }
 
         // --------------------- 分片快照下发与重连接收恢复通道 ---------------------
@@ -651,7 +665,7 @@ namespace GlobalFire.Runtime
                 relay.Broadcast(cmd);
                 accepted++;
             }
-            _validator.PruneBefore(authoritativeTick);
+            _validator.PruneBefore(authoritativeTick - _validator.MaxPastTickWindow);
             if (accepted > 0 || rejected > 0)
                 trace?.Invoke($"NET_HOST_ACCEPT accepted={accepted} rejected={rejected} tick={authoritativeTick}");
         }

@@ -358,6 +358,14 @@ namespace GlobalFire.Tests
             Assert.IsTrue(exec.Execute(cmds[0]));
             Assert.IsTrue(p1Unit.HasMoveOrder);
 
+            var hijacked = cmds[0];
+            hijacked.PlayerId = 0;
+            p1Unit.HasMoveOrder = false;
+            Assert.IsFalse(exec.Execute(hijacked), "托管指令若被改写成 Host 身份必须拒绝");
+            Assert.IsTrue(NetworkMatchBridge.CanAcceptHostTakeoverCommand(true, 1, false, true));
+            Assert.IsFalse(NetworkMatchBridge.CanAcceptHostTakeoverCommand(true, 1, false, false));
+            Assert.IsFalse(NetworkMatchBridge.CanAcceptHostTakeoverCommand(false, 1, false, true));
+
             // 4. 玩家重连恢复后关闭托管开关，恢复真人控制状态
             bridge.SetAiTakeover(1, false, world, reason: "reconnected", trace: logs.Add);
             Assert.IsFalse(bridge.IsAiTakeoverActive);

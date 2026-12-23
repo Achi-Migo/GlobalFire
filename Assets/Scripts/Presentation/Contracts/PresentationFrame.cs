@@ -36,6 +36,15 @@ namespace GlobalFire.Presentation
         public string DefId;
     }
 
+    public struct ProductionOrderView
+    {
+        public int OrderId;
+        public string DefId;
+        public int PaidCost;
+        public float RemainingTime;
+        public float TotalTime;
+    }
+
     public struct PlayerScoreView
     {
         public int PlayerId;
@@ -50,6 +59,7 @@ namespace GlobalFire.Presentation
         readonly List<PointView> points = new(16);
         readonly List<IntelBlipView> intelBlips = new(64);
         readonly List<PlayerScoreView> playerScores = new(8);
+        readonly List<ProductionOrderView> productionQueue = new(8);
         readonly List<UnitRuntime> sightScratch = new(64);
         readonly HashSet<int> intelRevealedUnits = new();
 
@@ -57,6 +67,7 @@ namespace GlobalFire.Presentation
         public IReadOnlyList<PointView> Points => points;
         public IReadOnlyList<IntelBlipView> IntelBlips => intelBlips;
         public IReadOnlyList<PlayerScoreView> PlayerScores => playerScores;
+        public IReadOnlyList<ProductionOrderView> ProductionQueue => productionQueue;
 
         public int Tick, PlayerId, Resources, TacticalPoints, WinnerId, UnitCap;
         public float Time, Score, EnemyScore, WinScore, ActiveIntelExpiresAt;
@@ -92,6 +103,20 @@ namespace GlobalFire.Presentation
             points.Clear();
             intelBlips.Clear();
             playerScores.Clear();
+            productionQueue.Clear();
+            var queue = w.GetProductionQueue(player);
+            for (int i = 0; i < queue.Count; i++)
+            {
+                var order = queue[i];
+                productionQueue.Add(new ProductionOrderView
+                {
+                    OrderId = order.OrderId,
+                    DefId = order.DefId,
+                    PaidCost = order.PaidCost,
+                    RemainingTime = order.RemainingTime,
+                    TotalTime = order.TotalTime
+                });
+            }
             sightScratch.Clear();
             intelRevealedUnits.Clear();
             ActiveIntelCardId = null;

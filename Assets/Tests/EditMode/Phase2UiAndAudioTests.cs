@@ -144,29 +144,39 @@ namespace GlobalFire.Tests
                 ugui.SelectTab(HudTab.Production);
                 Assert.AreEqual(HudTab.Production, ugui.ActiveTab);
 
-                // 入队并推进 buildTime 进度
-                var o1 = hud.Model.EnqueueBuildOrder("rifle", 51, 6f, alreadyDispatched: true);
-                var o2 = hud.Model.EnqueueBuildOrder("rifle", 51, 6f, alreadyDispatched: false);
+                w.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
+                w.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));
+                w.Economy.Resources[0] = 2000;
+                var o1 = w.QueueTrainUnit(0, "rifle", MapBuilder.PlayerSpawn(0));
+                var o2 = w.QueueTrainUnit(0, "rifle", MapBuilder.PlayerSpawn(0));
                 Assert.IsNotNull(o1);
                 Assert.IsNotNull(o2);
+                Advance(w, 30);
+                frame.Capture(w, 0, fogOfWar: false);
+                hud.Model.Apply(frame);
                 Assert.AreEqual(2, hud.Model.GetQueueCount("rifle"));
-                Assert.AreEqual(51, hud.Model.ReservedCredits);
+                Assert.AreEqual(0.5f, hud.Model.GetHeadProgress01("rifle"), 0.05f);
 
-                hud.Model.StepBuildQueue(3f);
-                Assert.AreEqual(0.5f, hud.Model.GetHeadProgress01("rifle"), 0.02f);
-
-                // 点击槽位取消退款
+                PlayerCommand? canceled = null;
+                hud.UiState.Submit = cmd => canceled = cmd;
                 ugui.SyncView(frame, data, 0f);
                 Assert.IsTrue(ugui.TryCancelSlot(0, out int refunded));
-                Assert.AreEqual(51, refunded);
-                Assert.AreEqual(51, hud.Model.RefundedCredits);
-                Assert.AreEqual(0, hud.Model.ReservedCredits);
-                Assert.AreEqual(1, hud.Model.GetQueueCount("rifle"));
+                Assert.AreEqual(o1.PaidCost, refunded);
+                Assert.IsTrue(canceled.HasValue);
+                Assert.AreEqual(CommandKind.CancelTrain, canceled.Value.Kind);
+                Assert.AreEqual(o2.OrderId, canceled.Value.IntA);
             }
             finally
             {
                 Object.DestroyImmediate(hudGo);
             }
+        }
+
+        [Test]
+        public void 无手柄时键盘轴不得推动镜头()
+        {
+            Assert.AreEqual(Vector2.zero, RtsCamera.FilterGamepadAxis(false, 1f, -1f, 0.2f));
+            Assert.AreNotEqual(Vector2.zero, RtsCamera.FilterGamepadAxis(true, 1f, 0f, 0.2f));
         }
 
         [Test]

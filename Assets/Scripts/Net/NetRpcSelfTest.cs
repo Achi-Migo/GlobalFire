@@ -27,7 +27,7 @@ namespace GlobalFire.Net
         public bool MoveOnly { get; set; }
         const string CardId = "french_salute";
         const int CardCost = 200;
-        const float ObserveDelaySeconds = 8f;
+        const float ObserveDelaySeconds = 22f;
 
         bool _sent;
         bool _observed;
@@ -131,15 +131,17 @@ namespace GlobalFire.Net
                 Y = spawn.y - 90f
             });
 
-            // 4) 1 张卡牌：french_salute，目标点落在玩家1 出生点附近（满足 castRange<=20 校验，且双端扣费与 CastLog 一致）
+            // 4) 1 张卡牌：french_salute。训练改为入队后出生点附近不再立刻出现新兵，
+            // 目标改为主基地，保证延迟落地时仍满足 castRange<=20。
+            var hq = MapBuilder.PlayerHq(1);
             relay.SendCommand(new PlayerCommand
             {
                 Kind = CommandKind.Card,
                 PlayerId = relay.LocalPlayerId,
                 Tick = sendTick,
                 StrA = CardId,
-                X = spawn.x,
-                Y = spawn.y
+                X = hq.x,
+                Y = hq.y
             });
 
             Debug.Log($"[RpcTest] Client 发送混合指令：Move={moved} Train=2 Build=1 Card=1({CardId})" +

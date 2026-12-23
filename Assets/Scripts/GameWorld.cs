@@ -168,12 +168,26 @@ namespace GlobalFire
             return GetFactionUnitCost(p?.FactionId, def, Data);
         }
 
+        public Vector2 ResolveTrainSpawn(int ownerId)
+        {
+            var alive = Combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (!u.IsDead && u.OwnerId == ownerId && u.DefId == "hq")
+                    return u.Position + (ownerId == 0 ? new Vector2(40f, 40f) : new Vector2(-40f, -40f));
+            }
+            return MapBuilder.PlayerSpawn(ownerId);
+        }
+
         public UnitRuntime TrainUnit(int ownerId, string defId, Vector2 pos)
         {
+            if (IsOver) return null;
             var p = FindPlayer(ownerId);
             if (p == null) return null;
+            if (!Data.Units.TryGetValue(defId, out var def) || !PlacementRules.IsPlayerTrainable(def)) return null;
+            if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return null;
             if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
-            var def = Data.Unit(defId);
             var price = GetFactionUnitCost(p.FactionId, def, Data);
             if (!Economy.TrySpend(ownerId, price, 0)) return null;
 
@@ -185,7 +199,8 @@ namespace GlobalFire
             if (IsOver) return null;
             var p = FindPlayer(ownerId);
             if (p == null || string.IsNullOrEmpty(defId)) return null;
-            if (!Data.Units.TryGetValue(defId, out var def)) return null;
+            if (!Data.Units.TryGetValue(defId, out var def) || !PlacementRules.IsPlayerTrainable(def)) return null;
+            if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return null;
 
             var queue = GetOrCreateQueue(ownerId);
             if (Combat.CountAlive(ownerId) + queue.Count >= p.UnitCap) return null;
@@ -245,29 +260,12 @@ namespace GlobalFire
             return Combat.TriggerActiveSkill(ownerId, target, Clock, p.UnitCap, p.HpBonus);
         }
 
-        public bool CanBuildAt(int ownerId, string defId, Vector2 pos)
-        {
-            var p = FindPlayer(ownerId);
-            if (p == null || string.IsNullOrEmpty(defId)) return false;
-            if (!Data.Units.TryGetValue(defId, out var def) || def.armor != "building") return false;
-            if (!MapBuilder.IsBuildSpotClear(pos)) return false;
-            if (Nav != null && !Nav.IsWorldWalkable(pos)) return false;
-
-            foreach (var pt in Economy.Points)
-                if ((pt.Position - pos).sqrMagnitude < 24f * 24f) return false;
-
-            var alive = Combat.AliveUnits;
-            for (int i = 0; i < alive.Count; i++)
-            {
-                var u = alive[i];
-                if (u.IsDead || !u.IsBuilding) continue;
-                if ((u.Position - pos).sqrMagnitude < 28f * 28f) return false;
-            }
-            return true;
-        }
+        public bool CanBuildAt(int ownerId, string defId, Vector2 pos) =>
+            PlacementRules.CanBuildAt(this, ownerId, defId, pos);
 
         public UnitRuntime BuildStructure(int ownerId, string defId, Vector2 pos)
         {
+            if (IsOver) return null;
             if (!CanBuildAt(ownerId, defId, pos)) return null;
             var p = FindPlayer(ownerId);
             var def = Data.Unit(defId);
@@ -528,8 +526,8 @@ namespace GlobalFire
                     continue;
                 }
 
-                // 索敌与攻击
-                if (u.Def.damage > 0 && !u.IsBuilding)
+                // 索敌与攻击：有伤害的防御建筑在自身射程内开火，不使用 4 倍视野索敌
+                if (u.Def.damage > 0)
                 {
                     if (u.TargetUnitId >= 0)
                     {
@@ -539,9 +537,11 @@ namespace GlobalFire
 
                     if (u.TargetUnitId < 0)
                     {
-                        float searchRange = u.HasAttackMoveOrder
-                            ? AttackMoveAcquireRange(u)
-                            : Mathf.Max(u.Def.range, u.Def.view) * Data.Gameplay.autoAcquireRangeMultiplier;
+                        float searchRange = u.IsBuilding
+                            ? u.Def.range
+                            : u.HasAttackMoveOrder
+                                ? AttackMoveAcquireRange(u)
+                                : Mathf.Max(u.Def.range, u.Def.view) * Data.Gameplay.autoAcquireRangeMultiplier;
                         var found = Combat.SelectTarget(u, searchRange);
                         if (found != null)
                             u.TargetUnitId = found.Id;
@@ -580,7 +580,7 @@ namespace GlobalFire
                     if (MoveStep(u, u.AttackMoveTarget, amArrive))
                         u.HasAttackMoveOrder = false;
                 }
-                else if (u.TargetUnitId >= 0)
+                else if (u.TargetUnitId >= 0 && !u.IsBuilding)
                 {
                     var t = Combat.FindById(u.TargetUnitId);
                     if (t != null && !t.IsDead)

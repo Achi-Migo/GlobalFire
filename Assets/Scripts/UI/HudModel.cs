@@ -296,7 +296,7 @@ namespace GlobalFire.UI
             Revision++;
         }
 
-        public int EffectiveDisplayCredits => Mathf.Max(0, Resources - ReservedCredits);
+        public int EffectiveDisplayCredits => Mathf.Max(0, Resources);
 
         public float PowerRatio => UnitCap > 0
             ? Mathf.Clamp01(1f - (float)AliveUnits / Mathf.Max(1, UnitCap) * 0.55f)
@@ -373,7 +373,48 @@ namespace GlobalFire.UI
             ActiveIntelExpiresAt = f.ActiveIntelExpiresAt;
             ActiveIntelIsFake = f.ActiveIntelIsFake;
 
+            SyncProductionQueue(f);
+
             if (dirty) Revision++;
+        }
+
+        void SyncProductionQueue(PresentationFrame f)
+        {
+            var src = f.ProductionQueue;
+            bool changed = _buildQueue.Count != src.Count || ReservedCredits != 0;
+            if (!changed)
+            {
+                for (int i = 0; i < src.Count; i++)
+                {
+                    var a = _buildQueue[i];
+                    var b = src[i];
+                    if (a.OrderId != b.OrderId || a.DefId != b.DefId ||
+                        Mathf.Abs(a.RemainingTime - b.RemainingTime) > 0.001f ||
+                        Mathf.Abs(a.TotalTime - b.TotalTime) > 0.001f)
+                    {
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+            if (!changed) return;
+
+            _buildQueue.Clear();
+            for (int i = 0; i < src.Count; i++)
+            {
+                var b = src[i];
+                _buildQueue.Add(new HudBuildQueueItem
+                {
+                    OrderId = b.OrderId,
+                    DefId = b.DefId,
+                    PaidCredits = b.PaidCost,
+                    TotalTime = b.TotalTime,
+                    RemainingTime = b.RemainingTime,
+                    Dispatched = true
+                });
+            }
+            ReservedCredits = 0;
+            Revision++;
         }
 
         public string TimeText => $"{Mathf.FloorToInt(MatchTime / 60f):00}:{Mathf.FloorToInt(MatchTime % 60f):00}";
