@@ -68,7 +68,7 @@ status: active
   - `dcd7cf0` 修复结算标题 `ResOutcome` 裁剪、提升左下信息框对比度，并更新 `capture.py`/`test_cli.py` 适配中国阵营步枪兵 `$51`。
   - `2d28dcb` 修复 3 项 UGUI 视觉回归（得分/建造进度条 `anchorMax`、战术/情报电光蓝可用高亮、雷达白色视口框），落地双键位预设（默认 `ClassicRa2` / 一键切换 `ModernRts`，均零冲突）与 14 项自定义键位弹窗。
   - `885ce1c` 刷新 4 张 golden 锁定基线（`style0~style3`）。
-- **HD-2D 表现层精修与默认化收口（2026-12-23）**：
+- **HD-2D 表现层精修与默认化收口已合入 `main`（`91c0b50` → `2dd22c7`，2026-12-23）**：
   - 使用边缘感知测地线去底 + 冷蓝灰地台剥离算法重生成全部 15 套 D4 图集（`hq` 同步校准为 `38.0` 贴合场坪），修复底座阴影残影与墙体透空问题，并经用户确认将 HD-2D 切换为全局默认（保留 `-gfnohd2d` / `GFHD2D=0` 回退开关；未注册单位如油井/信标自动回退 3D 模型）。
   - 完成 `A06` 阶段独立 QA 子 Agent 代码/画面盲测与修复：修正 `HD2D_UnitQuad` 切线手性（`tangent.w = -1f` 对齐 OpenGL `+Y` 法线）、`UseHd2dSprites` 运行时开关生效性、对象池 UV 复位、`Camera.main` 循环外缓存及 `UnitSpriteRigTests` 复用断言，并重锁 4 套 golden 基线（`style0~style3`）。
   - 全部 51 张新增贴图已登记至 `harness/asset-ledger.json`（45 张 `D4Pack` 标为 `placeholder` / `shippable: false`，6 张 `SampleTank` 标为 `original`）。
@@ -85,6 +85,7 @@ status: active
     - `tools/net_check.py --mixed`：**PASS**（`applied=14 rejected=0 late=0 RpcTest=(12, 2, 100, 1)`）。
     - `tools.harness check` / `visual-check` / `selftest`（11/11）：全部 **PASS**；交接记录见 `harness/handoffs/A06.md`。
 - **下一步 / 待办**：
-  1. 推进 Wave 3 玩法收敛（运行 `BalanceSimulator.cs` 输出 8×8 胜率矩阵、补齐 5 分钟 1v1 AI 新手引导与大厅/设置体验打磨）。
-  2. 推进 Wave 4 视听量产（精修并替换 `D4Pack` 内部占位抠图、补齐剩余单位 Gemini AI / CC0 合规 8 方向/序列帧与音频迭代，经拍板切换 HD-2D 为全局默认并重锁 golden 基线，关闭 `harness/tasks.json` 的 `A06`）。
-  3. 择机推送 `main` 至 `origin/main` 备份（当前领先 24 个提交）。
+  1. 真机硬件 GPU 桌面端实测 1080p 60FPS 流畅度与操控体感，复核达标后关闭 `harness/tasks.json` 的 `A06`。
+  2. 推进 Wave 3 玩法收敛（基于 `Reports/balance_*.json` 继续调优 8×8 平衡、补齐 5 分钟 1v1 AI 新手引导与大厅/设置体验打磨）。
+  3. 推进 Wave 4 正式商用视听资产替换（用 Gemini AI / CC0 合规多方向序列帧替换 `D4Pack` 内部占位贴图，并补齐油井/信标及剩余单位与扩展 9 单位配置）。
+  4. 择机推送 `main` 至 `origin/main` 备份（当前领先 2 个提交）。
