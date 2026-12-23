@@ -11,20 +11,20 @@
       "size": "1280x720",
       "style": 0,
       "path": "harness/visual-golden/stage/base-1280x720-style0-baseline.png",
-      "sha256": "d5ec0be38703d7ea217fbe93ee1ec9e774bfc3143711cdb6e774485464edd96e",
+      "sha256": "4cc1954e9a14a2a3e26ee4216ac42fe5566a7675573d73ac2718cdeed346ed1c",
       "thresholds": {
         "ssimMin": 0.99,
         "rmseMax": 0.02
       },
       "stage": "current-baseline",
       "approvedBy": "ceo",
-      "approvedAt": "2026-12-22",
+      "approvedAt": "2026-12-23",
       "lockedBuild": {
         "player": "a0eb94909bb6e0244a1832e18625381fec6a883684d1c15482d37e59831cef33",
-        "dll": "f23a02987c14118724bfd421b078ebdf36463fc90a219b5c92e4c684f152339b"
+        "dll": "d2f0b1f1ba22eab3ec71d890f6aba4e382b505bf70937611d587c8b6af06ad5e"
       },
       "referenceAnchor": "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
-      "note": "现网基线（5层UGUI+经典红警2默认键位，正交俯视）"
+      "note": "现网基线（HD-2D默认+法线切线修正+5层UGUI+经典红警2默认键位）"
     },
     {
       "id": "base-1280x720-style1-classic-hd",
@@ -32,20 +32,20 @@
       "size": "1280x720",
       "style": 1,
       "path": "harness/visual-golden/stage/base-1280x720-style1-classic-hd.png",
-      "sha256": "fe0eecf4dec9ceafb57a9f4f4d24fe5e4ea450a22a1d439e830be2c2cc73eff1",
+      "sha256": "71dfeb4e978c0e36a9040ff390ab772bf59c0a1494e014a8c3f4c50b20e9b986",
       "thresholds": {
         "ssimMin": 0.99,
         "rmseMax": 0.02
       },
       "stage": "plan-A",
       "approvedBy": "ceo",
-      "approvedAt": "2026-12-22",
+      "approvedAt": "2026-12-23",
       "lockedBuild": {
         "player": "a0eb94909bb6e0244a1832e18625381fec6a883684d1c15482d37e59831cef33",
-        "dll": "f23a02987c14118724bfd421b078ebdf36463fc90a219b5c92e4c684f152339b"
+        "dll": "d2f0b1f1ba22eab3ec71d890f6aba4e382b505bf70937611d587c8b6af06ad5e"
       },
       "referenceAnchor": "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
-      "note": "方案A 经典高清复刻预览（5层UGUI+经典红警2默认键位）"
+      "note": "方案A 经典高清复刻预览（HD-2D默认+法线切线修正+5层UGUI）"
     },
     {
       "id": "base-1280x720-style2-perspective",
@@ -53,20 +53,20 @@
       "size": "1280x720",
       "style": 2,
       "path": "harness/visual-golden/stage/base-1280x720-style2-perspective.png",
-      "sha256": "e6a934b1f99e2b87ac8e96f84eb0ad1851f51c84e6eac11a326b1a4c2093d259",
+      "sha256": "6b0cfc9edc4539cc9f5ba445cebd6e664f3cf47a66f9736695cf3390131e85cf",
       "thresholds": {
         "ssimMin": 0.99,
         "rmseMax": 0.02
       },
       "stage": "plan-B",
       "approvedBy": "ceo",
-      "approvedAt": "2026-12-22",
+      "approvedAt": "2026-12-23",
       "lockedBuild": {
         "player": "a0eb94909bb6e0244a1832e18625381fec6a883684d1c15482d37e59831cef33",
-        "dll": "f23a02987c14118724bfd421b078ebdf36463fc90a219b5c92e4c684f152339b"
+        "dll": "d2f0b1f1ba22eab3ec71d890f6aba4e382b505bf70937611d587c8b6af06ad5e"
       },
       "referenceAnchor": "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
-      "note": "方案B 透视2.5D 立体预览（5层UGUI+经典红警2默认键位）"
+      "note": "方案B 透视2.5D 立体预览（HD-2D默认+法线切线修正+5层UGUI）"
     },
     {
       "id": "base-1280x720-style3-cinematic",
@@ -74,20 +74,20 @@
       "size": "1280x720",
       "style": 3,
       "path": "harness/visual-golden/stage/base-1280x720-style3-cinematic.png",
-      "sha256": "e09d94a2a1b7f11bb52cd7d42b6244b7c029e28239f2798ea83f90f35ba41ead",
+      "sha256": "22392e3ef0a7b89d95ee47d972593d83d5d26217ec78e17aa0cfea6921d3d3d5",
       "thresholds": {
         "ssimMin": 0.99,
         "rmseMax": 0.02
       },
       "stage": "plan-C",
       "approvedBy": "ceo",
-      "approvedAt": "2026-12-22",
+      "approvedAt": "2026-12-23",
       "lockedBuild": {
         "player": "a0eb94909bb6e0244a1832e18625381fec6a883684d1c15482d37e59831cef33",
-        "dll": "f23a02987c14118724bfd421b078ebdf36463fc90a219b5c92e4c684f152339b"
+        "dll": "d2f0b1f1ba22eab3ec71d890f6aba4e382b505bf70937611d587c8b6af06ad5e"
       },
       "referenceAnchor": "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
-      "note": "方案C 电影级写实预览（5层UGUI+经典红警2默认键位）"
+      "note": "方案C 电影级写实预览（HD-2D默认+法线切线修正+5层UGUI）"
     }
   ]
 }

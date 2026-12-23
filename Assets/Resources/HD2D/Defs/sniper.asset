@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: sniper
   m_EditorClassIdentifier: 
   DefId: sniper
-  WorldSize: {x: 10.51, y: 13.00}
+  WorldSize: {x: 8.56, y: 13.00}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

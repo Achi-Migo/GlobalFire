@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: tank
   m_EditorClassIdentifier: 
   DefId: tank
-  WorldSize: {x: 22.00, y: 14.74}
+  WorldSize: {x: 22.00, y: 15.66}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

@@ -68,22 +68,22 @@ status: active
   - `dcd7cf0` 修复结算标题 `ResOutcome` 裁剪、提升左下信息框对比度，并更新 `capture.py`/`test_cli.py` 适配中国阵营步枪兵 `$51`。
   - `2d28dcb` 修复 3 项 UGUI 视觉回归（得分/建造进度条 `anchorMax`、战术/情报电光蓝可用高亮、雷达白色视口框），落地双键位预设（默认 `ClassicRa2` / 一键切换 `ModernRts`，均零冲突）与 14 项自定义键位弹窗。
   - `885ce1c` 刷新 4 张 golden 锁定基线（`style0~style3`）。
-- **HD-2D 表现层管线增量合入（方案 A，2026-12-23）**：
-  - 合入 `GlobalFire/HD2D/UnitLit` 三通道 URP 着色器、`UnitSpriteDef` / `UnitSpriteCatalog` / `UnitSpriteRig`、`UnitPool` 无缝回退接入、`UnitSpriteRigTests`、`tools/art/` 图集工具链、15 套 D4 测试图集（6 现役单位 + 9 扩展配置）及 16 方向 `SampleTank` 样例，并在 `harness/asset-ledger.json` 完成 51 张新增贴图登记（45 张 `D4Pack` 标为内部占位 `placeholder`）。
-  - 按方案 A 隔离激活：默认对战与 4 套 golden 基线保持原 3D `TokenMesh`；通过 `-gfslice` / `-gfstyle 4` / `-gfhd2d` / `GFHD2D=1` 启用 HD-2D 渲染（未注册单位自动回退 3D 模型）。修复 URP 14 `ShadowCaster` 编译依赖，并通过 `Resources/HD2D/HD2D_UnitLit_Template.mat` 确保独立构建正常加载。
-- **最新验证结果（2026-12-23 14:42）**：
-  - **全量 CI（`Reports/ci-20261223-143414` / `Reports/ci-latest.md`）**：**PASS（13 PASS / 0 FAIL / 0 SKIP）**。
+- **HD-2D 表现层精修与默认化收口（2026-12-23）**：
+  - 使用边缘感知测地线去底 + 冷蓝灰地台剥离算法重生成全部 15 套 D4 图集（`hq` 同步校准为 `38.0` 贴合场坪），修复底座阴影残影与墙体透空问题，并经用户确认将 HD-2D 切换为全局默认（保留 `-gfnohd2d` / `GFHD2D=0` 回退开关；未注册单位如油井/信标自动回退 3D 模型）。
+  - 完成 `A06` 阶段独立 QA 子 Agent 代码/画面盲测与修复：修正 `HD2D_UnitQuad` 切线手性（`tangent.w = -1f` 对齐 OpenGL `+Y` 法线）、`UseHd2dSprites` 运行时开关生效性、对象池 UV 复位、`Camera.main` 循环外缓存及 `UnitSpriteRigTests` 复用断言，并重锁 4 套 golden 基线（`style0~style3`）。
+  - 全部 51 张新增贴图已登记至 `harness/asset-ledger.json`（45 张 `D4Pack` 标为 `placeholder` / `shippable: false`，6 张 `SampleTank` 标为 `original`）。
+- **最新验证结果（2026-12-23 15:15）**：
+  - **全量 CI（`Reports/ci-20261223-151204` / `Reports/ci-latest.md`）**：**PASS（13 PASS / 0 FAIL / 0 SKIP）**。
     - 显示 / Fusion IVT / 架构门禁 / golden 基线完整性 / Texture 门禁 / golden 画面门禁：全部 **PASS**。
-    - **EditMode**：**227 passed / 0 failed**；覆盖率 **67.6%**（`9150/13536` 行）。
+    - **EditMode**：**227 passed / 0 failed**；覆盖率 **67.62%**（`9160/13547` 行）。
     - **PlayMode**：**8 passed / 0 failed**。
-    - **独立性能基准（+15% 阈值）**：**PASS**（`deterministic_random_100k_ms: 0.288633 ms`、`gameworld_step_40u_ms: 1.371807 ms`；`10u=0.014ms`、`40u=0.137ms`、`pathfind_ms=13.000`、`100units_combat_step_ms=0.938`）。
+    - **独立性能基准（+15% 阈值）**：**PASS**（`deterministic_random_100k_ms: 0.289853 ms`、`gameworld_step_40u_ms: 1.3442 ms`；`10u=0.014ms`、`40u=0.135ms`、`pathfind_ms=12.248`、`100units_combat_step_ms=0.930`）。
     - **三平台构建（Linux / Windows / macOS）**：**PASS**。
     - **发货版 Linux 实跑**：**PASS**（自然终局 `GAME_ENDED winner=1 reason=beacon_score score=1000 tick=1367`）。
-  - **HD-2D 工具链与独立包实拍验证**：`verify_hd2d_pipeline.py` **6/6 PASS**；Linux 独立包 `-gfvisual slice` 实拍正常渲染（`68078` 色，无 Shader 报错，6 现役单位正常切换且未注册 `oilrig` 自动回退 3D）；已知 `D4Pack` 自动抠图存在底座投影残留与局部墙体小孔洞，待后续精修替换。
-  - **双进程联机验收（`b7f50f1` 基线）**：
-    - `net-move`（`Reports/net-move-w3qd722q`）：`MOVE_PROBE PASS + NET_CHECKSUM observed`。
-    - `net-mixed`（`Reports/net-mixed-n7z28bb3`）：`PASS applied=14 rejected=0 late=0`，双端 tick `100..800` 一致。
-    - `net-inject`（`Reports/net-inject-20261222-183142.json`）：注入 `delay=11, reorder=3` 后 `host_checksums` 与 `client_checksums` 在 tick `100..800` 全部 **8/8 精确一致**。
+  - **A06 交互、压测与联机回归**：
+    - `tools.harness capture --run a06-hd2d`（`base`/`move`/`production`/`input`/`slice`/`perf`）：全部 **PASS**；60 秒压测零材质泄漏（`materialsStart=87 -> materialsEnd=87`、`gc0=1`、`poolPeak=62`；注：Xvfb 软件光栅 `llvmpipe` 为 `12.57 FPS`，真机硬件 GPU 1080p 60FPS 待桌面端实测）。
+    - `tools/net_check.py --mixed`：**PASS**（`applied=14 rejected=0 late=0 RpcTest=(12, 2, 100, 1)`）。
+    - `tools.harness check` / `visual-check` / `selftest`（11/11）：全部 **PASS**；交接记录见 `harness/handoffs/A06.md`。
 - **下一步 / 待办**：
   1. 推进 Wave 3 玩法收敛（运行 `BalanceSimulator.cs` 输出 8×8 胜率矩阵、补齐 5 分钟 1v1 AI 新手引导与大厅/设置体验打磨）。
   2. 推进 Wave 4 视听量产（精修并替换 `D4Pack` 内部占位抠图、补齐剩余单位 Gemini AI / CC0 合规 8 方向/序列帧与音频迭代，经拍板切换 HD-2D 为全局默认并重锁 golden 基线，关闭 `harness/tasks.json` 的 `A06`）。

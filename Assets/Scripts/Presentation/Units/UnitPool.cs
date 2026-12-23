@@ -23,15 +23,18 @@ namespace GlobalFire.Presentation
         Mesh sharedSpriteQuad;
         UnitSpriteCatalog spriteCatalog;
         bool triedResourceCatalog;
+        bool hasExplicitCatalog;
 
         public int Peak { get; private set; }
 
-        public bool UseHd2dSprites { get; set; }
+        public bool UseHd2dSprites { get; set; } = true;
 
         public UnitSpriteCatalog SpriteCatalog
         {
             get
             {
+                if (!UseHd2dSprites && !hasExplicitCatalog)
+                    return null;
                 if (!spriteCatalog && UseHd2dSprites && !triedResourceCatalog && Application.isPlaying)
                 {
                     triedResourceCatalog = true;
@@ -43,6 +46,7 @@ namespace GlobalFire.Presentation
             {
                 spriteCatalog = value;
                 triedResourceCatalog = true;
+                hasExplicitCatalog = value != null;
             }
         }
 
@@ -178,10 +182,10 @@ namespace GlobalFire.Presentation
             };
             mesh.tangents = new[]
             {
-                new Vector4(1f, 0f, 0f, 1f),
-                new Vector4(1f, 0f, 0f, 1f),
-                new Vector4(1f, 0f, 0f, 1f),
-                new Vector4(1f, 0f, 0f, 1f),
+                new Vector4(1f, 0f, 0f, -1f),
+                new Vector4(1f, 0f, 0f, -1f),
+                new Vector4(1f, 0f, 0f, -1f),
+                new Vector4(1f, 0f, 0f, -1f),
             };
             mesh.uv = new[]
             {

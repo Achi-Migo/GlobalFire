@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: dtruck
   m_EditorClassIdentifier: 
   DefId: dtruck
-  WorldSize: {x: 17.00, y: 15.49}
+  WorldSize: {x: 17.00, y: 13.45}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

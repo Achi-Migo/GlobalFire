@@ -6,16 +6,16 @@
   "rows": 1,
   "atlasWidth": 512,
   "atlasHeight": 512,
-  "frameAspect": 0.8571,
-  "opaqueCoverage": 0.2994,
+  "frameAspect": 0.469,
+  "opaqueCoverage": 0.5243,
   "files": {
     "albedo": "bunker_Albedo.png",
     "normal": "bunker_Normal.png",
     "mste": "bunker_MSTE.png"
   },
   "sha256": {
-    "albedo": "fe465b83ab70db8e",
-    "normal": "fbcf7973c700c90d",
-    "mste": "ab0bba181a12eea9"
+    "albedo": "1414fffed607ba02",
+    "normal": "3b96c14391edcb6a",
+    "mste": "4b63fb2604971e13"
   }
 }

@@ -397,7 +397,11 @@
       ],
       "acceptance": "原版一眼识别复核、visual-check/ci.sh/实机截屏全绿、集显低画质 1080p 60FPS 达标",
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "harness/handoffs/A06.md",
+        "Reports/ci-20261223-151204/ci-latest.md",
+        "Reports/harness/a06-hd2d/REPORT.md"
+      ]
     }
   ]
 }

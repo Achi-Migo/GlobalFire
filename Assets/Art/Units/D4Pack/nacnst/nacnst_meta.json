@@ -6,16 +6,16 @@
   "rows": 1,
   "atlasWidth": 512,
   "atlasHeight": 512,
-  "frameAspect": 1.0263,
-  "opaqueCoverage": 0.4556,
+  "frameAspect": 1.233,
+  "opaqueCoverage": 0.4973,
   "files": {
     "albedo": "nacnst_Albedo.png",
     "normal": "nacnst_Normal.png",
     "mste": "nacnst_MSTE.png"
   },
   "sha256": {
-    "albedo": "3d53ee31485ae074",
-    "normal": "17f6fb91ea58b974",
-    "mste": "6979f31c9e9b6ed1"
+    "albedo": "9739b03d84cd2f66",
+    "normal": "c5a6852dd7430525",
+    "mste": "b98397fdaff3fcd6"
   }
 }

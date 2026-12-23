@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: rifle
   m_EditorClassIdentifier: 
   DefId: rifle
-  WorldSize: {x: 9.97, y: 13.00}
+  WorldSize: {x: 9.50, y: 13.00}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

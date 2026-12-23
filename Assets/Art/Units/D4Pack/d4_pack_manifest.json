@@ -5,10 +5,10 @@
     "isBuilding": true,
     "atlas": "512x512",
     "dirs": 1,
-    "opaqueCoverage": 0.4678,
+    "opaqueCoverage": 0.582,
     "worldSize": [
-      46.0,
-      41.76
+      38.0,
+      27.31
     ]
   },
   {
@@ -17,9 +17,9 @@
     "isBuilding": true,
     "atlas": "512x512",
     "dirs": 1,
-    "opaqueCoverage": 0.2994,
+    "opaqueCoverage": 0.5243,
     "worldSize": [
-      24.0,
+      13.13,
       28.0
     ]
   },
@@ -29,10 +29,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.5141,
+    "opaqueCoverage": 0.5422,
     "worldSize": [
       22.0,
-      14.74
+      15.66
     ]
   },
   {
@@ -41,9 +41,9 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.451,
+    "opaqueCoverage": 0.3837,
     "worldSize": [
-      10.51,
+      8.56,
       13.0
     ]
   },
@@ -53,10 +53,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.3895,
+    "opaqueCoverage": 0.5193,
     "worldSize": [
       20.0,
-      14.98
+      16.64
     ]
   },
   {
@@ -65,9 +65,9 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.342,
+    "opaqueCoverage": 0.4574,
     "worldSize": [
-      9.97,
+      9.5,
       13.0
     ]
   },
@@ -77,10 +77,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.5194,
+    "opaqueCoverage": 0.5374,
     "worldSize": [
       19.0,
-      15.82
+      17.17
     ]
   },
   {
@@ -89,10 +89,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.4281,
+    "opaqueCoverage": 0.6163,
     "worldSize": [
       19.0,
-      16.65
+      14.08
     ]
   },
   {
@@ -101,10 +101,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.3013,
+    "opaqueCoverage": 0.4311,
     "worldSize": [
       19.0,
-      17.81
+      13.09
     ]
   },
   {
@@ -113,10 +113,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.3259,
+    "opaqueCoverage": 0.4293,
     "worldSize": [
       16.0,
-      15.85
+      11.97
     ]
   },
   {
@@ -125,10 +125,10 @@
     "isBuilding": false,
     "atlas": "1024x1024",
     "dirs": 4,
-    "opaqueCoverage": 0.2902,
+    "opaqueCoverage": 0.5622,
     "worldSize": [
       17.0,
-      15.49
+      13.45
     ]
   },
   {
@@ -137,10 +137,10 @@
     "isBuilding": true,
     "atlas": "512x512",
     "dirs": 1,
-    "opaqueCoverage": 0.4556,
+    "opaqueCoverage": 0.4973,
     "worldSize": [
-      46.0,
-      44.82
+      38.0,
+      30.82
     ]
   },
   {
@@ -149,9 +149,9 @@
     "isBuilding": true,
     "atlas": "512x512",
     "dirs": 1,
-    "opaqueCoverage": 0.352,
+    "opaqueCoverage": 0.4846,
     "worldSize": [
-      20.7,
+      11.9,
       28.0
     ]
   },
@@ -161,9 +161,9 @@
     "isBuilding": true,
     "atlas": "512x512",
     "dirs": 1,
-    "opaqueCoverage": 0.4436,
+    "opaqueCoverage": 0.5651,
     "worldSize": [
-      26.0,
+      24.05,
       26.0
     ]
   },
@@ -173,10 +173,10 @@
     "isBuilding": true,
     "atlas": "512x512",
     "dirs": 1,
-    "opaqueCoverage": 0.3611,
+    "opaqueCoverage": 0.4342,
     "worldSize": [
-      30.0,
-      32.0
+      32.0,
+      30.86
     ]
   }
 ]

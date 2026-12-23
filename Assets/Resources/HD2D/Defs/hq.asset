@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hq
   m_EditorClassIdentifier: 
   DefId: hq
-  WorldSize: {x: 46.00, y: 41.76}
+  WorldSize: {x: 38.00, y: 27.31}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

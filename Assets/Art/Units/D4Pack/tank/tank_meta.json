@@ -6,16 +6,16 @@
   "rows": 2,
   "atlasWidth": 1024,
   "atlasHeight": 1024,
-  "frameAspect": 1.4925,
-  "opaqueCoverage": 0.5141,
+  "frameAspect": 1.4053,
+  "opaqueCoverage": 0.5422,
   "files": {
     "albedo": "tank_Albedo.png",
     "normal": "tank_Normal.png",
     "mste": "tank_MSTE.png"
   },
   "sha256": {
-    "albedo": "455f96841adfa350",
-    "normal": "5db0492d12d67d2f",
-    "mste": "fc80fd6304facaaf"
+    "albedo": "cbd00124e7618828",
+    "normal": "58c22247f8b3ef9b",
+    "mste": "be28334a7f689f9c"
   }
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: miner
   m_EditorClassIdentifier: 
   DefId: miner
-  WorldSize: {x: 20.00, y: 14.98}
+  WorldSize: {x: 20.00, y: 16.64}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

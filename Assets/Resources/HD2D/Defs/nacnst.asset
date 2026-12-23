@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: nacnst
   m_EditorClassIdentifier: 
   DefId: nacnst
-  WorldSize: {x: 46.00, y: 44.82}
+  WorldSize: {x: 38.00, y: 30.82}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

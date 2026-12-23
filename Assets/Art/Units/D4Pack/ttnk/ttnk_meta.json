@@ -6,16 +6,16 @@
   "rows": 2,
   "atlasWidth": 1024,
   "atlasHeight": 1024,
-  "frameAspect": 1.141,
-  "opaqueCoverage": 0.4281,
+  "frameAspect": 1.3492,
+  "opaqueCoverage": 0.6163,
   "files": {
     "albedo": "ttnk_Albedo.png",
     "normal": "ttnk_Normal.png",
     "mste": "ttnk_MSTE.png"
   },
   "sha256": {
-    "albedo": "a922aaa259ef10c1",
-    "normal": "902a08e1d5aa10ed",
-    "mste": "4650f7328cd31462"
+    "albedo": "7e1eeb4713ad6ff2",
+    "normal": "3d66537e7e3879ea",
+    "mste": "0a9a00854fcb9b63"
   }
 }

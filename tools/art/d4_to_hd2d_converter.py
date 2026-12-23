@@ -13,6 +13,7 @@
 """
 import argparse
 import hashlib
+import heapq
 import json
 import sys
 import zipfile
@@ -37,7 +38,7 @@ def guid_for(key: str) -> str:
 
 
 def extract_foreground_rgba(img: Image.Image, work_size: int = 512) -> Image.Image:
-    """基于四角采样的边缘泛洪抠图：只移除与画布边缘连通的棚拍背景，保护机身内部暗色装甲与履带。"""
+    """边缘感知测地线去底 + 冷灰地台反光剥离 + 内部孔洞闭合，保护暗色履带与装甲。"""
     rgb_img = img.convert("RGB")
     if max(rgb_img.size) > work_size:
         rgb_img = rgb_img.resize((work_size, work_size), Image.Resampling.LANCZOS)
@@ -45,65 +46,142 @@ def extract_foreground_rgba(img: Image.Image, work_size: int = 512) -> Image.Ima
     arr = np.asarray(rgb_img, dtype=np.float32)
     h, w, _ = arr.shape
 
-    # 采样四角 16x16 块中位数作为背景参考色
-    corners = np.concatenate([
-        arr[:16, :16].reshape(-1, 3),
-        arr[:16, -16:].reshape(-1, 3),
-        arr[-16:, :16].reshape(-1, 3),
-        arr[-16:, -16:].reshape(-1, 3),
-    ], axis=0)
-    bg_color = np.median(corners, axis=0)
-    bg_luma = float(np.dot(bg_color, [0.299, 0.587, 0.114]))
+    yy, xx = np.mgrid[0:h, 0:w]
+    yn = yy / float(max(1, h - 1))
+    xn = xx / float(max(1, w - 1))
 
-    # 计算每像素与背景色的欧氏距离；白底与暗灰棚拍底采用不同容差
-    dist = np.linalg.norm(arr - bg_color[None, None, :], axis=2)
-    # 暗棚拍地台存在柔和暗角渐变，适当放宽色差但限制仅从边缘连通扩散
-    tol = 36.0 if bg_luma > 200.0 else 44.0
+    border = (
+        (yy < max(4, int(h * 0.06)))
+        | (yy >= h - max(4, int(h * 0.06)))
+        | (xx < max(4, int(w * 0.06)))
+        | (xx >= w - max(4, int(w * 0.06)))
+    ) & ~((xn > 0.86) & (yn > 0.86))
 
-    # 为防止建筑/载具自带轻微地面投影粘连，底部 12% 区域略微放宽暗灰背景容差
-    tol_map = np.full((h, w), tol, dtype=np.float32)
-    if bg_luma < 120.0:
-        tol_map[int(h * 0.84):, :] = tol + 16.0
+    X_all = np.column_stack([
+        np.ones(h * w),
+        xn.ravel(), yn.ravel(),
+        (xn * xn).ravel(), (xn * yn).ravel(), (yn * yn).ravel(),
+    ])
+    mask_fit = border.ravel().copy()
+    bg_pred = np.zeros((h * w, 3), dtype=np.float32)
+    for _ in range(3):
+        A = X_all[mask_fit]
+        for c in range(3):
+            y_c = arr[:, :, c].ravel()[mask_fit]
+            coef, _, _, _ = np.linalg.lstsq(A, y_c, rcond=None)
+            bg_pred[:, c] = X_all @ coef
+        res = np.linalg.norm(arr.reshape(-1, 3) - bg_pred, axis=1)
+        med = float(np.median(res[mask_fit]))
+        mask_fit = border.ravel() & (res <= max(16.0, med * 2.2))
 
-    candidate_bg = dist <= tol_map
+    bg_img = bg_pred.reshape(h, w, 3)
+    diff_bg = np.linalg.norm(arr - bg_img, axis=2)
 
-    # BFS 边缘连通泛洪
-    visited = np.zeros((h, w), dtype=bool)
-    q = deque()
+    luma = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+    bg_luma = 0.299 * bg_img[:, :, 0] + 0.587 * bg_img[:, :, 1] + 0.114 * bg_img[:, :, 2]
+    pad = np.pad(luma, 1, mode="edge")
+    gx = (-pad[:-2, :-2] + pad[:-2, 2:] - 2 * pad[1:-1, :-2] + 2 * pad[1:-1, 2:] - pad[2:, :-2] + pad[2:, 2:]) / 8.0
+    gy = (-pad[:-2, :-2] - 2 * pad[:-2, 1:-1] - pad[:-2, 2:] + pad[2:, :-2] + 2 * pad[2:, 1:-1] + pad[2:, 2:]) / 8.0
+    grad = np.hypot(gx, gy)
+
+    pad_rgb = np.pad(arr, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    gx_c = (pad_rgb[1:-1, 2:, :] - pad_rgb[1:-1, :-2, :]) * 0.5
+    gy_c = (pad_rgb[2:, 1:-1, :] - pad_rgb[:-2, 1:-1, :]) * 0.5
+    grad_c = np.sqrt((gx_c ** 2 + gy_c ** 2).sum(axis=2))
+    edge_strength = np.maximum(grad, grad_c * 0.75)
+
+    ep = np.pad(edge_strength, 1, mode="edge")
+    edge_max3 = np.maximum.reduce([
+        ep[:-2, :-2], ep[:-2, 1:-1], ep[:-2, 2:],
+        ep[1:-1, :-2], ep[1:-1, 1:-1], ep[1:-1, 2:],
+        ep[2:, :-2], ep[2:, 1:-1], ep[2:, 2:],
+    ])
+
+    bg_sat = np.max(bg_img, axis=2) - np.min(bg_img, axis=2)
+    cur_sat = np.max(arr, axis=2) - np.min(arr, axis=2)
+    cool_bias = arr[:, :, 2] - arr[:, :, 0]
+
+    is_floor_like = (cur_sat < 34.0) & (cool_bias >= -1.0) & (luma < 120.0)
+    is_shadow_like = (cur_sat < 22.0) & (luma <= bg_luma + 8.0)
+    floor_penalty = np.where(is_floor_like | is_shadow_like, 0.0, np.maximum(0.0, diff_bg - 20.0) * 1.8)
+
+    step_cost = (
+        np.maximum(0.0, edge_strength - 5.2) * 5.0
+        + floor_penalty
+        + np.maximum(0.0, (cur_sat - bg_sat) - 22.0) * 2.0
+        + np.maximum(0.0, luma - 125.0) * 1.5
+    )
+
+    geo = np.full((h, w), np.inf, dtype=np.float32)
+    pq = []
     for x in range(w):
-        if candidate_bg[0, x]:
-            visited[0, x] = True
-            q.append((0, x))
-        if candidate_bg[h - 1, x]:
-            visited[h - 1, x] = True
-            q.append((h - 1, x))
+        for y in (0, h - 1):
+            if diff_bg[y, x] < 24.0 and edge_strength[y, x] < 8.0:
+                geo[y, x] = 0.0
+                heapq.heappush(pq, (0.0, y, x))
     for y in range(1, h - 1):
-        if candidate_bg[y, 0]:
-            visited[y, 0] = True
-            q.append((y, 0))
-        if candidate_bg[y, w - 1]:
-            visited[y, w - 1] = True
-            q.append((y, w - 1))
+        for x in (0, w - 1):
+            if diff_bg[y, x] < 24.0 and edge_strength[y, x] < 8.0:
+                geo[y, x] = 0.0
+                heapq.heappush(pq, (0.0, y, x))
 
-    while q:
-        cy, cx = q.popleft()
-        if cy > 0 and not visited[cy - 1, cx] and candidate_bg[cy - 1, cx]:
-            visited[cy - 1, cx] = True
-            q.append((cy - 1, cx))
-        if cy + 1 < h and not visited[cy + 1, cx] and candidate_bg[cy + 1, cx]:
-            visited[cy + 1, cx] = True
-            q.append((cy + 1, cx))
-        if cx > 0 and not visited[cy, cx - 1] and candidate_bg[cy, cx - 1]:
-            visited[cy, cx - 1] = True
-            q.append((cy, cx - 1))
-        if cx + 1 < w and not visited[cy, cx + 1] and candidate_bg[cy, cx + 1]:
-            visited[cy, cx + 1] = True
-            q.append((cy, cx + 1))
+    while pq:
+        d, y, x = heapq.heappop(pq)
+        if d > geo[y, x]:
+            continue
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w:
+                nd = d + step_cost[ny, nx] + 0.02
+                if nd < geo[ny, nx]:
+                    geo[ny, nx] = nd
+                    if nd < 75.0:
+                        heapq.heappush(pq, (nd, ny, nx))
 
-    fg_mask = ~visited
+    bg_mask = (geo < 30.0) & ((is_floor_like | is_shadow_like) | (diff_bg < 42.0))
 
-    # 清除右下角独立水印孤岛（仅保留面积 >= 最大连通块 3% 的主体轮廓）
+    lower_floor = (yn > 0.56) & (cool_bias >= 6.0) & (cur_sat < 58.0) & (luma < 125.0) & (edge_strength < 10.5) & (edge_max3 < 17.0)
+    dark_glow_bg = (luma < 44.0) & (cur_sat < 36.0) & (edge_strength < 9.5) & (edge_max3 < 16.0) & (diff_bg < 42.0)
+    peel_cand = (
+        ~bg_mask
+        & (
+            (
+                (edge_strength < 8.5)
+                & (edge_max3 < 14.5)
+                & (
+                    ((cool_bias >= 3.0) & (cur_sat < 36.0) & (luma < 115.0) & (diff_bg < 92.0))
+                    | ((cur_sat < 20.0) & (luma < bg_luma + 4.0) & (diff_bg < 45.0) & (edge_strength < 5.5))
+                )
+            )
+            | lower_floor
+            | dark_glow_bg
+        )
+    )
+    pq2 = deque()
+    for y in range(h):
+        for x in range(w):
+            if bg_mask[y, x]:
+                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < h and 0 <= nx < w and peel_cand[ny, nx]:
+                        bg_mask[ny, nx] = True
+                        pq2.append((ny, nx))
+    while pq2:
+        ry, rx = pq2.popleft()
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny, nx = ry + dy, rx + dx
+            if 0 <= ny < h and 0 <= nx < w and not bg_mask[ny, nx] and peel_cand[ny, nx]:
+                bg_mask[ny, nx] = True
+                pq2.append((ny, nx))
+
+    fg_mask = ~bg_mask
     fg_mask[int(h * 0.90):, int(w * 0.90):] = False
+
+    for _ in range(2):
+        fp = np.pad(fg_mask.astype(np.uint8), 1, mode="constant")
+        nbr = fp[:-2, 1:-1] + fp[2:, 1:-1] + fp[1:-1, :-2] + fp[1:-1, 2:]
+        fg_mask = fg_mask & (nbr >= 2)
+
     comp_id = np.zeros((h, w), dtype=np.int32)
     comp_sizes = {}
     cur_id = 0
@@ -117,25 +195,36 @@ def extract_foreground_rgba(img: Image.Image, work_size: int = 512) -> Image.Ima
                 while cq:
                     ry, rx = cq.popleft()
                     cnt += 1
-                    if ry > 0 and fg_mask[ry - 1, rx] and comp_id[ry - 1, rx] == 0:
-                        comp_id[ry - 1, rx] = cur_id
-                        cq.append((ry - 1, rx))
-                    if ry + 1 < h and fg_mask[ry + 1, rx] and comp_id[ry + 1, rx] == 0:
-                        comp_id[ry + 1, rx] = cur_id
-                        cq.append((ry + 1, rx))
-                    if rx > 0 and fg_mask[ry, rx - 1] and comp_id[ry, rx - 1] == 0:
-                        comp_id[ry, rx - 1] = cur_id
-                        cq.append((ry, rx - 1))
-                    if rx + 1 < w and fg_mask[ry, rx + 1] and comp_id[ry, rx + 1] == 0:
-                        comp_id[ry, rx + 1] = cur_id
-                        cq.append((ry, rx + 1))
+                    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        ny, nx = ry + dy, rx + dx
+                        if 0 <= ny < h and 0 <= nx < w and fg_mask[ny, nx] and comp_id[ny, nx] == 0:
+                            comp_id[ny, nx] = cur_id
+                            cq.append((ny, nx))
                 comp_sizes[cur_id] = cnt
     if comp_sizes:
         max_sz = max(comp_sizes.values())
-        keep_ids = {cid for cid, sz in comp_sizes.items() if sz >= max(32, int(max_sz * 0.03))}
+        keep_ids = {cid for cid, sz in comp_sizes.items() if sz >= max(32, int(max_sz * 0.02))}
         fg_mask = np.isin(comp_id, list(keep_ids))
 
-    # 若泛洪后前景占比异常过小（<8%）或过大（>96%），自动回退到中心椭圆安全遮罩避免极端图失效
+    # 填充内部封闭孔洞（防止暗色墙体/装甲出现透空）
+    bg_tmp = ~fg_mask
+    vis_bg = np.zeros((h, w), dtype=bool)
+    bq = deque()
+    for x in range(w):
+        if bg_tmp[0, x]: vis_bg[0, x] = True; bq.append((0, x))
+        if bg_tmp[h - 1, x]: vis_bg[h - 1, x] = True; bq.append((h - 1, x))
+    for y in range(1, h - 1):
+        if bg_tmp[y, 0]: vis_bg[y, 0] = True; bq.append((y, 0))
+        if bg_tmp[y, w - 1]: vis_bg[y, w - 1] = True; bq.append((y, w - 1))
+    while bq:
+        ry, rx = bq.popleft()
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny, nx = ry + dy, rx + dx
+            if 0 <= ny < h and 0 <= nx < w and bg_tmp[ny, nx] and not vis_bg[ny, nx]:
+                vis_bg[ny, nx] = True
+                bq.append((ny, nx))
+    fg_mask = ~vis_bg
+
     fg_ratio = float(fg_mask.mean())
     if fg_ratio < 0.08 or fg_ratio > 0.96:
         yy, xx = np.ogrid[:h, :w]
@@ -143,7 +232,6 @@ def extract_foreground_rgba(img: Image.Image, work_size: int = 512) -> Image.Ima
         nx = (xx - w * 0.50) / (w * 0.44)
         fg_mask = (nx * nx + ny * ny) <= 1.0
 
-    # 软边缘平滑（1px 抗锯齿）并保持内部严格不透明
     alpha = np.where(fg_mask, 255, 0).astype(np.uint8)
     rgba = np.dstack([arr.astype(np.uint8), alpha])
     return Image.fromarray(rgba, mode="RGBA")
@@ -531,28 +619,28 @@ def load_source_image(spec: Dict[str, object], zip_path: Path, gen_dir: Path) ->
 def main() -> int:
     parser = argparse.ArgumentParser(description="Batch convert D4 2K assets into GlobalFire HD-2D atlases & Unity assets")
     parser.add_argument("--zip-pack", type=Path, required=True, help="RA2_HD_Remaster_Asset_Pack_v1.zip 路径")
-    parser.add_argument("--gen-dir", type=Path, required=True, help="tool_generated 目录路径（含最新 6 个国家特色单位）")
+    parser.add_argument("--gen-dir", type=Path, required=False, default=Path("."), help="可选：散落本地图片目录")
     args = parser.parse_args()
 
     # 15 个核心红警2盟军/苏军单位与建筑：前 6 个直接映射 GlobalFire 现役原型 defId，开箱即见效！
     roster = [
         # --- GlobalFire 现役 6 大原型 defId 直接替换 ---
-        {"defId": "hq",     "label": "盟军建造厂 GACNST (映射 hq)",     "isBuilding": True,  "worldSize": 46.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Buildings_建筑/GACNST_盟军建造厂_D4_2K.png"},
+        {"defId": "hq",     "label": "盟军建造厂 GACNST (映射 hq)",     "isBuilding": True,  "worldSize": 38.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Buildings_建筑/GACNST_盟军建造厂_D4_2K.png"},
         {"defId": "bunker", "label": "苏联磁暴线圈 TESLA (映射 bunker)", "isBuilding": True,  "worldSize": 28.0, "zip_member": "02_Soviet_苏联_D4母版2K定稿/Buildings_建筑/TESLA_苏联磁暴线圈_D4_2K.png"},
         {"defId": "tank",   "label": "苏联天启坦克 APOC (映射 tank)",    "isBuilding": False, "worldSize": 22.0, "zip_member": "03_Legacy_早期批次留存素材/Soviet_苏联/APOC_天启坦克_Apocalypse_暗底.jpg"},
-        {"defId": "sniper", "label": "英国狙击手 SNIPE (映射 sniper)",   "isBuilding": False, "worldSize": 13.0, "file": "watermarked_img_967476140124909006.png"},
+        {"defId": "sniper", "label": "英国狙击手 SNIPE (映射 sniper)",   "isBuilding": False, "worldSize": 13.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Units_作战单位/SNIPE_英国狙击手_UK特色_D4_2K.png"},
         {"defId": "miner",  "label": "盟军战斗要塞 BFRT (映射 miner)",   "isBuilding": False, "worldSize": 20.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Units_作战单位/BFRT_盟军战斗要塞_D4_2K.png"},
-        {"defId": "rifle",  "label": "伊拉克辐射工兵 DESO (映射 rifle)", "isBuilding": False, "worldSize": 13.0, "file": "watermarked_img_7662958774289952894.png"},
+        {"defId": "rifle",  "label": "伊拉克辐射工兵 DESO (映射 rifle)", "isBuilding": False, "worldSize": 13.0, "zip_member": "02_Soviet_苏联_D4母版2K定稿/Units_作战单位/DESO_伊拉克辐射工兵_Iraq特色_D4_2K.png"},
         # --- 扩展红警2经典单位与国家特色单位 ---
         {"defId": "sref",   "label": "盟军光棱坦克 SREF",                "isBuilding": False, "worldSize": 19.0, "zip_member": "03_Legacy_早期批次留存素材/Allies_盟军/SREF_光棱坦克_PrismTank_暗底.jpg"},
-        {"defId": "ttnk",   "label": "苏俄磁能坦克 TTNK",                "isBuilding": False, "worldSize": 19.0, "file": "watermarked_img_9775106778285286714.png"},
-        {"defId": "tnkd",   "label": "德国坦克杀手 TNKD",                "isBuilding": False, "worldSize": 19.0, "file": "watermarked_img_4264761508838982854.png"},
+        {"defId": "ttnk",   "label": "苏俄磁能坦克 TTNK",                "isBuilding": False, "worldSize": 19.0, "zip_member": "02_Soviet_苏联_D4母版2K定稿/Units_作战单位/TTNK_苏俄磁能坦克_Russia特色_D4_2K.png"},
+        {"defId": "tnkd",   "label": "德国坦克杀手 TNKD",                "isBuilding": False, "worldSize": 19.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Units_作战单位/TNKD_德国坦克杀手_Germany特色_D4_2K.png"},
         {"defId": "robo",   "label": "盟军遥控坦克 ROBO",                "isBuilding": False, "worldSize": 16.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Units_作战单位/ROBO_盟军遥控坦克_D4_2K.png"},
-        {"defId": "dtruck", "label": "利比亚自爆卡车 DTRUCK",            "isBuilding": False, "worldSize": 17.0, "file": "watermarked_img_14121333292439356752.png"},
-        {"defId": "nacnst", "label": "苏联建造厂 NACNST",                "isBuilding": True,  "worldSize": 46.0, "zip_member": "02_Soviet_苏联_D4母版2K定稿/Buildings_建筑/NACNST_苏联建造厂_D4_2K.png"},
+        {"defId": "dtruck", "label": "利比亚自爆卡车 DTRUCK",            "isBuilding": False, "worldSize": 17.0, "zip_member": "02_Soviet_苏联_D4母版2K定稿/Units_作战单位/DTRUCK_利比亚自爆卡车_Libya特色_D4_2K.png"},
+        {"defId": "nacnst", "label": "苏联建造厂 NACNST",                "isBuilding": True,  "worldSize": 38.0, "zip_member": "02_Soviet_苏联_D4母版2K定稿/Buildings_建筑/NACNST_苏联建造厂_D4_2K.png"},
         {"defId": "atesla", "label": "盟军光棱塔 ATESLA",                "isBuilding": True,  "worldSize": 28.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Buildings_建筑/ATESLA_盟军光棱塔_D4_2K.png"},
         {"defId": "nasam",  "label": "盟军爱国者导弹 NASAM",             "isBuilding": True,  "worldSize": 26.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Buildings_建筑/NASAM_盟军爱国者导弹_D4_2K.png"},
-        {"defId": "gtgcan", "label": "法国巨炮 GTGCAN",                  "isBuilding": True,  "worldSize": 32.0, "file": "watermarked_img_13079628822271374333.png"},
+        {"defId": "gtgcan", "label": "法国巨炮 GTGCAN",                  "isBuilding": True,  "worldSize": 32.0, "zip_member": "01_Allies_盟军_D4母版2K定稿/Buildings_建筑/GTGCAN_法国巨炮_France特色_D4_2K.png"},
     ]
 
     art_root = ROOT / "Assets/Art/Units/D4Pack"

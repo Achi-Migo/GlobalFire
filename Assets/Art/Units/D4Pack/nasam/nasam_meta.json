@@ -6,16 +6,16 @@
   "rows": 1,
   "atlasWidth": 512,
   "atlasHeight": 512,
-  "frameAspect": 1.0,
-  "opaqueCoverage": 0.4436,
+  "frameAspect": 0.9249,
+  "opaqueCoverage": 0.5651,
   "files": {
     "albedo": "nasam_Albedo.png",
     "normal": "nasam_Normal.png",
     "mste": "nasam_MSTE.png"
   },
   "sha256": {
-    "albedo": "d7f8d02b953348a1",
-    "normal": "4bbdba8df2e79150",
-    "mste": "620e5c59e5606be4"
+    "albedo": "321d139c21d5176d",
+    "normal": "0d0db5661f767d01",
+    "mste": "f5c635d23f52fd9d"
   }
 }

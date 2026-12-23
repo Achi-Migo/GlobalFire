@@ -13,7 +13,7 @@ namespace GlobalFire.Runtime
         // Visual comparison presets for capture Only: 0=baseline, 1=classic HD, 2=perspective 2.5D, 3=cinematic realistic, 4=HD-2D slice (38deg/FOV30).
         public static int CaptureStyle = 0;
         public static bool SliceMode = false;
-        public static bool Hd2dMode = false;
+        public static bool Hd2dMode = true;
 
         string _scene;
         HudRenderer _hud;
@@ -25,7 +25,7 @@ namespace GlobalFire.Runtime
         {
             CaptureStyle = 0;
             SliceMode = false;
-            Hd2dMode = false;
+            Hd2dMode = Array.IndexOf(args, "-gfnohd2d") < 0;
 
             bool explicitStyle = false;
             int styleAt = Array.IndexOf(args, "-gfstyle");

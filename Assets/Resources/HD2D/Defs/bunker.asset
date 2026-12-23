@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: bunker
   m_EditorClassIdentifier: 
   DefId: bunker
-  WorldSize: {x: 24.00, y: 28.00}
+  WorldSize: {x: 13.13, y: 28.00}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

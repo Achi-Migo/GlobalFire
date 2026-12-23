@@ -6,16 +6,16 @@
   "rows": 2,
   "atlasWidth": 1024,
   "atlasHeight": 1024,
-  "frameAspect": 1.0977,
-  "opaqueCoverage": 0.2902,
+  "frameAspect": 1.2638,
+  "opaqueCoverage": 0.5622,
   "files": {
     "albedo": "dtruck_Albedo.png",
     "normal": "dtruck_Normal.png",
     "mste": "dtruck_MSTE.png"
   },
   "sha256": {
-    "albedo": "edb39542f3fa832e",
-    "normal": "d9d4541263647fba",
-    "mste": "c90023626e1cf2c1"
+    "albedo": "2f8952270f9b4e63",
+    "normal": "d177ecf5d25caade",
+    "mste": "f768b4e818d16bd8"
   }
 }

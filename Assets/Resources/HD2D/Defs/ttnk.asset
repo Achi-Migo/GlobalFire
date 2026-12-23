@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ttnk
   m_EditorClassIdentifier: 
   DefId: ttnk
-  WorldSize: {x: 19.00, y: 16.65}
+  WorldSize: {x: 19.00, y: 14.08}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

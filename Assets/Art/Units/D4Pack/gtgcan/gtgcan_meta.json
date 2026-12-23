@@ -6,16 +6,16 @@
   "rows": 1,
   "atlasWidth": 512,
   "atlasHeight": 512,
-  "frameAspect": 0.9376,
-  "opaqueCoverage": 0.3611,
+  "frameAspect": 1.0368,
+  "opaqueCoverage": 0.4342,
   "files": {
     "albedo": "gtgcan_Albedo.png",
     "normal": "gtgcan_Normal.png",
     "mste": "gtgcan_MSTE.png"
   },
   "sha256": {
-    "albedo": "de5012dd4e262b25",
-    "normal": "c7b9153888adf3fc",
-    "mste": "3ac0ca761f8cda76"
+    "albedo": "1000afb60a4ee04a",
+    "normal": "d369eef642774316",
+    "mste": "ef5e9e6a0a2d45d3"
   }
 }

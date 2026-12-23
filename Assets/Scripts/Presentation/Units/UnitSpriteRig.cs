@@ -116,6 +116,8 @@ namespace GlobalFire.Presentation
             lastHp = -1f;
             hitFlash = 0f;
             LastDamageLevel = 0f;
+            LastHullFrameUV = new Vector4(1f, 1f, 0f, 0f);
+            LastTurretFrameUV = new Vector4(1f, 1f, 0f, 0f);
             if (hullRenderer != null) hullRenderer.enabled = false;
             if (turretRenderer != null) turretRenderer.enabled = false;
         }

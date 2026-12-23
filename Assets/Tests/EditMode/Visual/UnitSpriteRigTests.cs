@@ -71,9 +71,17 @@ namespace GlobalFire.Tests.Visual
             var rifleView = new UnitView { Id = 2, OwnerId = 1, DefId = "rifle", Hp = 100f, MaxHp = 100f };
             Assert.IsFalse(pool.SyncUnit(rifleTf, in rifleView, null, 0.016f));
 
-            // 回收后再租给未注册单位，Rig 应已重置
+            // 回收后再租给未注册单位，Rig 应已重置且恢复 TokenMesh
             pool.Release(tankTf);
             pool.Release(rifleTf);
+            var reusedTf = pool.Rent(3, "oilrig", 0);
+            Assert.AreSame(rifleTf, reusedTf);
+            Assert.IsTrue(reusedTf.GetComponent<MeshRenderer>().enabled);
+            var reusedTank = pool.Rent(4, "beacon", 1);
+            Assert.IsTrue(reusedTank.GetComponent<MeshRenderer>().enabled, "复用曾渲染HD2D的池节点给未注册单位时应恢复TokenMesh");
+            Assert.IsNull(reusedTank.GetComponent<UnitSpriteRig>()?.ActiveDef, "复用后 Rig 应保持重置状态");
+            pool.Release(reusedTf);
+            pool.Release(reusedTank);
             Assert.AreEqual(2, pool.Peak);
 
             Object.DestroyImmediate(host);
