@@ -49,7 +49,7 @@ namespace GlobalFire.UI
         }
 
         static int Style => GlobalFire.Runtime.GameBootstrap.CaptureStyle;
-        static float BaseSize => Style == 1 ? 96f : 155f;
+        static float BaseSize => Style == 1 ? 118f : 136f;
         static float DefaultPerspHalfView => Style == 4 ? 72f : Style == 3 ? 78f : 104f;
         static float ActivePerspPitch => Style == 4 ? SlicePitch : Style == 3 ? 42f : 52f;
 

@@ -67,11 +67,12 @@ namespace GlobalFire.UI
         static readonly Color OutlineNavy = new Color32(6, 14, 28, 225);
         static readonly Color TextShadowCol = new Color(0f, 0f, 0f, 0.72f);
 
-        static readonly string[] ProductionSlotKeys = { "rifle", "tank", "sniper", "miner", "bunker", "hq" };
-        static readonly string[] DefenseSlotKeys = { "bunker", "hq", "emergency_repair", "rifle", "tank", "miner" };
-        static readonly string[] TacticalCardIds = { "french_salute", "pasta_slip", "tea_time", "mis_fire" };
-        static readonly string[] IntelCardIds = { "heat_scan", "spy_satellite", "god_view", "emergency_repair" };
-        static readonly string[] TabLocKeys = { "hud.tab.production", "hud.tab.defense", "hud.tab.tactical", "hud.tab.intel" };
+        static readonly string[] ProductionSlotKeys = { "rifle", "tank", "sniper", "miner", "", "" };
+        static readonly string[] DefenseSlotKeys = { "bunker", "", "", "", "", "" };
+        static readonly string[] TacticalCardIds = { "french_salute", "pasta_slip", "tea_time", "mis_fire", "", "" };
+        static readonly string[] IntelCardIds = { "heat_scan", "spy_satellite", "god_view", "", "", "" };
+        static readonly HudTab[] TabOrder = { HudTab.Defense, HudTab.Production, HudTab.Tactical, HudTab.Intel };
+        static readonly string[] TabLocKeys = { "hud.tab.defense", "hud.tab.production", "hud.tab.tactical", "hud.tab.intel" };
 
         sealed class BuildSlotUi
         {
@@ -146,7 +147,7 @@ namespace GlobalFire.UI
         public int CanvasCount => _canvases.Count;
         public float SidebarWidthRatio => SidebarWidthRef / RefWidth;
         public bool HasBuilt { get; private set; }
-        public HudTab ActiveTab { get; private set; } = HudTab.Production;
+        public HudTab ActiveTab { get; private set; } = HudTab.Defense;
         public AiDifficulty SelectedDifficulty { get; private set; } = AiDifficulty.Normal;
         public int DirtyWriteCount { get; private set; }
         public int FactionButtonCount => _factionBtns.Count;
@@ -196,11 +197,9 @@ namespace GlobalFire.UI
         bool _lastRadarColorblind;
 
         // 动态文本 & 控件引用
-        Text _topTitle, _topForces, _topBeacons, _topScore, _topTime, _topShapeLegend;
+        Text _topTitle, _topForces, _topScore, _topTime;
         Image _topScoreFill, _topAccentBar;
         Text _creditText, _tpText;
-        Text _infoTitle, _infoBody, _infoHotkeys;
-        Image _infoAccent;
         RectTransform _noticeRoot;
         RectTransform _bannerRoot;
         Image _bannerBg;
@@ -208,11 +207,12 @@ namespace GlobalFire.UI
         RectTransform _radarSweepLine;
 
         // 半静态控制条按钮
-        Button _btnBunker, _btnLobby;
-        Text _btnHomeTxt, _btnBunkerTxt, _btnLobbyTxt;
+        Button _btnRepair, _btnSell, _btnLobby;
+        Text _btnRepairTxt, _btnSellTxt, _btnLobbyTxt;
+        Text _sideScoreTxt, _sideTimeTxt, _sideForcesTxt;
         GameObject _controlsRootGo;
-        Button _ctrlPauseBtn, _ctrlAiBtn, _ctrlSoundBtn, _ctrlWeatherBtn, _ctrlLangBtn, _ctrlCbBtn, _ctrlRestartBtn;
-        Text _ctrlPauseTxt, _ctrlAiTxt, _ctrlSoundTxt, _ctrlWeatherTxt, _ctrlLangTxt, _ctrlCbTxt, _ctrlRestartTxt;
+        Button _ctrlPauseBtn;
+        Text _ctrlPauseTxt;
         readonly Image[] _ctrlSpeedBgs = new Image[3];
 
         // 弹窗层引用
@@ -248,8 +248,8 @@ namespace GlobalFire.UI
         int _lastPowerLit = -1;
         string _lastLang = "";
         HudTab _lastSyncedTab = (HudTab)(-1);
-        string _cTopTitle, _cTopForces, _cTopBeacons, _cTopScore, _cTopTime, _cTopLegend;
-        string _cCredit, _cTp, _cInfoTitle, _cInfoBody, _cInfoHotkeys, _cBanner;
+        string _cTopTitle, _cTopForces, _cTopScore, _cTopTime;
+        string _cCredit, _cTp, _cBanner;
         float _cScoreRatio = -1f;
         readonly string[] _cNotices = new string[HudUiState.MaxNotices];
         readonly StringBuilder _sb = new(64);
@@ -261,7 +261,7 @@ namespace GlobalFire.UI
             _cameraProvider = cameraProvider;
             _onInspectToggle = onInspectToggle;
             if (_uiState != null)
-                _uiState.SelectTab = idx => SelectTab((HudTab)Mathf.Clamp(idx, 0, 3));
+                _uiState.SelectTab = idx => SelectTab(TabOrder[Mathf.Clamp(idx, 0, 3)]);
             EnsureBuilt();
         }
 
@@ -348,9 +348,12 @@ namespace GlobalFire.UI
 
         public void CycleTab(int delta)
         {
-            int next = ((int)ActiveTab + delta) % 4;
+            int cur = 0;
+            for (int i = 0; i < TabOrder.Length; i++)
+                if (TabOrder[i] == ActiveTab) { cur = i; break; }
+            int next = (cur + delta) % 4;
             if (next < 0) next += 4;
-            SelectTab((HudTab)next);
+            SelectTab(TabOrder[next]);
         }
 
         public void ToggleLanguage()
@@ -477,43 +480,26 @@ namespace GlobalFire.UI
                 new Vector2(0f, 8f), new Vector2(0f, 4f), BlueRim, raycast: false);
 
             // 顶部资金深海蓝内嵌框
-            var creditBox = CreateTopAnchoredRect("CreditBoxFrame", sideRt, 10f, 10f, 10f, 44f);
+            var creditBox = CreateTopAnchoredRect("CreditBoxFrame", sideRt, 10f, 10f, 10f, 64f);
             AddBevelPanel(creditBox, NavyRecess, BlueRim, BlueRim, 2f, raycast: false, withBrushedSteel: false);
 
             // 雷达方形外框
             float radarSize = SidebarWidthRef - 28f; // 296x296
-            var radarFrame = CreateTopAnchoredRect("RadarFrame", sideRt, 14f, 62f, 14f, radarSize);
+            var radarFrame = CreateTopAnchoredRect("RadarFrame", sideRt, 14f, 78f, 14f, radarSize);
             AddBevelPanel(radarFrame, NavyRecess, BlueRim, BlueRim, 2f, raycast: false, withBrushedSteel: false);
 
             // 左侧 20 段电力槽背景
-            float railTop = 62f + radarSize + 48f;
-            float railBottom = 20f;
+            float railTop = 78f + radarSize + 72f;
+            float railBottom = 52f;
             var powerWell = CreateVerticalBand("PowerWell", sideRt, 10f, 18f, railTop, railBottom);
             AddBevelPanel(powerWell, DarkWell, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: false);
 
             // 建造网格区背景
-            var ordersWell = CreateVerticalBand("OrdersWell", sideRt, 34f, SidebarWidthRef - 44f, railTop, 326f);
+            var ordersWell = CreateVerticalBand("OrdersWell", sideRt, 34f, SidebarWidthRef - 44f, railTop, railBottom);
             AddBevelPanel(ordersWell, DarkWell, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: false);
 
-            // 战术条 & 黑市条静态底框
-            var tacWell = CreateBottomBand("TacticalWell", sideRt, 34f, SidebarWidthRef - 44f, 172f, 142f);
-            AddBevelPanel(tacWell, DarkWell, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: false);
-
-            var intelWell = CreateBottomBand("IntelWell", sideRt, 34f, SidebarWidthRef - 44f, 20f, 142f);
-            AddBevelPanel(intelWell, DarkWell, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: false);
-
-            // 顶栏背景
-            float mainW = RefWidth - SidebarWidthRef - 36f;
-            var topRt = CreateRect("TopBarFrame", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(16f, -14f), new Vector2(mainW, 56f));
-            TopBarRectTransform = topRt;
-            AddBevelPanel(topRt, SteelBody, BevelHi, BevelLo, 2f, raycast: false, withBrushedSteel: true);
-
-            // 左下信息栏背景
-            var infoRt = CreateRect("InfoPanelFrame", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(16f, 14f), new Vector2(560f, 108f));
-            InfoRectTransform = infoRt;
-            AddBevelPanel(infoRt, SteelBody, BevelHi, BevelLo, 2f, raycast: false, withBrushedSteel: true);
+            TopBarRectTransform = null;
+            InfoRectTransform = null;
         }
 
         void BuildSemiStaticLayer()
@@ -523,35 +509,36 @@ namespace GlobalFire.UI
                 new Vector2(-8f, 0f), new Vector2(SidebarWidthRef, -16f));
 
             float radarSize = SidebarWidthRef - 28f;
-            float utilTop = 62f + radarSize + 8f;
+            float utilTop = 78f + radarSize + 8f;
             float utilW = (SidebarWidthRef - 28f) / 3f;
 
-            // 3 个经典快捷金属按键：回基地 / 地堡 / 大厅
-            var homeBtn = CreateMetalButton("BtnHome", sideProxy, 10f, utilTop, utilW, 32f, BlueGlow, out _btnHomeTxt);
-            homeBtn.onClick.AddListener(() =>
+            _btnRepair = CreateMetalButton("BtnRepair", sideProxy, 10f, utilTop, utilW, 32f, BlueGlow, out _btnRepairTxt);
+            _btnRepair.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
-                _cameraProvider?.Invoke()?.Home();
+                if (_uiState == null) return;
+                _uiState.PendingRepair = !_uiState.PendingRepair;
+                _uiState.PendingSell = false;
+                _uiState.PendingBuildId = null;
+                _uiState.PendingCardId = null;
+                _uiState.PendingAttackMove = false;
+                _model?.TouchRevision();
             });
 
-            _btnBunker = CreateMetalButton("BtnBunker", sideProxy, 14f + utilW, utilTop, utilW, 32f, CyanGlow, out _btnBunkerTxt);
-            _btnBunker.onClick.AddListener(() =>
+            _btnSell = CreateMetalButton("BtnSell", sideProxy, 14f + utilW, utilTop, utilW, 32f, BrightGold, out _btnSellTxt);
+            _btnSell.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
-                var data = DataManager.Instance;
-                var frame = _uiState?.Frame;
-                if (data == null || frame == null || frame.IsOver) return;
-                var bDef = data.Unit("bunker");
-                if (frame.Resources >= bDef.cost)
-                {
-                    _uiState.NotifyHumanInput?.Invoke();
-                    _uiState.PendingCardId = null;
-                    _uiState.PendingBuildId = _uiState.PendingBuildId == "bunker" ? null : "bunker";
-                    _model?.TouchRevision();
-                }
+                if (_uiState == null) return;
+                _uiState.PendingSell = !_uiState.PendingSell;
+                _uiState.PendingRepair = false;
+                _uiState.PendingBuildId = null;
+                _uiState.PendingCardId = null;
+                _uiState.PendingAttackMove = false;
+                _model?.TouchRevision();
             });
 
-            _btnLobby = CreateMetalButton("BtnLobby", sideProxy, 18f + utilW * 2f, utilTop, utilW, 32f, BrightGold, out _btnLobbyTxt);
+            _btnLobby = CreateMetalButton("BtnLobby", sideProxy, 18f + utilW * 2f, utilTop, utilW, 32f, CyanGlow, out _btnLobbyTxt);
             _btnLobby.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
@@ -562,8 +549,8 @@ namespace GlobalFire.UI
                 }
             });
 
-            // 4 个真正可点击切换的蓝光分类页签：生产 / 防御 / 战术 / 情报
-            float tabTop = 62f + radarSize + 52f;
+            // 4 个真正可点击切换的蓝光分类页签：单位 / 建筑 / 战术 / 情报
+            float tabTop = 78f + radarSize + 48f;
             float tabsAreaW = SidebarWidthRef - 48f;
             float tabW = (tabsAreaW - 6f) / 4f;
             for (int i = 0; i < 4; i++)
@@ -575,134 +562,62 @@ namespace GlobalFire.UI
                 bg.color = BlueTab;
                 var btn = tabRt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = bg;
-                btn.onClick.AddListener(() => SelectTab((HudTab)tabIndex));
+                btn.onClick.AddListener(() => SelectTab(TabOrder[tabIndex]));
                 var txt = CreateText("Label", tabRt, 14, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
                 _tabBtns[i] = btn;
                 _tabBgs[i] = bg;
                 _tabTexts[i] = txt;
             }
 
-            // 顶部对局控制条
-            float mainW = RefWidth - SidebarWidthRef - 36f;
-            var ctrlRt = CreateRect("ControlsBar", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(16f + mainW, -76f), new Vector2(Mathf.Min(820f, mainW), 38f));
-            ControlsRectTransform = ctrlRt;
-            _controlsRootGo = ctrlRt.gameObject;
-            AddBevelPanel(ctrlRt, SteelBody, BevelHi, BevelLo, 1.5f, raycast: false, withBrushedSteel: true);
-
-            float cx = 8f;
-            _ctrlPauseBtn = CreateInlineCtrlBtn(ctrlRt, "Pause", cx, 82f, out _ctrlPauseTxt, () =>
+            var footer = CreateBottomBand("SidebarFooter", sideProxy, 34f, SidebarWidthRef - 48f, 16f, 32f);
+            _controlsRootGo = footer.gameObject;
+            ControlsRectTransform = footer;
+            _ctrlPauseBtn = CreateMetalButton("Pause", footer, 0f, 0f, 70f, 32f, BlueGlow, out _ctrlPauseTxt);
+            _ctrlPauseBtn.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
                 _uiState?.TogglePause?.Invoke();
             });
-            cx += 86f;
-
             float[] speeds = { 1f, 2f, 4f };
             for (int i = 0; i < 3; i++)
             {
                 float sp = speeds[i];
-                var b = CreateInlineCtrlBtn(ctrlRt, $"Speed_{sp}", cx, 46f, out var st, () =>
+                var b = CreateMetalButton($"Speed_{sp}", footer, 74f + i * 48f, 0f, 44f, 32f, CrispWhite, out var st);
+                st.text = $"{sp:0}x";
+                b.onClick.AddListener(() =>
                 {
                     AudioService.Instance?.PlayUi("sfx_ui_click");
                     _uiState?.NotifyHumanInput?.Invoke();
                     _uiState?.SetSpeed?.Invoke(sp);
                 });
-                st.text = $"{sp:0}x";
                 _ctrlSpeedBgs[i] = b.GetComponent<Image>();
-                cx += 50f;
             }
-
-            _ctrlAiBtn = CreateInlineCtrlBtn(ctrlRt, "AiAssist", cx, 102f, out _ctrlAiTxt, () =>
-            {
-                AudioService.Instance?.PlayUi("sfx_ui_click");
-                _uiState?.ToggleAiAssist?.Invoke();
-            });
-            cx += 106f;
-
-            _ctrlSoundBtn = CreateInlineCtrlBtn(ctrlRt, "Sound", cx, 82f, out _ctrlSoundTxt, () =>
-            {
-                _uiState?.ToggleSound?.Invoke();
-                if (AudioService.Instance != null && _uiState != null)
-                {
-                    AudioService.Instance.SetMuted(AudioBus.Master, !_uiState.SoundEnabled, save: true);
-                    if (_uiState.SoundEnabled) AudioService.Instance.PlayUi("sfx_ui_click");
-                }
-                _model?.TouchRevision();
-            });
-            cx += 86f;
-
-            _ctrlWeatherBtn = CreateInlineCtrlBtn(ctrlRt, "Weather", cx, 112f, out _ctrlWeatherTxt, () =>
-            {
-                AudioService.Instance?.PlayUi("sfx_ui_click");
-                if (_uiState == null) return;
-                string nextW = MapWeatherCatalog.NextWeatherId(_uiState.ActiveWeatherId);
-                _uiState.ActiveWeatherId = nextW;
-                var nw = MapWeatherCatalog.GetWeather(nextW);
-                string nwName = Loc.GetOr($"weather.{nw.Id}.name", nw.DisplayName);
-                _uiState.PushNotice(Loc.Get("notice.weather_switched", nwName));
-                _model?.TouchRevision();
-            });
-            cx += 116f;
-
-            _ctrlCbBtn = CreateInlineCtrlBtn(ctrlRt, "Colorblind", cx, 78f, out _ctrlCbTxt, () =>
-            {
-                AudioService.Instance?.PlayUi("sfx_ui_click");
-                ColorblindMode = !ColorblindMode;
-                InputBindingConfig.Active.SaveToPrefs();
-            });
-            cx += 82f;
-
-            _ctrlLangBtn = CreateInlineCtrlBtn(ctrlRt, "Lang", cx, 64f, out _ctrlLangTxt, ToggleLanguage);
-            cx += 68f;
-
-            _ctrlRestartBtn = CreateInlineCtrlBtn(ctrlRt, "Restart", cx, 76f, out _ctrlRestartTxt, () =>
-            {
-                AudioService.Instance?.PlayUi("sfx_ui_click");
-                _uiState?.RestartMatch?.Invoke();
-            });
         }
 
         void BuildDynamicLayer()
         {
             var root = DynamicReadoutCanvas.transform;
 
-            // 顶栏动态文本
-            float mainW = RefWidth - SidebarWidthRef - 36f;
-            var topProxy = CreateRect("TopDynamicProxy", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(16f, -14f), new Vector2(mainW, 56f));
-            _topAccentBar = AddSolidImage("TopAccent", topProxy, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, -2f), new Vector2(-4f, 3f), BlueRim, raycast: false);
-
-            _topTitle = CreateTextAt("Title", topProxy, 18f, 6f, 150f, 44f, 22, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
-            _topForces = CreateTextAt("Forces", topProxy, 185f, 8f, 210f, 40f, 18, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
-            _topBeacons = CreateTextAt("Beacons", topProxy, 405f, 8f, 210f, 40f, 18, FontStyle.Bold, DimSteel, TextAnchor.MiddleLeft);
-            _topShapeLegend = CreateTextAt("ShapeLegend", topProxy, 620f, 8f, 210f, 40f, 15, FontStyle.Bold, CyanGlow, TextAnchor.MiddleLeft);
-
-            _topScore = CreateTextAt("Score", topProxy, mainW - 490f, 4f, 330f, 28f, 16, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
-            var scoreBg = AddSolidImage("ScoreBg", topProxy, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(mainW - 490f + 165f, -38f), new Vector2(330f, 8f), NavyRecess, raycast: false);
-            scoreBg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            _topScoreFill = AddSolidImage("ScoreFill", scoreBg.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, 0f), BrightGold, raycast: false);
-            _topScoreFill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _topScoreFill.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _topScoreFill.rectTransform.anchorMax = new Vector2(0f, 1f);
-            _topScoreFill.rectTransform.offsetMin = Vector2.zero;
-            _topScoreFill.rectTransform.offsetMax = Vector2.zero;
-
-            _topTime = CreateTextAt("Time", topProxy, mainW - 135f, 6f, 120f, 44f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
-
             // 右侧边栏动态区
             var sideProxy = CreateRect("SidebarDynamicProxy", root, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f),
                 new Vector2(-8f, 0f), new Vector2(SidebarWidthRef, -16f));
 
-            _creditText = CreateTextAt("Credits", sideProxy, 20f, 12f, 165f, 40f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
-            _tpText = CreateTextAt("TacticalPoints", sideProxy, 185f, 12f, 125f, 40f, 16, FontStyle.Bold, CyanGlow, TextAnchor.MiddleRight);
+            _topTitle = CreateTextAt("Title", sideProxy, 16f, 8f, 120f, 22f, 14, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
+            _creditText = CreateTextAt("Credits", sideProxy, 16f, 28f, 150f, 32f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
+            _tpText = CreateTextAt("TacticalPoints", sideProxy, 168f, 10f, 140f, 22f, 14, FontStyle.Bold, CyanGlow, TextAnchor.MiddleRight);
+            _sideScoreTxt = CreateTextAt("Score", sideProxy, 168f, 30f, 140f, 18f, 12, FontStyle.Bold, CrispWhite, TextAnchor.MiddleRight);
+            _sideTimeTxt = CreateTextAt("Time", sideProxy, 168f, 46f, 140f, 18f, 12, FontStyle.Bold, DimSteel, TextAnchor.MiddleRight);
+            _sideForcesTxt = CreateTextAt("Forces", sideProxy, 16f, 52f, 150f, 16f, 12, FontStyle.Bold, DimSteel, TextAnchor.MiddleLeft);
+            _topScore = _sideScoreTxt;
+            _topTime = _sideTimeTxt;
+            _topForces = _sideForcesTxt;
+            _topScoreFill = AddSolidImage("ScoreFill", sideProxy, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(16f, -68f), new Vector2(0f, 3f), BrightGold, raycast: false);
+            _topAccentBar = _topScoreFill;
 
             // 可点击战术雷达小地图
             float radarSize = SidebarWidthRef - 28f;
-            var radarRt = CreateTopAnchoredRect("RadarMap", sideProxy, 14f, 62f, 14f, radarSize);
+            var radarRt = CreateTopAnchoredRect("RadarMap", sideProxy, 14f, 78f, 14f, radarSize);
             RadarRectTransform = radarRt;
             var radarImg = radarRt.gameObject.AddComponent<RawImage>();
             radarImg.texture = _radarTex;
@@ -728,8 +643,8 @@ namespace GlobalFire.UI
             _radarSweepLine = sweepImg.rectTransform;
 
             // 左侧 20 段电力条
-            float railTop = 62f + radarSize + 50f;
-            var powerRt = CreateVerticalBand("PowerSegments", sideProxy, 12f, 14f, railTop, 22f);
+            float railTop = 78f + radarSize + 72f;
+            var powerRt = CreateVerticalBand("PowerSegments", sideProxy, 12f, 14f, railTop, 52f);
             for (int i = 0; i < 20; i++)
             {
                 float normMin = i / 20f;
@@ -747,25 +662,16 @@ namespace GlobalFire.UI
                 _powerSegs[i] = segImg;
             }
 
-            // 左下信息栏文本
-            var infoProxy = CreateRect("InfoDynamicProxy", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(16f, 14f), new Vector2(560f, 108f));
-            _infoAccent = AddSolidImage("InfoAccent", infoProxy, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, -2f), new Vector2(-4f, 3f), AlliedBlue, raycast: false);
-            _infoTitle = CreateTextAt("InfoTitle", infoProxy, 16f, 8f, 528f, 30f, 19, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
-            _infoBody = CreateTextAt("InfoBody", infoProxy, 16f, 42f, 528f, 28f, 15, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
-            _infoHotkeys = CreateTextAt("InfoHotkeys", infoProxy, 16f, 74f, 528f, 24f, 13, FontStyle.Bold, CyanGlow, TextAnchor.MiddleLeft);
-
-            // 指令提示横幅（位于信息栏上方）
+            // 指令提示横幅
             _bannerRoot = CreateRect("TargetingBanner", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(16f, 128f), new Vector2(560f, 34f));
+                new Vector2(16f, 16f), new Vector2(560f, 34f));
             _bannerBg = AddBevelPanel(_bannerRoot, SteelBody, CyanGlow, BevelLo, 1.5f, raycast: false, withBrushedSteel: false);
             _bannerText = CreateText("BannerText", _bannerRoot, 15, FontStyle.Bold, CyanGlow, TextAnchor.MiddleLeft, 12f);
             _bannerRoot.gameObject.SetActive(false);
 
             // 战局滚动公告
             _noticeRoot = CreateRect("NoticesBox", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(16f, -82f), new Vector2(390f, 146f));
+                new Vector2(16f, -16f), new Vector2(390f, 146f));
             AddBevelPanel(_noticeRoot, new Color(0.08f, 0.11f, 0.15f, 0.88f), BlueGlow, BevelLo, 1f, raycast: false, withBrushedSteel: false);
             for (int i = 0; i < HudUiState.MaxNotices; i++)
                 _noticeLines[i] = CreateTextAt($"Notice_{i}", _noticeRoot, 10f, 6f + i * 26f, 370f, 24f, 14, FontStyle.Normal, CrispWhite, TextAnchor.MiddleLeft);
@@ -779,7 +685,7 @@ namespace GlobalFire.UI
                 new Vector2(-8f, 0f), new Vector2(SidebarWidthRef, -16f));
 
             float radarSize = SidebarWidthRef - 28f;
-            float gridTop = 62f + radarSize + 84f;
+            float gridTop = 78f + radarSize + 80f;
             float areaW = SidebarWidthRef - 48f;
             float gap = 5f;
             float cardW = (areaW - gap) * 0.5f;
@@ -794,32 +700,6 @@ namespace GlobalFire.UI
                 var slot = CreateBuildSlot(i, sideProxy, x, y, cardW, cardH);
                 _buildSlots[i] = slot;
                 if (i == 0) TrainSlot0RectTransform = slot.Root;
-            }
-
-            // 战术卡牌 2×2 快捷区
-            var tacRoot = CreateBottomBand("TacticalStrip", sideProxy, 36f, areaW, 174f, 138f);
-            AddSolidImage("TacHdr", tacRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -1f), new Vector2(0f, 20f), BlueTab, raycast: false);
-            CreateTextAt("TacHdrTxt", tacRoot, 6f, 1f, areaW - 12f, 20f, 12, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft).text = Loc.Get("hud.panel.tactical");
-            float miniW = (areaW - 6f) * 0.5f;
-            float miniH = 52f;
-            for (int i = 0; i < 4; i++)
-            {
-                int col = i % 2;
-                int row = i / 2;
-                string cid = TacticalCardIds[i];
-                _tacStrip[i] = CreateMiniStripButton($"Tac_{cid}", tacRoot, 2f + col * (miniW + 2f), 24f + row * (miniH + 4f), miniW, miniH, () => OnMiniCardClick(cid));
-            }
-
-            // 黑市情报 2×2 快捷区
-            var intelRoot = CreateBottomBand("IntelStrip", sideProxy, 36f, areaW, 22f, 138f);
-            AddSolidImage("IntelHdr", intelRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -1f), new Vector2(0f, 20f), BlueTab, raycast: false);
-            CreateTextAt("IntelHdrTxt", intelRoot, 6f, 1f, areaW - 12f, 20f, 12, FontStyle.Bold, CyanGlow, TextAnchor.MiddleLeft).text = Loc.Get("hud.panel.intel");
-            for (int i = 0; i < 4; i++)
-            {
-                int col = i % 2;
-                int row = i / 2;
-                string cid = IntelCardIds[i];
-                _intelStrip[i] = CreateMiniStripButton($"Intel_{cid}", intelRoot, 2f + col * (miniW + 2f), 24f + row * (miniH + 4f), miniW, miniH, () => OnMiniIntelClick(cid));
             }
         }
 
@@ -1368,6 +1248,8 @@ namespace GlobalFire.UI
                     h = h * 31 + (_uiState.PendingBuildId?.GetHashCode() ?? 0);
                     h = h * 31 + (_uiState.PendingCardId?.GetHashCode() ?? 0);
                     h = h * 31 + (_uiState.PendingAttackMove ? 1 : 0);
+                    h = h * 31 + (_uiState.PendingRepair ? 1 : 0);
+                    h = h * 31 + (_uiState.PendingSell ? 1 : 0);
                     h = h * 31 + (_uiState.ActiveMapId?.GetHashCode() ?? 0);
                     h = h * 31 + (_uiState.ActiveWeatherId?.GetHashCode() ?? 0);
                     h = h * 31 + _uiState.SelectedId;
@@ -1383,15 +1265,10 @@ namespace GlobalFire.UI
         {
             SetTextIfChanged(_topTitle, ref _cTopTitle, Loc.Get("hud.title"));
             string capStr = model.UnitCap > 0 ? $"{model.AliveUnits}/{model.UnitCap}" : $"{model.AliveUnits}";
-            SetTextIfChanged(_topForces, ref _cTopForces, Loc.Get("hud.forces", capStr));
-            SetTextIfChanged(_topBeacons, ref _cTopBeacons, Loc.Get("hud.beacons", model.BeaconsOwned, model.BeaconsTotal));
+            SetTextIfChanged(_topForces, ref _cTopForces,
+                $"{Loc.Get("hud.forces", capStr)}  {Loc.Get("hud.beacons", model.BeaconsOwned, model.BeaconsTotal)}");
             SetTextIfChanged(_topScore, ref _cTopScore, Loc.Get("hud.score", model.Score, $"{model.WinScore:0}"));
             SetTextIfChanged(_topTime, ref _cTopTime, model.TimeText);
-
-            string legend = ColorblindMode
-                ? Loc.Get("hud.legend.colorblind")
-                : string.Empty;
-            SetTextIfChanged(_topShapeLegend, ref _cTopLegend, legend);
 
             float scoreRatio = Mathf.Clamp01(model.Score / Mathf.Max(1f, model.WinScore));
             if (Mathf.Abs(_cScoreRatio - scoreRatio) > 0.002f)
@@ -1431,72 +1308,9 @@ namespace GlobalFire.UI
                 }
             }
 
-            SyncInfoPanel(frame, data, model);
             SyncTargetingBanner(data);
             SyncNotices();
             SyncRadarTexture(frame);
-        }
-
-        void SyncInfoPanel(PresentationFrame frame, DataManager data, HudModel model)
-        {
-            Color team = model.PlayerId == 0 ? AlliedBlue : SovietRed;
-            if (_infoAccent.color != team) { _infoAccent.color = team; DirtyWriteCount++; }
-
-            string title;
-            string body;
-            int selCount = _uiState != null ? _uiState.SelectedIds.Count : 0;
-            if (selCount > 1 && frame != null && data != null)
-            {
-                float totalHp = 0f, totalMax = 0f;
-                var counts = new Dictionary<string, int>();
-                for (int i = 0; i < frame.Units.Count; i++)
-                {
-                    var u = frame.Units[i];
-                    if (!_uiState.SelectedIds.Contains(u.Id)) continue;
-                    totalHp += u.Hp;
-                    totalMax += u.MaxHp;
-                    string uname = data.Unit(u.DefId).DisplayName;
-                    counts[uname] = counts.TryGetValue(uname, out var c) ? c + 1 : 1;
-                }
-                _sb.Clear();
-                foreach (var kv in counts)
-                {
-                    if (_sb.Length > 0) _sb.Append("  ");
-                    _sb.Append(kv.Key).Append("×").Append(kv.Value);
-                }
-                title = Loc.Get("info.squad_title", selCount);
-                body = $"{_sb} · {Loc.Get("info.squad_hint", $"{totalHp:0}", $"{totalMax:0}")}";
-            }
-            else
-            {
-                bool paused = _uiState != null && _uiState.IsPaused;
-                bool aiAssist = _uiState != null && _uiState.AiAssist;
-                string modeTag = Loc.Get(paused ? "info.mode.paused" : aiAssist ? "info.mode.ai" : "info.mode.manual");
-                title = Loc.Get(model.PlayerId == 0 ? "info.hq_blue" : "info.hq_red", modeTag);
-                body = Loc.Get("info.default_hint");
-                if (frame != null && data != null && _uiState != null && _uiState.SelectedId >= 0)
-                {
-                    for (int i = 0; i < frame.Units.Count; i++)
-                    {
-                        var u = frame.Units[i];
-                        if (u.Id != _uiState.SelectedId) continue;
-                        var def = data.Unit(u.DefId);
-                        string st = u.DefId == "miner"
-                            ? Loc.Get(u.State == UnitState.Mining ? "info.unit_state.mining" : u.State == UnitState.ReturnToRefinery ? "info.unit_state.returning" : "info.unit_state.to_ore")
-                            : Loc.Get(u.TargetUnitId >= 0 ? "info.unit_state.engaging" : u.Velocity.sqrMagnitude > 0.1f ? "info.unit_state.moving" : "info.unit_state.idle");
-                        title = $"{def.DisplayName} #{u.Id} [{st}]";
-                        body = Loc.Get("info.unit_stats", $"{u.Hp:0}", $"{u.MaxHp:0}", $"{def.damage:0}", $"{def.range:0}");
-                        break;
-                    }
-                }
-            }
-
-            SetTextIfChanged(_infoTitle, ref _cInfoTitle, title);
-            SetTextIfChanged(_infoBody, ref _cInfoBody, body);
-            string hkKey = InputBindingConfig.Active.Preset == KeyPreset.ClassicRa2
-                ? "info.hotkey_bar.ra2"
-                : "info.hotkey_bar.modern";
-            SetTextIfChanged(_infoHotkeys, ref _cInfoHotkeys, Loc.Get(hkKey));
         }
 
         void SyncTargetingBanner(DataManager data)
@@ -1519,6 +1333,16 @@ namespace GlobalFire.UI
                 {
                     msg = Loc.Get("banner.attack_move");
                     col = SovietRed;
+                }
+                else if (_uiState.PendingRepair)
+                {
+                    msg = Loc.Get("banner.repair");
+                    col = BlueGlow;
+                }
+                else if (_uiState.PendingSell)
+                {
+                    msg = Loc.Get("banner.sell");
+                    col = BrightGold;
                 }
             }
 
@@ -1554,26 +1378,23 @@ namespace GlobalFire.UI
 
         void SyncSemiStaticControls(PresentationFrame frame)
         {
-            _btnHomeTxt.text = Loc.Get("hud.btn.home");
-            _btnBunkerTxt.text = Loc.Get("hud.btn.bunker");
-            _btnLobbyTxt.text = Loc.Get("hud.btn.lobby");
+            _btnRepairTxt.text = Loc.Get("hud.btn.repair");
+            _btnSellTxt.text = Loc.Get("hud.btn.sell");
+            _btnLobbyTxt.text = Loc.Get("hud.btn.options");
             for (int i = 0; i < 4; i++)
                 _tabTexts[i].text = Loc.Get(TabLocKeys[i]);
 
-            bool showCtrl = _uiState != null && _uiState.CanControlMatch && Screen.width >= 760;
+            if (_btnRepair != null)
+                _btnRepair.GetComponent<Image>().color = _uiState != null && _uiState.PendingRepair ? BlueTabActive : SteelPlate;
+            if (_btnSell != null)
+                _btnSell.GetComponent<Image>().color = _uiState != null && _uiState.PendingSell ? BlueTabActive : SteelPlate;
+
+            bool showCtrl = Screen.width >= 760;
             if (_controlsRootGo.activeSelf != showCtrl)
                 _controlsRootGo.SetActive(showCtrl);
-            if (!showCtrl) return;
+            if (!showCtrl || _uiState == null) return;
 
             _ctrlPauseTxt.text = Loc.Get(_uiState.IsPaused ? "hud.ctrl.resume" : "hud.ctrl.pause");
-            _ctrlAiTxt.text = Loc.Get(_uiState.AiAssist ? "hud.ctrl.ai_assist" : "hud.ctrl.manual");
-            _ctrlSoundTxt.text = Loc.Get(_uiState.SoundEnabled ? "hud.ctrl.sound_on" : "hud.ctrl.muted");
-            var cw = MapWeatherCatalog.GetWeather(_uiState.ActiveWeatherId);
-            string cwShort = Loc.GetOr($"weather.{cw.Id}.short", cw.ShortLabel);
-            _ctrlWeatherTxt.text = Loc.Get("hud.ctrl.weather", cwShort);
-            _ctrlCbTxt.text = Loc.Get(ColorblindMode ? "hud.ctrl.symbols_on" : "hud.ctrl.symbols_off");
-            _ctrlLangTxt.text = Loc.Get("hud.lang.switch");
-            _ctrlRestartTxt.text = Loc.Get("hud.ctrl.restart");
 
             float[] speeds = { 1f, 2f, 4f };
             for (int i = 0; i < 3; i++)
@@ -1582,15 +1403,13 @@ namespace GlobalFire.UI
                 _ctrlSpeedBgs[i].color = active ? BlueTabActive : SteelPlate;
             }
             _ctrlPauseBtn.GetComponent<Image>().color = _uiState.IsPaused ? SovietRed : SteelPlate;
-            _ctrlAiBtn.GetComponent<Image>().color = _uiState.AiAssist ? BlueTabActive : SteelPlate;
-            _ctrlSoundBtn.GetComponent<Image>().color = _uiState.SoundEnabled ? BlueTabActive : SteelPlate;
         }
 
         void RefreshTabButtonVisuals()
         {
             for (int i = 0; i < 4; i++)
             {
-                bool active = (int)ActiveTab == i;
+                bool active = ActiveTab == TabOrder[i];
                 if (_tabBgs[i] != null) _tabBgs[i].color = active ? BlueTabActive : BlueTab;
             }
         }
@@ -1605,8 +1424,8 @@ namespace GlobalFire.UI
             string[] keys = ActiveTab switch
             {
                 HudTab.Defense => DefenseSlotKeys,
-                HudTab.Tactical => new[] { TacticalCardIds[0], TacticalCardIds[1], TacticalCardIds[2], TacticalCardIds[3], "bunker", "hq" },
-                HudTab.Intel => new[] { IntelCardIds[0], IntelCardIds[1], IntelCardIds[2], IntelCardIds[3], "bunker", "hq" },
+                HudTab.Tactical => TacticalCardIds,
+                HudTab.Intel => IntelCardIds,
                 _ => ProductionSlotKeys
             };
 
@@ -1619,6 +1438,14 @@ namespace GlobalFire.UI
             {
                 var slot = _buildSlots[i];
                 string itemKey = keys[i];
+                bool empty = string.IsNullOrEmpty(itemKey);
+                if (slot.Root.gameObject.activeSelf == empty)
+                {
+                    slot.Root.gameObject.SetActive(!empty);
+                    DirtyWriteCount++;
+                }
+                if (empty) continue;
+
                 bool isCard = data.Cards.ContainsKey(itemKey);
                 bool isUnit = data.Units.ContainsKey(itemKey);
 
@@ -1633,22 +1460,13 @@ namespace GlobalFire.UI
                 if (isUnit)
                 {
                     var u = data.Unit(itemKey);
-                    title = itemKey == "hq" ? Loc.Get("hud.card.locate_hq") : u.DisplayName;
-                    if (itemKey == "hq")
-                    {
-                        price = "HOME";
-                        timeLabel = "";
-                        enabled = true;
-                    }
-                    else
-                    {
-                        int unitPrice = itemKey == "bunker" ? u.cost : GameWorld.GetFactionUnitCost(model.LocalFactionId, u, data);
-                        price = $"${unitPrice}";
-                        timeLabel = u.buildTime > 0f ? $"{u.buildTime:0}s" : "";
-                        bool isBuilding = itemKey == "bunker";
-                        armed = isBuilding && _uiState != null && _uiState.PendingBuildId == itemKey;
-                        enabled = (frame == null || !frame.IsOver) && (isBuilding ? (credits >= unitPrice || armed) : (hasCap && credits >= unitPrice));
-                    }
+                    title = u.DisplayName;
+                    int unitPrice = itemKey == "bunker" ? u.cost : GameWorld.GetFactionUnitCost(model.LocalFactionId, u, data);
+                    price = $"${unitPrice}";
+                    timeLabel = u.buildTime > 0f ? $"{u.buildTime:0}s" : "";
+                    bool isBuilding = itemKey == "bunker";
+                    armed = isBuilding && _uiState != null && _uiState.PendingBuildId == itemKey;
+                    enabled = (frame == null || !frame.IsOver) && (isBuilding ? (credits >= unitPrice || armed) : (hasCap && credits >= unitPrice));
                 }
                 else if (isCard)
                 {
@@ -1704,13 +1522,6 @@ namespace GlobalFire.UI
                     slot.GlowOverlay.color = armed ? new Color(0.32f, 0.94f, 0.91f, 0.16f) : new Color(0f, 0f, 0f, 0f);
                     DirtyWriteCount++;
                 }
-            }
-
-            // 同步底部 2×2 战术与黑市条
-            for (int i = 0; i < 4; i++)
-            {
-                SyncMiniCard(_tacStrip[i], data, TacticalCardIds[i], frame, tp);
-                SyncMiniCard(_intelStrip[i], data, IntelCardIds[i], frame, tp);
             }
         }
 
@@ -2074,13 +1885,6 @@ namespace GlobalFire.UI
             var data = DataManager.Instance;
             if (string.IsNullOrEmpty(itemKey) || data == null) return;
 
-            if (itemKey == "hq")
-            {
-                AudioService.Instance?.PlayUi("sfx_ui_click");
-                _cameraProvider?.Invoke()?.Home();
-                return;
-            }
-
             if (data.Cards.ContainsKey(itemKey))
             {
                 if (IntelCardIdsListContains(itemKey)) OnMiniIntelClick(itemKey);
@@ -2097,6 +1901,8 @@ namespace GlobalFire.UI
                 {
                     _uiState.NotifyHumanInput?.Invoke();
                     _uiState.PendingCardId = null;
+                    _uiState.PendingRepair = false;
+                    _uiState.PendingSell = false;
                     _uiState.PendingBuildId = _uiState.PendingBuildId == "bunker" ? null : "bunker";
                     _model.TouchRevision();
                 }
@@ -2140,6 +1946,8 @@ namespace GlobalFire.UI
             AudioService.Instance?.PlayUi("sfx_ui_click");
             _uiState.NotifyHumanInput?.Invoke();
             _uiState.PendingBuildId = null;
+            _uiState.PendingRepair = false;
+            _uiState.PendingSell = false;
             if (cid == "tea_time")
             {
                 var anchor = FindFriendlyCenter(frame);
@@ -2165,15 +1973,10 @@ namespace GlobalFire.UI
             AudioService.Instance?.PlayUi("sfx_ui_click");
             _uiState.NotifyHumanInput?.Invoke();
             _uiState.PendingBuildId = null;
-            if (cid == "emergency_repair")
-            {
-                _uiState.PendingCardId = _uiState.PendingCardId == cid ? null : cid;
-            }
-            else
-            {
-                _uiState.PendingCardId = null;
-                _uiState.Submit?.Invoke(new PlayerCommand { Kind = CommandKind.Card, PlayerId = frame.PlayerId, StrA = cid, X = 0f, Y = 0f });
-            }
+            _uiState.PendingRepair = false;
+            _uiState.PendingSell = false;
+            _uiState.PendingCardId = null;
+            _uiState.Submit?.Invoke(new PlayerCommand { Kind = CommandKind.Card, PlayerId = frame.PlayerId, StrA = cid, X = 0f, Y = 0f });
             _model?.TouchRevision();
         }
 

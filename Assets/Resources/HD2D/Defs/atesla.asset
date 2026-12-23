@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: atesla
   m_EditorClassIdentifier: 
   DefId: atesla
-  WorldSize: {x: 11.90, y: 28.00}
+  WorldSize: {x: 19.29, y: 48.16}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

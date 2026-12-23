@@ -40,6 +40,10 @@ namespace GlobalFire.Tests
             Assert.GreaterOrEqual(g.attackMoveAcquireFactor, 1f, "攻击移动索敌系数应≥1");
             Assert.GreaterOrEqual(g.controlGroupCount, 1, "编队组数至少 1");
             Assert.LessOrEqual(g.controlGroupCount, 10, "编队组数不超过键位数（1-9/0）");
+            Assert.Greater(g.repairHpPerSecond, 0f, "维修回血速率必须来自数据表且为正");
+            Assert.Greater(g.repairCostPerHp, 0f, "维修单价必须来自数据表且为正");
+            Assert.Greater(g.sellRefundRatio, 0f, "出售返还比例必须为正");
+            Assert.LessOrEqual(g.sellRefundRatio, 1f, "出售返还比例不得超过 1");
         }
 
         [Test]

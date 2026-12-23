@@ -4,18 +4,18 @@
   "directions": 1,
   "cols": 1,
   "rows": 1,
-  "atlasWidth": 512,
-  "atlasHeight": 512,
-  "frameAspect": 1.0368,
-  "opaqueCoverage": 0.4342,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 1.0372,
+  "opaqueCoverage": 0.4097,
   "files": {
     "albedo": "gtgcan_Albedo.png",
     "normal": "gtgcan_Normal.png",
     "mste": "gtgcan_MSTE.png"
   },
   "sha256": {
-    "albedo": "1000afb60a4ee04a",
-    "normal": "d369eef642774316",
-    "mste": "ef5e9e6a0a2d45d3"
+    "albedo": "ae5df6844901d249",
+    "normal": "94f30fdc4cea33e2",
+    "mste": "c98d6e1014e879c7"
   }
 }

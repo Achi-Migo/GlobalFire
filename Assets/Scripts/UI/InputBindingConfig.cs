@@ -192,9 +192,9 @@ namespace GlobalFire.UI
             }
             else
             {
-                // ClassicRa2（默认）：Q/W/E/R 切四页签，H 回基地，T 选同兵种，Ctrl+Shift+左键攻击移动
-                _keys[InputActionId.TabProduction] = KeyCode.Q;
-                _keys[InputActionId.TabDefense] = KeyCode.W;
+                // ClassicRa2（默认）：Q 建筑 / W 单位 / E 战术 / R 情报，H 回基地，T 选同兵种，Ctrl+Shift+左键攻击移动
+                _keys[InputActionId.TabDefense] = KeyCode.Q;
+                _keys[InputActionId.TabProduction] = KeyCode.W;
                 _keys[InputActionId.TabTactical] = KeyCode.E;
                 _keys[InputActionId.TabIntel] = KeyCode.R;
                 _keys[InputActionId.TrainRifle] = KeyCode.None;
@@ -290,9 +290,9 @@ namespace GlobalFire.UI
         public int ResolveTabIndex(Func<KeyCode, bool> isKeyDown)
         {
             if (isKeyDown == null) return -1;
-            KeyCode k0 = GetKey(InputActionId.TabProduction);
+            KeyCode k0 = GetKey(InputActionId.TabDefense);
             if (k0 != KeyCode.None && isKeyDown(k0)) return 0;
-            KeyCode k1 = GetKey(InputActionId.TabDefense);
+            KeyCode k1 = GetKey(InputActionId.TabProduction);
             if (k1 != KeyCode.None && isKeyDown(k1)) return 1;
             KeyCode k2 = GetKey(InputActionId.TabTactical);
             if (k2 != KeyCode.None && isKeyDown(k2)) return 2;

@@ -66,11 +66,59 @@ namespace GlobalFire.Tests
                 Assert.AreEqual(new Vector2(1920f, 1080f), scaler.referenceResolution);
                 Assert.GreaterOrEqual(ugui.SidebarWidthRatio, 0.15f);
                 Assert.LessOrEqual(ugui.SidebarWidthRatio, 0.18f);
+
+                Canvas.ForceUpdateCanvases();
+                Assert.IsNull(ugui.TopBarRectTransform, "对局顶栏应撤出战场");
+                Assert.IsNull(ugui.InfoRectTransform, "左下信息板应撤出战场");
+                Assert.IsNotNull(ugui.SidebarRectTransform);
+                Assert.IsNotNull(ugui.RadarRectTransform);
+                Assert.IsNotNull(ugui.ControlsRectTransform, "暂停与倍速应落在侧栏底部");
+
+                Assert.IsTrue(HasNamed(hudGo.transform, "CreditBoxFrame"), "侧栏应保留资金区");
+                Assert.IsTrue(HasNamed(hudGo.transform, "RadarFrame"), "侧栏应保留方形雷达");
+                Assert.IsTrue(HasNamed(hudGo.transform, "BtnRepair"), "侧栏应有维修键");
+                Assert.IsTrue(HasNamed(hudGo.transform, "BtnSell"), "侧栏应有出售键");
+                Assert.IsTrue(HasNamed(hudGo.transform, "BtnLobby"), "侧栏应有选项键");
+                Assert.IsTrue(HasNamed(hudGo.transform, "Tab_0"));
+                Assert.IsTrue(HasNamed(hudGo.transform, "Tab_3"));
+                Assert.IsTrue(HasNamed(hudGo.transform, "BuildSlot_0"));
+                Assert.IsTrue(HasNamed(hudGo.transform, "PowerWell"), "侧栏左侧应有电力条");
+                Assert.IsFalse(HasNamed(hudGo.transform, "TopBarFrame"));
+                Assert.IsFalse(HasNamed(hudGo.transform, "InfoPanelFrame"));
+                Assert.IsFalse(HasNamed(hudGo.transform, "ControlsBar"));
+
+                var credit = FindNamed(hudGo.transform, "CreditBoxFrame");
+                var radar = FindNamed(hudGo.transform, "RadarFrame");
+                var repair = FindNamed(hudGo.transform, "BtnRepair");
+                var tab0 = FindNamed(hudGo.transform, "Tab_0");
+                var slot0 = FindNamed(hudGo.transform, "BuildSlot_0");
+                Assert.IsFalse(Overlaps(credit, radar), "资金区与雷达不应重叠");
+                Assert.IsFalse(Overlaps(radar, repair), "雷达与维修键不应重叠");
+                Assert.IsFalse(Overlaps(repair, tab0), "功能键与页签不应重叠");
+                Assert.IsFalse(Overlaps(tab0, slot0), "页签与建造格不应重叠");
             }
             finally
             {
                 Object.DestroyImmediate(hudGo);
             }
+        }
+
+        static bool HasNamed(Transform root, string name) => FindNamed(root, name) != null;
+
+        static RectTransform FindNamed(Transform root, string name)
+        {
+            var all = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i].name == name) return all[i] as RectTransform ?? all[i].GetComponent<RectTransform>();
+            return null;
+        }
+
+        static bool Overlaps(RectTransform a, RectTransform b)
+        {
+            if (a == null || b == null) return false;
+            Assert.IsTrue(HudRenderer.TryGetImGuiScreenRect(a, out var ra), a.name + " 应能映射到屏幕矩形");
+            Assert.IsTrue(HudRenderer.TryGetImGuiScreenRect(b, out var rb), b.name + " 应能映射到屏幕矩形");
+            return ra.Overlaps(rb);
         }
 
         [Test]
@@ -135,8 +183,11 @@ namespace GlobalFire.Tests
                 hud.UiState.Frame = frame;
                 hud.Model.Apply(frame);
 
+                Assert.AreEqual(HudTab.Defense, ugui.ActiveTab, "默认页签应为建筑");
                 ugui.SelectTab(HudTab.Defense);
                 Assert.AreEqual(HudTab.Defense, ugui.ActiveTab);
+                ugui.SelectTab(HudTab.Production);
+                Assert.AreEqual(HudTab.Production, ugui.ActiveTab);
                 ugui.SelectTab(HudTab.Tactical);
                 Assert.AreEqual(HudTab.Tactical, ugui.ActiveTab);
                 ugui.SelectTab(HudTab.Intel);
@@ -224,8 +275,8 @@ namespace GlobalFire.Tests
             var cfg = InputBindingConfig.CreateDefault();
             Assert.AreEqual(KeyPreset.ClassicRa2, cfg.Preset, "默认预设应为经典红警 2");
             Assert.IsFalse(cfg.HasConflicts(), "经典红警 2 预设必须零键位冲突");
-            Assert.AreEqual(KeyCode.Q, cfg.GetKey(InputActionId.TabProduction));
-            Assert.AreEqual(KeyCode.W, cfg.GetKey(InputActionId.TabDefense));
+            Assert.AreEqual(KeyCode.Q, cfg.GetKey(InputActionId.TabDefense));
+            Assert.AreEqual(KeyCode.W, cfg.GetKey(InputActionId.TabProduction));
             Assert.AreEqual(KeyCode.E, cfg.GetKey(InputActionId.TabTactical));
             Assert.AreEqual(KeyCode.R, cfg.GetKey(InputActionId.TabIntel));
             Assert.AreEqual(KeyCode.H, cfg.GetKey(InputActionId.CameraHome));

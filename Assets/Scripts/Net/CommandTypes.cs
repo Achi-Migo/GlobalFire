@@ -171,7 +171,7 @@ namespace GlobalFire.Net
     /// 仅语义不同：Move 全程不索敌，AttackMove 沿路主动索敌。
     /// 追加在枚举末尾保持既有数值不变，CommandRelay 按枚举值序列化，老版本兼容。
     /// </remarks>
-    public enum CommandKind { Move, Train, Build, Card, AttackMove, MoveBatch, AttackMoveBatch, CancelTrain }
+    public enum CommandKind { Move, Train, Build, Card, AttackMove, MoveBatch, AttackMoveBatch, CancelTrain, Repair, Sell }
 
     /// <summary>
     /// 统一指令载体。实际传输时序列化为这个结构，

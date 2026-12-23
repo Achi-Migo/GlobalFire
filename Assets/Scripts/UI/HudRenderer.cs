@@ -83,13 +83,9 @@ namespace GlobalFire.UI
                 float bmH = Mathf.Max(40f, h - bmY - 16f);
                 BlackMarket = new Rect(gridX, bmY, gridW, bmH);
 
-                float fieldW = Mathf.Max(260f, sideX - 24f);
-                Top = new Rect(12f, 10f, fieldW, 38f);
-                float ctrlW = Mathf.Min(508f, fieldW);
-                Controls = new Rect(Top.xMax - ctrlW, Top.yMax + 6f, ctrlW, 26f);
-
-                float infoW = Mathf.Min(388f, fieldW);
-                Info = new Rect(12f, h - 84f, infoW, 72f);
+                Top = new Rect(0f, 0f, 0f, 0f);
+                Controls = new Rect(sideX + 24f, h - 48f, sideW - 32f, 32f);
+                Info = new Rect(0f, 0f, 0f, 0f);
             }
         }
 
@@ -168,22 +164,11 @@ namespace GlobalFire.UI
                 && TryGetImGuiScreenRect(_ugui.SidebarRectTransform, out var sideImGui)
                 && sideImGui.width <= Screen.width * 0.25f)
             {
-                if (ContainsScreenPoint(_ugui.SidebarRectTransform, screen)
-                    || ContainsScreenPoint(_ugui.TopBarRectTransform, screen)
-                    || ContainsScreenPoint(_ugui.InfoRectTransform, screen))
-                    return true;
-                if (UiState.CanControlMatch && Screen.width >= 760
-                    && ContainsScreenPoint(_ugui.ControlsRectTransform, screen))
-                    return true;
-                return false;
+                return ContainsScreenPoint(_ugui.SidebarRectTransform, screen);
             }
 
             var p = new Vector2(screen.x, Screen.height - screen.y);
-            if (layout.Sidebar.Contains(p) || layout.Top.Contains(p) || layout.Info.Contains(p))
-                return true;
-            if (UiState.CanControlMatch && Screen.width >= 760 && layout.Controls.Contains(p))
-                return true;
-            return false;
+            return layout.Sidebar.Contains(p);
         }
 
         static bool ContainsScreenPoint(RectTransform rt, Vector2 screenBottomLeft)

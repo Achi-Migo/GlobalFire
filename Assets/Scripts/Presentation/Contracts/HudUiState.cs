@@ -23,6 +23,8 @@ namespace GlobalFire.Presentation
         public string PendingBuildId;
         /// <summary>攻击移动待命标志（A 键武装）：置位后下一次左键落点提交 AttackMove 指令。</summary>
         public bool PendingAttackMove;
+        public bool PendingRepair;
+        public bool PendingSell;
 
         public bool CanControlMatch;
         public bool IsPaused;
@@ -67,6 +69,8 @@ namespace GlobalFire.Presentation
             PendingCardId = null;
             PendingBuildId = null;
             PendingAttackMove = false;
+            PendingRepair = false;
+            PendingSell = false;
             CanControlMatch = false;
             IsPaused = false;
             SimSpeed = 1f;

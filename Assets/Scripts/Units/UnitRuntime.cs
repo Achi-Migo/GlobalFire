@@ -53,6 +53,8 @@ namespace GlobalFire.Units
         public float CarryFraction;     // 采集小数累计，防止每 tick 取整归零
         public bool MineTrip;           // true=去矿, false=回精炼厂
         public int AssignedMineId = -1;
+        public bool Repairing;
+        public float RepairCostAccum;
 
         public bool IsDead => State == UnitState.Dead || Hp <= 0f;
 
@@ -135,7 +137,9 @@ namespace GlobalFire.Units
             int carryAmount,
             float carryFraction,
             bool mineTrip,
-            int assignedMineId)
+            int assignedMineId,
+            bool repairing = false,
+            float repairCostAccum = 0f)
         {
             MaxHp = restoredMaxHp;
             Hp = restoredHp;
@@ -156,6 +160,8 @@ namespace GlobalFire.Units
             CarryFraction = carryFraction;
             MineTrip = mineTrip;
             AssignedMineId = assignedMineId;
+            Repairing = repairing;
+            RepairCostAccum = repairCostAccum;
         }
     }
 

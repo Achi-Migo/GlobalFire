@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: nasam
   m_EditorClassIdentifier: 
   DefId: nasam
-  WorldSize: {x: 24.05, y: 26.00}
+  WorldSize: {x: 41.31, y: 44.72}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

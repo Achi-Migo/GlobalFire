@@ -22,7 +22,7 @@ namespace GlobalFire.Net
     public sealed class WorldSnapshot
     {
         public const uint Magic = 0x504E5347u; // "GFSP"
-        public const int FormatVersion = 1;
+        public const int FormatVersion = 2;
 
         public sealed class PlayerRecord
         {
@@ -69,6 +69,8 @@ namespace GlobalFire.Net
             public float CarryFraction;
             public bool MineTrip;
             public int AssignedMineId;
+            public bool Repairing;
+            public float RepairCostAccum;
         }
 
         public sealed class SkillStateRecord
@@ -260,7 +262,9 @@ namespace GlobalFire.Net
                     CarryAmount = u.CarryAmount,
                     CarryFraction = u.CarryFraction,
                     MineTrip = u.MineTrip,
-                    AssignedMineId = u.AssignedMineId
+                    AssignedMineId = u.AssignedMineId,
+                    Repairing = u.Repairing,
+                    RepairCostAccum = u.RepairCostAccum
                 });
             }
 
@@ -469,7 +473,9 @@ namespace GlobalFire.Net
                     rec.CarryAmount,
                     rec.CarryFraction,
                     rec.MineTrip,
-                    rec.AssignedMineId);
+                    rec.AssignedMineId,
+                    rec.Repairing,
+                    rec.RepairCostAccum);
                 world.Combat.RestoreUnit(unit);
             }
 
@@ -669,6 +675,8 @@ namespace GlobalFire.Net
                     w.Write(u.CarryFraction);
                     w.Write(u.MineTrip);
                     w.Write(u.AssignedMineId);
+                    w.Write(u.Repairing);
+                    w.Write(u.RepairCostAccum);
                 }
 
                 // UnitBuffs
@@ -953,7 +961,9 @@ namespace GlobalFire.Net
                         CarryAmount = r.ReadInt32(),
                         CarryFraction = r.ReadSingle(),
                         MineTrip = r.ReadBoolean(),
-                        AssignedMineId = r.ReadInt32()
+                        AssignedMineId = r.ReadInt32(),
+                        Repairing = r.ReadBoolean(),
+                        RepairCostAccum = r.ReadSingle()
                     });
                 }
 

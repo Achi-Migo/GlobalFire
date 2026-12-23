@@ -4,18 +4,18 @@
   "directions": 1,
   "cols": 1,
   "rows": 1,
-  "atlasWidth": 512,
-  "atlasHeight": 512,
-  "frameAspect": 0.4249,
-  "opaqueCoverage": 0.4846,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 0.4005,
+  "opaqueCoverage": 0.4761,
   "files": {
     "albedo": "atesla_Albedo.png",
     "normal": "atesla_Normal.png",
     "mste": "atesla_MSTE.png"
   },
   "sha256": {
-    "albedo": "52e2dfefd49dedfe",
-    "normal": "7981a39fafe239b8",
-    "mste": "44e98cbe0d21a4f8"
+    "albedo": "ddd0433935e8a0b6",
+    "normal": "777d54f2b0fdb3c8",
+    "mste": "0121def72d0e3eaa"
   }
 }

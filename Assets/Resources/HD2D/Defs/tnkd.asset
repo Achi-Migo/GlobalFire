@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: tnkd
   m_EditorClassIdentifier: 
   DefId: tnkd
-  WorldSize: {x: 19.00, y: 13.09}
+  WorldSize: {x: 32.68, y: 22.39}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

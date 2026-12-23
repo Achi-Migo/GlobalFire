@@ -191,10 +191,11 @@ namespace GlobalFire.Presentation
             var h = new float[Size * Size];
             float inv = 1f / Size;
 
-            var lushTurf = new Color(0.76f, 0.90f, 0.62f, 1f);
-            var mossDark = new Color(0.56f, 0.68f, 0.46f, 1f);
-            var drySoil = new Color(0.88f, 0.76f, 0.58f, 1f);
-            var dampEarth = new Color(0.54f, 0.50f, 0.40f, 1f);
+            var lushTurf = new Color(0.74f, 0.78f, 0.48f, 1f);
+            var mossDark = new Color(0.58f, 0.64f, 0.40f, 1f);
+            var drySoil = new Color(0.90f, 0.80f, 0.58f, 1f);
+            var dampEarth = new Color(0.66f, 0.58f, 0.42f, 1f);
+            var coastalSand = new Color(0.93f, 0.85f, 0.64f, 1f);
 
             for (int y = 0; y < Size; y++)
             {
@@ -212,12 +213,14 @@ namespace GlobalFire.Presentation
                     float ridge = PeriodicRidged(u, v, 8, 2, 313u);
 
                     // 在草皮、苔藓与干燥泥土斑块间有机过渡
-                    float dirtMask = Mathf.SmoothStep(0.56f, 0.76f, macro + (clump - 0.5f) * 0.22f);
+                    float dirtMask = Mathf.SmoothStep(0.74f, 0.92f, macro + (clump - 0.5f) * 0.08f) * 0.22f;
                     float mossMask = Mathf.SmoothStep(0.32f, 0.56f, 1f - macro);
+                    float sandMask = Mathf.SmoothStep(0.62f, 0.88f, PeriodicFbm(u, v, 3, 3, 271u)) * 0.46f;
 
-                    Color turfCol = Color.Lerp(lushTurf, mossDark, mossMask * 0.65f);
+                    Color turfCol = Color.Lerp(lushTurf, mossDark, mossMask * 0.45f);
                     Color soilCol = Color.Lerp(dampEarth, drySoil, Mathf.SmoothStep(0.35f, 0.78f, clump));
                     Color c = Color.Lerp(turfCol, soilCol, dirtMask);
+                    c = Color.Lerp(c, coastalSand, sandMask);
 
                     // 微观草叶颗粒与地表起伏阴影
                     float grain = (microBlade - 0.5f) * 0.16f + (clump - 0.5f) * 0.12f;
@@ -317,7 +320,7 @@ namespace GlobalFire.Presentation
             var h = new float[Size * Size];
             float inv = 1f / Size;
 
-            var slabBase = new Color(0.84f, 0.85f, 0.86f, 1f);
+            var slabBase = new Color(0.90f, 0.88f, 0.82f, 1f);
             var jointDark = new Color(0.36f, 0.38f, 0.40f, 1f);
             var oilStain = new Color(0.34f, 0.34f, 0.32f, 1f);
             var hazardYellow = new Color(0.95f, 0.76f, 0.24f, 1f);
@@ -375,7 +378,7 @@ namespace GlobalFire.Presentation
                     c = Color.Lerp(c, oilStain, oilMask);
                     c = Color.Lerp(c, jointDark, jointMask * 0.85f);
                     c = Color.Lerp(c, new Color(0.46f, 0.48f, 0.50f, 1f), boltMask * 0.6f);
-                    c = Color.Lerp(c, hazardCol, hazardBand * 0.82f);
+                    c = Color.Lerp(c, hazardCol, hazardBand * 0.38f);
 
                     cols[row + x] = c;
                     h[row + x] = 0.62f

@@ -3,180 +3,180 @@
     "defId": "hq",
     "label": "盟军建造厂 GACNST (映射 hq)",
     "isBuilding": true,
-    "atlas": "512x512",
+    "atlas": "1024x1024",
     "dirs": 1,
-    "opaqueCoverage": 0.582,
+    "opaqueCoverage": 0.5881,
     "worldSize": [
-      38.0,
-      27.31
+      65.36,
+      46.52
     ]
   },
   {
     "defId": "bunker",
-    "label": "苏联磁暴线圈 TESLA (映射 bunker)",
+    "label": "盟军爱国者导弹 NASAM (映射 bunker)",
     "isBuilding": true,
-    "atlas": "512x512",
+    "atlas": "1024x1024",
     "dirs": 1,
-    "opaqueCoverage": 0.5243,
+    "opaqueCoverage": 0.5493,
     "worldSize": [
-      13.13,
-      28.0
+      41.31,
+      44.72
     ]
   },
   {
     "defId": "tank",
-    "label": "苏联天启坦克 APOC (映射 tank)",
+    "label": "德国坦克杀手 TNKD (映射 tank)",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.5422,
+    "opaqueCoverage": 0.4304,
     "worldSize": [
-      22.0,
-      15.66
+      37.84,
+      25.93
     ]
   },
   {
     "defId": "sniper",
     "label": "英国狙击手 SNIPE (映射 sniper)",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.3837,
+    "opaqueCoverage": 0.3793,
     "worldSize": [
-      8.56,
-      13.0
+      14.94,
+      22.36
     ]
   },
   {
     "defId": "miner",
-    "label": "盟军战斗要塞 BFRT (映射 miner)",
+    "label": "盟军遥控坦克 ROBO (映射 miner)",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.5193,
+    "opaqueCoverage": 0.4087,
     "worldSize": [
-      20.0,
-      16.64
+      34.4,
+      25.9
     ]
   },
   {
     "defId": "rifle",
-    "label": "伊拉克辐射工兵 DESO (映射 rifle)",
+    "label": "美国大兵 GI (映射 rifle)",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.4574,
+    "opaqueCoverage": 0.5281,
     "worldSize": [
-      9.5,
-      13.0
+      9.86,
+      22.36
     ]
   },
   {
     "defId": "sref",
     "label": "盟军光棱坦克 SREF",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.5374,
+    "opaqueCoverage": 0.5314,
     "worldSize": [
-      19.0,
-      17.17
+      32.68,
+      29.38
     ]
   },
   {
     "defId": "ttnk",
     "label": "苏俄磁能坦克 TTNK",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.6163,
+    "opaqueCoverage": 0.61,
     "worldSize": [
-      19.0,
-      14.08
+      32.68,
+      24.1
     ]
   },
   {
     "defId": "tnkd",
     "label": "德国坦克杀手 TNKD",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.4311,
+    "opaqueCoverage": 0.4304,
     "worldSize": [
-      19.0,
-      13.09
+      32.68,
+      22.39
     ]
   },
   {
     "defId": "robo",
     "label": "盟军遥控坦克 ROBO",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.4293,
+    "opaqueCoverage": 0.4087,
     "worldSize": [
-      16.0,
-      11.97
+      27.52,
+      20.72
     ]
   },
   {
     "defId": "dtruck",
     "label": "利比亚自爆卡车 DTRUCK",
     "isBuilding": false,
-    "atlas": "1024x1024",
+    "atlas": "2048x2048",
     "dirs": 4,
-    "opaqueCoverage": 0.5622,
+    "opaqueCoverage": 0.536,
     "worldSize": [
-      17.0,
-      13.45
+      29.24,
+      22.75
     ]
   },
   {
     "defId": "nacnst",
     "label": "苏联建造厂 NACNST",
     "isBuilding": true,
-    "atlas": "512x512",
+    "atlas": "1024x1024",
     "dirs": 1,
-    "opaqueCoverage": 0.4973,
+    "opaqueCoverage": 0.5021,
     "worldSize": [
-      38.0,
-      30.82
+      65.36,
+      52.79
     ]
   },
   {
     "defId": "atesla",
     "label": "盟军光棱塔 ATESLA",
     "isBuilding": true,
-    "atlas": "512x512",
+    "atlas": "1024x1024",
     "dirs": 1,
-    "opaqueCoverage": 0.4846,
+    "opaqueCoverage": 0.4761,
     "worldSize": [
-      11.9,
-      28.0
+      19.29,
+      48.16
     ]
   },
   {
     "defId": "nasam",
     "label": "盟军爱国者导弹 NASAM",
     "isBuilding": true,
-    "atlas": "512x512",
+    "atlas": "1024x1024",
     "dirs": 1,
-    "opaqueCoverage": 0.5651,
+    "opaqueCoverage": 0.5493,
     "worldSize": [
-      24.05,
-      26.0
+      41.31,
+      44.72
     ]
   },
   {
     "defId": "gtgcan",
     "label": "法国巨炮 GTGCAN",
     "isBuilding": true,
-    "atlas": "512x512",
+    "atlas": "1024x1024",
     "dirs": 1,
-    "opaqueCoverage": 0.4342,
+    "opaqueCoverage": 0.4097,
     "worldSize": [
-      32.0,
-      30.86
+      55.04,
+      53.07
     ]
   }
 ]

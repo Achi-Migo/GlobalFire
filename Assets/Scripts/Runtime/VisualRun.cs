@@ -96,6 +96,12 @@ namespace GlobalFire.Runtime
             if(_scene=="center" || _scene=="perf") _cameraRig.Focus(Vector2.zero);
             if(_scene=="slice") _cameraRig.Home();
             if(_scene=="end") while (!BattleView.Frame.IsOver) yield return null;
+            if(_scene=="input" || _scene=="production")
+            {
+                _hud.UguiView.SelectTab(HudTab.Production);
+                yield return null;
+                yield return new WaitForEndOfFrame();
+            }
             var cam=Camera.main;
             var unit = FindTestUnit(cam);
             if(_scene=="move")

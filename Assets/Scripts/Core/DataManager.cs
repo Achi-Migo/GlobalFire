@@ -367,6 +367,12 @@ namespace GlobalFire.Core
                     LoadErrors.Add($"gameplay.json splashDamageRatio 应在 [0,1] 内，实际 {Gameplay.splashDamageRatio}");
                 if (!string.IsNullOrEmpty(Gameplay.intelFakeDefId) && !Units.ContainsKey(Gameplay.intelFakeDefId))
                     LoadErrors.Add($"gameplay.json intelFakeDefId '{Gameplay.intelFakeDefId}' 不存在");
+                if (float.IsNaN(Gameplay.repairHpPerSecond) || Gameplay.repairHpPerSecond <= 0f)
+                    LoadErrors.Add($"gameplay.json repairHpPerSecond 非法: {Gameplay.repairHpPerSecond}");
+                if (float.IsNaN(Gameplay.repairCostPerHp) || Gameplay.repairCostPerHp <= 0f)
+                    LoadErrors.Add($"gameplay.json repairCostPerHp 非法: {Gameplay.repairCostPerHp}");
+                if (float.IsNaN(Gameplay.sellRefundRatio) || Gameplay.sellRefundRatio <= 0f || Gameplay.sellRefundRatio > 1f)
+                    LoadErrors.Add($"gameplay.json sellRefundRatio 应在 (0,1] 内，实际 {Gameplay.sellRefundRatio}");
             }
         }
 

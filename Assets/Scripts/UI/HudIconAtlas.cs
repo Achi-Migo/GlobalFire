@@ -34,7 +34,7 @@ namespace GlobalFire.UI
             if (_cameos.TryGetValue(cacheKey, out var tex) && tex != null)
                 return tex;
 
-            tex = BuildCameoTexture(factionKey, key);
+            tex = TryLoadHd2dCameo(key) ?? BuildCameoTexture(factionKey, key);
             _cameos[cacheKey] = tex;
             return tex;
         }
@@ -44,7 +44,10 @@ namespace GlobalFire.UI
             if (_disposed) return;
             _disposed = true;
             foreach (var kv in _cameos)
-                DestroyTex(kv.Value);
+            {
+                if (kv.Value != null && kv.Value.name.StartsWith("GF_Cameo", StringComparison.Ordinal))
+                    DestroyTex(kv.Value);
+            }
             _cameos.Clear();
             DestroyTex(_brushedSteel);
             _brushedSteel = null;
@@ -102,6 +105,20 @@ namespace GlobalFire.UI
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
             return tex;
+        }
+
+        static Texture2D TryLoadHd2dCameo(string key)
+        {
+            var src = Resources.Load<Texture2D>("HD2D/Cameos/" + key);
+            if (src == null) return null;
+            if (!src.isReadable)
+                return src;
+            var copy = UnityEngine.Object.Instantiate(src);
+            copy.name = "GF_CameoHd2d_" + key;
+            copy.hideFlags = HideFlags.HideAndDontSave;
+            copy.filterMode = FilterMode.Bilinear;
+            copy.wrapMode = TextureWrapMode.Clamp;
+            return copy;
         }
 
         static Texture2D BuildCameoTexture(int factionKey, string key)

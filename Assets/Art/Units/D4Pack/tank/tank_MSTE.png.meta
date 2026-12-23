@@ -16,6 +16,8 @@ TextureImporter:
   textureType: 0
   alphaIsTransparency: 0
   npotScale: 0
+  maxTextureSize: 2048
+  textureCompression: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

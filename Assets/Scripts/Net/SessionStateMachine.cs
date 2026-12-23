@@ -199,6 +199,14 @@ namespace GlobalFire.Net
                 {
                     return _world.CancelTrainUnit(cmd.PlayerId, cmd.IntA);
                 }
+                case CommandKind.Repair:
+                {
+                    return _world.ToggleRepair(cmd.PlayerId, cmd.IntA);
+                }
+                case CommandKind.Sell:
+                {
+                    return _world.SellBuilding(cmd.PlayerId, cmd.IntA);
+                }
                 case CommandKind.Build:
                 {
                     if (string.IsNullOrEmpty(cmd.StrA) || !_world.Data.Units.ContainsKey(cmd.StrA)) return false;

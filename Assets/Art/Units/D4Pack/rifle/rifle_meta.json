@@ -4,18 +4,18 @@
   "directions": 4,
   "cols": 2,
   "rows": 2,
-  "atlasWidth": 1024,
-  "atlasHeight": 1024,
-  "frameAspect": 0.731,
-  "opaqueCoverage": 0.4574,
+  "atlasWidth": 2048,
+  "atlasHeight": 2048,
+  "frameAspect": 0.4411,
+  "opaqueCoverage": 0.5281,
   "files": {
     "albedo": "rifle_Albedo.png",
     "normal": "rifle_Normal.png",
     "mste": "rifle_MSTE.png"
   },
   "sha256": {
-    "albedo": "dfa9ffe72e6c62f8",
-    "normal": "d9aa5e0683ede058",
-    "mste": "abadcb051497f7de"
+    "albedo": "d1ca77d3417f61aa",
+    "normal": "3a24432be1503b7f",
+    "mste": "3b19857ac6e493e4"
   }
 }

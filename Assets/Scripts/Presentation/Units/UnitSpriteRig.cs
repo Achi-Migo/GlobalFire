@@ -20,6 +20,13 @@ namespace GlobalFire.Presentation
         MeshRenderer turretRenderer;
         Transform turretTransform;
 
+        MeshFilter shadowFilter;
+        MeshRenderer shadowRenderer;
+        Transform shadowTransform;
+        static Mesh sharedShadowQuad;
+        static Material sharedShadowMat;
+        static Texture2D sharedShadowTex;
+
         MaterialPropertyBlock hullBlock;
         MaterialPropertyBlock turretBlock;
 
@@ -52,6 +59,7 @@ namespace GlobalFire.Presentation
             hullTransform.localScale = new Vector3(def.WorldSize.x, def.WorldSize.y, 1f);
             hullRenderer.sharedMaterial = hullMaterial;
             hullRenderer.enabled = true;
+            BindContactShadow(def);
 
             bool useTurret = def.HasTurret && def.Turret.IsValid && turretMaterial != null;
             if (useTurret)
@@ -120,6 +128,89 @@ namespace GlobalFire.Presentation
             LastTurretFrameUV = new Vector4(1f, 1f, 0f, 0f);
             if (hullRenderer != null) hullRenderer.enabled = false;
             if (turretRenderer != null) turretRenderer.enabled = false;
+            if (shadowRenderer != null) shadowRenderer.enabled = false;
+        }
+
+        void BindContactShadow(UnitSpriteDef def)
+        {
+            EnsureShadowNode();
+            float span = Mathf.Max(def.WorldSize.x, def.WorldSize.y);
+            shadowTransform.localPosition = new Vector3(0f, 0.04f, 0f);
+            shadowTransform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            shadowTransform.localScale = new Vector3(span * 0.92f, span * 0.58f, 1f);
+            shadowRenderer.enabled = true;
+        }
+
+        void EnsureShadowNode()
+        {
+            if (shadowTransform != null) return;
+            var go = new GameObject("HD2D_ContactShadow");
+            shadowTransform = go.transform;
+            shadowTransform.SetParent(transform, false);
+            shadowFilter = go.AddComponent<MeshFilter>();
+            shadowRenderer = go.AddComponent<MeshRenderer>();
+            shadowFilter.sharedMesh = EnsureShadowQuad();
+            shadowRenderer.sharedMaterial = EnsureShadowMaterial();
+            shadowRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            shadowRenderer.receiveShadows = false;
+            shadowRenderer.lightProbeUsage = LightProbeUsage.Off;
+            shadowRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        }
+
+        static Mesh EnsureShadowQuad()
+        {
+            if (sharedShadowQuad) return sharedShadowQuad;
+            sharedShadowQuad = new Mesh { name = "HD2D_ContactShadowQuad" };
+            sharedShadowQuad.vertices = new[]
+            {
+                new Vector3(-0.5f, -0.5f, 0f),
+                new Vector3( 0.5f, -0.5f, 0f),
+                new Vector3(-0.5f,  0.5f, 0f),
+                new Vector3( 0.5f,  0.5f, 0f),
+            };
+            sharedShadowQuad.uv = new[]
+            {
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f)
+            };
+            sharedShadowQuad.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            sharedShadowQuad.RecalculateBounds();
+            return sharedShadowQuad;
+        }
+
+        static Material EnsureShadowMaterial()
+        {
+            if (sharedShadowMat) return sharedShadowMat;
+            const int n = 64;
+            sharedShadowTex = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                name = "HD2D_ContactShadowTex",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            var px = new Color32[n * n];
+            float cx = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x - cx) / cx;
+                float dy = (y - cx) / cx;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(1f - r);
+                a = a * a * 0.78f;
+                px[y * n + x] = new Color32(8, 10, 12, (byte)Mathf.RoundToInt(a * 255f));
+            }
+            sharedShadowTex.SetPixels32(px);
+            sharedShadowTex.Apply(false, true);
+            var shader = Shader.Find("Sprites/Default")
+                         ?? Shader.Find("Universal Render Pipeline/Unlit")
+                         ?? Shader.Find("Unlit/Transparent");
+            sharedShadowMat = new Material(shader) { name = "HD2D_ContactShadow" };
+            if (sharedShadowMat.HasProperty("_MainTex")) sharedShadowMat.SetTexture("_MainTex", sharedShadowTex);
+            if (sharedShadowMat.HasProperty("_BaseMap")) sharedShadowMat.SetTexture("_BaseMap", sharedShadowTex);
+            if (sharedShadowMat.HasProperty("_Color")) sharedShadowMat.SetColor("_Color", Color.white);
+            if (sharedShadowMat.HasProperty("_BaseColor")) sharedShadowMat.SetColor("_BaseColor", Color.white);
+            sharedShadowMat.renderQueue = 2450;
+            return sharedShadowMat;
         }
 
         static float ResolveHullAngle(in UnitView view)

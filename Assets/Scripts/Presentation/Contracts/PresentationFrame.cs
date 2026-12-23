@@ -333,6 +333,8 @@ namespace GlobalFire.Presentation
         public static string PendingCardId { get => State.PendingCardId; set => State.PendingCardId = value; }
         public static string PendingBuildId { get => State.PendingBuildId; set => State.PendingBuildId = value; }
         public static bool PendingAttackMove { get => State.PendingAttackMove; set => State.PendingAttackMove = value; }
+        public static bool PendingRepair { get => State.PendingRepair; set => State.PendingRepair = value; }
+        public static bool PendingSell { get => State.PendingSell; set => State.PendingSell = value; }
 
         public static bool CanControlMatch { get => State.CanControlMatch; set => State.CanControlMatch = value; }
         public static bool IsPaused { get => State.IsPaused; set => State.IsPaused = value; }

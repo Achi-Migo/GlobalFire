@@ -100,13 +100,13 @@ namespace GlobalFire.Presentation
             // 1. 方案 A：明快午后日光次时代 2.5D 写实
             new(
                 "sunny_coast", "午后日光", "晴朗",
-                new Color32(114, 134, 86, 255),
-                new Color32(214, 190, 136, 255),
+                new Color32(168, 164, 112, 255),
+                new Color32(206, 184, 132, 255),
                 new Color32(84, 92, 86, 255),
                 new Color32(126, 120, 108, 255),
                 new Color32(42, 54, 62, 255),
-                new Color32(98, 114, 128, 255),
-                new Color32(124, 94, 88, 255),
+                new Color32(214, 208, 192, 255),
+                new Color32(206, 188, 176, 255),
                 new Color32(62, 118, 146, 196),
                 0.24f, 0.72f,
                 new Color32(255, 244, 214, 255), 1.38f, new Vector3(48f, -34f, 0f),

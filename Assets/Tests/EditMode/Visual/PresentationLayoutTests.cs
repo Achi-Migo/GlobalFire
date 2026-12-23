@@ -95,21 +95,26 @@ namespace GlobalFire.Tests.Visual
             var layout = new HudRenderer.Layout(1280f, 720f);
             Assert.Greater(layout.Train.width, 0f);
             Assert.Greater(layout.Map.width, 0f);
-            Assert.Greater(layout.Tactical.width, 0f);
             Assert.Greater(layout.Controls.width, 0f);
             Assert.Greater(layout.Sidebar.width, 160f, "右侧经典红警高清指挥边栏应具备有效宽度");
-            Assert.Greater(layout.Sidebar.x, layout.Top.xMax, "右侧边栏应位于主战场与顶栏右侧，不遮挡顶栏");
+            Assert.AreEqual(0f, layout.Top.width, "对局顶栏已撤出战场");
+            Assert.AreEqual(0f, layout.Info.width, "左下信息板已撤出战场");
+            Assert.Greater(layout.Sidebar.x, 200f, "右侧边栏应把主战场留给左侧全屏区域");
             Assert.GreaterOrEqual(layout.Map.x, layout.Sidebar.x, "小地图应归属右侧边栏内");
             Assert.GreaterOrEqual(layout.Orders.x, layout.Sidebar.x, "生产队列应归属右侧边栏内");
+            Assert.GreaterOrEqual(layout.CreditBar.x, layout.Sidebar.x, "资金栏应归属右侧边栏内");
+            Assert.GreaterOrEqual(layout.PowerGauge.x, layout.Sidebar.x, "电力条应归属右侧边栏内");
+            Assert.False(layout.CreditBar.Overlaps(layout.Map), "资金栏与雷达不应重叠");
+            Assert.False(layout.Map.Overlaps(layout.Orders), "雷达与建造格不应重叠");
+            Assert.False(layout.PowerGauge.Overlaps(layout.Orders), "电力条与建造格不应重叠");
 
             var compact = new HudRenderer.Layout(800f, 450f);
-            Assert.False(compact.Map.Overlaps(compact.Info), "800x450 下小地图与信息栏不应重叠");
-            Assert.False(compact.Info.Overlaps(compact.Orders), "800x450 下信息栏与生产栏不应重叠");
+            var field = new Rect(0f, 0f, compact.Sidebar.x, 450f);
+            Assert.False(compact.Sidebar.Overlaps(field), "800x450 下右侧边栏不应侵入左侧战场");
+            Assert.False(compact.Map.Overlaps(compact.Orders), "小地图与建造格不应重叠");
             Assert.False(compact.Tactical.Overlaps(compact.Orders), "战术条与生产栏不应重叠");
-            Assert.False(compact.BlackMarket.Overlaps(compact.Info), "黑市条与信息栏不应重叠");
             Assert.False(compact.BlackMarket.Overlaps(compact.Orders), "黑市条与生产栏不应重叠");
             Assert.False(compact.BlackMarket.Overlaps(compact.Map), "黑市条与小地图不应重叠");
-            Assert.False(compact.Sidebar.Overlaps(compact.Info), "800x450 下右侧边栏与左下信息栏不应重叠");
             Object.DestroyImmediate(camGo);
         }
 

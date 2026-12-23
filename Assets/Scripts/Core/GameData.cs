@@ -172,6 +172,12 @@ namespace GlobalFire.Core
         public string intelMaskedDefId = "unknown";
         /// <summary>假情报随机替换使用的伪造 DefId。</summary>
         public string intelFakeDefId = "rifle";
+        /// <summary>建筑维修每秒回复生命。</summary>
+        public float repairHpPerSecond = 80f;
+        /// <summary>建筑维修每回复 1 点生命消耗的资金。</summary>
+        public float repairCostPerHp = 0.35f;
+        /// <summary>出售建筑时按造价返还的比例。</summary>
+        public float sellRefundRatio = 0.5f;
     }
 
     [Serializable]

@@ -11,5 +11,8 @@
   "autoAcquireRangeMultiplier": 4.0,
   "intelFakeTypeSwapChance": 0.5,
   "intelMaskedDefId": "unknown",
-  "intelFakeDefId": "rifle"
+  "intelFakeDefId": "rifle",
+  "repairHpPerSecond": 80.0,
+  "repairCostPerHp": 0.35,
+  "sellRefundRatio": 0.5
 }

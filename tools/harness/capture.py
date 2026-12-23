@@ -46,7 +46,7 @@ def screenshot(path, size):
 
 def worker(folder, scene, size, timeout):
     width, height = map(int, size.split('x'))
-    mode = 'base' if scene == 'input' else scene
+    mode = scene
     log = folder / 'player.log'
     args = [PLAYER, '-screen-fullscreen', '0', '-screen-width', str(width), '-screen-height', str(height), '-logFile', log]
     if scene != 'normal':

@@ -263,6 +263,91 @@ namespace GlobalFire
         public bool CanBuildAt(int ownerId, string defId, Vector2 pos) =>
             PlacementRules.CanBuildAt(this, ownerId, defId, pos);
 
+        public bool ToggleRepair(int ownerId, int unitId)
+        {
+            if (IsOver) return false;
+            var u = Combat.FindById(unitId);
+            if (u == null || u.IsDead || !u.IsBuilding || u.OwnerId != ownerId) return false;
+            if (u.Hp >= u.MaxHp - 0.01f)
+            {
+                u.Repairing = false;
+                return false;
+            }
+            u.Repairing = !u.Repairing;
+            return true;
+        }
+
+        public bool SellBuilding(int ownerId, int unitId)
+        {
+            if (IsOver) return false;
+            var u = Combat.FindById(unitId);
+            if (u == null || u.IsDead || !u.IsBuilding || u.OwnerId != ownerId) return false;
+            if (u.DefId == "hq") return false;
+            int refund = Mathf.Max(0, Mathf.RoundToInt(u.Def.cost * Data.Gameplay.sellRefundRatio));
+            u.Repairing = false;
+            u.ApplyDamage(u.Hp + 1f);
+            EventBus.Publish(new UnitDied
+            {
+                UnitId = u.Id,
+                OwnerId = u.OwnerId,
+                DefId = u.DefId,
+                KillerId = -1
+            });
+            if (refund > 0) Economy.AddResource(ownerId, refund);
+            return true;
+        }
+
+        void StepRepairs(float dt)
+        {
+            float hpPerSec = Data.Gameplay.repairHpPerSecond;
+            float costPerHp = Data.Gameplay.repairCostPerHp;
+            if (hpPerSec <= 0f || costPerHp <= 0f) return;
+
+            var alive = Combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (!u.Repairing || u.IsDead || !u.IsBuilding) continue;
+                if (u.Hp >= u.MaxHp - 0.01f)
+                {
+                    u.Repairing = false;
+                    continue;
+                }
+
+                float want = Mathf.Min(u.MaxHp - u.Hp, hpPerSec * dt);
+                float cost = want * costPerHp;
+                int credits = Economy.Resources.TryGetValue(u.OwnerId, out var r) ? r : 0;
+                if (credits <= 0)
+                {
+                    u.Repairing = false;
+                    continue;
+                }
+
+                u.RepairCostAccum += cost;
+                int spend = Mathf.FloorToInt(u.RepairCostAccum);
+                if (spend > credits)
+                {
+                    float affordableHp = credits / costPerHp;
+                    want = Mathf.Min(want, affordableHp);
+                    spend = credits;
+                    u.RepairCostAccum = 0f;
+                    u.Repairing = false;
+                }
+                else
+                {
+                    u.RepairCostAccum -= spend;
+                }
+
+                if (spend > 0 && !Economy.TrySpend(u.OwnerId, spend, 0))
+                {
+                    u.Repairing = false;
+                    continue;
+                }
+                if (want > 0f) u.Heal(want);
+                if (u.Hp >= u.MaxHp - 0.01f) u.Repairing = false;
+            }
+        }
+
         public UnitRuntime BuildStructure(int ownerId, string defId, Vector2 pos)
         {
             if (IsOver) return null;
@@ -502,6 +587,7 @@ namespace GlobalFire
 
             // 0. 推进生产队列（按 buildTime 倒计时产出）
             StepProductionQueues(dt);
+            StepRepairs(dt);
 
             // 1. 单位行为
             var alive = Combat.AliveUnits;

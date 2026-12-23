@@ -98,6 +98,8 @@ namespace GlobalFire.UI
                 GamepadRadialOpen = false;
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = null;
+                BattleView.PendingRepair = false;
+                BattleView.PendingSell = false;
                 ClearSelection();
                 return;
             }
@@ -115,6 +117,10 @@ namespace GlobalFire.UI
                     BattleView.PendingBuildId = null;
                 else if (!string.IsNullOrEmpty(BattleView.PendingCardId))
                     BattleView.PendingCardId = null;
+                else if (BattleView.PendingRepair)
+                    BattleView.PendingRepair = false;
+                else if (BattleView.PendingSell)
+                    BattleView.PendingSell = false;
                 else
                     ClearSelection();
             }
@@ -177,6 +183,11 @@ namespace GlobalFire.UI
                     }
                     return;
                 }
+                if (BattleView.PendingRepair || BattleView.PendingSell)
+                {
+                    HandleRepairOrSellClick(frame, pixel);
+                    return;
+                }
                 _dragging = true;
                 _dragStart = _dragEnd = pixel;
             }
@@ -231,6 +242,16 @@ namespace GlobalFire.UI
                     BattleView.PendingCardId = null;
                     return;
                 }
+                if (BattleView.PendingRepair)
+                {
+                    BattleView.PendingRepair = false;
+                    return;
+                }
+                if (BattleView.PendingSell)
+                {
+                    BattleView.PendingSell = false;
+                    return;
+                }
                 BattleView.NotifyHumanInput?.Invoke();
                 int enemyId = PickUnit(frame, pixel, friendly: false);
                 if (enemyId >= 0 && TryFindUnit(frame, enemyId, out var enemy))
@@ -272,6 +293,8 @@ namespace GlobalFire.UI
                 BattleView.PendingAttackMove = !BattleView.PendingAttackMove;
                 BattleView.PendingCardId = null;
                 BattleView.PendingBuildId = null;
+                BattleView.PendingRepair = false;
+                BattleView.PendingSell = false;
                 if (BattleView.PendingAttackMove)
                     BattleView.PushNotice(Loc.Get("notice.attack_move_ready"));
                 return;
@@ -281,6 +304,8 @@ namespace GlobalFire.UI
             if (bunkerKey != KeyCode.None && Input.GetKeyDown(bunkerKey))
             {
                 BattleView.PendingCardId = null;
+                BattleView.PendingRepair = false;
+                BattleView.PendingSell = false;
                 BattleView.PendingBuildId = BattleView.PendingBuildId == "bunker" ? null : "bunker";
                 return;
             }
@@ -369,6 +394,59 @@ namespace GlobalFire.UI
             UiState.PushNotice(Loc.Get("notice.build_ordered", def.DisplayName));
             ShowOrderMarker(pos, isAttack: false);
             UiState.PendingBuildId = null;
+        }
+
+        void HandleRepairOrSellClick(PresentationFrame frame, Vector2 pixel)
+        {
+            int picked = PickBuilding(frame, pixel);
+            if (picked < 0 || !TryFindUnit(frame, picked, out var bld) || !bld.IsBuilding) return;
+            if (BattleView.Submit == null) return;
+            BattleView.NotifyHumanInput?.Invoke();
+            if (BattleView.PendingSell)
+            {
+                if (bld.DefId == "hq")
+                {
+                    UiState.PushNotice(Loc.Get("notice.sell_hq_forbidden"));
+                    return;
+                }
+                BattleView.Submit(new PlayerCommand
+                {
+                    Kind = CommandKind.Sell,
+                    PlayerId = frame.PlayerId,
+                    IntA = bld.Id
+                });
+                return;
+            }
+            BattleView.Submit(new PlayerCommand
+            {
+                Kind = CommandKind.Repair,
+                PlayerId = frame.PlayerId,
+                IntA = bld.Id
+            });
+        }
+
+        int PickBuilding(PresentationFrame frame, Vector2 pixel)
+        {
+            int id = -1;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < frame.Units.Count; ++i)
+            {
+                UnitView u = frame.Units[i];
+                if (u.Hp <= 0 || !u.IsBuilding || u.OwnerId != frame.PlayerId) continue;
+                float height = u.DefId == "hq" ? 33f : 13f;
+                var root = new Vector3(u.Position.x, 0f, u.Position.y);
+                var foot = Cam.WorldToScreenPoint(root);
+                if (foot.z <= 0) continue;
+                Vector2 span = Cam.WorldToScreenPoint(root + Vector3.up * height) - foot;
+                Vector2 delta = pixel - (Vector2)foot;
+                float t = Mathf.Clamp01(Vector2.Dot(delta, span) / Mathf.Max(0.001f, span.sqrMagnitude));
+                float d = (delta - span * t).sqrMagnitude;
+                float radius = Mathf.Max(11f, (Cam.WorldToScreenPoint(root + Cam.transform.right * Radius(u)) - foot).magnitude);
+                if (d > radius * radius || d >= best) continue;
+                best = d;
+                id = u.Id;
+            }
+            return id;
         }
 
         void HandleSingleOrDoubleClick(PresentationFrame frame, Vector2 pixel)
@@ -919,6 +997,8 @@ namespace GlobalFire.UI
                 BattleView.PendingAttackMove = false;
                 BattleView.PendingBuildId = null;
                 BattleView.PendingCardId = null;
+                BattleView.PendingRepair = false;
+                BattleView.PendingSell = false;
                 ClearSelection();
                 return;
             }

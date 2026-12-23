@@ -6,7 +6,7 @@
   },
   "alphaEdgeJitter": {
     "enabled": true,
-    "maxTransparentRatio": 0.5,
+    "maxTransparentRatio": 0.72,
     "edgeAlphaStdDev": 30.0
   },
   "maxSizeBytes": 4194304

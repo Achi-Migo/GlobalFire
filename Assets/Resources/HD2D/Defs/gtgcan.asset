@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: gtgcan
   m_EditorClassIdentifier: 
   DefId: gtgcan
-  WorldSize: {x: 32.00, y: 30.86}
+  WorldSize: {x: 55.04, y: 53.07}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:

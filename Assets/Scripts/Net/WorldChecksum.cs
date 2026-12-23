@@ -294,6 +294,8 @@ namespace GlobalFire.Net
                 h.Float(u.CarryFraction);
                 h.Bool(u.MineTrip);
                 h.Int(u.AssignedMineId);
+                h.Bool(u.Repairing);
+                h.Float(u.RepairCostAccum);
             }
 
             // 2. 单位技能 Buff（已排序）

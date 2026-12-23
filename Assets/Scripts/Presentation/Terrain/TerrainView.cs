@@ -114,7 +114,7 @@ namespace GlobalFire.Presentation
         void AllocMats()
         {
             _groundMat = Mat("Ground", _weather.GroundTint, _weather.SurfaceSmoothness, 0.06f);
-            ApplyPbr(_groundMat, _textures.GrassDirtAlbedo, _textures.GrassDirtNormal, new Vector2(24f, 24f), 0.85f);
+            ApplyPbr(_groundMat, _textures.GrassDirtAlbedo, _textures.GrassDirtNormal, new Vector2(42f, 42f), 0.58f);
 
             _sandMat = Mat("Sand", RoadTone(_weather), _weather.SurfaceSmoothness * 0.92f, 0.08f);
             ApplyPbr(_sandMat, _textures.RoadAsphaltAlbedo, _textures.RoadAsphaltNormal, Vector2.one, 0.95f);
@@ -134,11 +134,11 @@ namespace GlobalFire.Presentation
             _rimMat = Mat("Rim", _weather.RimTint, 0.28f, 0.26f);
             ApplyPbr(_rimMat, _textures.ConcretePadAlbedo, _textures.ConcretePadNormal, new Vector2(18f, 1f), 0.75f);
 
-            _pad0 = Mat("Pad0", _weather.PadBlue, _weather.SurfaceSmoothness + 0.04f, 0.18f);
-            ApplyPbr(_pad0, _textures.ConcretePadAlbedo, _textures.ConcretePadNormal, Vector2.one, 0.85f);
+            _pad0 = Mat("Pad0", _weather.PadBlue, _weather.SurfaceSmoothness + 0.02f, 0.08f);
+            ApplyPbr(_pad0, _textures.ConcretePadAlbedo, _textures.ConcretePadNormal, Vector2.one, 0.62f);
 
-            _pad1 = Mat("Pad1", _weather.PadRed, _weather.SurfaceSmoothness + 0.04f, 0.18f);
-            ApplyPbr(_pad1, _textures.ConcretePadAlbedo, _textures.ConcretePadNormal, Vector2.one, 0.85f);
+            _pad1 = Mat("Pad1", _weather.PadRed, _weather.SurfaceSmoothness + 0.02f, 0.08f);
+            ApplyPbr(_pad1, _textures.ConcretePadAlbedo, _textures.ConcretePadNormal, Vector2.one, 0.62f);
 
             _puddleMat = Mat("Puddle", PuddleTone(_weather.PuddleTint), Mathf.Clamp01(_weather.PuddleSmoothness + 0.04f), 0.58f);
             ApplyNormalOnly(_puddleMat, _textures.PuddleRippleNormal, new Vector2(3.5f, 3.5f), 0.48f);
@@ -155,14 +155,14 @@ namespace GlobalFire.Presentation
             _steelMat = Mat("Steel", new Color32(108, 122, 134, 255), 0.52f, 0.62f);
             _darkSteelMat = Mat("DarkSteel", new Color32(54, 62, 70, 255), 0.44f, 0.68f);
             _hazardMat = Mat("Hazard", new Color32(214, 166, 46, 255), 0.32f, 0.14f);
-            _landingMat = Mat("LandingMark", new Color32(198, 202, 194, 255), 0.24f, 0.08f);
+            _landingMat = Mat("LandingMark", new Color32(176, 170, 154, 255), 0.24f, 0.08f);
         }
 
         static Color RoadTone(WeatherPreset w)
         {
             Color c = w.RoadTint;
             if (w.Id == "sunny_coast")
-                return Color.Lerp(c, WeatheredRoadTarget, 0.48f);
+                return Color.Lerp(c, WeatheredRoadTarget, 0.22f);
             if (w.Id == "dusk_ember")
                 return Color.Lerp(c, new Color(0.58f, 0.48f, 0.38f, 1f), 0.22f);
             return c;
@@ -467,10 +467,10 @@ namespace GlobalFire.Presentation
                 detail.transform.localPosition = new Vector3(p.x, 0f, p.y);
 
                 // 重型钢铁护边围框（围绕 96×88 混凝土场坪）
-                Box("CurbN", detail.transform, new Vector3(0f, 0.24f,  44.8f), new Vector3(99.6f, 0.48f, 2.2f), _darkSteelMat, PrimitiveType.Cube);
-                Box("CurbS", detail.transform, new Vector3(0f, 0.24f, -44.8f), new Vector3(99.6f, 0.48f, 2.2f), _darkSteelMat, PrimitiveType.Cube);
-                Box("CurbE", detail.transform, new Vector3( 48.8f, 0.24f, 0f), new Vector3(2.2f, 0.48f, 91.6f), _darkSteelMat, PrimitiveType.Cube);
-                Box("CurbW", detail.transform, new Vector3(-48.8f, 0.24f, 0f), new Vector3(2.2f, 0.48f, 91.6f), _darkSteelMat, PrimitiveType.Cube);
+                Box("CurbN", detail.transform, new Vector3(0f, 0.24f,  44.8f), new Vector3(99.6f, 0.48f, 2.2f), _steelMat, PrimitiveType.Cube);
+                Box("CurbS", detail.transform, new Vector3(0f, 0.24f, -44.8f), new Vector3(99.6f, 0.48f, 2.2f), _steelMat, PrimitiveType.Cube);
+                Box("CurbE", detail.transform, new Vector3( 48.8f, 0.24f, 0f), new Vector3(2.2f, 0.48f, 91.6f), _steelMat, PrimitiveType.Cube);
+                Box("CurbW", detail.transform, new Vector3(-48.8f, 0.24f, 0f), new Vector3(2.2f, 0.48f, 91.6f), _steelMat, PrimitiveType.Cube);
 
                 // 停机坪/出兵坪白色与警示黄引导标线
                 Box("ApronTrim", detail.transform, new Vector3(0f, 0.29f, 50.4f * dir), new Vector3(50f, 0.08f, 1.8f), _hazardMat, PrimitiveType.Cube);
@@ -722,8 +722,8 @@ namespace GlobalFire.Presentation
             Tint(_ruinMat, _weather.RuinTint, _weather.SurfaceSmoothness * 0.82f, 0.12f);
             Tint(_rubbleMat, RubbleTone(_weather.RuinTint), _weather.SurfaceSmoothness * 0.76f, 0.08f);
             Tint(_rimMat, _weather.RimTint, 0.28f, 0.26f);
-            Tint(_pad0, _weather.PadBlue, _weather.SurfaceSmoothness + 0.04f, 0.18f);
-            Tint(_pad1, _weather.PadRed, _weather.SurfaceSmoothness + 0.04f, 0.18f);
+            Tint(_pad0, _weather.PadBlue, _weather.SurfaceSmoothness + 0.02f, 0.08f);
+            Tint(_pad1, _weather.PadRed, _weather.SurfaceSmoothness + 0.02f, 0.08f);
             Tint(_puddleMat, PuddleTone(_weather.PuddleTint), Mathf.Clamp01(_weather.PuddleSmoothness + 0.04f), 0.58f);
             Tint(_puddleRimMat, PuddleRimTone(_weather.GroundTint), Mathf.Clamp01(_weather.SurfaceSmoothness + 0.22f), 0.18f);
 
@@ -736,6 +736,8 @@ namespace GlobalFire.Presentation
                 _sunLight.color = _weather.SunColor;
                 _sunLight.intensity = _weather.SunIntensity;
                 _sunLight.transform.rotation = Quaternion.Euler(_weather.SunEuler);
+                _sunLight.shadows = LightShadows.Soft;
+                _sunLight.shadowStrength = 0.78f;
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;

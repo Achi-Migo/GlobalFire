@@ -72,20 +72,31 @@ status: active
   - 使用边缘感知测地线去底 + 冷蓝灰地台剥离算法重生成全部 15 套 D4 图集（`hq` 同步校准为 `38.0` 贴合场坪），修复底座阴影残影与墙体透空问题，并经用户确认将 HD-2D 切换为全局默认（保留 `-gfnohd2d` / `GFHD2D=0` 回退开关；未注册单位如油井/信标自动回退 3D 模型）。
   - 完成 `A06` 阶段独立 QA 子 Agent 代码/画面盲测与修复：修正 `HD2D_UnitQuad` 切线手性（`tangent.w = -1f` 对齐 OpenGL `+Y` 法线）、`UseHd2dSprites` 运行时开关生效性、对象池 UV 复位、`Camera.main` 循环外缓存及 `UnitSpriteRigTests` 复用断言，并重锁 4 套 golden 基线（`style0~style3`）。
   - 全部 51 张新增贴图已登记至 `harness/asset-ledger.json`（45 张 `D4Pack` 标为 `placeholder` / `shippable: false`，6 张 `SampleTank` 标为 `original`）。
-- **最新验证结果（2026-12-23 15:15）**：
-  - **全量 CI（`Reports/ci-20261223-151204` / `Reports/ci-latest.md`）**：**PASS（13 PASS / 0 FAIL / 0 SKIP）**。
-    - 显示 / Fusion IVT / 架构门禁 / golden 基线完整性 / Texture 门禁 / golden 画面门禁：全部 **PASS**。
-    - **EditMode**：**227 passed / 0 failed**；覆盖率 **67.62%**（`9160/13547` 行）。
+- **阻断项修复已合入并推送 `origin/main`（`2666668`，2026-12-23）**：
+  - 扩张点不可达、地堡停火、眩晕失效、主机训练/建造校验、生产改走权威队列等已核实阻断项已关闭。
+  - 该提交之后的全量 CI / 三平台构建尚未重跑；最近一次全量 CI 仍是 `Reports/ci-20261223-151204`（当时 EditMode 227）。
+- **红警界面与功能布局对齐（工作区已落地，尚未提交，2026-12-23）**：
+  - 对局 HUD 收成原版红警 2 功能布局：左侧战场全屏，右侧指挥栏承担资金、雷达、维修/出售/选项、建筑/单位/战术/情报页签、两列建造格、电力条，以及底部暂停与倍速。
+  - 卡牌、情报、信标得分改入侧栏；主基地不再进入建造格；`emergency_repair` 不再占情报格。
+  - 新增权威 `Repair` / `Sell` 指令。维修/出售数值来自 `gameplay.json` 的 `repairHpPerSecond`、`repairCostPerHp`、`sellRefundRatio`；主基地不可出售；维修状态进入 `WorldChecksum` 与 `WorldSnapshot`（快照格式升至 v2）。
+  - 本批不做战场海岸美术、单位重绘、D4Pack 替换与重连。golden 基线待画面确认后再重锁。
+- **最新验证结果（2026-12-23 18:05，针对当前工作区）**：
+  - **快速 CI（`Reports/ci-20261223-175833` / `Reports/ci-latest.md`）**：**PASS（8 PASS / 0 FAIL / 3 SKIP）**。
+    - 显示 / Fusion IVT / 架构门禁 / golden 基线完整性 / Texture 门禁：全部 **PASS**。
+    - **EditMode**：**240 passed / 0 failed**；覆盖率 **67.18%**（`9151/13621` 行）。
     - **PlayMode**：**8 passed / 0 failed**。
-    - **独立性能基准（+15% 阈值）**：**PASS**（`deterministic_random_100k_ms: 0.289853 ms`、`gameworld_step_40u_ms: 1.3442 ms`；`10u=0.014ms`、`40u=0.135ms`、`pathfind_ms=12.248`、`100units_combat_step_ms=0.930`）。
-    - **三平台构建（Linux / Windows / macOS）**：**PASS**。
-    - **发货版 Linux 实跑**：**PASS**（自然终局 `GAME_ENDED winner=1 reason=beacon_score score=1000 tick=1367`）。
-  - **A06 交互、压测与联机回归**：
-    - `tools.harness capture --run a06-hd2d`（`base`/`move`/`production`/`input`/`slice`/`perf`）：全部 **PASS**；60 秒压测零材质泄漏（`materialsStart=87 -> materialsEnd=87`、`gc0=1`、`poolPeak=62`；注：Xvfb 软件光栅 `llvmpipe` 为 `12.57 FPS`，真机硬件 GPU 1080p 60FPS 待桌面端实测）。
+    - 性能基准、三平台构建、Linux 实跑：`--fast` 跳过。
+  - **界面、采集与联机回归**：
+    - `tools.harness check` / `visual-check` / `selftest`（11/11）：全部 **PASS**。
+    - `tools.harness capture --run ui-ra2-layout --size 1280x720`：`base`/`move`/`center`/`production`/`end`/`perf`/`normal`/`input`/`slice` 全部 **PASS**。
     - `tools/net_check.py --mixed`：**PASS**（`applied=14 rejected=0 late=0 RpcTest=(12, 2, 100, 1)`）。
-    - `tools.harness check` / `visual-check` / `selftest`（11/11）：全部 **PASS**；交接记录见 `harness/handoffs/A06.md`。
+  - **上一轮全量基线（2026-12-23 15:15，早于 `2666668` 与本批 HUD）**：
+    - 全量 CI `Reports/ci-20261223-151204`：**PASS（13/13）**；EditMode 227；PlayMode 8；三平台构建与 Linux 实跑通过。
+    - A06 采集与联机记录见 `harness/handoffs/A06.md`。Xvfb `llvmpipe` 不能外推真机 1080p 60FPS。
 - **下一步 / 待办**：
-  1. 真机硬件 GPU 桌面端实测 1080p 60FPS 流畅度与操控体感，复核达标后关闭 `harness/tasks.json` 的 `A06`。
-  2. 推进 Wave 3 玩法收敛（基于 `Reports/balance_*.json` 继续调优 8×8 平衡、补齐 5 分钟 1v1 AI 新手引导与大厅/设置体验打磨）。
-  3. 推进 Wave 4 正式商用视听资产替换（用 Gemini AI / CC0 合规多方向序列帧替换 `D4Pack` 内部占位贴图，并补齐油井/信标及剩余单位与扩展 9 单位配置）。
-  4. 择机推送 `main` 至 `origin/main` 备份（当前领先 2 个提交）。
+  1. 确认 `ui-ra2-layout` 侧栏画面后，再决定是否重锁 golden，并将本批 HUD / 维修出售提交入库。
+  2. 对本批工作区重跑全量 `./ci.sh`（含三平台构建与 Linux 实跑）。
+  3. 真机硬件 GPU 桌面端实测 1080p 60FPS 流畅度与操控体感，复核达标后关闭 `harness/tasks.json` 的 `A06`。
+  4. 推进 Wave 3 玩法收敛（基于 `Reports/balance_*.json` 继续调优 8×8 平衡、补齐 5 分钟 1v1 AI 新手引导与大厅/设置体验打磨）。
+  5. 推进 Wave 4 正式商用视听资产替换（用 Gemini AI / CC0 合规多方向序列帧替换 `D4Pack` 内部占位贴图，并补齐油井/信标及剩余单位与扩展 9 单位配置）。
+  6. 本地 `main` 已与 `origin/main` 对齐（`2666668`）；本批 HUD 改动仍只在工作区。
