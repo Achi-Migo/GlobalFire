@@ -113,10 +113,12 @@ def check_file(path, policy):
             violations.append(('powerOfTwo',
                                f'{rel}: 尺寸 {w}x{h} 非 2 的幂'))
 
-    # ② 透明边缘孔洞抽检（仅 RGBA）
+    # ② 透明边缘孔洞抽检（RGBA，以及带透明通道的调色板 PNG）
     alpha_cfg = policy.get('alphaEdgeJitter', {})
-    if alpha_cfg.get('enabled', False) and img.mode == 'RGBA':
+    if alpha_cfg.get('enabled', False):
         import numpy as np
+        if img.mode != 'RGBA':
+            img = img.convert('RGBA')
         arr = np.array(img)
         alpha = arr[:, :, 3]
         total = alpha.size

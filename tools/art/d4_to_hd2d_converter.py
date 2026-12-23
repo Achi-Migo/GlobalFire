@@ -37,6 +37,17 @@ def guid_for(key: str) -> str:
     return hashlib.md5(f"globalfire-hd2d-d4:{key}".encode("utf-8")).hexdigest()
 
 
+def save_compact_png(image: Image.Image, path: Path) -> None:
+    """Write a 256-color PNG so 2K atlases stay inside the repo size budget."""
+    if image.mode == "RGBA":
+        compact = image.quantize(colors=256, method=Image.Quantize.FASTOCTREE)
+    elif image.mode == "RGB":
+        compact = image.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    else:
+        compact = image
+    compact.save(path, format="PNG", optimize=True)
+
+
 WORLD_SCALE = 1.72
 MATTE_WORK_SIZE = 1536
 
@@ -574,9 +585,9 @@ def build_unit_atlas(
     p_m = out_dir / f"{def_id}_MSTE.png"
     p_meta = out_dir / f"{def_id}_meta.json"
 
-    atlas_a.save(p_a, format="PNG", optimize=True)
-    atlas_n.save(p_n, format="PNG", optimize=True)
-    atlas_m.save(p_m, format="PNG", optimize=True)
+    save_compact_png(atlas_a, p_a)
+    save_compact_png(atlas_n, p_n)
+    save_compact_png(atlas_m, p_m)
     meta = {
         "defId": def_id,
         "isBuilding": is_building,
@@ -621,7 +632,7 @@ def write_cameo_png(atlas: Image.Image, cols: int, rows: int, def_id: str) -> Pa
     oy = (64 - fitted.size[1]) // 2
     canvas.paste(fitted, (ox, oy), fitted)
     out = cameo_dir / f"{def_id}.png"
-    canvas.save(out, format="PNG", optimize=True)
+    save_compact_png(canvas, out)
     write_texture_meta(out, is_normal=False, is_mste=False, readable=True)
     return out
 
