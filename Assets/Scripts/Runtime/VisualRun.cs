@@ -13,6 +13,7 @@ namespace GlobalFire.Runtime
         // Visual comparison presets for capture Only: 0=baseline, 1=classic HD, 2=perspective 2.5D, 3=cinematic realistic, 4=HD-2D slice (38deg/FOV30).
         public static int CaptureStyle = 0;
         public static bool SliceMode = false;
+        public static bool Hd2dMode = false;
 
         string _scene;
         HudRenderer _hud;
@@ -24,6 +25,7 @@ namespace GlobalFire.Runtime
         {
             CaptureStyle = 0;
             SliceMode = false;
+            Hd2dMode = false;
 
             bool explicitStyle = false;
             int styleAt = Array.IndexOf(args, "-gfstyle");
@@ -56,14 +58,26 @@ namespace GlobalFire.Runtime
             if (!string.IsNullOrEmpty(weatherId))
                 BattleView.ActiveWeatherId = MapWeatherCatalog.GetWeather(weatherId).Id;
 
+            if (SliceMode || CaptureStyle == 4 || Array.IndexOf(args, "-gfhd2d") >= 0)
+                Hd2dMode = true;
+            string hd2dEnv = Environment.GetEnvironmentVariable("GFHD2D");
+            if (hd2dEnv == "1" || string.Equals(hd2dEnv, "true", StringComparison.OrdinalIgnoreCase))
+                Hd2dMode = true;
+            else if (hd2dEnv == "0" || string.Equals(hd2dEnv, "false", StringComparison.OrdinalIgnoreCase))
+                Hd2dMode = false;
+
             _legacy = Array.IndexOf(args, "-gflegacy") >= 0 || _moveProbe != null || Application.isBatchMode;
+            if (_pool != null)
+                _pool.UseHd2dSprites = Hd2dMode && !_legacy;
             int at = Array.IndexOf(args, "-gfvisual");
             if (_netMode != NetMode.None || at < 0 || at + 1 >= args.Length || _legacy) return;
             _scene = args[at+1];
             if (_scene == "slice")
             {
                 SliceMode = true;
+                Hd2dMode = true;
                 if (!explicitStyle) CaptureStyle = 4;
+                if (_pool != null) _pool.UseHd2dSprites = true;
             }
             Application.runInBackground = true;
             AutoPlay = _scene == "end";

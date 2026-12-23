@@ -801,6 +801,8 @@ namespace GlobalFire.Runtime
                     t = _visuals[u.Id];
                 }
                 t.position = new Vector3(u.Position.x, 0.5f, u.Position.y);
+                if (_pool != null && _pool.SyncUnit(t, in u, Camera.main, Time.deltaTime))
+                    continue;
                 if (!u.IsBuilding && u.Velocity.sqrMagnitude > 0.0001f)
                     t.rotation = Quaternion.LookRotation(new Vector3(u.Velocity.x, 0, u.Velocity.y));
             }

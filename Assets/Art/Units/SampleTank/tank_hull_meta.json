@@ -1,0 +1,24 @@
+{
+  "unit": "tank",
+  "part": "hull",
+  "directions": 16,
+  "cols": 4,
+  "rows": 4,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 4,
+  "opaqueCoverage": 0.5187,
+  "frameAspect": 1.2308,
+  "files": {
+    "albedo": "tank_hull_Albedo.png",
+    "normal": "tank_hull_Normal.png",
+    "mste": "tank_hull_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "d208362892d3766f",
+    "normal": "62ae60a7b1868fda",
+    "mste": "a383ccf9ae878659"
+  }
+}

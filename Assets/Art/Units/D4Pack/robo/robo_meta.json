@@ -1,0 +1,21 @@
+{
+  "defId": "robo",
+  "isBuilding": false,
+  "directions": 4,
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 1.0092,
+  "opaqueCoverage": 0.3259,
+  "files": {
+    "albedo": "robo_Albedo.png",
+    "normal": "robo_Normal.png",
+    "mste": "robo_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "fd14529e403e4944",
+    "normal": "102c1ae6f72659cc",
+    "mste": "5b450a20b6ee0f82"
+  }
+}

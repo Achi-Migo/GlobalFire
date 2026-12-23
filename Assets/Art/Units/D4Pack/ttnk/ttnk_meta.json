@@ -1,0 +1,21 @@
+{
+  "defId": "ttnk",
+  "isBuilding": false,
+  "directions": 4,
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 1.141,
+  "opaqueCoverage": 0.4281,
+  "files": {
+    "albedo": "ttnk_Albedo.png",
+    "normal": "ttnk_Normal.png",
+    "mste": "ttnk_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "a922aaa259ef10c1",
+    "normal": "902a08e1d5aa10ed",
+    "mste": "4650f7328cd31462"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "defId": "miner",
+  "isBuilding": false,
+  "directions": 4,
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 1.3353,
+  "opaqueCoverage": 0.3895,
+  "files": {
+    "albedo": "miner_Albedo.png",
+    "normal": "miner_Normal.png",
+    "mste": "miner_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "9c3ca29511d846df",
+    "normal": "d2f088d09b7b3350",
+    "mste": "cdd1e875ec59ce9b"
+  }
+}

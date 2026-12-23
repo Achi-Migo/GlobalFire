@@ -1,0 +1,21 @@
+{
+  "defId": "hq",
+  "isBuilding": true,
+  "directions": 1,
+  "cols": 1,
+  "rows": 1,
+  "atlasWidth": 512,
+  "atlasHeight": 512,
+  "frameAspect": 1.1015,
+  "opaqueCoverage": 0.4678,
+  "files": {
+    "albedo": "hq_Albedo.png",
+    "normal": "hq_Normal.png",
+    "mste": "hq_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "2f71acec335b54a4",
+    "normal": "618706bd7e67225e",
+    "mste": "7d2d6857df3f7ed8"
+  }
+}

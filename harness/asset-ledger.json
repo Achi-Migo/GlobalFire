@@ -253,5 +253,413 @@
     "shippable": true,
     "status": "original",
     "notes": "纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/atesla/atesla_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/atesla/atesla_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/atesla/atesla_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/bunker/bunker_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/bunker/bunker_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/bunker/bunker_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/dtruck/dtruck_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/dtruck/dtruck_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/dtruck/dtruck_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/gtgcan/gtgcan_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/gtgcan/gtgcan_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/gtgcan/gtgcan_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/hq/hq_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/hq/hq_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/hq/hq_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/miner/miner_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/miner/miner_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/miner/miner_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/nacnst/nacnst_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/nacnst/nacnst_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/nacnst/nacnst_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/nasam/nasam_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/nasam/nasam_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/nasam/nasam_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/rifle/rifle_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/rifle/rifle_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/rifle/rifle_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/robo/robo_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/robo/robo_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/robo/robo_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/sniper/sniper_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/sniper/sniper_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/sniper/sniper_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/sref/sref_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/sref/sref_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/sref/sref_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/tank/tank_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/tank/tank_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/tank/tank_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/tnkd/tnkd_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/tnkd/tnkd_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/tnkd/tnkd_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/ttnk/ttnk_Albedo.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/ttnk/ttnk_MSTE.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/D4Pack/ttnk/ttnk_Normal.png",
+    "source": "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)",
+    "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "HD-2D 管线试跑与切片预览内部占位图集（方案 A 仅在 -gfslice/-gfhd2d/-gfstyle 4 下激活），正式构建前须替换为 Gemini AI / CC0 精修合规素材。"
+  },
+  {
+    "path": "Assets/Art/Units/SampleTank/tank_hull_Albedo.png",
+    "source": "Procedural 16-dir test tank generated via tools/art/atlas_packer.py (2026-12-23)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
+  },
+  {
+    "path": "Assets/Art/Units/SampleTank/tank_hull_MSTE.png",
+    "source": "Procedural 16-dir test tank generated via tools/art/atlas_packer.py (2026-12-23)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
+  },
+  {
+    "path": "Assets/Art/Units/SampleTank/tank_hull_Normal.png",
+    "source": "Procedural 16-dir test tank generated via tools/art/atlas_packer.py (2026-12-23)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
+  },
+  {
+    "path": "Assets/Art/Units/SampleTank/tank_turret_Albedo.png",
+    "source": "Procedural 16-dir test tank generated via tools/art/atlas_packer.py (2026-12-23)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
+  },
+  {
+    "path": "Assets/Art/Units/SampleTank/tank_turret_MSTE.png",
+    "source": "Procedural 16-dir test tank generated via tools/art/atlas_packer.py (2026-12-23)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
+  },
+  {
+    "path": "Assets/Art/Units/SampleTank/tank_turret_Normal.png",
+    "source": "Procedural 16-dir test tank generated via tools/art/atlas_packer.py (2026-12-23)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
   }
 ]

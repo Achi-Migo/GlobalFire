@@ -1,0 +1,21 @@
+{
+  "defId": "sniper",
+  "isBuilding": false,
+  "directions": 4,
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 0.8088,
+  "opaqueCoverage": 0.451,
+  "files": {
+    "albedo": "sniper_Albedo.png",
+    "normal": "sniper_Normal.png",
+    "mste": "sniper_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "11a30f746448c6cd",
+    "normal": "637cabc3fbc6ef45",
+    "mste": "6c90a8405c7da85c"
+  }
+}

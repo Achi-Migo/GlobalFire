@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f22, type: 3}
+  m_Name: UnitSpriteCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - {fileID: 11400000, guid: 1355c2c861914cd4692bd53084dc0469, type: 2}
+  - {fileID: 11400000, guid: fc4c137442914bf4da320ec1ade8fcba, type: 2}
+  - {fileID: 11400000, guid: fd4f422e8fb438cee185160f647cf34a, type: 2}
+  - {fileID: 11400000, guid: 7bfcf041ed2fa8f679ca840b7ce33857, type: 2}
+  - {fileID: 11400000, guid: 38620dbc8fe20ec7643d8e94604f9753, type: 2}
+  - {fileID: 11400000, guid: 6a3260e929bdbef9e334b13a95993570, type: 2}
+  - {fileID: 11400000, guid: 2ebdfcd396a1190f6a7377b6de05e116, type: 2}
+  - {fileID: 11400000, guid: d54e1cb53a4c1daecd21084c21e7efef, type: 2}
+  - {fileID: 11400000, guid: ab26ae3e093aa930f55d5a7ca4fc499c, type: 2}
+  - {fileID: 11400000, guid: 199d620963ad7c149676e377b903a78b, type: 2}
+  - {fileID: 11400000, guid: 86a8ef717cf0223f8f0f263f1ccf39b0, type: 2}
+  - {fileID: 11400000, guid: 44500c1d253f17dca1ca6c3d8d710604, type: 2}
+  - {fileID: 11400000, guid: 2e9bfb19f7293df4a245fc554b819208, type: 2}
+  - {fileID: 11400000, guid: ce8b2546a98f85081199f36099c59ceb, type: 2}
+  - {fileID: 11400000, guid: 91959da6c4775ab158c040c2cea9abc6, type: 2}
+  Player0TeamColor: {r: 0.16, g: 0.52, b: 0.98, a: 1}
+  Player1TeamColor: {r: 0.92, g: 0.22, b: 0.18, a: 1}
+  NeutralTeamColor: {r: 0.62, g: 0.65, b: 0.68, a: 1}

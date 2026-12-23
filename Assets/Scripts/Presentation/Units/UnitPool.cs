@@ -5,31 +5,50 @@ using UnityEngine.Rendering;
 namespace GlobalFire.Presentation
 {
     // One visible renderer per token, one mesh per silhouette, one PBR military paint per side.
+    // Supports optional HD-2D multi-direction UnitSpriteRig via UnitSpriteCatalog, falling back
+    // seamlessly to procedural TokenMesh when no sprite definition is registered for a DefId.
     public sealed class UnitPool : MonoBehaviour
     {
         readonly Stack<Transform> idle = new();
         readonly Dictionary<Transform, MeshRenderer> renderers = new();
+        readonly Dictionary<Transform, UnitSpriteRig> activeRigs = new();
         readonly HashSet<Transform> leased = new();
         readonly Dictionary<string, Mesh> shapes = new();
+        readonly Dictionary<string, Material> spriteMaterials = new();
         readonly Material[] paints = new Material[3];
         readonly Texture2D[] palettes = new Texture2D[3];
         Texture2D metallicGlossAtlas;
         Texture2D detailAlbedoMap;
         Texture2D bumpMap;
+        Mesh sharedSpriteQuad;
+        UnitSpriteCatalog spriteCatalog;
+        bool triedResourceCatalog;
 
         public int Peak { get; private set; }
 
+        public bool UseHd2dSprites { get; set; }
+
+        public UnitSpriteCatalog SpriteCatalog
+        {
+            get
+            {
+                if (!spriteCatalog && UseHd2dSprites && !triedResourceCatalog && Application.isPlaying)
+                {
+                    triedResourceCatalog = true;
+                    spriteCatalog = Resources.Load<UnitSpriteCatalog>(UnitSpriteCatalog.DefaultResourcePath);
+                }
+                return spriteCatalog;
+            }
+            set
+            {
+                spriteCatalog = value;
+                triedResourceCatalog = true;
+            }
+        }
+
         public Transform Rent(int id, string defId, int ownerId)
         {
-            string kind = defId switch
-            {
-                "hq" or "bunker" or "miner" or "tank" or "sniper" => defId,
-                _ => "rifle"
-            };
-            if (!shapes.TryGetValue(kind, out var mesh))
-                shapes.Add(kind, mesh = TokenMesh.Build(kind));
             int side = ownerId == 0 ? 0 : ownerId == 1 ? 1 : 2;
-            if (!paints[side]) CreatePaint(side);
 
             Transform t = null;
             while (idle.Count != 0 && !t) t = idle.Pop();
@@ -48,20 +67,133 @@ namespace GlobalFire.Presentation
             t.name = $"{defId}#{id}";
             t.localPosition = Vector3.zero;
             t.localScale = Vector3.one;
-            t.localRotation = side == 1 ? Quaternion.Euler(0, 180, 0) : Quaternion.identity;
-            t.GetComponent<MeshFilter>().sharedMesh = mesh;
-            renderers[t].sharedMaterial = paints[side];
+
+            var catalog = SpriteCatalog;
+            if (catalog != null && catalog.TryGet(defId, out var spriteDef))
+            {
+                t.localRotation = Quaternion.identity;
+                renderers[t].enabled = false;
+                var rig = t.GetComponent<UnitSpriteRig>();
+                if (!rig) rig = t.gameObject.AddComponent<UnitSpriteRig>();
+
+                var quad = EnsureSharedSpriteQuad();
+                var hullMat = GetOrCreateSpriteMaterial(spriteDef.DefId, "hull", spriteDef.Hull);
+                Material turretMat = spriteDef.HasTurret && spriteDef.Turret.IsValid
+                    ? GetOrCreateSpriteMaterial(spriteDef.DefId, "turret", spriteDef.Turret)
+                    : null;
+                rig.Bind(spriteDef, quad, hullMat, turretMat, catalog.ResolveTeamColor(ownerId));
+                activeRigs[t] = rig;
+            }
+            else
+            {
+                if (activeRigs.TryGetValue(t, out var oldRig))
+                {
+                    oldRig.ResetForPool();
+                    activeRigs.Remove(t);
+                }
+                else
+                {
+                    var existingRig = t.GetComponent<UnitSpriteRig>();
+                    if (existingRig) existingRig.ResetForPool();
+                }
+
+                string kind = defId switch
+                {
+                    "hq" or "bunker" or "miner" or "tank" or "sniper" => defId,
+                    _ => "rifle"
+                };
+                if (!shapes.TryGetValue(kind, out var mesh))
+                    shapes.Add(kind, mesh = TokenMesh.Build(kind));
+                if (!paints[side]) CreatePaint(side);
+
+                t.localRotation = side == 1 ? Quaternion.Euler(0, 180, 0) : Quaternion.identity;
+                t.GetComponent<MeshFilter>().sharedMesh = mesh;
+                renderers[t].sharedMaterial = paints[side];
+                renderers[t].enabled = true;
+            }
+
             t.gameObject.SetActive(true);
             leased.Add(t);
             Peak = Mathf.Max(Peak, leased.Count);
             return t;
         }
 
+        public bool SyncUnit(Transform t, in UnitView view, Camera cam, float deltaTime)
+        {
+            if (!t || !activeRigs.TryGetValue(t, out var rig) || !rig) return false;
+            rig.Sync(in view, cam, deltaTime);
+            return true;
+        }
+
         public void Release(Transform t)
         {
             if (!t || !leased.Remove(t)) return;
+            if (activeRigs.TryGetValue(t, out var rig))
+            {
+                if (rig) rig.ResetForPool();
+                activeRigs.Remove(t);
+            }
             t.gameObject.SetActive(false);
             idle.Push(t);
+        }
+
+        Material GetOrCreateSpriteMaterial(string defId, string part, in SpriteAtlasLayer layer)
+        {
+            string key = $"{defId}:{part}";
+            if (spriteMaterials.TryGetValue(key, out var existing) && existing)
+                return existing;
+
+            var templateMat = Resources.Load<Material>("HD2D/HD2D_UnitLit_Template");
+            var shader = (templateMat != null ? templateMat.shader : null)
+                      ?? Shader.Find("GlobalFire/HD2D/UnitLit")
+                      ?? Shader.Find("Universal Render Pipeline/Lit")
+                      ?? Shader.Find("Standard");
+            var mat = new Material(shader)
+            {
+                name = $"HD2D_{defId}_{part}",
+                enableInstancing = true
+            };
+            if (layer.Albedo && mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", layer.Albedo);
+            if (layer.Normal && mat.HasProperty("_NormalMap")) mat.SetTexture("_NormalMap", layer.Normal);
+            if (layer.Mste && mat.HasProperty("_MSTEMap")) mat.SetTexture("_MSTEMap", layer.Mste);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            spriteMaterials[key] = mat;
+            return mat;
+        }
+
+        Mesh EnsureSharedSpriteQuad()
+        {
+            if (sharedSpriteQuad) return sharedSpriteQuad;
+            var mesh = new Mesh { name = "HD2D_UnitQuad" };
+            mesh.vertices = new[]
+            {
+                new Vector3(-0.5f, 0f, 0f),
+                new Vector3( 0.5f, 0f, 0f),
+                new Vector3(-0.5f, 1f, 0f),
+                new Vector3( 0.5f, 1f, 0f),
+            };
+            mesh.normals = new[]
+            {
+                -Vector3.forward, -Vector3.forward, -Vector3.forward, -Vector3.forward
+            };
+            mesh.tangents = new[]
+            {
+                new Vector4(1f, 0f, 0f, 1f),
+                new Vector4(1f, 0f, 0f, 1f),
+                new Vector4(1f, 0f, 0f, 1f),
+                new Vector4(1f, 0f, 0f, 1f),
+            };
+            mesh.uv = new[]
+            {
+                new Vector2(0f, 0f),
+                new Vector2(1f, 0f),
+                new Vector2(0f, 1f),
+                new Vector2(1f, 1f),
+            };
+            mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            mesh.RecalculateBounds();
+            sharedSpriteQuad = mesh;
+            return sharedSpriteQuad;
         }
 
         void CreatePaint(int side)
@@ -200,6 +332,10 @@ namespace GlobalFire.Presentation
         {
             foreach (var mesh in shapes.Values) DisposeAsset(mesh);
             shapes.Clear();
+            foreach (var mat in spriteMaterials.Values) DisposeAsset(mat);
+            spriteMaterials.Clear();
+            DisposeAsset(sharedSpriteQuad);
+            sharedSpriteQuad = null;
             for (int i = 0; i < paints.Length; i++)
             {
                 DisposeAsset(paints[i]);
@@ -219,6 +355,7 @@ namespace GlobalFire.Presentation
             idle.Clear();
             leased.Clear();
             renderers.Clear();
+            activeRigs.Clear();
         }
 
         static void DisposeAsset(Object obj)

@@ -1,0 +1,21 @@
+{
+  "defId": "gtgcan",
+  "isBuilding": true,
+  "directions": 1,
+  "cols": 1,
+  "rows": 1,
+  "atlasWidth": 512,
+  "atlasHeight": 512,
+  "frameAspect": 0.9376,
+  "opaqueCoverage": 0.3611,
+  "files": {
+    "albedo": "gtgcan_Albedo.png",
+    "normal": "gtgcan_Normal.png",
+    "mste": "gtgcan_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "de5012dd4e262b25",
+    "normal": "c7b9153888adf3fc",
+    "mste": "3ac0ca761f8cda76"
+  }
+}

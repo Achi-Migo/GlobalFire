@@ -1,0 +1,21 @@
+{
+  "defId": "tank",
+  "isBuilding": false,
+  "directions": 4,
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "frameAspect": 1.4925,
+  "opaqueCoverage": 0.5141,
+  "files": {
+    "albedo": "tank_Albedo.png",
+    "normal": "tank_Normal.png",
+    "mste": "tank_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "455f96841adfa350",
+    "normal": "5db0492d12d67d2f",
+    "mste": "fc80fd6304facaaf"
+  }
+}

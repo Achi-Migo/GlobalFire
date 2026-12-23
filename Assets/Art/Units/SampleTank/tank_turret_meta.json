@@ -1,0 +1,24 @@
+{
+  "unit": "tank",
+  "part": "turret",
+  "directions": 8,
+  "cols": 4,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 512,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 4,
+  "opaqueCoverage": 0.517,
+  "frameAspect": 1.2308,
+  "files": {
+    "albedo": "tank_turret_Albedo.png",
+    "normal": "tank_turret_Normal.png",
+    "mste": "tank_turret_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "23d63c4f373124a6",
+    "normal": "ac1a168dce5cfa54",
+    "mste": "e4ab08f2d033943d"
+  }
+}
