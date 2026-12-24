@@ -1,0 +1,221 @@
+{
+ "meshes": [
+  {
+   "asset": "barrel_03",
+   "name": "barrel_03_0",
+   "tris": 799,
+   "sizeM": [
+    0.634,
+    0.638,
+    0.931
+   ]
+  },
+  {
+   "asset": "boulder_01",
+   "name": "boulder_01_0",
+   "tris": 1600,
+   "sizeM": [
+    1.275,
+    1.831,
+    1.004
+   ]
+  },
+  {
+   "asset": "concrete_road_barrier",
+   "name": "concrete_road_barrier_0",
+   "tris": 700,
+   "sizeM": [
+    1.543,
+    0.634,
+    0.832
+   ]
+  },
+  {
+   "asset": "dead_tree_trunk",
+   "name": "dead_tree_trunk_0",
+   "tris": 898,
+   "sizeM": [
+    3.048,
+    0.273,
+    0.278
+   ]
+  },
+  {
+   "asset": "namaqualand_boulder_02",
+   "name": "namaqualand_boulder_02_0",
+   "tris": 2399,
+   "sizeM": [
+    2.517,
+    1.235,
+    0.877
+   ]
+  },
+  {
+   "asset": "namaqualand_cliff_01",
+   "name": "namaqualand_cliff_01_0",
+   "tris": 3200,
+   "sizeM": [
+    8.271,
+    4.384,
+    4.945
+   ]
+  },
+  {
+   "asset": "old_military_crate",
+   "name": "old_military_crate_0",
+   "tris": 1600,
+   "sizeM": [
+    1.814,
+    0.964,
+    0.286
+   ]
+  },
+  {
+   "asset": "old_tyre",
+   "name": "old_tyre_0",
+   "tris": 700,
+   "sizeM": [
+    0.604,
+    0.167,
+    0.604
+   ]
+  },
+  {
+   "asset": "rock_face_02",
+   "name": "rock_face_02_0",
+   "tris": 2400,
+   "sizeM": [
+    2.713,
+    2.139,
+    2.483
+   ]
+  },
+  {
+   "asset": "rock_moss_set_01",
+   "name": "rock_moss_set_01_0",
+   "tris": 600,
+   "sizeM": [
+    2.268,
+    3.407,
+    1.48
+   ]
+  },
+  {
+   "asset": "rock_moss_set_01",
+   "name": "rock_moss_set_01_1",
+   "tris": 600,
+   "sizeM": [
+    2.653,
+    3.272,
+    1.309
+   ]
+  },
+  {
+   "asset": "rock_moss_set_01",
+   "name": "rock_moss_set_01_2",
+   "tris": 599,
+   "sizeM": [
+    2.107,
+    2.082,
+    1.101
+   ]
+  },
+  {
+   "asset": "rock_moss_set_01",
+   "name": "rock_moss_set_01_3",
+   "tris": 599,
+   "sizeM": [
+    2.139,
+    1.973,
+    1.779
+   ]
+  },
+  {
+   "asset": "rock_moss_set_01",
+   "name": "rock_moss_set_01_4",
+   "tris": 600,
+   "sizeM": [
+    1.813,
+    3.004,
+    1.221
+   ]
+  },
+  {
+   "asset": "rock_moss_set_01",
+   "name": "rock_moss_set_01_5",
+   "tris": 600,
+   "sizeM": [
+    2.131,
+    2.749,
+    1.264
+   ]
+  },
+  {
+   "asset": "tree_stump_01",
+   "name": "tree_stump_01_0",
+   "tris": 900,
+   "sizeM": [
+    1.429,
+    1.591,
+    0.568
+   ]
+  },
+  {
+   "asset": "wooden_crate_01",
+   "name": "wooden_crate_01_0",
+   "tris": 899,
+   "sizeM": [
+    0.822,
+    0.407,
+    0.35
+   ]
+  }
+ ],
+ "sprites": [
+  {
+   "asset": "island_tree_02",
+   "name": "island_tree_02_0",
+   "orthoM": 6.22970299243927,
+   "pivotUV": [
+    0.38959,
+    0.31494
+   ],
+   "px": 320,
+   "sizeM": [
+    4.208,
+    4.071,
+    3.407
+   ]
+  },
+  {
+   "asset": "jacaranda_tree",
+   "name": "jacaranda_tree_0",
+   "orthoM": 34.20136082649231,
+   "pivotUV": [
+    0.5225,
+    0.26069
+   ],
+   "px": 320,
+   "sizeM": [
+    24.417,
+    19.155,
+    19.469
+   ]
+  },
+  {
+   "asset": "tree_small_02",
+   "name": "tree_small_02_0",
+   "orthoM": 6.8847874474525455,
+   "pivotUV": [
+    0.40623,
+    0.24798
+   ],
+   "px": 288,
+   "sizeM": [
+    2.917,
+    4.292,
+    4.557
+   ]
+  }
+ ]
+}
