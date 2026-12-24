@@ -872,6 +872,7 @@ namespace GlobalFire.UI
 
         void ShowOrderMarker(Vector2 target, bool isAttack)
         {
+            GlobalFire.Presentation.BattleFeedback.NotifyOrder(target, isAttack); // VFX click marker (presentation only)
             if (_destination == null) return;
             _destination.position = new Vector3(target.x, 0.95f, target.y);
             var rend = _destination.GetComponent<MeshRenderer>();

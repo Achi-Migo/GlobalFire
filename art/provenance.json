@@ -5023,6 +5023,77 @@
       "approvedBy": null,
       "approvedAt": null,
       "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "vfx:procedural-textures",
+      "category": "vfx-texture",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/VFX/Resources/VFX/*.png"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的 numpy 程序化生成脚本，无人工手绘/外包）",
+      "tool": "Python 3 + numpy + Pillow，tools/art/vfx/gen_vfx_textures.py（固定种子）",
+      "sourceFiles": [
+        "tools/art/vfx/gen_vfx_textures.py"
+      ],
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写程序化贴图生成脚本与特效代码）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/vfx.md"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "战斗特效翻页图与精灵（火球/烟/火焰 8x8、碎片 4x4、枪口焰 4x1、焦痕、冲击波、火花、闪光、星芒、电弧、光束、指令标记）。纯数学噪声合成，零第三方素材；原创造型，未参考/描摹 RA2/Westwood/EA 素材。stage=wip：等待用户审美签收。"
+    },
+    {
+      "id": "vfx:shader-and-profiles",
+      "category": "vfx-shader",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/VFX/Resources/VFX/GF_VFX_Particle.shader",
+        "Assets/Art/VFX/Resources/VFX/vfx_profiles.json"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写）",
+      "tool": "手写 HLSL（URP 12）/ JSON",
+      "sourceFiles": [
+        "Assets/Art/VFX/Resources/VFX/GF_VFX_Particle.shader"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写程序化贴图生成脚本与特效代码）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/vfx.md"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "预乘 alpha 粒子/光束着色器 + 每个 defId 的表现层特效配置。"
     }
   ]
 }

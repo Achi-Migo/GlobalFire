@@ -105,6 +105,7 @@ namespace GlobalFire.Runtime
                 foreach (var u in World.Combat.Units)
                     if (!u.IsDead && u.OwnerId == 1) u.ApplyDamage(u.Hp + 1f);
             }
+            if (classic && _scene == "center") ConfigureVfxProof(); // capture-only, env GFVFXPROOF (VfxProof.cs)
             if (classic && (_scene == "showcase" || (_scene == "center" && Environment.GetEnvironmentVariable("GFARTPROOF") == "1")))
             {
                 // Capture-only formal-art proof (docs/art/pipeline.md §6): the "showcase" golden scene, or "center" with GFARTPROOF=1.

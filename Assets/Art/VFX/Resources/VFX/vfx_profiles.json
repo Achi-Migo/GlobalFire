@@ -1,0 +1,446 @@
+{
+  "_comment": "GlobalFire 表现层特效配置（仅视觉，不影响模拟）。weapon: none|rifle|mg|flak|cannon|heavy_cannon|rocket|v3|tesla|prism；death: infantry|light|medium|heavy|building；高度/半径单位为世界米。由 VfxProfiles.cs 读取，未登记的 defId 走默认值。",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "ra2_gi",
+      "weapon": "rifle",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_conscript",
+      "weapon": "rifle",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_tanya",
+      "weapon": "rifle",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_rocketeer",
+      "weapon": "rifle",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_flak_trooper",
+      "weapon": "flak",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_allied_engineer",
+      "weapon": "none",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_soviet_engineer",
+      "weapon": "none",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "rifle",
+      "weapon": "rifle",
+      "muzzleY": 6.5,
+      "muzzleFwd": 3.5,
+      "impactY": 5,
+      "smokeY": 7,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "ra2_grizzly",
+      "weapon": "cannon",
+      "muzzleY": 8,
+      "muzzleFwd": 13,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "medium",
+      "radius": 9
+    },
+    {
+      "id": "ra2_rhino",
+      "weapon": "cannon",
+      "muzzleY": 8.5,
+      "muzzleFwd": 14,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "medium",
+      "radius": 9
+    },
+    {
+      "id": "ra2_apocalypse",
+      "weapon": "heavy_cannon",
+      "muzzleY": 9.5,
+      "muzzleFwd": 16,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "heavy",
+      "radius": 11
+    },
+    {
+      "id": "ra2_mirage",
+      "weapon": "cannon",
+      "muzzleY": 8,
+      "muzzleFwd": 12,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "medium",
+      "radius": 9
+    },
+    {
+      "id": "ra2_ifv",
+      "weapon": "rocket",
+      "muzzleY": 8,
+      "muzzleFwd": 8,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "light",
+      "radius": 9
+    },
+    {
+      "id": "ra2_v3",
+      "weapon": "v3",
+      "muzzleY": 12,
+      "muzzleFwd": 6,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "heavy",
+      "radius": 11
+    },
+    {
+      "id": "ra2_mcv",
+      "weapon": "none",
+      "muzzleY": 8,
+      "muzzleFwd": 0,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "heavy",
+      "radius": 13
+    },
+    {
+      "id": "ra2_chrono_miner",
+      "weapon": "none",
+      "muzzleY": 8,
+      "muzzleFwd": 0,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "heavy",
+      "radius": 12
+    },
+    {
+      "id": "ra2_war_miner",
+      "weapon": "mg",
+      "muzzleY": 10,
+      "muzzleFwd": 10,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "heavy",
+      "radius": 12
+    },
+    {
+      "id": "tank",
+      "weapon": "cannon",
+      "muzzleY": 11.2,
+      "muzzleFwd": 13.5,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "medium",
+      "radius": 9
+    },
+    {
+      "id": "miner",
+      "weapon": "rifle",
+      "muzzleY": 9.5,
+      "muzzleFwd": 7.5,
+      "impactY": 6,
+      "smokeY": 10,
+      "death": "heavy",
+      "radius": 10
+    },
+    {
+      "id": "ra2_pillbox",
+      "weapon": "mg",
+      "muzzleY": 5,
+      "muzzleFwd": 0,
+      "impactY": 7,
+      "smokeY": 12,
+      "death": "building",
+      "radius": 6
+    },
+    {
+      "id": "ra2_sentry_gun",
+      "weapon": "mg",
+      "muzzleY": 8,
+      "muzzleFwd": 0,
+      "impactY": 7,
+      "smokeY": 12,
+      "death": "building",
+      "radius": 6
+    },
+    {
+      "id": "ra2_prism_tower",
+      "weapon": "prism",
+      "muzzleY": 17,
+      "muzzleFwd": 0,
+      "impactY": 7,
+      "smokeY": 18,
+      "death": "building",
+      "radius": 6
+    },
+    {
+      "id": "ra2_tesla_coil",
+      "weapon": "tesla",
+      "muzzleY": 16,
+      "muzzleFwd": 0,
+      "impactY": 7,
+      "smokeY": 17,
+      "death": "building",
+      "radius": 6
+    },
+    {
+      "id": "ra2_construction_yard",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 16,
+      "smokeY": 24,
+      "death": "building",
+      "radius": 22
+    },
+    {
+      "id": "ra2_allied_power_plant",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 16,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "ra2_tesla_reactor",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "ra2_allied_barracks",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 16,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "ra2_soviet_barracks",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 16,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "ra2_allied_refinery",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_soviet_refinery",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_allied_war_factory",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_soviet_war_factory",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_allied_radar",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 16,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "ra2_soviet_radar",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 16,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "ra2_allied_battle_lab",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_soviet_battle_lab",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_allied_service_depot",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_soviet_service_depot",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 13,
+      "smokeY": 20,
+      "death": "building",
+      "radius": 16
+    },
+    {
+      "id": "ra2_civilian_building",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 10,
+      "smokeY": 16,
+      "death": "building",
+      "radius": 11
+    },
+    {
+      "id": "sniper",
+      "weapon": "prism",
+      "muzzleY": 9.2,
+      "muzzleFwd": 9,
+      "impactY": 7,
+      "smokeY": 9,
+      "death": "infantry",
+      "radius": 3
+    },
+    {
+      "id": "bunker",
+      "weapon": "prism",
+      "muzzleY": 7.2,
+      "muzzleFwd": 10.5,
+      "impactY": 7,
+      "smokeY": 10.5,
+      "death": "building",
+      "radius": 8
+    },
+    {
+      "id": "hq",
+      "weapon": "none",
+      "muzzleY": 22,
+      "muzzleFwd": 0,
+      "impactY": 16,
+      "smokeY": 26,
+      "death": "building",
+      "radius": 20
+    },
+    {
+      "id": "oilrig",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 8,
+      "smokeY": 12,
+      "death": "building",
+      "radius": 10
+    },
+    {
+      "id": "beacon",
+      "weapon": "none",
+      "muzzleY": 10,
+      "muzzleFwd": 0,
+      "impactY": 8,
+      "smokeY": 12,
+      "death": "building",
+      "radius": 8
+    }
+  ]
+}

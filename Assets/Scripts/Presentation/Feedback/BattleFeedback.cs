@@ -9,7 +9,7 @@ namespace GlobalFire.Presentation
     // Weapon beams, cannon shockwaves, tracers, lightning arcs, smoke/fire damage states, and 3-part death explosions
     // are inferred purely from consecutive PresentationFrame snapshots and UnitView.TargetUnitId.
     [DefaultExecutionOrder(20)]
-    public sealed class BattleFeedback : MonoBehaviour
+    public sealed partial class BattleFeedback : MonoBehaviour
     {
         public static bool MuteSounds = true;
 
@@ -218,6 +218,7 @@ namespace GlobalFire.Presentation
 
             BuildHealthBar();
             SetChrome(false);
+            InitVfx();
             if (!MuteSounds) EnsureAudio();
         }
 
@@ -448,7 +449,22 @@ namespace GlobalFire.Presentation
 
                 float ratio = u.MaxHp > 0f ? u.Hp / u.MaxHp : 1f;
                 bool tookHit = _prevHp.TryGetValue(u.Id, out float prevVal) && u.Hp < prevVal - 0.4f;
-                if (tookHit)
+                if (VfxOn)
+                {
+                    // Particle-era feedback (BattleFeedback.Vfx.cs); legacy mesh FX below stay as fallback.
+                    if (u.IsBuilding && _lastTick != int.MinValue && !_prevHp.ContainsKey(u.Id))
+                        VfxConstructionDust(u);
+                    if (tookHit)
+                    {
+                        _damagedIds.Add(u.Id);
+                        VfxHit(u, f.Tick);
+                        Play(_hitClip);
+                    }
+                    if (ratio <= 0.50f)
+                        VfxDamageState(u, f.Tick, ratio);
+                    VfxAmbient(u, f.Tick);
+                }
+                else if (tookHit)
                 {
                     _damagedIds.Add(u.Id);
                     SpawnHitSpark(u);
@@ -496,7 +512,8 @@ namespace GlobalFire.Presentation
                     ? cached
                     : new PrevUnitInfo { Position = Vector2.zero, DefId = "rifle", IsBuilding = false };
                 _diedThisTick[id] = info;
-                SpawnDeathExplosion(info, id, f.Tick);
+                if (VfxOn) VfxDeath(info, id, f.Tick);
+                else SpawnDeathExplosion(info, id, f.Tick);
                 Play(_deathClip);
                 _prevHp.Remove(id);
                 _prevInfo.Remove(id);
@@ -534,14 +551,14 @@ namespace GlobalFire.Presentation
                 }
 
                 float dist = Vector2.Distance(shooter.Position, targetPos);
-                if (dist < 0.5f || dist > MaxWeaponVisualRange(shooter.DefId)) continue;
+                if (dist < 0.5f || dist > VfxMaxRange(shooter.DefId)) continue;
 
-                int minCooldown = MinVisualCooldownTicks(shooter.DefId);
+                int minCooldown = VfxMinCooldown(shooter.DefId);
                 int lastFired = _lastFireTick.TryGetValue(shooter.Id, out int lt) ? lt : -999;
                 if (f.Tick - lastFired < minCooldown) continue;
 
-                bool inEngagedRange = dist <= EngagedVisualRange(shooter.DefId);
-                int cadence = WeaponCadenceTicks(shooter.DefId);
+                bool inEngagedRange = dist <= VfxEngagedRange(shooter.DefId);
+                int cadence = VfxCadence(shooter.DefId);
                 bool cadenceDue = inEngagedRange && ((f.Tick + HashMod(shooter.Id, cadence)) % cadence == 0);
 
                 if (!targetHitOrDied && !cadenceDue) continue;
@@ -573,6 +590,7 @@ namespace GlobalFire.Presentation
 
         void FireWeaponVfx(UnitView shooter, Vector2 targetPos, string targetDef, bool targetBuilding, int tick)
         {
+            if (FireWeaponVfxModern(shooter, targetPos, targetDef, targetBuilding, tick)) return;
             Vector3 sFlat = new Vector3(shooter.Position.x, 0f, shooter.Position.y);
             Vector3 tFlat = new Vector3(targetPos.x, 0f, targetPos.y);
             Vector3 dir = (tFlat - sFlat);
@@ -884,8 +902,9 @@ namespace GlobalFire.Presentation
             fx.Line.positionCount = verts;
             fx.Line.startWidth = startWidth;
             fx.Line.endWidth = endWidth;
+            ConfigureBeamLook(fx);
             WriteBeamGeometry(fx, 0f);
-            ApplyRendererColor(fx.Line, color);
+            ApplyBeamColor(fx, color);
             fx.Go.SetActive(true);
             _beamLive.Add(fx);
         }
@@ -1053,6 +1072,7 @@ namespace GlobalFire.Presentation
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.08f);
             if (dt <= 0f) return;
             AdvanceFlashLights(dt);
+            StepVfx(dt);
 
             // 1. Beams, tracers & lightning bolts
             for (int i = _beamLive.Count - 1; i >= 0; i--)
@@ -1090,7 +1110,7 @@ namespace GlobalFire.Presentation
                 c.g *= fade;
                 c.b *= fade;
                 c.a *= fade;
-                ApplyRendererColor(fx.Line, c);
+                ApplyBeamColor(fx, c);
             }
 
             // 2. Shockwave rings
@@ -1251,6 +1271,7 @@ namespace GlobalFire.Presentation
         void RecycleAllFx()
         {
             AdvanceFlashLights(float.MaxValue);
+            ClearVfx();
             for (int i = _beamLive.Count - 1; i >= 0; i--) RecycleBeam(_beamLive[i]);
             _beamLive.Clear();
             for (int i = _ringLive.Count - 1; i >= 0; i--) RecycleRing(_ringLive[i]);
@@ -1501,6 +1522,7 @@ namespace GlobalFire.Presentation
 
         void OnDestroy()
         {
+            DisposeVfx();
             if (_fxRoot) DisposeObj(_fxRoot.gameObject);
             if (_hpRoot) DisposeObj(_hpRoot.gameObject);
             for (int i = 0; i < _ownedMats.Count; i++) DisposeObj(_ownedMats[i]);

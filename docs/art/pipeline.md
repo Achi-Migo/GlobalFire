@@ -84,7 +84,7 @@ python3 -B tools/art/audit_deliverables.py
 
 ## 7. Git LFS（2026-12-24 起）
 
-- 正式美术二进制从这一版起走 **Git LFS**，规则在仓库根目录 `.gitattributes`：`*.blend`、`*.exr`、`*.hdr`、`*.psd`；`art/**` 下的 `png/jpg/jpeg/webp`（CC0 材质包、AI 概念图）；正式图集 `Assets/Art/Units/ra2_*/*.png`。旧占位图集（`Assets/Art/Units/HD2D_RA2/`、`D4Pack/` 等）**不**走 LFS，保持原样。
+- 正式美术二进制从这一版起走 **Git LFS**，规则在仓库根目录 `.gitattributes`：`*.blend`、`*.exr`、`*.hdr`、`*.psd`；`art/**` 下的 `png/jpg/jpeg/webp`（CC0 材质包、AI 概念图）；正式图集 `Assets/Art/Units/ra2_*/*.png`；战斗特效贴图 `Assets/Art/VFX/**/*.png`（见 docs/art/vfx.md）。旧占位图集（`Assets/Art/Units/HD2D_RA2/`、`D4Pack/` 等）**不**走 LFS，保持原样。
 - **不改写历史**：没有执行 `git lfs migrate`。旧提交里的 .blend / 图集仍是普通 blob；从启用 LFS 的那次提交起，模板、两个示范母版和两组示范图集在 HEAD 上被重新规范化为 LFS 指针（`git add --renormalize`）。误入库的 `*.blend1` 备份已移出索引并加入 `.gitignore`。
 - 本机设置（每个克隆做一次）：
   ```bash
