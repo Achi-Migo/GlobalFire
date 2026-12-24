@@ -1,0 +1,3100 @@
+{
+  "$schema": "globalfire.art_provenance.v1",
+  "schemaDoc": "art/provenance.schema.json",
+  "description": "GlobalFire 美术/音频/字体资产来源与授权登记。正式发布（shippable=true）的资产必须有完整条目并通过 python3 -B tools/art/validate_art.py --strict。",
+  "requiredFields": [
+    "id",
+    "category",
+    "stage",
+    "paths",
+    "author",
+    "tool",
+    "sourceFiles",
+    "license",
+    "aiTools",
+    "date",
+    "shippable"
+  ],
+  "stages": [
+    "greybox",
+    "wip",
+    "final",
+    "licensed-final",
+    "procedural-final",
+    "placeholder-procedural",
+    "placeholder-thirdparty",
+    "reference-only",
+    "reference-project-owned",
+    "quarantine",
+    "unregistered",
+    "template"
+  ],
+  "entries": [
+    {
+      "id": "formal:ra2_allied_power_plant",
+      "category": "unit-sprite-atlas",
+      "stage": "greybox",
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_*"
+      ],
+      "author": "GlobalFire 项目（灰模由 tools/art/art_greybox_spec.py 程序化生成）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
+        "tools/art/art_greybox_spec.py",
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "灰模烘焙用于验证正式美术管线，非最终美术。"
+    },
+    {
+      "id": "formal:ra2_grizzly",
+      "category": "unit-sprite-atlas",
+      "stage": "greybox",
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_*"
+      ],
+      "author": "GlobalFire 项目（灰模由 tools/art/art_greybox_spec.py 程序化生成）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
+        "tools/art/art_greybox_spec.py",
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "灰模烘焙用于验证正式美术管线，非最终美术。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/atesla",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/atesla/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/bunker",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/bunker/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/dtruck",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/dtruck/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/gtgcan",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/gtgcan/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/hq",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/hq/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/miner",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/miner/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/nacnst",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/nacnst/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/nasam",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/nasam/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/rifle",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/rifle/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/robo",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/robo/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/sniper",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/sniper/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/sref",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/sref/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/tank",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/tank/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/tnkd",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/tnkd/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/D4Pack/ttnk",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-thirdparty",
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py",
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/D4Pack/ttnk/*"
+      ],
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py"
+      ],
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2 via tools/art/d4_to_hd2d_converter.py (2026-12-23)"
+      ],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "内部试跑与默认预览占位（status=placeholder, shippable=false）；正式商用构建前须替换为 Gemini AI / CC0 精修合规素材。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_barracks",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_barracks/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_battle_lab",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_battle_lab/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_engineer",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_engineer/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_radar",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_radar/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_refinery",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_refinery/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_service_depot",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_service_depot/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_allied_war_factory",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_allied_war_factory/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_apocalypse",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_chrono_miner",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_chrono_miner/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_civilian_building",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_civilian_building/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_conscript",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_conscript/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_construction_yard",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_construction_yard/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_flak_trooper",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_flak_trooper/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_gi",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_gi/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_ifv",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_ifv/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_mcv",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_mcv/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_mirage",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_mirage/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_pillbox",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_pillbox/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_prism_tower",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_rhino",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_rhino/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_rocketeer",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_rocketeer/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:fly，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_sentry_gun",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_barracks",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_barracks/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_battle_lab",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_battle_lab/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_engineer",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_engineer/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_radar",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_radar/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_refinery",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_refinery/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_service_depot",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_service_depot/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_soviet_war_factory",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_soviet_war_factory/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_tanya",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_tanya/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_tesla_coil",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_tesla_coil/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_v3",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_v3/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_war_miner",
+      "category": "unit-sprite-atlas",
+      "stage": "placeholder-procedural",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/gen_ra2_procedural_sprites.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/HD2D_RA2/ra2_war_miner/*"
+      ],
+      "sourceFiles": [
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
+      "ledgerFiles": 3
+    },
+    {
+      "id": "ledger:Assets/Art/Units/SampleTank",
+      "category": "unit-sprite-atlas",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/art/atlas_packer.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Art/Units/SampleTank/*"
+      ],
+      "sourceFiles": [
+        "tools/art/atlas_packer.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-23",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。",
+      "ledgerFiles": 6
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned-greybox",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/bgm_battle_loop.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/bgm_battle_loop.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/eva_base_under_attack.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py --only eva",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/eva_base_under_attack.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py --only eva"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)；GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/eva_building_lost.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py --only eva",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/eva_building_lost.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py --only eva"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)；GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/eva_construction_complete.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py --only eva",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/eva_construction_complete.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py --only eva"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)；GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/eva_harvester_under_attack.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py --only eva",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/eva_harvester_under_attack.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py --only eva"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)；GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/eva_low_power.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py --only eva",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/eva_low_power.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py --only eva"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)；GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/eva_unit_ready.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py --only eva",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/eva_unit_ready.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py --only eva"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)；GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_alert.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_alert.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_build_complete.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_build_complete.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_explosion.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_explosion.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_prism_beam.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_prism_beam.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_rifle.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_rifle.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_tank_cannon.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_tank_cannon.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_tesla_arc.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_tesla_arc.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Audio/Resources/sfx_ui_click.wav",
+      "category": "audio",
+      "stage": "procedural-final",
+      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
+      "tool": "tools/audio/gen_sfx.py",
+      "license": "project-owned-procedural",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Audio/Resources/sfx_ui_click.wav"
+      ],
+      "sourceFiles": [
+        "tools/audio/gen_sfx.py"
+      ],
+      "thirdPartyInputs": [],
+      "date": "2026-12-22",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Procedural synthesis via tools/audio/gen_sfx.py (seed 20261222)；纯 Python 标准库数学波形合成，零第三方采样，许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+    },
+    {
+      "id": "ledger:Assets/Fonts/Resources/NotoSansSC-Regular.otf",
+      "category": "font",
+      "stage": "licensed-final",
+      "author": "Google / Adobe（Noto Sans CJK）",
+      "tool": "AFDKO tx)",
+      "license": "SIL-OFL-1.1",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": true,
+      "paths": [
+        "Assets/Fonts/Resources/NotoSansSC-Regular.otf"
+      ],
+      "sourceFiles": [
+        "AFDKO tx)"
+      ],
+      "thirdPartyInputs": [
+        "Google Noto Sans CJK SC Regular (extracted & BMP/CJK subset from Debian fonts-noto-cjk NotoSansCJK-Regular.ttc via AFDKO tx)"
+      ],
+      "date": "2026-12-21",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Google Noto Sans CJK SC Regular (extracted & BMP/CJK subset from Debian fonts-noto-cjk NotoSansCJK-Regular.ttc via AFDKO tx)；SIL Open Font License 1.1 开源可商用中文字体（简体中文 BMP 21,758 字形子集，5.95 MiB），版权全文见 Assets/Fonts/OFL.txt。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg",
+      "category": "reference-image",
+      "stage": "reference-project-owned",
+      "author": "GlobalFire 项目（CEO 提供/批准）",
+      "tool": "AI 图像生成（工具名待补）",
+      "license": "project-owned (AI-generated, CEO signed off)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/approved_slices/a02_golden_slice_side_by_side_board.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "A02 1:1 高清重置并排对照板（AI 生成右侧 + 原版精灵左侧）；CEO 已签收的 A02 golden slice；方向已验货，量产尚未开始。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg",
+      "category": "reference-image",
+      "stage": "reference-project-owned",
+      "author": "GlobalFire 项目（CEO 提供/批准）",
+      "tool": "AI 图像生成（工具名待补）",
+      "license": "project-owned (AI-generated, CEO approved)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/approved_slices/style_A_sunlit_battlefield_master.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "AI 生成的 2D 写实渲染图（批准 master）；批准 master 基准图，visual-contract.json 锚点，SHA-256 已入契约。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/approved_slices/style_A_sunlit_units_vfx_master.jpg",
+      "category": "reference-image",
+      "stage": "reference-project-owned",
+      "author": "GlobalFire 项目（CEO 提供/批准）",
+      "tool": "AI 图像生成（工具名待补）",
+      "license": "project-owned (AI-generated, CEO approved)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "待补充",
+            "plan": "待补充",
+            "termsUrl": null,
+            "termsCheckedAt": null
+          }
+        ]
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/approved_slices/style_A_sunlit_units_vfx_master.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "AI 生成的 2D 写实渲染图（批准 master）；特效/单位风格 master 基准图，visual-contract.json 锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/ceo_storm_ground_battle.png",
+      "category": "reference-image",
+      "stage": "reference-project-owned",
+      "author": "GlobalFire 项目（CEO 提供/批准）",
+      "tool": "未记录",
+      "license": "project-owned (CEO reference)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/ceo_storm_ground_battle.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "CEO 风暴地面战参考图；磁暴电弧/战损特效氛围锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/ceo_storm_naval_air_battle.png",
+      "category": "reference-image",
+      "stage": "reference-project-owned",
+      "author": "GlobalFire 项目（CEO 提供/批准）",
+      "tool": "未记录",
+      "license": "project-owned (CEO reference)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/ceo_storm_naval_air_battle.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "CEO 风暴海空战参考图；风暴海浪参数氛围锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/ceo_storm_superweapon_battle.png",
+      "category": "reference-image",
+      "stage": "reference-project-owned",
+      "author": "GlobalFire 项目（CEO 提供/批准）",
+      "tool": "未记录",
+      "license": "project-owned (CEO reference)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/ceo_storm_superweapon_battle.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "CEO 风暴超级武器战参考图；超级武器氛围参考。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0701_BV1PBT865ECk.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0701_BV1PBT865ECk.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "hbk08 氛围参考图（BV 编号素材）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "hbk08 氛围参考图（BV 编号素材）；胜利信标(beacon)氛围锚点；来源许可待确认。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "hbk08 氛围参考图（BV 编号素材）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "hbk08 氛围参考图（BV 编号素材）；主基地(hq)氛围锚点；来源许可待确认。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0706_BV1ThTD66EuC.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0706_BV1ThTD66EuC.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "hbk08 氛围参考图（BV 编号素材）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "hbk08 氛围参考图（BV 编号素材）；超级油井(oilrig)氛围锚点；来源许可待确认。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0717_BV1jFK76ZEZ9.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0717_BV1jFK76ZEZ9.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "hbk08 氛围参考图（BV 编号素材）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "hbk08 氛围参考图（BV 编号素材）；氛围参考；来源许可待确认。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/hbk08_atmosphere/hbk08_2026_ai_covers_selected.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_ai_covers_selected.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "hbk08 AI 封面精选图"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "hbk08 AI 封面精选图；氛围参考；来源许可待确认。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/apocalypse_tank.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/apocalypse_tank.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图；apocalypse_tank 游戏内未实装（gameUnitId=null）。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/chrono_legionnaire.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/chrono_legionnaire.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图；asset-manifest.csv 标注其为步枪兵/狙击手母本缺口来源。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/chrono_miner.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/chrono_miner.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图，仅作对照锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/grizzly_tank.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/grizzly_tank.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图，仅作对照锚点，不可直接用于发行资产。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/ifv.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/ifv.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图，仅作对照锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/prism_tank.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/prism_tank.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图，仅作对照锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/prism_tower.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/prism_tower.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图；契约允许碉堡或光棱塔两种轮廓，需 CEO 定案。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/rhino_tank.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/rhino_tank.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图，仅作对照锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/tesla_coil_ingame.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/tesla_coil_ingame.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图；tesla_coil 游戏内未实装（gameUnitId=null）。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ra2_originals/war_miner.png",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ra2_originals/war_miner.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Red Alert 2 原版游戏精灵图（参考资料）"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Red Alert 2 原版游戏精灵图（参考资料）；原版参考图，仅作对照锚点。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ui_sidebar/classic_ra2_hd_sidebar_reference.jpg",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "author": "Westwood/EA（版权方）",
+      "tool": "未记录",
+      "license": "EA proprietary (reference-only)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ui_sidebar/classic_ra2_hd_sidebar_reference.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "经典 RA2 高清边栏参考图"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "经典 RA2 高清边栏参考图；UI 建造头像/九宫格钢板/资金框参考；不可直接用于发行资产。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ui_sidebar/crimson_iron_sidebar_reference.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ui_sidebar/crimson_iron_sidebar_reference.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Crimson Iron 风格边栏参考图"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Crimson Iron 风格边栏参考图；UI 边栏风格参考；来源许可待确认。"
+    },
+    {
+      "id": "ledger:harness/visual-anchors/ui_sidebar/gunmetal_sidebar_reference.jpg",
+      "category": "reference-image",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "harness/visual-anchors/ui_sidebar/gunmetal_sidebar_reference.jpg"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "Gunmetal 风格边栏参考图"
+      ],
+      "date": "2026-12-20",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Gunmetal 风格边栏参考图；UI 边栏风格参考；来源许可待确认。"
+    },
+    {
+      "id": "ledger:upload/RA2_Unity_AAA_Ultimate_Pack.zip",
+      "category": "third-party-pack",
+      "stage": "quarantine",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "unknown",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "upload/RA2_Unity_AAA_Ultimate_Pack.zip"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [
+        "第三方素材包（RA2 Unity AAA Ultimate Pack），2026-12-20 上传，136 MB"
+      ],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "第三方素材包（RA2 Unity AAA Ultimate Pack），2026-12-20 上传，136 MB；占位待审：许可未确认，未导入工程。入库前必须先完成许可审查（红线：禁止未登记二进制资产入库）。"
+    },
+    {
+      "id": "manual:Assets/Resources/HD2D/Cameos",
+      "category": "ui-cameo",
+      "stage": "placeholder-thirdparty",
+      "paths": [
+        "Assets/Resources/HD2D/Cameos/*.png"
+      ],
+      "author": "第三方素材包（作者/授权未确认）",
+      "tool": "tools/art/d4_to_hd2d_converter.py write_cameo_png（由 D4Pack 图集截取）",
+      "sourceFiles": [
+        "tools/art/d4_to_hd2d_converter.py",
+        "Assets/Art/Units/D4Pack/*"
+      ],
+      "license": "internal-test-only (pending commercial AI/CC0 replacement)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        "RA2_HD_Remaster_Asset_Pack_v2（D4Pack 来源，见 harness/asset-ledger.json）"
+      ],
+      "date": "2026-12-23",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "侧边栏建造图标（cameo）占位：由 D4Pack 截取，不可商用；正式美术阶段需按 docs/art/production-brief.md 重新制作。"
+    },
+    {
+      "id": "master:_template",
+      "category": "blender-master",
+      "stage": "template",
+      "paths": [
+        "art/masters/_template/*.blend"
+      ],
+      "author": "GlobalFire 项目（脚本生成）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "tools/art/blender/gf_master_lib.py",
+        "tools/art/blender/gf_make_master_template.py"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "母版模板（相机/光照/通道/命名约定）"
+    },
+    {
+      "id": "master:ra2_allied_power_plant",
+      "category": "blender-master",
+      "stage": "greybox",
+      "paths": [
+        "art/masters/ra2_allied_power_plant/*.blend"
+      ],
+      "author": "GlobalFire 项目（脚本生成）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "tools/art/blender/gf_master_lib.py",
+        "tools/art/blender/gf_make_greybox_master.py",
+        "tools/art/art_greybox_spec.py",
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "灰模母版：尺度/占地/枢轴/炮塔拆分/挂点/占位动画，供美术在其上建模；交付正式母版时更新本条目（stage=wip/final、author、aiTools）。"
+    },
+    {
+      "id": "master:ra2_grizzly",
+      "category": "blender-master",
+      "stage": "greybox",
+      "paths": [
+        "art/masters/ra2_grizzly/*.blend"
+      ],
+      "author": "GlobalFire 项目（脚本生成）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "tools/art/blender/gf_master_lib.py",
+        "tools/art/blender/gf_make_greybox_master.py",
+        "tools/art/art_greybox_spec.py",
+        "tools/art/gen_ra2_procedural_sprites.py"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "灰模母版：尺度/占地/枢轴/炮塔拆分/挂点/占位动画，供美术在其上建模；交付正式母版时更新本条目（stage=wip/final、author、aiTools）。"
+    }
+  ]
+}

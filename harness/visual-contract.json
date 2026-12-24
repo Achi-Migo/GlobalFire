@@ -2,10 +2,27 @@
   "version": "3.0-commercial-hd2d",
   "owner": "bmad-agent-architect (Winston)",
   "lockedDate": "2026-12-20",
+  "revisions": [
+    {
+      "rev": "3.0-r1",
+      "date": "2026-12-24",
+      "by": "product owner (art-prerequisites request), recorded by technical-art pipeline",
+      "supersedes": "doctrine.summary 中 2026-12-20「放开老红警 2 原版轮廓锁定、允许现代/科幻化重构与高饱和金属发光灯带」的单位美术方向，以及 unitInvariants 中同义的“商用焕新现代/科幻化”描述",
+      "change": "单位美术方向改为 doctrine.unitArtDirection：原创设计，轮廓/比例/可读性/配色语言唤起红警 2（盟军干净蓝灰钢、苏军厚重红褐装甲），禁止复制或描摹 RA2/Westwood/EA 的任何模型、精灵、音频；不做科幻化魔改。其余条款（HD-2D 形态、UI、天气、阴影/VFX、素材包仅占位）不变。",
+      "docs": ["docs/art/art-bible.md", "docs/art/production-brief.md"]
+    }
+  ],
   "doctrine": {
     "productForm": "2d-isometric-with-3d-urp-lighting",
     "unitsImmutable": false,
     "commercialRedesignApproved": true,
+    "unitArtDirection": {
+      "rev": "3.0-r1",
+      "policy": "original-designs-evoking-ra2",
+      "summary": "原创设计；轮廓、比例、可读性与配色语言唤起红警 2：盟军 = 干净蓝灰钢、圆润倒角与蓝色功能灯；苏军 = 厚重红褐装甲、粗壮铆接与红/橙功能灯。阵营色只出现在遮罩区。",
+      "forbidden": ["copying or tracing any RA2/Westwood/EA model, sprite, cameo, texture or audio", "using RA2 original images as AI-generation inputs or modelling underlays", "sci-fi / neon-glow redesign that breaks the RA2-era silhouette language", "any Yuri faction content"],
+      "spec": "docs/art/art-bible.md"
+    },
     "unitSilhouettePolicy": "commercial-redesign-hd2d",
     "environmentAndVfxUpgradeable": true,
     "packAssetsPlaceholderOnly": true,

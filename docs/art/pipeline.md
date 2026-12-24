@@ -1,0 +1,79 @@
+# 正式美术管线：母版 .blend → 烘焙 → 序列图集 → 游戏
+
+> 规范见 [art-bible.md](art-bible.md)；逐定义规格见 [specs/](specs/README.md)。所有命令在仓库根目录运行。
+
+## 1. 环境
+
+- Blender **4.3.2**（本机 `apt install blender`，Debian trixie 包 4.3.2+dfsg-2，已验证无头渲染）。其他机器可用官方 4.3.x 包，通过 `GF_BLENDER=/path/to/blender` 指定。
+- Python 3 + Pillow + numpy（与 `atlas_packer.py` 相同）。
+- 不需要 GPU：Cycles CPU、16 spp、固定种子、无降噪 → **确定性输出**（同一 Blender 版本与母版，图集 PNG 与 meta.json 的 sha256 可复现；已验证 ra2_grizzly 两次烘焙的 17 个文件（12 张图集 + 4 个 meta.json + rig.json）逐字节一致）。
+
+## 2. 文件布局
+
+| 路径 | 内容 | 入库 |
+| --- | --- | --- |
+| `tools/art/blender/gf_master_lib.py` | 相机/太阳/集合/GF_MasterSurface/AOV/合成器的唯一实现 | ✔ |
+| `tools/art/blender/gf_make_master_template.py` | 生成母版模板 | ✔ |
+| `tools/art/blender/gf_make_greybox_master.py` + `tools/art/art_greybox_spec.py` | 生成逐定义灰模母版 | ✔ |
+| `tools/art/blender/gf_bake_master.py` | Blender 内烘焙（方向 × 动画帧 × 通道 + 挂点投影） | ✔ |
+| `tools/art/art_pipeline.py` | 一键入口：template / greybox / bake（--wire 接入 Unity） | ✔ |
+| `tools/art/validate_art.py` | 交付校验（已接入 audit_deliverables [F]） | ✔ |
+| `tools/art/gen_art_specs.py` + `art_def_notes.py` | 生成 `art/spec_sheets.json` 与 `docs/art/specs/*.md` | ✔ |
+| `tools/art/gen_provenance.py` | 生成/刷新 `art/provenance.json` | ✔ |
+| `art/masters/_template/gf_master_template.blend` | 母版模板（约 100 KB） | ✔ |
+| `art/masters/ra2_grizzly/…`、`art/masters/ra2_allied_power_plant/…` | 端到端示范的灰模母版 | ✔ |
+| `build/art/masters/<defId>/<defId>_master.blend` | 其余 34 个灰模母版（每个约 110 KB） | ✘（`/build/` 已忽略，可随时重建） |
+| `build/art/raw|frames|specs|logs/` | 中间产物（原始通道、单帧、shadow 参考帧、日志） | ✘ |
+| `Assets/Art/Units/<defId>/` | 交付图集 + `_meta.json` + `<defId>_rig.json`（全部带 .meta） | ✔ |
+
+> 为什么 34 个灰模母版不入库：仓库跟踪文件已到约 100 MiB 的项目软上限（见 production-brief §8）。灰模由脚本确定性生成，美术开工时再生成到 `art/masters/<defId>/` 并随正式母版一起入库（届时应已启用 Git LFS 或独立美术仓库）。
+
+## 3. 命令
+
+```bash
+# 母版模板（相机 56° 正交、太阳、集合、GF_MasterSurface、AOV、合成器、GF_README）
+python3 -B tools/art/art_pipeline.py template
+
+# 灰模母版：单个（入库位置 art/masters）/ 全部（本地 build/art/masters）
+python3 -B tools/art/art_pipeline.py greybox --def ra2_rhino
+python3 -B tools/art/art_pipeline.py greybox --all --out build/art/masters
+
+# 烘焙一个定义：全部部件 × 全部动画 × 全部方向 → Assets/Art/Units/<defId>/，--wire 写 .meta/Def/台账/来源/清单
+python3 -B tools/art/art_pipeline.py bake --def ra2_grizzly --wire
+
+# 烘焙全部有母版的定义（art/masters 优先，其次 build/art/masters）
+python3 -B tools/art/art_pipeline.py bake --all --wire
+
+# 只做检查、不碰 Assets/（冒烟：1/4 尺寸、4 spp）
+python3 -B tools/art/art_pipeline.py bake --def ra2_gi --out /tmp/gf_gi --scale 0.25 --samples 4 --no-shadow
+
+# 校验（发布前加 --strict）与审计
+python3 -B tools/art/validate_art.py
+python3 -B tools/art/audit_deliverables.py
+```
+
+耗时参考（本机 CPU）：ra2_grizzly 全套（hull idle/move + turret idle/fire，16 方向，112 次渲染）约 47 s；ra2_allied_power_plant 约 12 s；36 个灰模 1/4 尺寸冒烟烘焙全部通过。
+
+## 4. 烘焙流程细节
+
+1. `gf_bake_master.py` 校验母版 `gf_spec_version`、`gf_def_id`，以及每段动画的时间轴区间与帧数是否与资产清单一致（不一致直接失败）。
+2. 重建相机（56° 正交、按部件 orthoScale）与渲染设置，忽略母版里对 GF_Rig 的改动。
+3. 只显示当前部件集合（hull / turret / body / building），对每个方向旋转 `GF_Root`（俯视顺时针），逐帧渲染。
+4. 合成器把 AOV 除以覆盖率还原直通值：albedo 转 sRGB，normal / mst / emit / alpha / shadow 保持线性。
+5. `art_pipeline.py` 组装交付单帧（Albedo RGBA、Normal RGB、MSTE RGBA），同部件全部动画共用一个紧致裁切 → `atlas_packer.pack_sequence_atlas` 打包，meta 追加 fps/loop/worldSize/pivotShift/来源。
+6. `<defId>_rig.json`：世界尺寸、枢轴偏移、主动画、每方向挂点投影（精灵平面，Unity 世界单位）。
+7. `--wire`：确定性 GUID（盐 `globalfire-hd2d-formal:`）写 .meta；改写 `Assets/Resources/HD2D/Defs/<defId>.asset`（保持原 GUID，UnitSpriteCatalog 不变）；登记 `harness/asset-ledger.json` 与 `art/provenance.json`；在资产清单写 `formalArt`。
+
+## 5. 运行时现状与限制（交给程序侧）
+
+- `UnitSpriteDef` 每个图层只能播放**一段**序列（Frames/Fps）。管线会烘焙并导入全部动画，但 Def 只接入“主动画”（步兵 walk/fly、车身 move、炮塔/建筑 idle），与 GF-P1-17 相同。按状态切换 idle/fire/die/build_up/damaged/destroyed 需要运行时扩展（已登记为 phase-2-art 任务）。
+- 挂点只写进 `_rig.json`，运行时尚未读取（炮口闪光/烟雾仍按旧逻辑定位）。
+- 炮塔层与车身共用枢轴：偏心炮塔需要运行时支持 LocalOffset 随车身朝向旋转。
+
+## 6. 端到端示范（灰熊坦克 + 盟军发电厂）
+
+- 母版：`art/masters/ra2_grizzly/ra2_grizzly_master.blend`、`art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend`（灰模）。
+- 图集：`Assets/Art/Units/ra2_grizzly/`（hull idle/move、turret idle/fire）、`Assets/Art/Units/ra2_allied_power_plant/`（build_up/idle/damaged/destroyed）。
+- 这两个定义原来的 GF-P1-17 程序化占位图集已删除以控制仓库体积；需要恢复时：
+  `python3 -B tools/art/gen_ra2_procedural_sprites.py --only ra2_grizzly,ra2_allied_power_plant --report /tmp/r.json && python3 -B tools/art/wire_ra2_hd2d_assets.py --report /tmp/r.json`
+- 实机截图（不入库）：`GFARTPROOF=1 python3 -m tools.harness capture --scene center --size 1920x1080`（`GFARTPROOF=1` 时 center 场景在地图中心放一辆灰熊、一座盟军发电厂，旁边是仍用程序化占位的犀牛和磁能反应炉作对照）。

@@ -1,0 +1,3530 @@
+{
+  "$schema": "globalfire.art_spec_sheets.v1",
+  "generatedBy": "tools/art/gen_art_specs.py",
+  "source": "tools/art/hd2d_ra2_asset_manifest.json + tools/art/art_greybox_spec.py + tools/art/art_def_notes.py",
+  "camera": {
+    "projection": "orthographic",
+    "pitchDeg": 56.0,
+    "yawDeg": 0,
+    "wuPerMeter": 12.0,
+    "orthoSizeDefault": 136.0,
+    "orthoSizeMinZoom": 56.0,
+    "screenPxPerMeter": {
+      "default1080p": 47.65,
+      "default720p": 31.76,
+      "maxZoom1080p": 115.71
+    }
+  },
+  "budgetsMiB": {
+    "infantry": 2.0,
+    "vehicle": 4.0,
+    "building256": 2.0,
+    "building512": 4.0
+  },
+  "defs": {
+    "ra2_mcv": {
+      "defId": "ra2_mcv",
+      "nameZh": "基地车（MCV）",
+      "kind": "vehicle",
+      "side": "both",
+      "role": "开局展开为建造厂的核心单位",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.63,
+        2.99,
+        1.12
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          78,
+          142
+        ],
+        "default720p": [
+          52,
+          95
+        ],
+        "maxZoom1080p": [
+          189,
+          346
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "deploy",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 176,
+      "attachments": [
+        "ATT_hull_deploy_center",
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead"
+      ],
+      "teamColorAreas": "厂房舱顶板与两侧装甲裙板",
+      "readability": "必须一眼看出比坦克大、没有炮管；车头驾驶舱玻璃在任何方向都可见",
+      "ra2FeelReference": "又长又高的重型履带工程车，车体后半是方正的折叠式厂房舱，展开时舱体向上抬升、四周支架落地；比主战坦克大一圈、动作慢而稳重。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_mcv/ra2_mcv_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_mcv/"
+    },
+    "ra2_gi": {
+      "defId": "ra2_gi",
+      "nameZh": "美国大兵",
+      "kind": "infantry",
+      "side": "allies",
+      "role": "盟军基础步兵，可部署沙袋工事",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.24,
+        0.41,
+        0.83
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          11,
+          20
+        ],
+        "default720p": [
+          8,
+          13
+        ],
+        "maxZoom1080p": [
+          28,
+          47
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "bakePxPerMeter": 80.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "deploy",
+              "frames": 6,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "deployed_fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 256,
+      "attachments": [
+        "ATT_body_muzzle_0",
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "头盔与胸前背心",
+      "readability": "与苏军动员兵在 1080p 默认缩放下靠头盔形状与配色区分；部署姿态要与站立姿态轮廓差异明显",
+      "ra2FeelReference": "利落的现代步兵，头盔+背心轮廓，端着步枪小跑；部署时蹲下架起沙袋掩体，射速明显提升。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_gi/ra2_gi_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_gi/"
+    },
+    "ra2_rocketeer": {
+      "defId": "ra2_rocketeer",
+      "nameZh": "火箭飞行兵",
+      "kind": "infantry",
+      "side": "allies",
+      "role": "盟军空中步兵",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.24,
+        0.51,
+        0.92
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          11,
+          24
+        ],
+        "default720p": [
+          8,
+          16
+        ],
+        "maxZoom1080p": [
+          28,
+          59
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 2.0,
+          "bakePxPerMeter": 64.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fly",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 176,
+      "attachments": [
+        "ATT_body_exhaust_0",
+        "ATT_body_muzzle_0",
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "头盔与背包外壳",
+      "readability": "离地高度（约 0.25 m 抬升）+ 喷焰必须让人一眼知道在空中；地面阴影由运行时投影",
+      "ra2FeelReference": "背着双喷口喷气背包悬停的士兵，脚下有持续喷焰，身体略前倾；飞行轨迹轻盈。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_rocketeer/ra2_rocketeer_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_rocketeer/"
+    },
+    "ra2_allied_engineer": {
+      "defId": "ra2_allied_engineer",
+      "nameZh": "盟军工程师",
+      "kind": "infantry",
+      "side": "allies",
+      "role": "占领/修理建筑",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.24,
+        0.24,
+        0.83
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          11,
+          11
+        ],
+        "default720p": [
+          8,
+          8
+        ],
+        "maxZoom1080p": [
+          28,
+          28
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "bakePxPerMeter": 80.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 144,
+      "attachments": [
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "安全帽与工具包条带",
+      "readability": "无枪管轮廓；黄色工具包是关键识别色",
+      "ra2FeelReference": "不持武器、背着工具包的技术兵，走路略弓背，动作谨慎。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_allied_engineer/ra2_allied_engineer_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_engineer/"
+    },
+    "ra2_tanya": {
+      "defId": "ra2_tanya",
+      "nameZh": "谭雅",
+      "kind": "infantry",
+      "side": "allies",
+      "role": "盟军英雄步兵，C4 爆破",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.24,
+        0.41,
+        0.83
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          11,
+          20
+        ],
+        "default720p": [
+          8,
+          13
+        ],
+        "maxZoom1080p": [
+          28,
+          47
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "bakePxPerMeter": 80.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 176,
+      "attachments": [
+        "ATT_body_muzzle_0",
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "臂章与腰带小面积",
+      "readability": "英雄单位：轮廓要比普通步兵更挺拔、头发/装备剪影独特；阵营色面积小，避免与普通步兵混淆",
+      "ra2FeelReference": "身形更修长灵活的特种兵，双手持枪，动作比普通步兵快、姿态更张扬。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_tanya/ra2_tanya_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_tanya/"
+    },
+    "ra2_grizzly": {
+      "defId": "ra2_grizzly",
+      "nameZh": "灰熊坦克",
+      "kind": "vehicle",
+      "side": "allies",
+      "role": "盟军主战坦克",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.26,
+        2.3,
+        0.82
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          60,
+          110
+        ],
+        "default720p": [
+          40,
+          73
+        ],
+        "maxZoom1080p": [
+          146,
+          266
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 112,
+      "attachments": [
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead",
+        "ATT_hull_turret_mount",
+        "ATT_turret_muzzle_0"
+      ],
+      "teamColorAreas": "炮塔顶盖与车体前翼板",
+      "readability": "与犀牛同屏时：灰熊更窄更方正、炮塔更小；炮管方向在 16 方向下都清晰",
+      "ra2FeelReference": "方正、低矮、线条干净的中型坦克，蓝灰钢涂装，居中紧凑炮塔配一根中等长度主炮；轻快、利落。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_grizzly/"
+    },
+    "ra2_ifv": {
+      "defId": "ra2_ifv",
+      "nameZh": "多功能步兵车",
+      "kind": "vehicle",
+      "side": "allies",
+      "role": "盟军多用途轻型车辆",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.26,
+        2.3,
+        0.9
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          60,
+          110
+        ],
+        "default720p": [
+          40,
+          73
+        ],
+        "maxZoom1080p": [
+          146,
+          266
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 112,
+      "attachments": [
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead",
+        "ATT_hull_turret_mount",
+        "ATT_turret_muzzle_0"
+      ],
+      "teamColorAreas": "炮塔两侧与车顶",
+      "readability": "体积明显小于主战坦克；炮塔上的方形发射筒是识别点",
+      "ra2FeelReference": "轮式或轻履带的轻装甲车，车顶一座带发射筒的小炮塔，比灰熊更小更高。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_ifv/ra2_ifv_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_ifv/"
+    },
+    "ra2_chrono_miner": {
+      "defId": "ra2_chrono_miner",
+      "nameZh": "超时空采矿车",
+      "kind": "vehicle",
+      "side": "allies",
+      "role": "盟军采矿车（瞬移回矿场）",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.38,
+        2.53,
+        1.18
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          66,
+          121
+        ],
+        "default720p": [
+          44,
+          80
+        ],
+        "maxZoom1080p": [
+          160,
+          293
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "harvest",
+              "frames": 4,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 112,
+      "attachments": [
+        "ATT_hull_dock",
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead"
+      ],
+      "teamColorAreas": "驾驶舱两侧与货斗边沿",
+      "readability": "蓝色发光环（MSTE.A 自发光）是唯一高亮；货斗满/空不做区分",
+      "ra2FeelReference": "厚实的方盒采矿车，车顶有发光的超时空装置环，科技感但仍是工业车辆。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_chrono_miner/ra2_chrono_miner_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_chrono_miner/"
+    },
+    "ra2_mirage": {
+      "defId": "ra2_mirage",
+      "nameZh": "幻影坦克",
+      "kind": "vehicle",
+      "side": "allies",
+      "role": "盟军伪装坦克",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.26,
+        2.3,
+        0.82
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          60,
+          110
+        ],
+        "default720p": [
+          40,
+          73
+        ],
+        "maxZoom1080p": [
+          146,
+          266
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 112,
+      "attachments": [
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead",
+        "ATT_hull_turret_mount",
+        "ATT_turret_muzzle_0"
+      ],
+      "teamColorAreas": "车体侧裙",
+      "readability": "玻璃发射器用高 Smoothness + 少量自发光；不要做成科幻光剑",
+      "ra2FeelReference": "流线型较扁的坦克，炮塔装玻璃质感的光棱发射器，静止时伪装成树（伪装由运行时特效处理）。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_mirage/ra2_mirage_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_mirage/"
+    },
+    "ra2_conscript": {
+      "defId": "ra2_conscript",
+      "nameZh": "动员兵",
+      "kind": "infantry",
+      "side": "soviets",
+      "role": "苏军基础步兵",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.24,
+        0.41,
+        0.83
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          11,
+          20
+        ],
+        "default720p": [
+          8,
+          13
+        ],
+        "maxZoom1080p": [
+          28,
+          47
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "bakePxPerMeter": 80.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 176,
+      "attachments": [
+        "ATT_body_muzzle_0",
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "帽子与大衣肩部",
+      "readability": "与美国大兵靠大衣下摆与帽形区分",
+      "ra2FeelReference": "穿厚大衣、戴船形帽或钢盔的普通士兵，端老式步枪，体态敦实。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_conscript/ra2_conscript_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_conscript/"
+    },
+    "ra2_flak_trooper": {
+      "defId": "ra2_flak_trooper",
+      "nameZh": "防空步兵",
+      "kind": "infantry",
+      "side": "soviets",
+      "role": "苏军防空步兵",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.28,
+        0.4,
+        0.83
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          13,
+          19
+        ],
+        "default720p": [
+          9,
+          13
+        ],
+        "maxZoom1080p": [
+          32,
+          46
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.8,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 176,
+      "attachments": [
+        "ATT_body_muzzle_0",
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "帽子与背带",
+      "readability": "粗短炮管剪影是关键",
+      "ra2FeelReference": "扛着粗短肩扛式高射炮管的士兵，炮管比步枪粗得多。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_flak_trooper/ra2_flak_trooper_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_flak_trooper/"
+    },
+    "ra2_soviet_engineer": {
+      "defId": "ra2_soviet_engineer",
+      "nameZh": "苏军工程师",
+      "kind": "infantry",
+      "side": "soviets",
+      "role": "占领/修理建筑",
+      "footprintCells": null,
+      "sizeMeters": [
+        0.24,
+        0.24,
+        0.83
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          11,
+          11
+        ],
+        "default720p": [
+          8,
+          8
+        ],
+        "maxZoom1080p": [
+          28,
+          28
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "bakePxPerMeter": 80.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 144,
+      "attachments": [
+        "ATT_body_overhead"
+      ],
+      "teamColorAreas": "帽子与袖章",
+      "readability": "无枪；与盟军工程师靠配色和服装区分",
+      "ra2FeelReference": "与盟军工程师同职能，但服装更厚重、工具包为苏式帆布包。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_soviet_engineer/ra2_soviet_engineer_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_engineer/"
+    },
+    "ra2_rhino": {
+      "defId": "ra2_rhino",
+      "nameZh": "犀牛坦克",
+      "kind": "vehicle",
+      "side": "soviets",
+      "role": "苏军主战坦克",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.26,
+        2.3,
+        0.82
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          60,
+          110
+        ],
+        "default720p": [
+          40,
+          73
+        ],
+        "maxZoom1080p": [
+          146,
+          266
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 112,
+      "attachments": [
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead",
+        "ATT_hull_turret_mount",
+        "ATT_turret_muzzle_0"
+      ],
+      "teamColorAreas": "炮塔顶部与车体前部斜甲",
+      "readability": "比灰熊更宽更厚；同屏可凭体量区分",
+      "ra2FeelReference": "宽大厚重的重型坦克，红褐色装甲，炮塔更宽更圆，一根粗主炮；行进有分量感。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_rhino/ra2_rhino_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_rhino/"
+    },
+    "ra2_apocalypse": {
+      "defId": "ra2_apocalypse",
+      "nameZh": "天启坦克",
+      "kind": "vehicle",
+      "side": "soviets",
+      "role": "苏军超重型坦克",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.57,
+        2.88,
+        0.82
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          75,
+          137
+        ],
+        "default720p": [
+          50,
+          91
+        ],
+        "maxZoom1080p": [
+          182,
+          333
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 112,
+      "attachments": [
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_overhead",
+        "ATT_hull_turret_mount",
+        "ATT_turret_muzzle_0",
+        "ATT_turret_muzzle_1"
+      ],
+      "teamColorAreas": "炮塔侧面与车体前部",
+      "readability": "双炮管与 1.25 倍体量必须在最远缩放下可辨",
+      "ra2FeelReference": "巨大的双管超重型坦克，双履带、厚重炮塔、两根并列主炮，是战场上最有压迫感的车辆。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_apocalypse/ra2_apocalypse_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_apocalypse/"
+    },
+    "ra2_war_miner": {
+      "defId": "ra2_war_miner",
+      "nameZh": "武装采矿车",
+      "kind": "vehicle",
+      "side": "soviets",
+      "role": "苏军采矿车（自带机枪）",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.45,
+        2.65,
+        1.06
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          69,
+          126
+        ],
+        "default720p": [
+          46,
+          84
+        ],
+        "maxZoom1080p": [
+          168,
+          307
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "harvest",
+              "frames": 4,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 160,
+      "attachments": [
+        "ATT_hull_dock",
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_muzzle_0",
+        "ATT_hull_overhead"
+      ],
+      "teamColorAreas": "驾驶室与货斗前板",
+      "readability": "货斗体量 + 车头机枪；与超时空采矿车靠无发光环区分",
+      "ra2FeelReference": "粗犷的大货斗采矿车，车头加装机枪，粗糙的工业焊接感。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_war_miner/ra2_war_miner_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_war_miner/"
+    },
+    "ra2_v3": {
+      "defId": "ra2_v3",
+      "nameZh": "V3 火箭车",
+      "kind": "vehicle",
+      "side": "soviets",
+      "role": "苏军远程火箭炮",
+      "footprintCells": null,
+      "sizeMeters": [
+        1.26,
+        2.3,
+        0.88
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          60,
+          110
+        ],
+        "default720p": [
+          40,
+          73
+        ],
+        "maxZoom1080p": [
+          146,
+          266
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（车体/人体中心投影）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 96,
+      "attachments": [
+        "ATT_hull_exhaust_0",
+        "ATT_hull_fx_smoke_0",
+        "ATT_hull_muzzle_0",
+        "ATT_hull_overhead"
+      ],
+      "teamColorAreas": "驾驶室与发射架底座",
+      "readability": "长火箭的红色弹头是关键识别点",
+      "ra2FeelReference": "长轴距卡车底盘，车背架着一枚长火箭，发射时火箭升起。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_v3/ra2_v3_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_v3/"
+    },
+    "ra2_construction_yard": {
+      "defId": "ra2_construction_yard",
+      "nameZh": "建造厂",
+      "kind": "building",
+      "side": "both",
+      "role": "基地核心，生产建筑",
+      "footprintCells": [
+        4,
+        4
+      ],
+      "sizeMeters": [
+        3.8,
+        3.8,
+        0.2
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          181,
+          181
+        ],
+        "default720p": [
+          121,
+          121
+        ],
+        "maxZoom1080p": [
+          440,
+          440
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 21,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "厂房屋顶外沿与塔吊配重",
+      "readability": "塔吊剪影是最高点，最远缩放下也能找到基地核心",
+      "ra2FeelReference": "占地 4×4 的大型工业厂区，中央高耸的塔吊，四周平台与厂房，施工时塔吊转动。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_construction_yard/ra2_construction_yard_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_construction_yard/"
+    },
+    "ra2_allied_power_plant": {
+      "defId": "ra2_allied_power_plant",
+      "nameZh": "盟军发电厂",
+      "kind": "building",
+      "side": "allies",
+      "role": "提供电力",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        0.17
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 21,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "屋顶外沿压条",
+      "readability": "两座圆塔对称剪影；断电时指示灯熄灭（offline 不单列，idle 停止自发光）",
+      "ra2FeelReference": "干净的蓝灰工业建筑，屋顶两座圆柱形冷却塔/涡轮罩，中间一盏暖色指示灯随运转脉动。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_power_plant/"
+    },
+    "ra2_tesla_reactor": {
+      "defId": "ra2_tesla_reactor",
+      "nameZh": "磁能反应炉",
+      "kind": "building",
+      "side": "soviets",
+      "role": "苏军电力",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        0.17
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 21,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "基座外沿",
+      "readability": "蓝白自发光与盟军暖色灯区分",
+      "ra2FeelReference": "厚重的红褐色反应炉，顶部两座线圈塔，蓝白电弧感的发光核心脉动。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_tesla_reactor/"
+    },
+    "ra2_allied_barracks": {
+      "defId": "ra2_allied_barracks",
+      "nameZh": "盟军兵营",
+      "kind": "building",
+      "side": "allies",
+      "role": "训练步兵",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        0.09
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "屋顶与旗帜",
+      "readability": "比发电厂矮；出口 ATT_building_exit 在南侧",
+      "ra2FeelReference": "低矮的营房建筑群，带旗杆和沙袋围栏，门口朝南（-Y）便于步兵出门。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_allied_barracks/ra2_allied_barracks_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_barracks/"
+    },
+    "ra2_soviet_barracks": {
+      "defId": "ra2_soviet_barracks",
+      "nameZh": "苏军兵营",
+      "kind": "building",
+      "side": "soviets",
+      "role": "训练步兵",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        0.09
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "屋顶边与标识位",
+      "readability": "与盟军兵营靠材质（混凝土 vs 钢板）区分",
+      "ra2FeelReference": "混凝土碉堡式营房，墙体厚实、带红星标识位（只放几何，不用原版图标）。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_soviet_barracks/ra2_soviet_barracks_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_barracks/"
+    },
+    "ra2_allied_refinery": {
+      "defId": "ra2_allied_refinery",
+      "nameZh": "盟军矿石精炼厂",
+      "kind": "building",
+      "side": "allies",
+      "role": "接收矿车卸矿",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.18
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "储罐顶环与屋顶外沿",
+      "readability": "卸矿平台位置要与 ATT_building_exit 一致",
+      "ra2FeelReference": "带大型圆柱储罐和卸矿平台的工业建筑，平台口朝南给矿车停靠。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_allied_refinery/ra2_allied_refinery_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_refinery/"
+    },
+    "ra2_soviet_refinery": {
+      "defId": "ra2_soviet_refinery",
+      "nameZh": "苏军矿石精炼厂",
+      "kind": "building",
+      "side": "soviets",
+      "role": "接收矿车卸矿",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.18
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "烟囱环与屋顶外沿",
+      "readability": "同上",
+      "ra2FeelReference": "更粗犷的苏式精炼厂，烟囱和管道外露，卸矿口朝南。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_soviet_refinery/ra2_soviet_refinery_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_refinery/"
+    },
+    "ra2_allied_war_factory": {
+      "defId": "ra2_allied_war_factory",
+      "nameZh": "盟军战车工厂",
+      "kind": "building",
+      "side": "allies",
+      "role": "生产载具",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.14
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "屋顶外沿与门框",
+      "readability": "大门必须正对南方（出车方向）",
+      "ra2FeelReference": "宽大的厂房，南面一扇大卷帘门，屋顶有天窗和小型吊装结构。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_allied_war_factory/ra2_allied_war_factory_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_war_factory/"
+    },
+    "ra2_soviet_war_factory": {
+      "defId": "ra2_soviet_war_factory",
+      "nameZh": "苏军战车工厂",
+      "kind": "building",
+      "side": "soviets",
+      "role": "生产载具",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.14
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "屋顶外沿与门框",
+      "readability": "同上",
+      "ra2FeelReference": "厚重的混凝土+钢结构车间，大门朝南，屋顶有起重机。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_soviet_war_factory/ra2_soviet_war_factory_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_war_factory/"
+    },
+    "ra2_allied_radar": {
+      "defId": "ra2_allied_radar",
+      "nameZh": "盟军空指部/雷达",
+      "kind": "building",
+      "side": "allies",
+      "role": "提供雷达小地图",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        0.18
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "基座外沿",
+      "readability": "碟形天线剪影；断电（offline）时天线停转",
+      "ra2FeelReference": "建筑顶部一面旋转的碟形雷达天线，运转时缓慢转动。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_allied_radar/ra2_allied_radar_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_radar/"
+    },
+    "ra2_soviet_radar": {
+      "defId": "ra2_soviet_radar",
+      "nameZh": "苏军雷达",
+      "kind": "building",
+      "side": "soviets",
+      "role": "提供雷达小地图",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        0.18
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "基座外沿",
+      "readability": "同上",
+      "ra2FeelReference": "苏式雷达塔，格栅天线缓慢转动，结构更粗重。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_soviet_radar/ra2_soviet_radar_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_radar/"
+    },
+    "ra2_allied_battle_lab": {
+      "defId": "ra2_allied_battle_lab",
+      "nameZh": "盟军作战实验室",
+      "kind": "building",
+      "side": "allies",
+      "role": "解锁高级科技",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.16
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "穹顶底环",
+      "readability": "穹顶剪影；自发光弱，避免过曝",
+      "ra2FeelReference": "带大型半球玻璃穹顶的科研建筑，穹顶内微微发光。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_allied_battle_lab/ra2_allied_battle_lab_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_battle_lab/"
+    },
+    "ra2_soviet_battle_lab": {
+      "defId": "ra2_soviet_battle_lab",
+      "nameZh": "苏军作战实验室",
+      "kind": "building",
+      "side": "soviets",
+      "role": "解锁高级科技",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.16
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "穹顶底环",
+      "readability": "同上",
+      "ra2FeelReference": "厚重的苏式科研建筑，顶部有穹顶或天线阵列，工业感更强。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_soviet_battle_lab/ra2_soviet_battle_lab_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_battle_lab/"
+    },
+    "ra2_pillbox": {
+      "defId": "ra2_pillbox",
+      "nameZh": "机枪碉堡",
+      "kind": "building",
+      "side": "allies",
+      "role": "盟军反步兵防御",
+      "footprintCells": [
+        1,
+        1
+      ],
+      "sizeMeters": [
+        0.95,
+        0.95,
+        0.06
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          45,
+          45
+        ],
+        "default720p": [
+          30,
+          30
+        ],
+        "maxZoom1080p": [
+          110,
+          110
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 2.4,
+          "bakePxPerMeter": 106.7,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 26,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_muzzle_0",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "顶部压条",
+      "readability": "非常矮小；射击孔方向朝南（建筑不旋转，开火闪光在 ATT_building_muzzle_0）",
+      "ra2FeelReference": "低矮圆形混凝土碉堡，正面一条射击孔，开火时射击孔闪光。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_pillbox/ra2_pillbox_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_pillbox/"
+    },
+    "ra2_prism_tower": {
+      "defId": "ra2_prism_tower",
+      "nameZh": "光棱塔",
+      "kind": "building",
+      "side": "allies",
+      "role": "盟军高级防御",
+      "footprintCells": [
+        1,
+        1
+      ],
+      "sizeMeters": [
+        0.95,
+        0.95,
+        0.78
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          45,
+          45
+        ],
+        "default720p": [
+          30,
+          30
+        ],
+        "maxZoom1080p": [
+          110,
+          110
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 86,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_muzzle_0",
+        "ATT_building_overhead",
+        "ATT_turret_muzzle_0"
+      ],
+      "teamColorAreas": "塔基压条",
+      "readability": "塔顶晶体是最高亮点；炮塔层仅用于 16 方向指向（可为空几何）",
+      "ra2FeelReference": "细高的金属塔身，顶部一颗多面体晶体，充能时晶体变亮。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_prism_tower/ra2_prism_tower_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_prism_tower/"
+    },
+    "ra2_sentry_gun": {
+      "defId": "ra2_sentry_gun",
+      "nameZh": "哨戒炮",
+      "kind": "building",
+      "side": "soviets",
+      "role": "苏军反步兵防御",
+      "footprintCells": [
+        1,
+        1
+      ],
+      "sizeMeters": [
+        0.95,
+        0.95,
+        0.78
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          45,
+          45
+        ],
+        "default720p": [
+          30,
+          30
+        ],
+        "maxZoom1080p": [
+          110,
+          110
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": "炮塔环中心必须位于 x=y=0"
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 2.4,
+          "bakePxPerMeter": 106.7,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "totalCells": 86,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead",
+        "ATT_turret_muzzle_0"
+      ],
+      "teamColorAreas": "底座顶环与炮塔顶",
+      "readability": "炮塔 16 方向旋转，枪管要短而清晰",
+      "ra2FeelReference": "圆形混凝土底座上的小型旋转机炮塔。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_sentry_gun/ra2_sentry_gun_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_sentry_gun/"
+    },
+    "ra2_tesla_coil": {
+      "defId": "ra2_tesla_coil",
+      "nameZh": "磁暴线圈",
+      "kind": "building",
+      "side": "soviets",
+      "role": "苏军防御",
+      "footprintCells": [
+        1,
+        1
+      ],
+      "sizeMeters": [
+        0.95,
+        0.95,
+        0.26
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          45,
+          45
+        ],
+        "default720p": [
+          30,
+          30
+        ],
+        "maxZoom1080p": [
+          110,
+          110
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "bakePxPerMeter": 61.0,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 26,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_muzzle_0",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "底座外沿",
+      "readability": "塔顶放电球 + 蓝白自发光；开火闪光在 ATT_building_muzzle_0",
+      "ra2FeelReference": "高耸的线圈塔，顶部一个放电球，开火时整塔电光闪烁。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_tesla_coil/ra2_tesla_coil_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_tesla_coil/"
+    },
+    "ra2_allied_service_depot": {
+      "defId": "ra2_allied_service_depot",
+      "nameZh": "盟军维修厂",
+      "kind": "building",
+      "side": "allies",
+      "role": "维修载具",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.12
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "平台外沿",
+      "readability": "平台低矮，车辆可开上去；绿色维修灯脉动",
+      "ra2FeelReference": "平坦的维修平台，中间是带绿色指示灯的维修台，四周有机械臂。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_allied_service_depot/ra2_allied_service_depot_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_allied_service_depot/"
+    },
+    "ra2_soviet_service_depot": {
+      "defId": "ra2_soviet_service_depot",
+      "nameZh": "苏军维修厂",
+      "kind": "building",
+      "side": "soviets",
+      "role": "维修载具",
+      "footprintCells": [
+        3,
+        3
+      ],
+      "sizeMeters": [
+        2.85,
+        2.85,
+        0.12
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          136,
+          136
+        ],
+        "default720p": [
+          91,
+          91
+        ],
+        "maxZoom1080p": [
+          330,
+          330
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "bakePxPerMeter": 71.1,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false,
+              "required": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 22,
+      "attachments": [
+        "ATT_building_exit",
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "平台外沿",
+      "readability": "同上",
+      "ra2FeelReference": "苏式维修平台，结构更粗犷，带吊臂。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 4.0
+      },
+      "master": "art/masters/ra2_soviet_service_depot/ra2_soviet_service_depot_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_soviet_service_depot/"
+    },
+    "ra2_civilian_building": {
+      "defId": "ra2_civilian_building",
+      "nameZh": "民用建筑（可驻军）",
+      "kind": "building",
+      "side": "both",
+      "role": "中立建筑，步兵可进驻",
+      "footprintCells": [
+        2,
+        2
+      ],
+      "sizeMeters": [
+        1.9,
+        1.9,
+        1.11
+      ],
+      "onScreenPx": {
+        "default1080p": [
+          91,
+          91
+        ],
+        "default720p": [
+          60,
+          60
+        ],
+        "maxZoom1080p": [
+          220,
+          220
+        ]
+      },
+      "pivot": {
+        "model": "原点 (0,0,0) = 地面接触点（占地中心）",
+        "sprite": [
+          0.5,
+          0.5
+        ],
+        "turretPivot": null
+      },
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "bakePxPerMeter": 53.3,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "garrisoned",
+              "frames": 2,
+              "fps": 4,
+              "loop": true,
+              "required": false
+            },
+            {
+              "name": "damaged",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "totalCells": 5,
+      "attachments": [
+        "ATT_building_fx_fire_0",
+        "ATT_building_fx_smoke_0",
+        "ATT_building_fx_smoke_1",
+        "ATT_building_garrison_window_0",
+        "ATT_building_garrison_window_1",
+        "ATT_building_overhead"
+      ],
+      "teamColorAreas": "无（中立；驻军后由运行时显示占领方标记）",
+      "readability": "窗户位置与 ATT_building_garrison_window_* 对应",
+      "ra2FeelReference": "两层左右的普通城镇楼房，平屋顶或坡屋顶，正面有一排窗户；驻军时窗口闪烁枪火。",
+      "budget": {
+        "maxBytesPerFile": 4194304,
+        "maxMiBTotal": 2.0
+      },
+      "master": "art/masters/ra2_civilian_building/ra2_civilian_building_master.blend",
+      "outputDir": "Assets/Art/Units/ra2_civilian_building/"
+    }
+  }
+}

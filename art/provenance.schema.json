@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "globalfire.art_provenance.v1",
+  "title": "GlobalFire 美术/音频/字体资产来源与授权登记",
+  "type": "object",
+  "required": [
+    "$schema",
+    "entries"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "globalfire.art_provenance.v1"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "stage",
+        "paths",
+        "author",
+        "tool",
+        "sourceFiles",
+        "license",
+        "aiTools",
+        "date",
+        "shippable"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "前缀：ledger:（由台账生成）/ formal:<defId>（正式管线图集）/ master:<defId>（母版）/ manual:（手工）/ unregistered:（扫描到但未登记）"
+        },
+        "category": {
+          "type": "string",
+          "examples": [
+            "unit-sprite-atlas",
+            "blender-master",
+            "ui-cameo",
+            "audio",
+            "font",
+            "reference-image"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "greybox",
+            "wip",
+            "final",
+            "licensed-final",
+            "procedural-final",
+            "placeholder-procedural",
+            "placeholder-thirdparty",
+            "reference-only",
+            "reference-project-owned",
+            "quarantine",
+            "unclassified",
+            "unregistered",
+            "template"
+          ]
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "仓库相对路径，支持 fnmatch 通配"
+        },
+        "author": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "作者/工作室/外包方（个人需有转让或授权合同）"
+        },
+        "tool": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "DCC/生成工具及版本，如 Blender 4.3.2 + tools/art/art_pipeline.py"
+        },
+        "sourceFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "母版、贴图源、生成脚本等"
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "project-owned / work-for-hire 转让 / 第三方许可证全名"
+        },
+        "aiTools": {
+          "type": "object",
+          "required": [
+            "used",
+            "tools"
+          ],
+          "properties": {
+            "used": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "plan",
+                  "termsUrl",
+                  "termsCheckedAt"
+                ],
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "examples": [
+                      "Meshy",
+                      "Tripo",
+                      "Hyper3D Rodin"
+                    ]
+                  },
+                  "plan": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "生成时所用套餐（免费/付费决定授权）"
+                  },
+                  "termsUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "termsCheckedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "核对条款的日期 YYYY-MM-DD"
+                  },
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "上传的参考图/提示词来源（必须为自有或可授权素材）"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "thirdPartyInputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "制作/登记日期 YYYY-MM-DD"
+        },
+        "shippable": {
+          "type": "boolean"
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "美术签收人（shippable=true 时必填）"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
