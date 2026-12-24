@@ -719,3 +719,19 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 - 未运行：完整 `./ci.sh`（golden 画面门禁在斜视角下必然对旧锁定图失败，属待批准事项）。
 - 审阅材料（仓库外）：`/workspace/globalfire-review/phaseA2/`（联系表原尺寸 / 2x、A vs A2 对比、游戏内截图、概念图、golden-candidates/）。
 - 未完成 / 需要人工：等待用户批准 A2 母版和 showcase golden 候选（见 BLOCKERS.md「ART-PHASE-A2」）。没有执行 golden lock，也没有推送。
+
+
+## 界面组（swarm/ui）：经典侧边栏 / HUD 原创金属指挥台皮肤（2026-12-24，wip，待用户签收 UI 风格）
+
+- 新增：`tools/art/ui/gen_hud_skin.py`（numpy 高度场 + 左上主光布林-冯光照，2x 超采样，固定种子可复现；磨损层取 Poly Haven CC0 metal_plate_02）→ `Assets/Art/UI/Resources/HudSkin/` 27 张 2 的幂贴图（Git LFS：`Assets/Art/UI/**/*.png`）；`Assets/Scripts/UI/HudSkin.cs`（运行时 9 宫格 Sprite，pixelsPerUnitMultiplier=2，缺图回落旧版纯色面板）；`Assets/Fonts/Resources/ChakraPetch-Bold.ttf`（OFL 1.1，仅用于 ASCII 的 LED 读数，中文仍为 Noto Sans SC）+ `Assets/Fonts/ChakraPetch-OFL.txt`。
+- 修改：`Assets/Scripts/UI/UguiHudView.cs`（侧栏拉丝钢平铺底板 + 倒角外框 + 四角/接缝螺钉；资金 LCD 居中大号 LED 读数，经典模式隐藏原创模式的战术点/得分/时间/兵力；雷达 CRT 凹槽 + 扫描线；维修/出售/选项/暂停/倍速四态金属按键；蓝光页签四态；LED 电力灯格 + 高光；建造格钢框（常态/待放置青/就绪金）、时钟扫掠遮罩（自 12 点顺时针揭开）、居中 就绪/暂停 大字、科技锁斜纹 + 挂锁、价格左上 LED 字体；网格下方冲孔散热面板 + 标题铭牌；横幅/公告/结算/大厅/键位弹窗换钢框深蓝玻璃；框选框改为角括号）；`art/provenance.json`（manual:ui:hudskin、manual:font:chakra-petch）；`harness/asset-ledger.json`（28 条）；`.gitattributes`；`docs/art/pipeline.md` §7。
+- 未改：单位/地形/特效美术、cameo 图标内容（经典 ra2_* 条目仍为 HudIconAtlas 程序化天空底占位）、血条（在 Presentation/BattleFeedback，不属 UI 层）、鼠标指针、golden 基准。
+- 实测：
+  | 命令 | 退出码 | 结果 |
+  | --- | --- | --- |
+  | `flock /tmp/gf-unity.lock ./ci.sh --fast` | 0 | PASS；EditMode 337/0、PlayMode 8/0、Texture 门禁 PASS、覆盖率 68.26%（Reports/ci-20261224-114658，worktree 内） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | A–F 全 PASS |
+  | `python3 -m tools.harness capture --scene base,production,input --size 1920x1080 / 1280x720`；`--scene normal`；`--scene production --size 2560x1080`；`--scene legacy-input,legacy-normal,end --size 1280x720`；`--scene end` 两档 | 0 | 全部 PASS |
+  | `python3 -B tools/check_asset_ledger.py` | 1 | 唯一错误为既有的 upload/RA2_Unity_AAA_Ultimate_Pack.zip 不在 worktree（与本次改动无关） |
+- 评审图（仓库外）：/workspace/globalfire-review/swarm/ui/
+

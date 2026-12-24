@@ -42,6 +42,13 @@ namespace GlobalFire.UI
         public const float RefHeight = 1080f;
         public const float SidebarWidthRef = 324f; // 324 / 1920 = 0.16875 in [0.15, 0.18]
         const int RadarRes = 128;
+        // 经典金属指挥台版式（1920x1080 参考坐标，自侧栏顶部量起）
+        const float GridCardH = 100f;
+        const float GridBottom = 78f + (SidebarWidthRef - 28f) + 80f + GridCardH * 3f + 10f; // 764
+        const float VentTop = GridBottom + 16f;
+        static readonly Color LcdDigits = new Color32(206, 240, 255, 255);
+        static readonly Color LcdGlow = new Color32(40, 150, 255, 150);
+        static readonly Color ReadyGold = new Color32(255, 222, 96, 255);
 
         // 经典红警 2 高清保形配色
         static readonly Color SteelOuter = new Color32(126, 138, 152, 255);
@@ -88,6 +95,12 @@ namespace GlobalFire.UI
             public Text BuildTime;
             public Text QueueBadge;
             public Button CancelBtn;
+            public Image Bezel;
+            public Image ClockWipe;
+            public Text Status;
+            public GameObject LockGo;
+            public int LastVisualState = -1;
+            public string LastStatus = "";
             public string LastItemKey = "";
             public string LastTitle = "";
             public string LastPrice = "";
@@ -277,6 +290,10 @@ namespace GlobalFire.UI
         int _lastAppliedRevision = -1;
         int _lastControlHash = int.MinValue;
         int _lastPowerLit = -1;
+        int _lcdLayout = -1;
+        Vector2 _progOffMin = new Vector2(2f, 23f);
+        Vector2 _progOffMax = new Vector2(-2f, 29f);
+        Font _lcdFont;
         string _lastLang = "";
         HudTab _lastSyncedTab = (HudTab)(-1);
         // GF-P1-10：经典四页签侧边栏
@@ -520,34 +537,80 @@ namespace GlobalFire.UI
             var sideRt = CreateRect("SidebarFrame", root, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f),
                 new Vector2(-8f, 0f), new Vector2(SidebarWidthRef, -16f));
             SidebarRectTransform = sideRt;
-            AddBevelPanel(sideRt, SteelOuter, BevelHi, BevelLo, 2f, raycast: false, withBrushedSteel: true);
-
-            var sideInner = CreateStretchRect("InnerPlate", sideRt, 4f, 4f, 4f, 4f);
-            AddBevelPanel(sideInner, SteelBody, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: true);
-
-            // 底部经典电光蓝灯条
-            AddSolidImage("BottomBlueStrip", sideRt, new Vector2(0.12f, 0f), new Vector2(0.88f, 0f),
-                new Vector2(0f, 8f), new Vector2(0f, 4f), BlueRim, raycast: false);
-
-            // 顶部资金深海蓝内嵌框
-            var creditBox = CreateTopAnchoredRect("CreditBoxFrame", sideRt, 10f, 10f, 10f, 64f);
-            AddBevelPanel(creditBox, NavyRecess, BlueRim, BlueRim, 2f, raycast: false, withBrushedSteel: false);
-
-            // 雷达方形外框
             float radarSize = SidebarWidthRef - 28f; // 296x296
-            var radarFrame = CreateTopAnchoredRect("RadarFrame", sideRt, 14f, 78f, 14f, radarSize);
-            AddBevelPanel(radarFrame, NavyRecess, BlueRim, BlueRim, 2f, raycast: false, withBrushedSteel: false);
-
-            // 左侧 20 段电力槽背景
             float railTop = 78f + radarSize + 72f;
             float railBottom = 52f;
+
+            if (!HudSkin.Available)
+            {
+                BuildStaticLayerFlat(sideRt, radarSize, railTop, railBottom);
+                return;
+            }
+
+            // 原创金属指挥台：无缝拉丝钢底板 + 9 宫格倒角外框（四角螺钉）
+            AddTiledRaw(CreateStretchRect("SteelPlate", sideRt, 4f, 4f, 4f, 4f), "steel_tile", 160f, new Color(0.60f, 0.64f, 0.70f, 1f));
+            AddSkinImage(CreateStretchRect("FrameRim", sideRt, 0f, 0f, 0f, 0f), "frame_outer", fillCenter: false);
+
+            // 顶部资金 LCD 凹槽
+            var creditBox = CreateTopAnchoredRect("CreditBoxFrame", sideRt, 10f, 10f, 10f, 54f);
+            AddSkinImage(creditBox, "well_lcd");
+            AddTiledRaw(CreateStretchRect("LcdScan", creditBox, 6f, 6f, 6f, 6f), "scanlines", 3f, new Color(0.55f, 0.8f, 1f, 0.07f));
+
+            // 雷达 CRT 凹槽（玻璃区比小地图略大，露出电光蓝内缘）
+            var radarFrame = CreateTopAnchoredRect("RadarFrame", sideRt, 4f, 68f, 4f, radarSize + 16f);
+            AddSkinImage(radarFrame, "well_blue");
+
+            // 左侧电力灯槽
+            var powerWell = CreateVerticalBand("PowerWell", sideRt, 8f, 22f, railTop, railBottom);
+            AddSkinImage(powerWell, "well_dark", ppu: 4f);
+
+            // 建造网格凹槽（只包住 3 行建造格）
+            var ordersWell = CreateRect("OrdersWell", sideRt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(32f, -(railTop - 2f)), new Vector2(SidebarWidthRef - 40f, GridBottom - railTop + 12f));
+            AddSkinImage(ordersWell, "well_dark", ppu: 3f);
+
+            // 网格下方：散热格栅面板 + 铭牌
+            var vent = CreateVerticalBand("VentPanel", sideRt, 32f, SidebarWidthRef - 40f, VentTop, railBottom + 4f);
+            AddSkinImage(vent, "well_dark", ppu: 3f);
+            AddTiledRaw(CreateStretchRect("VentGrille", vent, 9f, 36f, 9f, 9f), "vent", 48f, new Color(0.9f, 0.95f, 1f, 1f));
+            var plateRt = CreateRect("Nameplate", vent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -5f), new Vector2(200f, 26f));
+            AddSkinImage(plateRt, "nameplate");
+
+            // 面板接缝与散布螺钉
+            AddSkinImage(CreateRect("SeamUtil", sideRt, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -(78f + radarSize + 54f)), new Vector2(-24f, 8f)), "seam");
+            float[] screwYs = { 66f, 78f + radarSize + 54f, GridBottom + 8f };
+            foreach (float y in screwYs)
+            {
+                AddScrew(sideRt, 6f, y);
+                AddScrew(sideRt, SidebarWidthRef - 6f, y);
+            }
+
+            // 底部经典电光蓝灯条
+            var strip = CreateRect("BottomBlueStrip", sideRt, new Vector2(0.15f, 0f), new Vector2(0.85f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 6f), new Vector2(0f, 8f));
+            AddSkinImage(strip, "led", ppu: 4f).color = new Color(0.35f, 0.72f, 1f, 1f);
+
+            TopBarRectTransform = null;
+            InfoRectTransform = null;
+        }
+
+        void BuildStaticLayerFlat(RectTransform sideRt, float radarSize, float railTop, float railBottom)
+        {
+            AddBevelPanel(sideRt, SteelOuter, BevelHi, BevelLo, 2f, raycast: false, withBrushedSteel: true);
+            var sideInner = CreateStretchRect("InnerPlate", sideRt, 4f, 4f, 4f, 4f);
+            AddBevelPanel(sideInner, SteelBody, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: true);
+            AddSolidImage("BottomBlueStrip", sideRt, new Vector2(0.12f, 0f), new Vector2(0.88f, 0f),
+                new Vector2(0f, 8f), new Vector2(0f, 4f), BlueRim, raycast: false);
+            var creditBox = CreateTopAnchoredRect("CreditBoxFrame", sideRt, 10f, 10f, 10f, 54f);
+            AddBevelPanel(creditBox, NavyRecess, BlueRim, BlueRim, 2f, raycast: false, withBrushedSteel: false);
+            var radarFrame = CreateTopAnchoredRect("RadarFrame", sideRt, 14f, 78f, 14f, radarSize);
+            AddBevelPanel(radarFrame, NavyRecess, BlueRim, BlueRim, 2f, raycast: false, withBrushedSteel: false);
             var powerWell = CreateVerticalBand("PowerWell", sideRt, 10f, 18f, railTop, railBottom);
             AddBevelPanel(powerWell, DarkWell, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: false);
-
-            // 建造网格区背景
             var ordersWell = CreateVerticalBand("OrdersWell", sideRt, 34f, SidebarWidthRef - 44f, railTop, railBottom);
             AddBevelPanel(ordersWell, DarkWell, BevelLo, BevelHi, 1f, raycast: false, withBrushedSteel: false);
-
             TopBarRectTransform = null;
             InfoRectTransform = null;
         }
@@ -559,10 +622,10 @@ namespace GlobalFire.UI
                 new Vector2(-8f, 0f), new Vector2(SidebarWidthRef, -16f));
 
             float radarSize = SidebarWidthRef - 28f;
-            float utilTop = 78f + radarSize + 8f;
+            float utilTop = 78f + radarSize + 12f;
             float utilW = (SidebarWidthRef - 28f) / 3f;
 
-            _btnRepair = CreateMetalButton("BtnRepair", sideProxy, 10f, utilTop, utilW, 32f, BlueGlow, out _btnRepairTxt);
+            _btnRepair = CreateSkinButton("BtnRepair", sideProxy, 10f, utilTop, utilW, 32f, BlueGlow, out _btnRepairTxt);
             _btnRepair.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
@@ -575,7 +638,7 @@ namespace GlobalFire.UI
                 _model?.TouchRevision();
             });
 
-            _btnSell = CreateMetalButton("BtnSell", sideProxy, 14f + utilW, utilTop, utilW, 32f, BrightGold, out _btnSellTxt);
+            _btnSell = CreateSkinButton("BtnSell", sideProxy, 14f + utilW, utilTop, utilW, 32f, BrightGold, out _btnSellTxt);
             _btnSell.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
@@ -588,7 +651,7 @@ namespace GlobalFire.UI
                 _model?.TouchRevision();
             });
 
-            _btnLobby = CreateMetalButton("BtnLobby", sideProxy, 18f + utilW * 2f, utilTop, utilW, 32f, CyanGlow, out _btnLobbyTxt);
+            _btnLobby = CreateSkinButton("BtnLobby", sideProxy, 18f + utilW * 2f, utilTop, utilW, 32f, CyanGlow, out _btnLobbyTxt);
             _btnLobby.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
@@ -612,6 +675,7 @@ namespace GlobalFire.UI
                 bg.color = BlueTab;
                 var btn = tabRt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = bg;
+                HudSkin.ApplyButton(btn, bg, "tab");
                 btn.onClick.AddListener(() => SelectTab(TabOrder[tabIndex]));
                 var txt = CreateText("Label", tabRt, 14, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
                 _tabBtns[i] = btn;
@@ -622,7 +686,7 @@ namespace GlobalFire.UI
             var footer = CreateBottomBand("SidebarFooter", sideProxy, 34f, SidebarWidthRef - 48f, 16f, 32f);
             _controlsRootGo = footer.gameObject;
             ControlsRectTransform = footer;
-            _ctrlPauseBtn = CreateMetalButton("Pause", footer, 0f, 0f, 70f, 32f, BlueGlow, out _ctrlPauseTxt);
+            _ctrlPauseBtn = CreateSkinButton("Pause", footer, 0f, 0f, 70f, 32f, BlueGlow, out _ctrlPauseTxt);
             _ctrlPauseBtn.onClick.AddListener(() =>
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
@@ -632,7 +696,7 @@ namespace GlobalFire.UI
             for (int i = 0; i < 3; i++)
             {
                 float sp = speeds[i];
-                var b = CreateMetalButton($"Speed_{sp}", footer, 74f + i * 48f, 0f, 44f, 32f, CrispWhite, out var st);
+                var b = CreateSkinButton($"Speed_{sp}", footer, 74f + i * 48f, 0f, 44f, 32f, CrispWhite, out var st);
                 st.text = $"{sp:0}x";
                 b.onClick.AddListener(() =>
                 {
@@ -652,12 +716,22 @@ namespace GlobalFire.UI
             var sideProxy = CreateRect("SidebarDynamicProxy", root, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f),
                 new Vector2(-8f, 0f), new Vector2(SidebarWidthRef, -16f));
 
-            _topTitle = CreateTextAt("Title", sideProxy, 16f, 8f, 120f, 22f, 14, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
-            _creditText = CreateTextAt("Credits", sideProxy, 16f, 28f, 150f, 32f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
+            if (HudSkin.Available)
+            {
+                // 标题移入格栅面板铭牌；资金栏作为 LED/LCD 读数
+                _topTitle = CreateTextAt("Title", sideProxy, 62f, VentTop + 5f, 200f, 26f, 15, FontStyle.Bold, BrightGold, TextAnchor.MiddleCenter);
+                _creditText = CreateTextAt("Credits", sideProxy, 16f, 28f, 150f, 32f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
+            }
+            else
+            {
+                _topTitle = CreateTextAt("Title", sideProxy, 16f, 8f, 120f, 22f, 14, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
+                _creditText = CreateTextAt("Credits", sideProxy, 16f, 28f, 150f, 32f, 22, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
+            }
             _tpText = CreateTextAt("TacticalPoints", sideProxy, 168f, 10f, 140f, 22f, 14, FontStyle.Bold, CyanGlow, TextAnchor.MiddleRight);
             _sideScoreTxt = CreateTextAt("Score", sideProxy, 168f, 30f, 140f, 18f, 12, FontStyle.Bold, CrispWhite, TextAnchor.MiddleRight);
             _sideTimeTxt = CreateTextAt("Time", sideProxy, 168f, 46f, 140f, 18f, 12, FontStyle.Bold, DimSteel, TextAnchor.MiddleRight);
             _sideForcesTxt = CreateTextAt("Forces", sideProxy, 16f, 52f, 150f, 16f, 12, FontStyle.Bold, DimSteel, TextAnchor.MiddleLeft);
+            if (HudSkin.Available) StyleLcdText(_creditText, 30);
             _topScore = _sideScoreTxt;
             _topTime = _sideTimeTxt;
             _topForces = _sideForcesTxt;
@@ -672,6 +746,8 @@ namespace GlobalFire.UI
             var radarImg = radarRt.gameObject.AddComponent<RawImage>();
             radarImg.texture = _radarTex;
             radarImg.raycastTarget = true;
+            if (HudSkin.Available)
+                AddTiledRaw(CreateStretchRect("RadarScanlines", radarRt, 0f, 0f, 0f, 0f), "scanlines", 3f, new Color(0.4f, 0.75f, 1f, 0.07f));
             var clickBridge = radarRt.gameObject.AddComponent<RadarClickBridge>();
             clickBridge.OnPointerDownAction = screenPos =>
             {
@@ -705,7 +781,9 @@ namespace GlobalFire.UI
 
             // 左侧 20 段电力条
             float railTop = 78f + radarSize + 72f;
-            var powerRt = CreateVerticalBand("PowerSegments", sideProxy, 12f, 14f, railTop, 52f);
+            var powerRt = HudSkin.Available
+                ? CreateVerticalBand("PowerSegments", sideProxy, 12f, 14f, railTop + 5f, 57f)
+                : CreateVerticalBand("PowerSegments", sideProxy, 12f, 14f, railTop, 52f);
             for (int i = 0; i < 20; i++)
             {
                 float normMin = i / 20f;
@@ -720,20 +798,31 @@ namespace GlobalFire.UI
                 var segImg = segGo.AddComponent<Image>();
                 segImg.raycastTarget = false;
                 segImg.color = i < 6 ? PowerRed : i < 12 ? PowerYellow : PowerGreen;
+                if (HudSkin.Apply(segImg, "led", true, 4f))
+                {
+                    segImg.color = i < 6 ? PowerRed : i < 12 ? PowerYellow : PowerGreen;
+                    var gloss = CreateStretchRect("Gloss", segRt, 0f, 0f, 0f, 0f);
+                    AddSkinImage(gloss, "led_gloss", ppu: 4f);
+                }
                 _powerSegs[i] = segImg;
             }
 
             // 指令提示横幅
             _bannerRoot = CreateRect("TargetingBanner", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
                 new Vector2(16f, 16f), new Vector2(560f, 34f));
-            _bannerBg = AddBevelPanel(_bannerRoot, SteelBody, CyanGlow, BevelLo, 1.5f, raycast: false, withBrushedSteel: false);
+            _bannerBg = HudSkin.Available
+                ? AddSkinImage(_bannerRoot, "well_blue", ppu: 3f)
+                : AddBevelPanel(_bannerRoot, SteelBody, CyanGlow, BevelLo, 1.5f, raycast: false, withBrushedSteel: false);
             _bannerText = CreateText("BannerText", _bannerRoot, 15, FontStyle.Bold, CyanGlow, TextAnchor.MiddleLeft, 12f);
             _bannerRoot.gameObject.SetActive(false);
 
             // 战局滚动公告
             _noticeRoot = CreateRect("NoticesBox", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(16f, -16f), new Vector2(390f, 146f));
-            AddBevelPanel(_noticeRoot, new Color(0.08f, 0.11f, 0.15f, 0.88f), BlueGlow, BevelLo, 1f, raycast: false, withBrushedSteel: false);
+            if (HudSkin.Available)
+                AddSkinImage(_noticeRoot, "well_dark", ppu: 3f).color = new Color(1f, 1f, 1f, 0.9f);
+            else
+                AddBevelPanel(_noticeRoot, new Color(0.08f, 0.11f, 0.15f, 0.88f), BlueGlow, BevelLo, 1f, raycast: false, withBrushedSteel: false);
             for (int i = 0; i < HudUiState.MaxNotices; i++)
                 _noticeLines[i] = CreateTextAt($"Notice_{i}", _noticeRoot, 10f, 6f + i * 26f, 370f, 24f, 14, FontStyle.Normal, CrispWhite, TextAnchor.MiddleLeft);
             _noticeRoot.gameObject.SetActive(false);
@@ -750,7 +839,7 @@ namespace GlobalFire.UI
             float areaW = SidebarWidthRef - 48f;
             float gap = 5f;
             float cardW = (areaW - gap) * 0.5f;
-            float cardH = 92f;
+            float cardH = HudSkin.Available ? GridCardH : 92f;
 
             for (int i = 0; i < 6; i++)
             {
@@ -766,49 +855,122 @@ namespace GlobalFire.UI
 
         BuildSlotUi CreateBuildSlot(int index, Transform parent, float x, float y, float w, float h)
         {
+            bool skin = HudSkin.Available;
             var rt = CreateRect($"BuildSlot_{index}", parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(x, -y), new Vector2(w, h));
             var border = rt.gameObject.AddComponent<Image>();
-            border.color = NavyRecess;
+            border.color = skin ? new Color(0.02f, 0.04f, 0.08f, 1f) : NavyRecess;
 
             var btn = rt.gameObject.AddComponent<Button>();
             btn.targetGraphic = border;
+            if (skin)
+            {
+                // 底色不随按钮态变暗，按下反馈交给钢框
+                var cb = btn.colors;
+                cb.highlightedColor = new Color(1f, 1f, 1f, 1f);
+                cb.pressedColor = new Color(0.8f, 0.9f, 1f, 1f);
+                btn.colors = cb;
+            }
             int idx = index;
             btn.onClick.AddListener(() => OnBuildSlotClicked(idx));
 
             var clickProxy = rt.gameObject.AddComponent<RightClickBridge>();
             clickProxy.OnRightClick = () => TryCancelSlot(idx, out _);
 
+            float inset = skin ? 5f : 2f;
             var cameoGo = new GameObject("Cameo");
             cameoGo.transform.SetParent(rt, false);
             var cameoRt = cameoGo.AddComponent<RectTransform>();
             cameoRt.anchorMin = Vector2.zero;
             cameoRt.anchorMax = Vector2.one;
-            cameoRt.offsetMin = new Vector2(2f, 2f);
-            cameoRt.offsetMax = new Vector2(-2f, -2f);
+            cameoRt.offsetMin = new Vector2(inset, inset);
+            cameoRt.offsetMax = new Vector2(-inset, -inset);
             var cameo = cameoGo.AddComponent<RawImage>();
             cameo.raycastTarget = false;
 
             var glow = AddSolidImage("Glow", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0f), raycast: false);
-            glow.rectTransform.offsetMin = new Vector2(2f, 2f);
-            glow.rectTransform.offsetMax = new Vector2(-2f, -2f);
+            glow.rectTransform.offsetMin = new Vector2(inset, inset);
+            glow.rectTransform.offsetMax = new Vector2(-inset, -inset);
+
+            Image wipe = null;
+            GameObject lockGo = null;
+            Image bezel = border;
+            if (skin)
+            {
+                // 经典时钟扫掠遮罩：剩余建造进度以暗色扇形逆时针收拢
+                var wipeRt = CreateStretchRect("ClockWipe", rt, inset, inset, inset, inset);
+                wipe = wipeRt.gameObject.AddComponent<Image>();
+                wipe.sprite = HudSkin.Sprite("white");
+                wipe.type = Image.Type.Filled;
+                wipe.fillMethod = Image.FillMethod.Radial360;
+                wipe.fillOrigin = (int)Image.Origin360.Top;
+                wipe.fillClockwise = false; // 剩余部分逆时针保留 => 已完成扇区自 12 点顺时针扫开
+                wipe.fillAmount = 1f;
+                wipe.color = new Color(0.01f, 0.03f, 0.08f, 0.66f);
+                wipe.raycastTarget = false;
+                wipeRt.gameObject.SetActive(false);
+
+                // 科技锁：暗色斜纹 + 挂锁
+                var lockRt = CreateStretchRect("TechLock", rt, inset, inset, inset, inset);
+                AddTiledRaw(lockRt, "hazard", 24f, new Color(1f, 1f, 1f, 0.85f));
+                var lockIcon = CreateRect("LockIcon", lockRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, 8f), new Vector2(40f, 40f));
+                var li = lockIcon.gameObject.AddComponent<Image>();
+                li.sprite = HudSkin.Sprite("lock");
+                li.raycastTarget = false;
+                lockGo = lockRt.gameObject;
+                lockGo.SetActive(false);
+
+                bezel = AddSkinImage(CreateStretchRect("Bezel", rt, 0f, 0f, 0f, 0f), "cameo_bezel", fillCenter: false);
+            }
 
             // 建造时间进度条（贴底，纯色无 sprite 用 anchorMax 伸缩避免 Image.Type.Filled 失效）
             var progBg = AddSolidImage("ProgressFill", rt, new Vector2(0f, 0f), new Vector2(0f, 0f),
                 new Vector2(0f, 26f), new Vector2(0f, 6f), new Color(0.28f, 0.85f, 1f, 0.92f), raycast: false);
             progBg.rectTransform.pivot = new Vector2(0f, 0.5f);
-            progBg.rectTransform.offsetMin = new Vector2(2f, 23f);
-            progBg.rectTransform.offsetMax = new Vector2(-2f, 29f);
+            _progOffMin = skin ? new Vector2(inset, inset + 21f) : new Vector2(2f, 23f);
+            _progOffMax = skin ? new Vector2(-inset, inset + 24f) : new Vector2(-2f, 29f);
+            progBg.rectTransform.offsetMin = _progOffMin;
+            progBg.rectTransform.offsetMax = _progOffMax;
 
             // 铭牌底带
-            AddSolidImage("Nameplate", rt, new Vector2(0f, 0f), new Vector2(1f, 0f),
+            var plate = AddSolidImage("Nameplate", rt, new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0f, 13f), new Vector2(-4f, 24f), new Color(0.03f, 0.08f, 0.18f, 0.88f), raycast: false);
+            if (skin)
+            {
+                plate.rectTransform.offsetMin = new Vector2(inset, inset);
+                plate.rectTransform.offsetMax = new Vector2(-inset, inset + 21f);
+                plate.color = new Color(0.01f, 0.03f, 0.08f, 0.80f);
+            }
 
             var hk = CreateTextAt("Hotkey", rt, 4f, 4f, 36f, 20f, 12, FontStyle.Bold, CrispWhite, TextAnchor.UpperLeft);
             var bt = CreateTextAt("BuildTime", rt, w - 48f, 4f, 44f, 20f, 12, FontStyle.Bold, DimSteel, TextAnchor.UpperRight);
             var title = CreateTextAt("Title", rt, 5f, h - 24f, w * 0.62f, 22f, 13, FontStyle.Bold, CrispWhite, TextAnchor.MiddleLeft);
             var price = CreateTextAt("Price", rt, w * 0.58f, h - 24f, w * 0.38f, 22f, 12, FontStyle.Bold, BrightGold, TextAnchor.MiddleRight);
             var qBadge = CreateTextAt("QueueBadge", rt, 6f, 28f, 52f, 22f, 14, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
+            Text status = null;
+            if (skin)
+            {
+                // 价格左上、建造时间/状态右上、名称独占底部铭牌、热键铭牌右侧
+                price.rectTransform.anchoredPosition = new Vector2(8f, -6f);
+                price.rectTransform.sizeDelta = new Vector2(w * 0.5f, 20f);
+                price.alignment = TextAnchor.UpperLeft;
+                bt.rectTransform.anchoredPosition = new Vector2(w - 60f, -6f);
+                bt.rectTransform.sizeDelta = new Vector2(52f, 20f);
+                title.rectTransform.anchoredPosition = new Vector2(9f, -(h - 26f));
+                title.rectTransform.sizeDelta = new Vector2(w - 40f, 22f);
+                hk.rectTransform.anchoredPosition = new Vector2(w - 34f, -(h - 26f));
+                hk.rectTransform.sizeDelta = new Vector2(26f, 22f);
+                hk.alignment = TextAnchor.MiddleRight;
+                StyleLcdText(price, 15);
+                title.fontSize = 14;
+                price.color = BrightGold;
+                StyleLcdText(hk, 14);
+                hk.color = CrispWhite;
+                status = CreateTextAt("Status", rt, 0f, 20f, w, 40f, 20, FontStyle.Bold, ReadyGold, TextAnchor.MiddleCenter);
+                var so = status.GetComponent<Outline>();
+                if (so != null) { so.effectColor = new Color(0f, 0f, 0f, 0.9f); so.effectDistance = new Vector2(1.5f, -1.5f); }
+            }
 
             // 右上角取消退款按钮
             var cancelRt = CreateRect("CancelBtn", rt, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
@@ -817,6 +979,8 @@ namespace GlobalFire.UI
             cBg.color = new Color(0.68f, 0.16f, 0.16f, 0.92f);
             var cBtn = cancelRt.gameObject.AddComponent<Button>();
             cBtn.targetGraphic = cBg;
+            if (skin && HudSkin.Apply(cBg, "btn_normal", true, 3f))
+                cBg.color = new Color(1f, 0.45f, 0.4f, 1f);
             cBtn.onClick.AddListener(() => TryCancelSlot(idx, out _));
             var cTxt = CreateText("X", cancelRt, 13, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
             cTxt.text = "×";
@@ -835,7 +999,11 @@ namespace GlobalFire.UI
                 Price = price,
                 BuildTime = bt,
                 QueueBadge = qBadge,
-                CancelBtn = cBtn
+                CancelBtn = cBtn,
+                Bezel = skin ? bezel : null,
+                ClockWipe = wipe,
+                Status = status,
+                LockGo = lockGo
             };
         }
 
@@ -848,9 +1016,17 @@ namespace GlobalFire.UI
             var mqImg = mqRt.gameObject.AddComponent<Image>();
             mqImg.color = new Color(0.28f, 0.95f, 0.88f, 0.16f);
             mqImg.raycastTarget = false;
-            var mqOutline = mqRt.gameObject.AddComponent<Outline>();
-            mqOutline.effectColor = new Color(0.28f, 0.95f, 0.88f, 0.92f);
-            mqOutline.effectDistance = new Vector2(2f, -2f);
+            if (HudSkin.Apply(mqImg, "marquee", true, 1f))
+            {
+                // 角括号框选：细边 + 加粗四角，内部极淡填充
+                mqImg.color = new Color(0.75f, 1f, 0.95f, 1f);
+            }
+            else
+            {
+                var mqOutline = mqRt.gameObject.AddComponent<Outline>();
+                mqOutline.effectColor = new Color(0.28f, 0.95f, 0.88f, 0.92f);
+                mqOutline.effectDistance = new Vector2(2f, -2f);
+            }
             _marqueeGo = mqRt.gameObject;
             _marqueeRect = mqRt;
             _marqueeGo.SetActive(false);
@@ -903,7 +1079,7 @@ namespace GlobalFire.UI
 
             var panel = CreateRect("LobbyPanel", backdrop, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(940f, 700f));
-            AddBevelPanel(panel, SteelBody, BevelHi, BevelLo, 2f, raycast: true, withBrushedSteel: true);
+            AddModalPanel(panel, BevelHi);
 
             _lobbyHeaderTxt = CreateTextAt("Header", panel, 28f, 18f, 680f, 32f, 24, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
             _lobbySubtitleTxt = CreateTextAt("Subtitle", panel, 28f, 54f, 880f, 26f, 15, FontStyle.Normal, DimSteel, TextAnchor.MiddleLeft);
@@ -1085,7 +1261,7 @@ namespace GlobalFire.UI
 
             var panel = CreateRect("KeybindPanel", backdrop, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(740f, 560f));
-            AddBevelPanel(panel, SteelBody, CyanGlow, BevelLo, 2f, raycast: true, withBrushedSteel: true);
+            AddModalPanel(panel, CyanGlow);
 
             _keybindHeaderTxt = CreateTextAt("KbHeader", panel, 24f, 16f, 420f, 32f, 22, FontStyle.Bold, BrightGold, TextAnchor.MiddleLeft);
             _keybindHintTxt = CreateTextAt("KbHint", panel, 24f, 50f, 690f, 24f, 14, FontStyle.Normal, CrispWhite, TextAnchor.MiddleLeft);
@@ -1218,7 +1394,7 @@ namespace GlobalFire.UI
 
             var panel = CreateRect("ResultPanel", backdrop, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(620f, 360f));
-            AddBevelPanel(panel, SteelBody, BlueRim, BevelLo, 2f, raycast: true, withBrushedSteel: true);
+            AddModalPanel(panel, BlueRim);
 
             _resultHeaderTxt = CreateTextAt("ResHeader", panel, 20f, 22f, 580f, 28f, 18, FontStyle.Bold, BrightGold, TextAnchor.MiddleCenter);
             _resultOutcomeTxt = CreateTextAt("ResOutcome", panel, 20f, 56f, 580f, 88f, 48, FontStyle.Bold, CrispWhite, TextAnchor.MiddleCenter);
@@ -1459,9 +1635,9 @@ namespace GlobalFire.UI
             RefreshTabLabels(frame != null && frame.ClassicConstruction);
 
             if (_btnRepair != null)
-                _btnRepair.GetComponent<Image>().color = _uiState != null && _uiState.PendingRepair ? BlueTabActive : SteelPlate;
+                SetToggleVisual(_btnRepair.GetComponent<Image>(), _uiState != null && _uiState.PendingRepair, BlueTabActive);
             if (_btnSell != null)
-                _btnSell.GetComponent<Image>().color = _uiState != null && _uiState.PendingSell ? BlueTabActive : SteelPlate;
+                SetToggleVisual(_btnSell.GetComponent<Image>(), _uiState != null && _uiState.PendingSell, BlueTabActive);
 
             bool showCtrl = Screen.width >= 760;
             if (_controlsRootGo.activeSelf != showCtrl)
@@ -1474,9 +1650,9 @@ namespace GlobalFire.UI
             for (int i = 0; i < 3; i++)
             {
                 bool active = Mathf.Abs(_uiState.SimSpeed - speeds[i]) < 0.25f;
-                _ctrlSpeedBgs[i].color = active ? BlueTabActive : SteelPlate;
+                SetToggleVisual(_ctrlSpeedBgs[i], active, BlueTabActive);
             }
-            _ctrlPauseBtn.GetComponent<Image>().color = _uiState.IsPaused ? SovietRed : SteelPlate;
+            SetToggleVisual(_ctrlPauseBtn.GetComponent<Image>(), _uiState.IsPaused, SovietRed);
         }
 
         /// <summary>classic_ra2：建筑/防御/步兵/载具；原创模式保留原四页签。</summary>
@@ -1508,7 +1684,14 @@ namespace GlobalFire.UI
             for (int i = 0; i < 4; i++)
             {
                 bool active = ActiveTab == TabOrder[i];
-                if (_tabBgs[i] != null) _tabBgs[i].color = active ? BlueTabActive : BlueTab;
+                if (_tabBgs[i] == null) continue;
+                if (_tabBgs[i].sprite != null)
+                {
+                    var sp = HudSkin.Sprite(active ? "tab_active" : "tab_normal");
+                    if (_tabBgs[i].sprite != sp) _tabBgs[i].sprite = sp;
+                    if (_tabTexts[i] != null) _tabTexts[i].color = active ? CrispWhite : DimSteel;
+                }
+                else _tabBgs[i].color = active ? BlueTabActive : BlueTab;
             }
         }
 
@@ -1627,6 +1810,13 @@ namespace GlobalFire.UI
                 SetTextIfChanged(slot.Hotkey, ref slot.LastHotkey, hotkey);
                 SetTextIfChanged(slot.Title, ref slot.LastTitle, title);
                 SetTextIfChanged(slot.Price, ref slot.LastPrice, price);
+                if (slot.Status != null)
+                {
+                    bool big = classic && (classicState == HudModel.ClassicSlotStatus.Ready || classicState == HudModel.ClassicSlotStatus.Paused)
+                               && isUnit && HudModel.ClassifyClassic(data, itemKey) >= 0;
+                    SetTextIfChanged(slot.Status, ref slot.LastStatus, big ? timeLabel : "");
+                    if (big) timeLabel = "";
+                }
                 SetTextIfChanged(slot.BuildTime, ref slot.LastTime, timeLabel);
 
                 int qCount = isUnit && !classicBuilding ? model.GetQueueCount(itemKey) : 0;
@@ -1638,8 +1828,14 @@ namespace GlobalFire.UI
                 {
                     slot.LastProgress = prog;
                     slot.ProgressFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(prog), 0f);
-                    slot.ProgressFill.rectTransform.offsetMin = new Vector2(2f, 23f);
-                    slot.ProgressFill.rectTransform.offsetMax = new Vector2(-2f, 29f);
+                    slot.ProgressFill.rectTransform.offsetMin = _progOffMin;
+                    slot.ProgressFill.rectTransform.offsetMax = _progOffMax;
+                    if (slot.ClockWipe != null)
+                    {
+                        bool showWipe = prog > 0.001f && prog < 0.999f;
+                        if (slot.ClockWipe.gameObject.activeSelf != showWipe) slot.ClockWipe.gameObject.SetActive(showWipe);
+                        slot.ClockWipe.fillAmount = 1f - Mathf.Clamp01(prog);
+                    }
                     DirtyWriteCount++;
                 }
 
@@ -1657,9 +1853,29 @@ namespace GlobalFire.UI
                     slot.LastEnabled = enabled;
                     slot.LastArmed = armed;
                     slot.Cameo.color = !enabled ? new Color(0.42f, 0.46f, 0.52f, 1f) : Color.white;
-                    slot.Border.color = armed ? CyanGlow : (enabled ? BevelHi : NavyRecess);
+                    if (slot.Bezel == null)
+                        slot.Border.color = armed ? CyanGlow : (enabled ? BevelHi : NavyRecess);
                     slot.GlowOverlay.color = armed ? new Color(0.32f, 0.94f, 0.91f, 0.16f) : new Color(0f, 0f, 0f, 0f);
                     DirtyWriteCount++;
+                }
+
+                if (slot.Bezel != null)
+                {
+                    // 0 常态 / 1 待放置(青) / 2 就绪(金) / 3 科技锁 / 4 暂停 / 5 不可用
+                    int vis = armed ? 1
+                        : classic && classicState == HudModel.ClassicSlotStatus.Ready ? 2
+                        : classic && classicState == HudModel.ClassicSlotStatus.Locked ? 3
+                        : classic && classicState == HudModel.ClassicSlotStatus.Paused ? 4
+                        : enabled ? 0 : 5;
+                    if (slot.LastVisualState != vis)
+                    {
+                        slot.LastVisualState = vis;
+                        slot.Bezel.sprite = HudSkin.Sprite(vis == 1 ? "cameo_bezel_armed" : vis == 2 ? "cameo_bezel_ready" : "cameo_bezel");
+                        slot.Bezel.color = vis == 3 || vis == 5 ? new Color(0.62f, 0.64f, 0.68f, 1f) : Color.white;
+                        if (slot.LockGo != null && slot.LockGo.activeSelf != (vis == 3)) slot.LockGo.SetActive(vis == 3);
+                        if (slot.Status != null) slot.Status.color = vis == 4 ? new Color(1f, 0.62f, 0.35f, 1f) : ReadyGold;
+                        DirtyWriteCount++;
+                    }
                 }
             }
         }
@@ -2063,6 +2279,8 @@ namespace GlobalFire.UI
             _hudClock += dt;
             bool classic = frame != null && frame.ClassicConstruction;
 
+            ApplyLcdLayout(classic);
+
             // 资金滚动计数
             _creditsTicking = classic;
             if (classic && _creditText != null)
@@ -2119,6 +2337,35 @@ namespace GlobalFire.UI
                 SetTextIfChanged(_radarOfflineText, ref _cRadarOffline, Loc.Get("hud.radar.offline"));
             if (_radarSweepLine != null && _radarSweepLine.gameObject.activeSelf == _radarOffline)
                 _radarSweepLine.gameObject.SetActive(!_radarOffline);
+        }
+
+        /// <summary>经典模式资金栏只保留居中大号 LED 读数（原创模式的战术点/得分/时间/兵力读数隐藏）。</summary>
+        void ApplyLcdLayout(bool classic)
+        {
+            int want = classic ? 1 : 0;
+            if (_lcdLayout == want || _creditText == null) return;
+            _lcdLayout = want;
+            DirtyWriteCount++;
+            var rt = _creditText.rectTransform;
+            if (classic)
+            {
+                rt.anchoredPosition = new Vector2(16f, -13f);
+                rt.sizeDelta = new Vector2(SidebarWidthRef - 32f, 48f);
+                _creditText.alignment = TextAnchor.MiddleCenter;
+                _creditText.fontSize = HudSkin.Available ? 32 : 24;
+            }
+            else
+            {
+                rt.anchoredPosition = new Vector2(16f, -28f);
+                rt.sizeDelta = new Vector2(150f, 32f);
+                _creditText.alignment = TextAnchor.MiddleLeft;
+                _creditText.fontSize = 22;
+            }
+            if (_tpText != null) _tpText.gameObject.SetActive(!classic);
+            if (_sideScoreTxt != null) _sideScoreTxt.gameObject.SetActive(!classic);
+            if (_sideTimeTxt != null) _sideTimeTxt.gameObject.SetActive(!classic);
+            if (_sideForcesTxt != null) _sideForcesTxt.gameObject.SetActive(!classic);
+            if (_topScoreFill != null) _topScoreFill.gameObject.SetActive(!classic);
         }
 
         static Vector2Int WorldToRadarPx(Vector2 worldPos)
@@ -2575,6 +2822,95 @@ namespace GlobalFire.UI
             return btn;
         }
 
+        // --------------------- 金属皮肤辅助 ---------------------
+
+        Image AddSkinImage(RectTransform rt, string skinName, bool fillCenter = true, float ppu = HudSkin.PixelsPerUnitMultiplier)
+        {
+            var img = rt.gameObject.GetComponent<Image>();
+            if (img == null) img = rt.gameObject.AddComponent<Image>();
+            img.raycastTarget = false;
+            HudSkin.Apply(img, skinName, fillCenter, ppu);
+            return img;
+        }
+
+        /// <summary>弹窗（大厅/键位/结算）：钢框深蓝玻璃面板；缺贴图时回落旧版拉丝钢倒角面板。</summary>
+        void AddModalPanel(RectTransform panel, Color accent)
+        {
+            if (!HudSkin.Available)
+            {
+                AddBevelPanel(panel, SteelBody, accent, BevelLo, 2f, raycast: true, withBrushedSteel: true);
+                return;
+            }
+            var img = AddSkinImage(panel, "well_blue", ppu: 1.25f);
+            img.raycastTarget = true;
+            AddTiledRaw(CreateStretchRect("PanelScan", panel, 24f, 24f, 24f, 24f), "scanlines", 3f, new Color(0.5f, 0.8f, 1f, 0.04f));
+        }
+
+        static RawImage AddTiledRaw(RectTransform rt, string texName, float tileUnits, Color tint)
+        {
+            var raw = rt.gameObject.AddComponent<RawImage>();
+            raw.texture = HudSkin.Texture(texName, repeat: true);
+            raw.color = tint;
+            raw.raycastTarget = false;
+            var tiler = rt.gameObject.AddComponent<TiledRawImage>();
+            tiler.TileUnits = tileUnits;
+            tiler.Refresh();
+            return raw;
+        }
+
+        void AddScrew(RectTransform parent, float x, float y)
+        {
+            var rt = CreateRect("Screw", parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0.5f, 0.5f),
+                new Vector2(x, -y), new Vector2(11f, 11f));
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = HudSkin.Sprite("screw");
+            img.raycastTarget = false;
+        }
+
+        /// <summary>侧栏厚重金属按键：9 宫格四态 SpriteSwap；缺贴图时回落到旧版纯色倒角按钮。</summary>
+        Button CreateSkinButton(string name, Transform parent, float x, float y, float w, float h, Color accent, out Text label)
+        {
+            if (!HudSkin.Available) return CreateMetalButton(name, parent, x, y, w, h, accent, out label);
+            var rt = CreateRect(name, parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(x, -y), new Vector2(w, h));
+            var img = rt.gameObject.AddComponent<Image>();
+            var btn = rt.gameObject.AddComponent<Button>();
+            btn.targetGraphic = img;
+            HudSkin.ApplyButton(btn, img, "btn");
+            img.raycastTarget = true;
+            label = CreateText("Text", rt, 14, FontStyle.Bold, new Color(0.93f, 0.96f, 1f, 1f), TextAnchor.MiddleCenter);
+            return btn;
+        }
+
+        /// <summary>开关型按键（维修/出售/暂停/倍速）：皮肤下以“按下”贴图 + 着色表达激活，先比后写。</summary>
+        void SetToggleVisual(Image img, bool on, Color onTint)
+        {
+            if (img == null) return;
+            if (img.sprite == null)
+            {
+                var c = on ? onTint : SteelPlate;
+                if (img.color != c) img.color = c;
+                return;
+            }
+            var sp = HudSkin.Sprite(on ? "btn_pressed" : "btn_normal");
+            if (img.sprite != sp) img.sprite = sp;
+            var tint = on ? Color.Lerp(Color.white, onTint, 0.55f) : Color.white;
+            if (img.color != tint) img.color = tint;
+        }
+
+        /// <summary>LED/LCD 数字读数：Chakra Petch Bold（OFL）+ 蓝色辉光描边；仅用于 ASCII 内容（中文仍用 Noto Sans SC）。</summary>
+        void StyleLcdText(Text t, int size)
+        {
+            if (t == null) return;
+            if (_lcdFont == null) _lcdFont = Resources.Load<Font>("ChakraPetch-Bold");
+            if (_lcdFont != null) t.font = _lcdFont;
+            t.fontSize = size;
+            t.fontStyle = FontStyle.Normal;
+            t.color = LcdDigits;
+            var o = t.GetComponent<Outline>();
+            if (o != null) { o.effectColor = LcdGlow; o.effectDistance = new Vector2(1.5f, -1.5f); }
+        }
+
         Button CreateInlineCtrlBtn(Transform parent, string name, float x, float w, out Text label, Action onClick)
         {
             var btn = CreateMetalButton($"Ctrl_{name}", parent, x, 5f, w, 28f, BlueGlow, out label);
@@ -2626,6 +2962,25 @@ namespace GlobalFire.UI
                 else DestroyImmediate(_radarTex);
                 _radarTex = null;
             }
+        }
+
+        /// <summary>RawImage 按参考单位平铺（uvRect 随尺寸变化），用于拉丝钢/扫描线/格栅/斜纹。</summary>
+        sealed class TiledRawImage : MonoBehaviour
+        {
+            public float TileUnits = 64f;
+            RawImage _raw;
+
+            public void Refresh()
+            {
+                if (_raw == null) _raw = GetComponent<RawImage>();
+                var rt = transform as RectTransform;
+                if (_raw == null || rt == null || TileUnits <= 0f) return;
+                var r = rt.rect;
+                var uv = new Rect(0f, 0f, Mathf.Max(1f, r.width) / TileUnits, Mathf.Max(1f, r.height) / TileUnits);
+                if (_raw.uvRect != uv) _raw.uvRect = uv;
+            }
+
+            void OnRectTransformDimensionsChange() => Refresh();
         }
 
         sealed class RadarClickBridge : MonoBehaviour, IPointerDownHandler
