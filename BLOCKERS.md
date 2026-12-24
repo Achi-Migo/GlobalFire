@@ -15,6 +15,7 @@
 | ART-PREP（正式美术前置：生产方 / 预算 / 存储 / 签收 / 运行时多动作） | asset_license + manual_art_signoff + other | 待人工决定（自动化前置已完成） | 2026-12-24 |
 | GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | 已解除（用户 10:01 IST 决定；任务 done） | 2026-12-24 09:48；解除 2026-12-24 05:27 |
 | GF-P1-20（Phase 1 QA 总验收门） | hardware_perf + manual_art_signoff（含 golden 锁定图重新批准） | blocked（自动化部分已完成） | 2026-12-24 05:48 |
+| ART-PHASE-A（Phase A 风格母版 6 个样板 + golden 候选） | manual_art_signoff | 等待用户批准（已本地提交，未推送） | 2026-12-24 13:27 IST（07:57 UTC） |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -140,6 +141,28 @@
   python3 -B tools/art/validate_art.py
   GFARTPROOF=1 python3 -m tools.harness capture --scene center --size 1920x1080
   ```
+
+### ART-PHASE-A · 等待用户批准 Phase A 母版与 golden 候选
+
+- 类型：manual_art_signoff
+- 记录时间：2026-12-24 13:27 IST（07:57 UTC）
+- 状态：等待人工（自动化部分已完成，已本地提交，未推送）
+- 需要用户做的：
+  1. 审阅 `/workspace/globalfire-review/phaseA/`：contact_allies.png、contact_soviets.png、compare_allies_old_vs_new.png、compare_soviets_old_vs_new.png、ingame/classic_1280x720_*_artproof*.png、concepts_sheet.jpg。确认这 6 个母版的造型和材质方向，作为后续 30 个定义的母版基准。
+  2. 审阅 golden 候选 `phaseA/golden-candidates/base-1280x720-style{0..3}-*.png`（来自完整 ci 构建 Reports/ci-20261224-075245；`*.triptych_vs_locked.png` 是与旧锁定图的对照）。注意：base 场景开局只有 MCV 和占位单位，不包含这 6 个样板，所以候选图反映的是经典模式开局，与 Phase A 美术无直接关系。
+  3. 批准后由人执行锁定（自动化不得代批）。每个场景一条：
+     ```bash
+     python3 -m tools.harness.golden lock --id base-1280x720-style0-baseline     --from /workspace/globalfire-review/phaseA/golden-candidates/base-1280x720-style0-baseline.png     --scene base --size 1280x720 --style 0 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden lock --id base-1280x720-style1-classic-hd   --from /workspace/globalfire-review/phaseA/golden-candidates/base-1280x720-style1-classic-hd.png   --scene base --size 1280x720 --style 1 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden lock --id base-1280x720-style2-perspective  --from /workspace/globalfire-review/phaseA/golden-candidates/base-1280x720-style2-perspective.png  --scene base --size 1280x720 --style 2 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden lock --id base-1280x720-style3-cinematic    --from /workspace/globalfire-review/phaseA/golden-candidates/base-1280x720-style3-cinematic.png    --scene base --size 1280x720 --style 3 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden verify
+     ```
+- 其他待决定 / 风险：
+  - **推送与 LFS 额度**：推送前要 `git lfs install --local`（本机已做）。GitHub Free/Pro 每月含 10 GiB LFS 存储 + 10 GiB 带宽（docs.github.com，2026-12-24 查）。本批 LFS 约 40 MiB。CI 需要 `lfs: true`。
+  - **AI 条款**：概念图由 Grok Bot 的图像生成产生。xAI 消费者条款（https://x.ai/legal/terms-of-service，2026-10-27 版，2026-12-24 查）§4 规定用户拥有 Output，但服务方保留宽泛许可；公开使用 Output 时需要按条款标注是 AI 生成。概念图只作参考、不进游戏，游戏图集来自程序化 Blender 母版和 CC0 贴图。商用前建议人工复核条款。
+  - **golden 漂移**：既有 GF-P1-20 问题，锁定图是原创模式开局。
+  - **预算**：犀牛和灰熊图集超过 4 MiB 预算（validate 警告）。可以在量产时降帧或缩小 orthoScale，等用户定。
 
 ### GF-P1-19 · 经典侧边栏与 HUD 视觉升级：验收命令 harness capture 的 3 个场景在经典模式下必然失败（既有问题，非本任务引入）
 

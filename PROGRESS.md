@@ -643,3 +643,45 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
   | `python3 -m tools.harness build`（完整 ci） | 1 | 只有 golden 画面门禁失败（既有 GF-P1-20 问题：锁定图是原创模式开局），其余 12 项 PASS |
 
 - 未完成 / 需要人工：见 BLOCKERS.md「ART-PREP」（生产方、预算、仓库存储、美术签收、Rodin 条款核对）；运行时多动作与挂点读取已登记为 `GF-P2-ART-01`，量产首批为 `GF-P2-ART-02`（blocked，等人工）。
+
+
+## ART-PHASE-A · 风格母版（6 个样板）· 等待用户批准母版与 golden 候选
+
+- 时间：2026-12-24 13:27 IST（07:57 UTC）
+- 授权：用户确认“AI + 3D 工具 / 公开站点资源、全部 AI 处理、使用 Git LFS、只在开始确定母版和 golden 基准”。
+- 本地提交（未推送）：3363730（Git LFS）、46ec34c（CC0 材质包 + 来源）、41014b2（概念图）、dd40cc8（母版 + 构建脚本 + 管线）、随后的“图集 + 接入 + 删除占位”和本文档提交。
+- 新增：
+  - `.gitattributes`（LFS 规则）。
+  - `tools/art/fetch_cc0_kit.py`。
+  - `art/materials/cc0/`：7 套 CC0 材质、24 张 1K JPG，均为 LFS。来源：Poly Haven blue_metal_plate / metal_plate_02 / rusty_metal_02 / corrugated_iron_02；ambientCG Rubber004 / Concrete034 / DiamondPlate008C。
+  - `art/concepts/`：6 张 AI 概念图，LFS。
+  - `tools/art/blender/masters/`：gf_kit / gf_tanks / gf_infantry / gf_buildings / gf_build_master。
+  - `art/masters/{ra2_gi,ra2_conscript,ra2_rhino,ra2_tesla_reactor}/`。
+  - `Assets/Art/Units/{ra2_gi,ra2_conscript,ra2_rhino,ra2_tesla_reactor}/`（含 .meta）。
+- 修改：
+  - `tools/art/art_pipeline.py`：新增 master 子命令，来源随 bake --wire 写入。
+  - `tools/art/blender/gf_bake_master.py`。
+  - `tools/art/validate_art.py`：仓库体积只计非 LFS。
+  - grizzly 与 power plant 的母版、图集。
+  - 6 个 Def asset（GUID 不变）。
+  - `harness/asset-ledger.json`（290 → 275 条）、`art/provenance.json`（187 条，0 条未登记）、`tools/art/hd2d_ra2_asset_manifest.json`。
+  - `Assets/Scripts/Runtime/VisualRun.cs`：仅在 `GFARTPROOF=1` 时多放 3 个 GI 和 3 个动员兵。
+  - `Assets/Tests/EditMode/Visual/UnitSpriteRigTests.cs`：炮塔裁切断言从“< 车身”放宽为“独立裁切且 < 1.5 倍”。正式犀牛的炮管扫掠圆加炮口焰比车身裁切框大 1.16×1.14，是真实造型带来的，不是缺陷。
+  - `.githooks/pre-push`（内置 git lfs pre-push）、`docs/art/pipeline.md` §3/§7/§8。
+- 删除：4 个被取代的 GF-P1-17 程序化占位 `Assets/Art/Units/HD2D_RA2/{ra2_gi,ra2_conscript,ra2_rhino,ra2_tesla_reactor}`（仓库外留有副本）；误入库的 `*.blend1`。
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `art_pipeline.py master --def <6 个>` + `bake --def <6 个> --wire` | 0 | 6/6 母版；图集 12 + 12 + 12 + 12 + 12 + 12 张 |
+  | `python3 -B tools/art/gen_provenance.py` | 0 | 187 条，0 条未登记 |
+  | `python3 -B tools/art/validate_art.py` | 0 | PASS：errors 0，warnings 30。警告包括：阵营色遮罩中间值与轻微溢出；步兵/炮塔 Albedo 透明占比高于软门禁；犀牛 5.54 MiB 和灰熊超过 4 MiB 预算；destroyed 废墟没有阵营色 |
+  | `python3 -B tools/art/fetch_cc0_kit.py --check` | 0 | 24 个文件 OK |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | A–F 全部 PASS（806 文件 / 155 目录 / 961 meta，GUID 唯一；Data 10/10 同步） |
+  | `./ci.sh --fast`（修测试前） | 1 | EditMode 332/1：犀牛炮塔裁切断言（见上）；PlayMode 8 PASS |
+  | `python3 -m tools.harness build`（完整 ci，测试修正后，Reports/ci-20261224-075245） | 1 | 12 项 PASS（EditMode 333、PlayMode 8、覆盖率 67.93%、性能、三平台构建、发货版实跑 tick=1367）；只有 golden 画面门禁 FAIL：style0–3 的 SSIM 0.45 / 0.44 / 0.59 / 0.64，属既有 GF-P1-20 漂移 |
+  | `GFSTYLE=1 GFARTPROOF=1 python3 -m tools.harness capture --run phaseA-artproof --scene center,base,production --size 1280x720` | 0 | 3/3 PASS |
+
+- 审阅材料（仓库外）：`/workspace/globalfire-review/phaseA/`。包括 contact_allies.png / contact_soviets.png（原尺寸 + 2x）、compare_*_old_vs_new.png、ingame/、golden-candidates/、concepts_sheet.jpg、old_proxies/。
+- 未完成 / 需要人工：等待用户批准 Phase A 母版和 golden 候选（见 BLOCKERS.md「ART-PHASE-A」）。没有执行 golden lock，也没有推送。
+

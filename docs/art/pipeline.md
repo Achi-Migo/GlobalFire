@@ -38,6 +38,10 @@ python3 -B tools/art/art_pipeline.py template
 python3 -B tools/art/art_pipeline.py greybox --def ra2_rhino
 python3 -B tools/art/art_pipeline.py greybox --all --out build/art/masters
 
+# 正式母版（Phase A：程序化 Blender 构建脚本 + CC0 材质包，见 §8）：单个 / 全部已有构建器的定义
+python3 -B tools/art/art_pipeline.py master --def ra2_rhino
+python3 -B tools/art/art_pipeline.py master --all
+
 # 烘焙一个定义：全部部件 × 全部动画 × 全部方向 → Assets/Art/Units/<defId>/，--wire 写 .meta/Def/台账/来源/清单
 python3 -B tools/art/art_pipeline.py bake --def ra2_grizzly --wire
 
@@ -91,3 +95,26 @@ python3 -B tools/art/audit_deliverables.py
   如果用 `git config core.hooksPath .githooks` 启用仓库门禁钩子，`.githooks/pre-push` 已内置 `git lfs pre-push`，未装 git-lfs 时会拒绝推送。
 - **Unity / harness**：它们只读工作区文件，LFS 文件在本机已检出为真实内容，行为不变。没有执行 `git lfs pull` 的克隆只有约 130 字节的指针文件，Unity 会把图集导入成坏图——CI 机器必须先 `git lfs pull`（或 actions/checkout 的 `lfs: true`）。
 - **GitHub 免费额度**（2026-12-24 查自 [GitHub Docs：Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)）：GitHub Free / Pro 账号每月含 **10 GiB 存储 + 10 GiB 下载带宽**（Team / Enterprise Cloud 各 250 GiB）。超出后按用量计费；预算设为 $0 时不扣费，但当月 LFS 被锁。每次推送修改过的 LFS 文件都会按**整文件**再计一次存储；克隆/CI 拉取计带宽（fork 计在上游仓库）。单个版本的 36 个正式定义（图集 + 母版 + 材质包）预计 0.2–0.4 GiB，远低于额度，但频繁重烘焙并推送会累积存储，建议成批推送、CI 缓存 LFS。
+
+
+## 8. Phase A 正式母版（2026-12-24，等待用户批准）
+
+- 范围：6 个样板 ra2_gi、ra2_grizzly、ra2_allied_power_plant（盟军）；ra2_conscript、ra2_rhino、ra2_tesla_reactor（苏军）。造型是原创设计，只借鉴 RA2 的轮廓和配色语言（盟军蓝灰钢，苏军红褐工业装甲），不描摹、不复制任何 Westwood/EA 素材。
+- 母版构建：`tools/art/blender/masters/`。
+  - `gf_kit.py`：调色板、材质（CC0 贴图细节、锈蚀遮罩、AO、焦痕噪声、自发光开关、Bevel）、网格工具、`Master` 脚手架（沿用 `art_greybox_spec.build_spec` 的部件/方向/帧/时间轴）。
+  - `gf_tanks.py` / `gf_infantry.py` / `gf_buildings.py`：坦克、步兵（刚体分层骨骼）和建筑。
+  - 入口 `gf_build_master.py`，由 `art_pipeline.py master` 调用。
+- 所有材质都经过 GF_MasterSurface 写 AOV。阵营色只来自 TeamMask，不烘进 Albedo。动画用常量关键帧；网格切换用 hide_render 关键帧；`gf_emit_off` / `gf_char` 对象属性控制自发光和焦痕。
+- 贴图：`art/materials/cc0/`（`kit.json` 登记来源页面与 CC0 核实）。母版里用相对路径 `//../../materials/cc0/...`，克隆后 `git lfs pull` 即可重新烘焙。
+- 概念图：`art/concepts/<defId>_concept.jpg`（AI 生成，只作造型参考，不进游戏；提示词与条款见 `art/concepts/README.md`）。
+- 来源：`art/provenance.json` 中的 `formal:<defId>`（作者、AI 工具及条款链接/核对日期、源文件、第三方输入 `manual:cc0:<kit>`）。
+- 车辆没有 die 序列：按美术圣经，车辆死亡用运行时特效。建筑另有 build_up / damaged / destroyed。
+- 删除的占位：`Assets/Art/Units/HD2D_RA2/{ra2_gi,ra2_conscript,ra2_rhino,ra2_tesla_reactor}`（台账与来源已同步移除）。`GFARTPROOF=1` 的 center 场景现在会再放 3 个 GI 和 3 个动员兵。
+- 重建全部：
+  ```bash
+  for d in ra2_gi ra2_grizzly ra2_allied_power_plant ra2_conscript ra2_rhino ra2_tesla_reactor; do
+    python3 -B tools/art/art_pipeline.py master --def $d && python3 -B tools/art/art_pipeline.py bake --def $d --wire
+  done
+  python3 -B tools/art/gen_provenance.py && python3 -B tools/art/validate_art.py
+  ```
+
