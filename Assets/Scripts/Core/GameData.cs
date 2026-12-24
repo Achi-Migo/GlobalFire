@@ -97,6 +97,8 @@ namespace GlobalFire.Core
         public float lowHpDamageMultiplier = 1f;
         public float hitGraceDuration;
         public SkillDef skill;
+        /// <summary>非空时为该模式专属阵营（如 classic_ra2 的 allies/soviets），不进入原创 8 国表。</summary>
+        public string gameMode;
 
         public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
         public string DisplayPassive => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, passive) : passive;
@@ -217,6 +219,59 @@ namespace GlobalFire.Core
     {
         public string defaultMode;
         public GameModeDef[] modes;
+    }
+
+    /// <summary>电力曲线点：供电比（发电/耗电）不低于 ratio 时生产速度倍率为 multiplier。</summary>
+    [Serializable]
+    public class PowerCurvePoint
+    {
+        public float ratio;
+        public float multiplier;
+    }
+
+    /// <summary>建筑电力条目（power.json）。</summary>
+    [Serializable]
+    public class BuildingPowerDef
+    {
+        public string defId;
+        /// <summary>allies | soviets | both</summary>
+        public string side;
+        public int powerOutput;
+        public int powerDrain;
+        /// <summary>base | power | production | economy | radar | tech | defense</summary>
+        public string category;
+    }
+
+    /// <summary>红警2 经典电力配置（power.json，仅 classic_ra2 使用）。</summary>
+    [Serializable]
+    public class PowerSettings
+    {
+        /// <summary>供电比低于该值即为低电。</summary>
+        public float lowPowerRatio;
+        /// <summary>按 ratio 降序排列的生产减速曲线。</summary>
+        public PowerCurvePoint[] productionSpeedCurve;
+        /// <summary>雷达（小地图）工作所需的最低供电比。</summary>
+        public float radarMinRatio;
+        /// <summary>耗电防御建筑工作所需的最低供电比。</summary>
+        public float defenseMinRatio;
+        public BuildingPowerDef[] buildings;
+
+        public BuildingPowerDef Find(string defId)
+        {
+            if (buildings == null || string.IsNullOrEmpty(defId)) return null;
+            foreach (var b in buildings)
+                if (b != null && b.defId == defId) return b;
+            return null;
+        }
+
+        /// <summary>按曲线取生产速度倍率（取第一个 ratio ≤ 当前供电比的点）。</summary>
+        public float ProductionMultiplier(float powerRatio)
+        {
+            if (productionSpeedCurve == null || productionSpeedCurve.Length == 0) return 1f;
+            foreach (var pt in productionSpeedCurve)
+                if (powerRatio >= pt.ratio) return pt.multiplier;
+            return productionSpeedCurve[productionSpeedCurve.Length - 1].multiplier;
+        }
     }
 
     [Serializable]

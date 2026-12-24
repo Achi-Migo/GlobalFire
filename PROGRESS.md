@@ -10,7 +10,7 @@
 | 任务 | Sprint | 标题 | 状态 | 完成时间 (IST) |
 | --- | --- | --- | --- | --- |
 | GF-P1-01 | 1 | 游戏模式开关：隔离原创 8 国/卡牌/信标 | done | 2026-12-24 07:36 |
-| GF-P1-02 | 1 | 盟军/苏军阵营与电力数据结构 | pending | — |
+| GF-P1-02 | 1 | 盟军/苏军阵营与电力数据结构 | done | 2026-12-24 07:45 |
 | GF-P1-03 | 1 | 真实电力经济 | pending | — |
 | GF-P1-04 | 1 | 矿区闭环 | pending | — |
 | GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | pending | — |
@@ -82,3 +82,29 @@
 
 - 重试次数：0 / 3
 - 备注：验收命令 `python3 -m tools.harness check` 已按 BLOCKERS ENV-01 替换为干净克隆等价检查。已知小缺口：UI 侧 `GameWorld.GetFactionUnitCost(LocalFactionId…)` 的价格展示仍按阵营折扣计算（服务端经典模式按基础价扣费），留给 GF-P1-10 侧边栏改造统一。
+
+### GF-P1-02 · 红警2 盟军/苏军阵营与电力数据结构
+
+- 状态：done
+- 完成时间：2026-12-24 07:45 IST
+- 提交：见本节所在提交（feat(data): GF-P1-02 …）
+- 改动文件：
+  - `Assets/Data/factions.json`、`Assets/Resources/Data/factions.json` — 末尾追加 `allies` / `soviets`（`gameMode: classic_ra2`），原创 8 国条目逐字未改
+  - `Assets/Data/power.json`、`Assets/Resources/Data/power.json` — 新增：低电阈值、生产减速曲线、雷达/防御最低供电比、17 个红警2建筑的发电/耗电（如盟军发电厂 +200、磁能反应炉 +150、矿厂 -50、雷达 -50、光棱塔/磁暴线圈 -75）
+  - `Assets/Data/power.json.meta`（guid=4cee9c1f001f4c94b8782fc9669f7ae0）、`Assets/Resources/Data/power.json.meta`（guid=65daafb685014376aba72b5034396a2a）— 新增
+  - `Assets/Scripts/Core/GameData.cs` — `FactionDef.gameMode`；`PowerCurvePoint` / `BuildingPowerDef` / `PowerSettings`（Find、ProductionMultiplier）
+  - `Assets/Scripts/Core/DataManager.cs` — 带 gameMode 的阵营进入 `ModeFactions`（`Factions` 仍为原创 8 国，保持既有测试与 UI 不变）；加载并校验 power.json（`Power`）
+  - `tools/autopilot/validate_ra2_data.py` — 新增：JSON 合法性、双目录逐字节同步、模式表、allies/soviets 恰好两个且原创 8 国不变、电力字段/曲线/side/category、每阵营有发电建筑、禁用阵营扫描
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/autopilot/validate_ra2_data.py` | 0 | RA2_DATA_RESULT: PASS（7 个数据文件） |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS |
+  | `python3 -m tools.harness selftest` | 0 | PASS |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `./ci.sh --fast`（额外回归，非本任务必需） | 0 | 架构门禁 PASS；EditMode 248 项通过；PlayMode 8 项通过 |
+
+- 重试次数：0 / 3
+- 备注：偏离目标文件清单之处：阵营条目通过 `gameMode` 字段与原创 8 国分表加载（避免既有“8 国”断言与选阵营 UI 被破坏）。power.json 中的 `ra2_*` 建筑 defId 将由 GF-P1-03/05 在 units.json 中落地。

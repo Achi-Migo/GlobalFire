@@ -30,5 +30,7 @@
   {"id":"uk","name":"英国","nameKey":"faction.uk.name","descKey":"faction.uk.passive","archetype":"tech","hpBonus":0.05,"speedBonus":0.0,
    "signatureUnit":"sniper","passive":"红茶时间：受击间隔延长","activeSkill":"tea_time",
    "infantryCostMultiplier":1.0,"misfireChance":0.0,"misfireStunDuration":0.0,"buildingDamageMultiplier":1.0,"reloadMultiplier":1.0,"gatherMultiplier":1.0,"unitCapBonus":0,"lowHpThreshold":0.0,"lowHpDamageMultiplier":1.0,"hitGraceDuration":0.8,
-   "skill":{"effectType":"armor_boost","cooldown":22.0,"castRange":0.0,"radius":10.0,"duration":5.0,"power":0.10,"secondaryPower":0.0,"backfireChance":0.0,"spawnDefId":"","spawnCount":0}}
+   "skill":{"effectType":"armor_boost","cooldown":22.0,"castRange":0.0,"radius":10.0,"duration":5.0,"power":0.10,"secondaryPower":0.0,"backfireChance":0.0,"spawnDefId":"","spawnCount":0}},
+  {"id":"allies","name":"盟军","gameMode":"classic_ra2","archetype":"allies","passive":"红警2 经典阵营：盟军","signatureUnit":"","activeSkill":""},
+  {"id":"soviets","name":"苏军","gameMode":"classic_ra2","archetype":"soviets","passive":"红警2 经典阵营：苏军","signatureUnit":"","activeSkill":""}
 ]

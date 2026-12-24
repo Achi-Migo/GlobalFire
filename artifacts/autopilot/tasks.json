@@ -106,7 +106,7 @@
       "sprint": 1,
       "track": "gameplay",
       "title": "红警2 盟军/苏军阵营与电力数据结构",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-01"
       ],

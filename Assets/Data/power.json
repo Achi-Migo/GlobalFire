@@ -1,0 +1,144 @@
+{
+  "lowPowerRatio": 1.0,
+  "productionSpeedCurve": [
+    {
+      "ratio": 1.0,
+      "multiplier": 1.0
+    },
+    {
+      "ratio": 0.75,
+      "multiplier": 0.75
+    },
+    {
+      "ratio": 0.5,
+      "multiplier": 0.5
+    },
+    {
+      "ratio": 0.0,
+      "multiplier": 0.25
+    }
+  ],
+  "radarMinRatio": 1.0,
+  "defenseMinRatio": 1.0,
+  "buildings": [
+    {
+      "defId": "ra2_construction_yard",
+      "side": "both",
+      "powerOutput": 0,
+      "powerDrain": 0,
+      "category": "base"
+    },
+    {
+      "defId": "ra2_allied_power_plant",
+      "side": "allies",
+      "powerOutput": 200,
+      "powerDrain": 0,
+      "category": "power"
+    },
+    {
+      "defId": "ra2_tesla_reactor",
+      "side": "soviets",
+      "powerOutput": 150,
+      "powerDrain": 0,
+      "category": "power"
+    },
+    {
+      "defId": "ra2_allied_barracks",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 10,
+      "category": "production"
+    },
+    {
+      "defId": "ra2_soviet_barracks",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 10,
+      "category": "production"
+    },
+    {
+      "defId": "ra2_allied_refinery",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 50,
+      "category": "economy"
+    },
+    {
+      "defId": "ra2_soviet_refinery",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 50,
+      "category": "economy"
+    },
+    {
+      "defId": "ra2_allied_war_factory",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 25,
+      "category": "production"
+    },
+    {
+      "defId": "ra2_soviet_war_factory",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 25,
+      "category": "production"
+    },
+    {
+      "defId": "ra2_allied_radar",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 50,
+      "category": "radar"
+    },
+    {
+      "defId": "ra2_soviet_radar",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 50,
+      "category": "radar"
+    },
+    {
+      "defId": "ra2_allied_battle_lab",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 100,
+      "category": "tech"
+    },
+    {
+      "defId": "ra2_soviet_battle_lab",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 100,
+      "category": "tech"
+    },
+    {
+      "defId": "ra2_pillbox",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 0,
+      "category": "defense"
+    },
+    {
+      "defId": "ra2_prism_tower",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 75,
+      "category": "defense"
+    },
+    {
+      "defId": "ra2_sentry_gun",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 0,
+      "category": "defense"
+    },
+    {
+      "defId": "ra2_tesla_coil",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 75,
+      "category": "defense"
+    }
+  ]
+}

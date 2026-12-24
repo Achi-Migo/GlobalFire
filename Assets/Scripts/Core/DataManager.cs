@@ -16,6 +16,10 @@ namespace GlobalFire.Core
 
         public Dictionary<string, UnitDef> Units { get; } = new();
         public Dictionary<string, FactionDef> Factions { get; } = new();
+        /// <summary>模式专属阵营（factions.json 中带 gameMode 的条目，如 classic_ra2 的 allies/soviets）。</summary>
+        public Dictionary<string, FactionDef> ModeFactions { get; } = new();
+        /// <summary>红警2 经典电力配置（power.json）。</summary>
+        public PowerSettings Power { get; private set; } = new();
         public Dictionary<string, CardDef> Cards { get; } = new();
         public CounterTable Counters { get; private set; } = new();
 
@@ -56,6 +60,7 @@ namespace GlobalFire.Core
             {
                 Units.Clear();
                 Factions.Clear();
+                ModeFactions.Clear();
                 Cards.Clear();
 
                 foreach (var u in ReadArray<UnitDef>("units.json"))
@@ -69,7 +74,12 @@ namespace GlobalFire.Core
                 {
                     if (string.IsNullOrEmpty(f.id))
                         LoadErrors.Add("factions.json 存在空 id");
-                    else if (!Factions.TryAdd(f.id, f))
+                    else if (!string.IsNullOrEmpty(f.gameMode))
+                    {
+                        if (Factions.ContainsKey(f.id) || !ModeFactions.TryAdd(f.id, f))
+                            LoadErrors.Add($"factions.json 存在重复 id: '{f.id}'");
+                    }
+                    else if (ModeFactions.ContainsKey(f.id) || !Factions.TryAdd(f.id, f))
                         LoadErrors.Add($"factions.json 存在重复 id: '{f.id}'");
                 }
                 foreach (var c in ReadArray<CardDef>("cards.json"))
@@ -81,6 +91,8 @@ namespace GlobalFire.Core
                 }
 
                 Counters = ReadCounters("counters.json");
+
+                LoadPower();
 
                 GameModes.Clear();
                 DefaultGameModeId = null;
@@ -132,6 +144,44 @@ namespace GlobalFire.Core
             {
                 LoadErrors.Add($"加载异常: {e.Message}");
                 IsLoaded = false;
+            }
+        }
+
+        void LoadPower()
+        {
+            var raw = ReadRaw("power.json").Trim();
+            var parsed = string.IsNullOrEmpty(raw) ? null : JsonUtility.FromJson<PowerSettings>(raw);
+            if (parsed == null)
+            {
+                LoadErrors.Add("power.json 为空或解析失败");
+                Power = new PowerSettings();
+                return;
+            }
+            Power = parsed;
+            if (parsed.lowPowerRatio <= 0f) LoadErrors.Add("power.json lowPowerRatio 必须 > 0");
+            if (parsed.radarMinRatio < 0f || parsed.defenseMinRatio < 0f)
+                LoadErrors.Add("power.json radarMinRatio/defenseMinRatio 不得为负");
+            var curve = parsed.productionSpeedCurve;
+            if (curve == null || curve.Length == 0)
+                LoadErrors.Add("power.json productionSpeedCurve 为空");
+            else
+            {
+                for (int i = 0; i < curve.Length; i++)
+                {
+                    if (curve[i].multiplier <= 0f || curve[i].multiplier > 1f)
+                        LoadErrors.Add($"power.json 曲线点 {i} multiplier 必须在 (0,1]");
+                    if (i > 0 && curve[i].ratio >= curve[i - 1].ratio)
+                        LoadErrors.Add("power.json productionSpeedCurve 必须按 ratio 严格降序");
+                }
+            }
+            var seen = new HashSet<string>();
+            foreach (var b in parsed.buildings ?? Array.Empty<BuildingPowerDef>())
+            {
+                if (b == null || string.IsNullOrEmpty(b.defId)) { LoadErrors.Add("power.json 存在空 defId"); continue; }
+                if (!seen.Add(b.defId)) LoadErrors.Add($"power.json 存在重复 defId: '{b.defId}'");
+                if (b.powerOutput < 0 || b.powerDrain < 0) LoadErrors.Add($"power.json '{b.defId}' 电力数值不得为负");
+                if (b.side != "allies" && b.side != "soviets" && b.side != "both")
+                    LoadErrors.Add($"power.json '{b.defId}' side 非法: '{b.side}'");
             }
         }
 
