@@ -26,7 +26,7 @@
 | `build/art/raw|frames|specs|logs/` | 中间产物（原始通道、单帧、shadow 参考帧、日志） | ✘ |
 | `Assets/Art/Units/<defId>/` | 交付图集 + `_meta.json` + `<defId>_rig.json`（全部带 .meta） | ✔ |
 
-> 为什么 34 个灰模母版不入库：仓库跟踪文件已到约 100 MiB 的项目软上限（见 production-brief §8）。灰模由脚本确定性生成，美术开工时再生成到 `art/masters/<defId>/` 并随正式母版一起入库（届时应已启用 Git LFS 或独立美术仓库）。
+> 为什么 34 个灰模母版不入库：灰模由脚本确定性生成，没必要入库；正式母版完成后放 `art/masters/<defId>/` 并走 Git LFS（§7）。
 
 ## 3. 命令
 
@@ -77,3 +77,17 @@ python3 -B tools/art/audit_deliverables.py
 - 这两个定义原来的 GF-P1-17 程序化占位图集已删除以控制仓库体积；需要恢复时：
   `python3 -B tools/art/gen_ra2_procedural_sprites.py --only ra2_grizzly,ra2_allied_power_plant --report /tmp/r.json && python3 -B tools/art/wire_ra2_hd2d_assets.py --report /tmp/r.json`
 - 实机截图（不入库）：`GFARTPROOF=1 python3 -m tools.harness capture --scene center --size 1920x1080`（`GFARTPROOF=1` 时 center 场景在地图中心放一辆灰熊、一座盟军发电厂，旁边是仍用程序化占位的犀牛和磁能反应炉作对照）。
+
+## 7. Git LFS（2026-12-24 起）
+
+- 正式美术二进制从这一版起走 **Git LFS**，规则在仓库根目录 `.gitattributes`：`*.blend`、`*.exr`、`*.hdr`、`*.psd`；`art/**` 下的 `png/jpg/jpeg/webp`（CC0 材质包、AI 概念图）；正式图集 `Assets/Art/Units/ra2_*/*.png`。旧占位图集（`Assets/Art/Units/HD2D_RA2/`、`D4Pack/` 等）**不**走 LFS，保持原样。
+- **不改写历史**：没有执行 `git lfs migrate`。旧提交里的 .blend / 图集仍是普通 blob；从启用 LFS 的那次提交起，模板、两个示范母版和两组示范图集在 HEAD 上被重新规范化为 LFS 指针（`git add --renormalize`）。误入库的 `*.blend1` 备份已移出索引并加入 `.gitignore`。
+- 本机设置（每个克隆做一次）：
+  ```bash
+  git lfs install --local      # 写 .git/hooks 的 LFS 钩子（pre-push 上传 LFS 对象）
+  git lfs pull                 # 新克隆后取回 LFS 文件本体
+  git lfs ls-files             # 查看哪些文件是 LFS
+  ```
+  如果用 `git config core.hooksPath .githooks` 启用仓库门禁钩子，`.githooks/pre-push` 已内置 `git lfs pre-push`，未装 git-lfs 时会拒绝推送。
+- **Unity / harness**：它们只读工作区文件，LFS 文件在本机已检出为真实内容，行为不变。没有执行 `git lfs pull` 的克隆只有约 130 字节的指针文件，Unity 会把图集导入成坏图——CI 机器必须先 `git lfs pull`（或 actions/checkout 的 `lfs: true`）。
+- **GitHub 免费额度**（2026-12-24 查自 [GitHub Docs：Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)）：GitHub Free / Pro 账号每月含 **10 GiB 存储 + 10 GiB 下载带宽**（Team / Enterprise Cloud 各 250 GiB）。超出后按用量计费；预算设为 $0 时不扣费，但当月 LFS 被锁。每次推送修改过的 LFS 文件都会按**整文件**再计一次存储；克隆/CI 拉取计带宽（fork 计在上游仓库）。单个版本的 36 个正式定义（图集 + 母版 + 材质包）预计 0.2–0.4 GiB，远低于额度，但频繁重烘焙并推送会累积存储，建议成批推送、CI 缓存 LFS。

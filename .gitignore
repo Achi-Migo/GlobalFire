@@ -27,3 +27,6 @@ __pycache__/
 
 # 正式美术管线中间产物（可由 tools/art/art_pipeline.py 重建）
 /build/
+
+# Blender 自动备份
+*.blend1

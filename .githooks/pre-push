@@ -7,6 +7,16 @@ cd "$ROOT"
 # 1. 静态、密钥、.meta 成对、架构红线、数据一致、Harness 基线门禁
 python3 -B "$ROOT/.githooks/check_gates.py" pre-push
 
+# 1b. Git LFS：先上传 LFS 对象（正式美术 .blend/贴图/图集，见 .gitattributes 与 docs/art/pipeline.md §7）。
+#     stdin 同时要交给 git lfs 与下方范围解析，所以先完整读入。
+PUSH_REFS="$(cat)"
+if git lfs version >/dev/null 2>&1; then
+    printf '%s\n' "$PUSH_REFS" | git lfs pre-push "$@"
+elif [ -n "$(git lfs ls-files 2>/dev/null || git grep -l 'filter=lfs' -- .gitattributes 2>/dev/null)" ]; then
+    echo "[Git Gate:pre-push] 拒绝推送：仓库使用 Git LFS，但本机未安装 git-lfs（https://git-lfs.com）。" >&2
+    exit 1
+fi
+
 # 2. 解析待推送范围，判断是否仅删除分支或仅纯文档改动
 ZERO="0000000000000000000000000000000000000000"
 NEEDS_UNITY_GATE=0
@@ -36,7 +46,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
                 ;;
         esac
     done <<< "$CHANGED_FILES"
-done
+done <<< "$PUSH_REFS"
 
 if [ "$HAS_PUSH_REF" -eq 0 ]; then
     echo "[Git Gate:pre-push] 仅删除远程引用，跳过 Unity 测试门禁"
