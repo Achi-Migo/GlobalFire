@@ -28,6 +28,10 @@ namespace GlobalFire.Core
         public int cost;
         public float buildTime;
         public float splash;
+        /// <summary>限定对局模式（如 classic_ra2）；为空表示不限。GF-P1-05。</summary>
+        public string gameMode;
+        /// <summary>前置建筑：每项须拥有一座存活建筑；单项内用 "|" 分隔可替代项。GF-P1-05。</summary>
+        public string[] requires;
 
         public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
         public string DisplayDesc => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, string.Empty) : string.Empty;
@@ -235,6 +239,8 @@ namespace GlobalFire.Core
         public bool oreEconomyEnabled;
         /// <summary>据点/主基地（油井、扩张点）收入；classic_ra2 关闭，由采矿收入替代。</summary>
         public bool pointIncomeEnabled;
+        /// <summary>红警2 经典建造：MCV 展开、计时建造队列、放置邻接、科技前置（buildings.json）。</summary>
+        public bool classicConstructionEnabled;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef
@@ -306,6 +312,39 @@ namespace GlobalFire.Core
                 if (powerRatio >= pt.ratio) return pt.multiplier;
             return productionSpeedCurve[productionSpeedCurve.Length - 1].multiplier;
         }
+    }
+
+    /// <summary>红警2 经典建筑定义（buildings.json）。继承 UnitDef 数值字段，合并进 DataManager.Units 以便生成。</summary>
+    [Serializable]
+    public class BuildingDef : UnitDef
+    {
+        /// <summary>allies / soviets / both。</summary>
+        public string side;
+        /// <summary>侧边栏建造页签（buildings.json tabs）：building / defense。</summary>
+        public string tab;
+        /// <summary>占地格数 [宽, 高]，世界尺寸 = 格数 × cellWorldSize。</summary>
+        public int[] footprint;
+        /// <summary>不出现在侧边栏（如建造厂只能由基地车展开）。</summary>
+        public bool hiddenFromSidebar;
+        /// <summary>可收起为的单位 id（建造厂 → 基地车）；为空则不可收起。</summary>
+        public string undeployTo;
+
+        public int FootprintW => footprint != null && footprint.Length >= 2 ? footprint[0] : 1;
+        public int FootprintH => footprint != null && footprint.Length >= 2 ? footprint[1] : 1;
+    }
+
+    /// <summary>buildings.json 根对象。</summary>
+    [Serializable]
+    public class BuildingTable
+    {
+        public float cellWorldSize;
+        /// <summary>放置邻接半径：新建筑与己方任一存活建筑占地矩形的间隙上限（世界单位）。</summary>
+        public float buildRadius;
+        public bool requireConstructionYard;
+        public string constructionYardDefId;
+        public string mcvDefId;
+        public string[] tabs;
+        public BuildingDef[] buildings;
     }
 
     [Serializable]

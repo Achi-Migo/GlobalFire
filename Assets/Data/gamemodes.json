@@ -10,7 +10,8 @@
       "factionAbilitiesEnabled": false,
       "classicPowerEnabled": true,
       "oreEconomyEnabled": true,
-      "pointIncomeEnabled": false
+      "pointIncomeEnabled": false,
+      "classicConstructionEnabled": true
     },
     {
       "id": "globalfire_original",
@@ -21,7 +22,8 @@
       "factionAbilitiesEnabled": true,
       "classicPowerEnabled": false,
       "oreEconomyEnabled": false,
-      "pointIncomeEnabled": true
+      "pointIncomeEnabled": true,
+      "classicConstructionEnabled": false
     }
   ]
 }

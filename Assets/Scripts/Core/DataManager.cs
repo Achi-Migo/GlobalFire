@@ -20,6 +20,10 @@ namespace GlobalFire.Core
         public Dictionary<string, FactionDef> ModeFactions { get; } = new();
         /// <summary>红警2 经典电力配置（power.json）。</summary>
         public PowerSettings Power { get; private set; } = new();
+        /// <summary>红警2 经典建筑（buildings.json，GF-P1-05）；同时合并进 Units 供生成。</summary>
+        public Dictionary<string, BuildingDef> Buildings { get; } = new();
+        /// <summary>buildings.json 根配置（格尺寸、邻接半径、建造厂/基地车 id、页签）。</summary>
+        public BuildingTable Construction { get; private set; } = new();
         public Dictionary<string, CardDef> Cards { get; } = new();
         public CounterTable Counters { get; private set; } = new();
 
@@ -62,6 +66,7 @@ namespace GlobalFire.Core
                 Factions.Clear();
                 ModeFactions.Clear();
                 Cards.Clear();
+                Buildings.Clear();
 
                 foreach (var u in ReadArray<UnitDef>("units.json"))
                 {
@@ -93,6 +98,7 @@ namespace GlobalFire.Core
                 Counters = ReadCounters("counters.json");
 
                 LoadPower();
+                LoadBuildings();
 
                 GameModes.Clear();
                 DefaultGameModeId = null;
@@ -137,6 +143,7 @@ namespace GlobalFire.Core
                 }
 
                 Validate();
+                ValidateBuildings();
                 IsLoaded = LoadErrors.Count == 0;
                 if (IsLoaded) LatestValid = this;
             }
@@ -182,6 +189,68 @@ namespace GlobalFire.Core
                 if (b.powerOutput < 0 || b.powerDrain < 0) LoadErrors.Add($"power.json '{b.defId}' 电力数值不得为负");
                 if (b.side != "allies" && b.side != "soviets" && b.side != "both")
                     LoadErrors.Add($"power.json '{b.defId}' side 非法: '{b.side}'");
+            }
+        }
+
+        void LoadBuildings()
+        {
+            var raw = ReadRaw("buildings.json").Trim();
+            var parsed = string.IsNullOrEmpty(raw) ? null : JsonUtility.FromJson<BuildingTable>(raw);
+            if (parsed?.buildings == null || parsed.buildings.Length == 0)
+            {
+                LoadErrors.Add("buildings.json 为空或解析失败");
+                Construction = new BuildingTable();
+                return;
+            }
+            Construction = parsed;
+            if (parsed.cellWorldSize <= 0f) LoadErrors.Add("buildings.json cellWorldSize 必须 > 0");
+            if (parsed.buildRadius <= 0f) LoadErrors.Add("buildings.json buildRadius 必须 > 0");
+            var tabs = new HashSet<string>(parsed.tabs ?? Array.Empty<string>());
+            if (tabs.Count == 0) LoadErrors.Add("buildings.json tabs 为空");
+            foreach (var b in parsed.buildings)
+            {
+                if (b == null || string.IsNullOrEmpty(b.id)) { LoadErrors.Add("buildings.json 存在空 id"); continue; }
+                if (!Buildings.TryAdd(b.id, b) || !Units.TryAdd(b.id, b))
+                {
+                    LoadErrors.Add($"buildings.json 存在重复 id（或与 units.json 冲突）: '{b.id}'");
+                    continue;
+                }
+                if (b.side != "allies" && b.side != "soviets" && b.side != "both")
+                    LoadErrors.Add($"buildings.json '{b.id}' side 非法: '{b.side}'");
+                if (!tabs.Contains(b.tab)) LoadErrors.Add($"buildings.json '{b.id}' tab 非法: '{b.tab}'");
+                if (b.footprint == null || b.footprint.Length != 2 || b.footprint[0] <= 0 || b.footprint[1] <= 0)
+                    LoadErrors.Add($"buildings.json '{b.id}' footprint 必须为两个正整数");
+                if (b.armor != "building" || b.speed != 0f) LoadErrors.Add($"buildings.json '{b.id}' 必须为 building 护甲且 speed=0");
+                if (b.cost <= 0) LoadErrors.Add($"buildings.json '{b.id}' 造价必须 > 0");
+                if (!b.hiddenFromSidebar && b.buildTime <= 0f) LoadErrors.Add($"buildings.json '{b.id}' buildTime 必须 > 0");
+                if (b.gameMode != GameModeIds.ClassicRa2) LoadErrors.Add($"buildings.json '{b.id}' gameMode 必须为 classic_ra2");
+            }
+        }
+
+        /// <summary>buildings.json 交叉校验（在全部表加载后执行）：前置、电力条目、建造厂/基地车引用。</summary>
+        void ValidateBuildings()
+        {
+            if (Buildings.Count == 0) return;
+            var c = Construction;
+            if (string.IsNullOrEmpty(c.constructionYardDefId) || !Buildings.ContainsKey(c.constructionYardDefId))
+                LoadErrors.Add($"buildings.json constructionYardDefId '{c.constructionYardDefId}' 未定义");
+            if (string.IsNullOrEmpty(c.mcvDefId) || !Units.TryGetValue(c.mcvDefId, out var mcv) || mcv.speed <= 0f)
+                LoadErrors.Add($"buildings.json mcvDefId '{c.mcvDefId}' 未定义或不可移动");
+            foreach (var b in Buildings.Values)
+            {
+                if (Power?.Find(b.id) == null) LoadErrors.Add($"buildings.json '{b.id}' 在 power.json 中缺少电力条目");
+                if (!string.IsNullOrEmpty(b.undeployTo) && !Units.ContainsKey(b.undeployTo))
+                    LoadErrors.Add($"buildings.json '{b.id}' undeployTo '{b.undeployTo}' 未定义");
+            }
+            foreach (var u in Units.Values)
+            {
+                if (u.requires == null) continue;
+                foreach (var group in u.requires)
+                {
+                    if (string.IsNullOrEmpty(group)) { LoadErrors.Add($"单位 {u.id} requires 存在空项"); continue; }
+                    foreach (var alt in group.Split('|'))
+                        if (!Buildings.ContainsKey(alt)) LoadErrors.Add($"单位 {u.id} 前置 '{alt}' 不是 buildings.json 中的建筑");
+                }
             }
         }
 

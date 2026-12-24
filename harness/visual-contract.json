@@ -392,6 +392,420 @@
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_construction_yard",
+      "gameUnitId": "ra2_construction_yard",
+      "ra2Archetype": "红警2 经典模式 建造厂（Construction Yard）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_allied_power_plant",
+      "gameUnitId": "ra2_allied_power_plant",
+      "ra2Archetype": "红警2 经典模式 盟军发电厂（Allied Power Plant）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_tesla_reactor",
+      "gameUnitId": "ra2_tesla_reactor",
+      "ra2Archetype": "红警2 经典模式 磁能反应炉（Tesla Reactor）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_allied_barracks",
+      "gameUnitId": "ra2_allied_barracks",
+      "ra2Archetype": "红警2 经典模式 盟军兵营（Allied Barracks）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_soviet_barracks",
+      "gameUnitId": "ra2_soviet_barracks",
+      "ra2Archetype": "红警2 经典模式 苏军兵营（Soviet Barracks）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_allied_refinery",
+      "gameUnitId": "ra2_allied_refinery",
+      "ra2Archetype": "红警2 经典模式 盟军矿石精炼厂（Allied Ore Refinery）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_soviet_refinery",
+      "gameUnitId": "ra2_soviet_refinery",
+      "ra2Archetype": "红警2 经典模式 苏军矿石精炼厂（Soviet Ore Refinery）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_allied_war_factory",
+      "gameUnitId": "ra2_allied_war_factory",
+      "ra2Archetype": "红警2 经典模式 盟军战车工厂（Allied War Factory）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_soviet_war_factory",
+      "gameUnitId": "ra2_soviet_war_factory",
+      "ra2Archetype": "红警2 经典模式 苏军战车工厂（Soviet War Factory）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_allied_radar",
+      "gameUnitId": "ra2_allied_radar",
+      "ra2Archetype": "红警2 经典模式 盟军空指部（Allied Air Force Command）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_soviet_radar",
+      "gameUnitId": "ra2_soviet_radar",
+      "ra2Archetype": "红警2 经典模式 苏军雷达塔（Soviet Radar Tower）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_allied_battle_lab",
+      "gameUnitId": "ra2_allied_battle_lab",
+      "ra2Archetype": "红警2 经典模式 盟军作战实验室（Allied Battle Lab）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_soviet_battle_lab",
+      "gameUnitId": "ra2_soviet_battle_lab",
+      "ra2Archetype": "红警2 经典模式 苏军作战实验室（Soviet Battle Lab）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/hbk08_atmosphere/hbk08_2026_0705_BV1v2Mu63EdH.jpg",
+        "sha256": "33c85f33bafc1c698ca462e4728206887f7a664c92bddcf4ab165c2863391448"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_pillbox",
+      "gameUnitId": "ra2_pillbox",
+      "ra2Archetype": "红警2 经典模式 机枪碉堡（Pillbox）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/prism_tower.png",
+        "sha256": "fd3e366bd0867f0e7485d45163476c8fafc32027e5fb3886cd92260121c3a6f9"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_prism_tower",
+      "gameUnitId": "ra2_prism_tower",
+      "ra2Archetype": "红警2 经典模式 光棱塔（Prism Tower）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/prism_tower.png",
+        "sha256": "fd3e366bd0867f0e7485d45163476c8fafc32027e5fb3886cd92260121c3a6f9"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_sentry_gun",
+      "gameUnitId": "ra2_sentry_gun",
+      "ra2Archetype": "红警2 经典模式 哨戒炮（Sentry Gun）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/prism_tower.png",
+        "sha256": "fd3e366bd0867f0e7485d45163476c8fafc32027e5fb3886cd92260121c3a6f9"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_tesla_coil",
+      "gameUnitId": "ra2_tesla_coil",
+      "ra2Archetype": "红警2 经典模式 磁暴线圈（Tesla Coil）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/tesla_coil_ingame.png",
+        "sha256": "e9c98ff3513326f9a8cd61a6a9251840d8bd266197ae5457ced38bde9af438e7"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_mcv",
+      "gameUnitId": "ra2_mcv",
+      "ra2Archetype": "红警2 经典模式 基地车（MCV）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/war_miner.png",
+        "sha256": "fbdebf98cb9836a32e94225375fbc6236f56a45ca3b975c07c0eb4db323a073d"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-05 新增经典模式可生成定义；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
     }
   ],
   "agentSquads": [

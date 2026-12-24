@@ -22,7 +22,7 @@ namespace GlobalFire.Net
     public sealed class WorldSnapshot
     {
         public const uint Magic = 0x504E5347u; // "GFSP"
-        public const int FormatVersion = 4;
+        public const int FormatVersion = 5;
 
         public sealed class PlayerRecord
         {
@@ -139,7 +139,7 @@ namespace GlobalFire.Net
         public float BeaconWinScore;
         /// <summary>对局模式 id（v3）：恢复时重建相同的模式开关。</summary>
         public string GameModeId;
-        /// <summary>classic_ra2 矿区/采矿车状态（v4，GameWorld 自序列化的不透明字节）。</summary>
+        /// <summary>classic_ra2 矿区/采矿车状态（v4）与经典建造队列（v5），GameWorld 自序列化的不透明字节。</summary>
         public byte[] ClassicEconomyState;
 
         public readonly List<PlayerRecord> Players = new();

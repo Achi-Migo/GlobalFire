@@ -237,7 +237,7 @@
       "sprint": 1,
       "track": "gameplay",
       "title": "MCV 展开/收起、建造厂、侧边栏计时建造队列、放置、取消、出售与科技前置",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-03"
       ],

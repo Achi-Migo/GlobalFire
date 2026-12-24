@@ -213,6 +213,22 @@ namespace GlobalFire.Net
                     return _world.BuildStructure(cmd.PlayerId, cmd.StrA,
                         new Vector2(cmd.X, cmd.Y)) != null;
                 }
+                case CommandKind.Deploy:
+                {
+                    return _world.DeployUnit(cmd.PlayerId, cmd.IntA) != null;
+                }
+                case CommandKind.ConstructStart:
+                {
+                    return _world.StartConstruction(cmd.PlayerId, cmd.StrA);
+                }
+                case CommandKind.ConstructPause:
+                {
+                    return _world.ToggleConstructionPause(cmd.PlayerId, cmd.StrA);
+                }
+                case CommandKind.ConstructCancel:
+                {
+                    return _world.CancelConstruction(cmd.PlayerId, cmd.StrA);
+                }
                 case CommandKind.Card:
                 {
                     if (Intel.IntelSystem.TierForCard(cmd.StrA) >= 0)

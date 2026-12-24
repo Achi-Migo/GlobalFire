@@ -104,5 +104,69 @@ namespace GlobalFire.Core
             }
             return true;
         }
+
+        /// <summary>
+        /// 红警2 经典放置校验（GF-P1-05）：占地每格在地图内、无静态障碍且可通行；不压占据点/矿格；
+        /// 与任何存活建筑占地矩形不重叠；（requireAdjacency 时）与己方任一存活建筑的矩形间隙 ≤ buildings.json buildRadius。
+        /// 基地车展开使用 requireAdjacency=false 并忽略自身。
+        /// </summary>
+        public static bool CanPlaceClassic(GameWorld world, int ownerId, BuildingDef def, Vector2 pos,
+            bool requireAdjacency = true, int ignoreUnitId = -1)
+        {
+            if (world == null || world.IsOver || def == null) return false;
+            if (world.FindPlayer(ownerId) == null) return false;
+            if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return false;
+
+            var table = world.Data.Construction;
+            float cell = table.cellWorldSize > 0f ? table.cellWorldSize : MapBuilder.NavCellSize;
+            var half = new Vector2(def.FootprintW * cell * 0.5f, def.FootprintH * cell * 0.5f);
+
+            for (int ix = 0; ix < def.FootprintW; ix++)
+            {
+                for (int iy = 0; iy < def.FootprintH; iy++)
+                {
+                    var c = pos - half + new Vector2((ix + 0.5f) * cell, (iy + 0.5f) * cell);
+                    if (!MapBuilder.IsBuildSpotClear(c)) return false;
+                    if (world.Nav != null && !world.Nav.IsWorldWalkable(c)) return false;
+                }
+            }
+
+            float pointPad = MinPointDistance * 0.5f;
+            var points = world.Economy.Points;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var d = points[i].Position - pos;
+                if (Mathf.Abs(d.x) < half.x + pointPad && Mathf.Abs(d.y) < half.y + pointPad) return false;
+            }
+
+            var cells = world.Ore.Cells;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                var d = cells[i].Position - pos;
+                if (Mathf.Abs(d.x) < half.x + cell * 0.5f && Mathf.Abs(d.y) < half.y + cell * 0.5f) return false;
+            }
+
+            bool adjacent = !requireAdjacency;
+            var alive = world.Combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (u.IsDead || !u.IsBuilding || u.Id == ignoreUnitId) continue;
+                var other = ClassicHalfExtents(u.Def, cell);
+                var d = u.Position - pos;
+                float gapX = Mathf.Abs(d.x) - (half.x + other.x);
+                float gapY = Mathf.Abs(d.y) - (half.y + other.y);
+                if (gapX < 0f && gapY < 0f) return false;
+                if (!adjacent && u.OwnerId == ownerId && Mathf.Max(gapX, gapY) <= table.buildRadius)
+                    adjacent = true;
+            }
+            return adjacent;
+        }
+
+        /// <summary>经典建筑按 footprint 求半尺寸；无占地数据的旧建筑按 MinBuildingDistance 视为方形。</summary>
+        public static Vector2 ClassicHalfExtents(UnitDef def, float cell) =>
+            def is BuildingDef b
+                ? new Vector2(b.FootprintW * cell * 0.5f, b.FootprintH * cell * 0.5f)
+                : new Vector2(MinBuildingDistance * 0.5f, MinBuildingDistance * 0.5f);
     }
 }

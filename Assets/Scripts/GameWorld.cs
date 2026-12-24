@@ -47,6 +47,8 @@ namespace GlobalFire
         public PowerSystem Power { get; }
         public OreFieldSystem Ore { get; }
         public HarvesterSystem Harvesters { get; }
+        /// <summary>红警2 经典建造（MCV 展开、计时建造队列、放置、科技前置）。GF-P1-05。</summary>
+        public ConstructionSystem Construction { get; }
 
         public List<PlayerState> Players { get; } = new();
         public DeterministicRandom ServerRng { get; }
@@ -137,11 +139,13 @@ namespace GlobalFire
             Power = new PowerSystem(data);
             Ore = new OreFieldSystem(data);
             Harvesters = new HarvesterSystem(data);
+            Construction = new ConstructionSystem(data);
 
             Mode = data.ResolveGameMode(gameModeId);
             Power.Enabled = Mode.classicPowerEnabled;
             Ore.Enabled = Mode.oreEconomyEnabled;
             Harvesters.Enabled = Mode.oreEconomyEnabled;
+            Construction.Enabled = Mode.classicConstructionEnabled;
             Economy.PointIncomeEnabled = Mode.pointIncomeEnabled;
             Cards.Enabled = Mode.cardsEnabled;
             Intel.Enabled = Mode.intelEnabled;
@@ -150,7 +154,10 @@ namespace GlobalFire
 
         public PlayerState AddPlayer(int id, string factionId, string name, bool isAi = false)
         {
-            var f = Data.Faction(factionId);
+            // classic_ra2 允许使用模式专属阵营（allies / soviets）
+            var f = Data.ModeFactions.TryGetValue(factionId ?? string.Empty, out var mf) && mf.gameMode == GameModeId
+                ? mf
+                : Data.Faction(factionId);
             bool abilities = Mode.factionAbilitiesEnabled;
             var p = new PlayerState
             {
@@ -211,6 +218,7 @@ namespace GlobalFire
             var p = FindPlayer(ownerId);
             if (p == null) return null;
             if (!Data.Units.TryGetValue(defId, out var def) || !PlacementRules.IsPlayerTrainable(def)) return null;
+            if (!IsDefAvailable(ownerId, def)) return null;
             if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return null;
             if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
             var price = GetUnitCost(ownerId, def);
@@ -225,6 +233,7 @@ namespace GlobalFire
             var p = FindPlayer(ownerId);
             if (p == null || string.IsNullOrEmpty(defId)) return null;
             if (!Data.Units.TryGetValue(defId, out var def) || !PlacementRules.IsPlayerTrainable(def)) return null;
+            if (!IsDefAvailable(ownerId, def)) return null;
             if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return null;
 
             var queue = GetOrCreateQueue(ownerId);
@@ -276,6 +285,27 @@ namespace GlobalFire
             }
             return queue;
         }
+
+        /// <summary>
+        /// 模式与科技过滤：限定模式（def.gameMode）的定义只在该模式可用；
+        /// 经典建造开启时还需阵营匹配与 requires 前置满足。未声明 requires 的旧单位行为不变。
+        /// </summary>
+        public bool IsDefAvailable(int ownerId, UnitDef def)
+        {
+            if (def == null) return false;
+            if (!string.IsNullOrEmpty(def.gameMode) && def.gameMode != GameModeId) return false;
+            if (!Construction.Enabled) return true;
+            return Construction.SideAllows(this, ownerId, def.faction) &&
+                   Construction.PrerequisitesMet(this, ownerId, def);
+        }
+
+        // --------------------- 红警2 经典建造（GF-P1-05） ---------------------
+
+        public bool StartConstruction(int ownerId, string defId) => Construction.Start(this, ownerId, defId);
+        public bool ToggleConstructionPause(int ownerId, string defId) => Construction.TogglePause(ownerId, defId);
+        public bool CancelConstruction(int ownerId, string defId) => Construction.Cancel(this, ownerId, defId);
+        public UnitRuntime PlaceConstruction(int ownerId, string defId, Vector2 pos) => Construction.Place(this, ownerId, defId, pos);
+        public UnitRuntime DeployUnit(int ownerId, int unitId) => Construction.Deploy(this, ownerId, unitId);
 
         public bool TriggerActiveSkill(int ownerId, Vector2 target)
         {
@@ -376,6 +406,10 @@ namespace GlobalFire
         public UnitRuntime BuildStructure(int ownerId, string defId, Vector2 pos)
         {
             if (IsOver) return null;
+            // 经典建筑只走计时建造队列 → 放置（Build 指令在 classic_ra2 下即“放置已完成建筑”）；
+            // 未带 gameMode 的旧建筑保持即时建造，供现有 UI/联机自检沿用，直到经典侧边栏（GF-P1-10）接管。
+            if (Data.Buildings.ContainsKey(defId ?? string.Empty))
+                return Construction.Enabled ? Construction.Place(this, ownerId, defId, pos) : null;
             if (!CanBuildAt(ownerId, defId, pos)) return null;
             var p = FindPlayer(ownerId);
             var def = Data.Unit(defId);
@@ -613,6 +647,7 @@ namespace GlobalFire
             // 0. 刷新电力（classic_ra2）；推进生产队列（按 buildTime 倒计时产出）
             Power.Refresh(Combat.AliveUnits);
             StepProductionQueues(dt);
+            Construction.Tick(this, dt);
             StepRepairs(dt);
 
             // 1. 单位行为
@@ -830,7 +865,7 @@ namespace GlobalFire
             EventBus.Publish(new GameEnded { WinnerId = winnerId, Reason = reason, FinalScore = score });
         }
 
-        /// <summary>classic_ra2 矿区与采矿车状态的确定性序列化（快照 v4）。</summary>
+        /// <summary>classic_ra2 矿区、采矿车与建造队列状态的确定性序列化（快照 v5）。</summary>
         public byte[] SaveClassicEconomyState()
         {
             using var ms = new System.IO.MemoryStream();
@@ -838,6 +873,7 @@ namespace GlobalFire
             {
                 Ore.Write(bw);
                 Harvesters.Write(bw);
+                Construction.Write(bw);
             }
             return ms.ToArray();
         }
@@ -849,6 +885,7 @@ namespace GlobalFire
             using var br = new System.IO.BinaryReader(ms);
             Ore.Read(br);
             Harvesters.Read(br);
+            Construction.Read(br);
         }
 
         /// <summary>矿区/采矿车状态 FNV-1a 摘要（纳入 WorldChecksum）。</summary>

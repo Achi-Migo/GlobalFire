@@ -64,7 +64,13 @@ namespace GlobalFire.Tests.Play
             var world = worldProp.GetValue(null) as GameWorld;
             Assert.IsNotNull(world, "GameBootstrap 应初始化 GameWorld");
 
-            Assert.AreEqual(8, world.Data.Units.Count);
+            // GF-P1-05：经典模式建筑（buildings.json）与基地车并入 Units；原有 8 个定义必须仍在，经典定义必须可生成
+            foreach (var legacyId in new[] { "miner", "rifle", "bunker", "tank", "sniper", "oilrig", "beacon", "hq" })
+                Assert.IsTrue(world.Data.Units.ContainsKey(legacyId), $"缺少原有单位定义 {legacyId}");
+            Assert.Greater(world.Data.Buildings.Count, 0, "经典建筑表（buildings.json）应已加载");
+            foreach (var id in world.Data.Buildings.Keys)
+                Assert.IsTrue(world.Data.Units.ContainsKey(id), $"经典建筑 {id} 未并入 Units");
+            Assert.IsTrue(world.Data.Units.ContainsKey(world.Data.Construction.mcvDefId), "基地车定义应已加载");
             Assert.GreaterOrEqual(world.Economy.Points.Count, 3, "地图点位应已建立");
             Assert.GreaterOrEqual(world.Combat.Units.Count, 4, "应有初始单位");
 

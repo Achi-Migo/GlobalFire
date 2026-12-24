@@ -174,8 +174,10 @@ namespace GlobalFire.Net
     /// AttackMove 与 Move 的传输字段完全相同（IntA=单位id，X/Y=目标点），
     /// 仅语义不同：Move 全程不索敌，AttackMove 沿路主动索敌。
     /// 追加在枚举末尾保持既有数值不变，CommandRelay 按枚举值序列化，老版本兼容。
+    /// GF-P1-05 追加（classic_ra2 经典建造）：Deploy（IntA=单位 id，基地车展开/建造厂收起）、
+    /// ConstructStart / ConstructPause / ConstructCancel（StrA=建筑 DefId）；放置复用 Build（StrA=DefId，X/Y=位置）。
     /// </remarks>
-    public enum CommandKind { Move, Train, Build, Card, AttackMove, MoveBatch, AttackMoveBatch, CancelTrain, Repair, Sell }
+    public enum CommandKind { Move, Train, Build, Card, AttackMove, MoveBatch, AttackMoveBatch, CancelTrain, Repair, Sell, Deploy, ConstructStart, ConstructPause, ConstructCancel }
 
     /// <summary>
     /// 统一指令载体。实际传输时序列化为这个结构，

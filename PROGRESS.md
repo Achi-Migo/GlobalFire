@@ -13,7 +13,7 @@
 | GF-P1-02 | 1 | 盟军/苏军阵营与电力数据结构 | done | 2026-12-24 07:37 |
 | GF-P1-03 | 1 | 真实电力经济 | done | 2026-12-24 07:42 |
 | GF-P1-04 | 1 | 矿区闭环 | done | 2026-12-24 07:47 |
-| GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | pending | — |
+| GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | done | 2026-12-24 08:02 |
 | GF-P1-06 | 1 | Sprint 1 集成验收 | pending | — |
 | GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | pending | — |
 | GF-P1-08 | 2 | 战斗克制与工程师占领 | pending | — |
@@ -169,3 +169,39 @@
 - 重试次数：0 / 3
 - 备注：未改 NavigationGrid（矿点可通行，无需改栅格）。精炼厂单位定义在 GF-P1-05 前由测试临时注入；实际 classic_ra2 对局要等 GF-P1-05 的建造系统落地精炼厂后才会有采矿收入。地块使用 MapBuilder 中的相对坐标（与既有点位写法一致）；正式经典地图分布在 GF-P1-13 中处理。
 - 时间更正：本文件前面各节的完成时间为估计值，已按 git 提交时间更正（GF-P1-01 07:34、GF-P1-02 07:37、GF-P1-03 07:42 IST）。
+
+### GF-P1-05 · MCV 展开/收起、建造厂、侧边栏计时建造队列、放置、取消、出售与科技前置
+
+- 状态：done
+- 完成时间：2026-12-24 08:02 IST
+- 提交：见本节所在提交（feat(construction): GF-P1-05 …）
+- 改动文件：
+  - `Assets/Data/buildings.json`、`Assets/Resources/Data/buildings.json` — 新增（逐字节一致）：17 座经典建筑（与 power.json 一一对应），含造价/建造时间/生命/占地 footprint/前置 requires/页签 tab（building/defense）/阵营 side；根配置 cellWorldSize=12、buildRadius=96、requireConstructionYard、constructionYardDefId、mcvDefId。耗电/发电仍以 power.json 为唯一来源（DataManager 交叉校验每座建筑都有电力条目），避免两处数值漂移
+  - `Assets/Data/buildings.json.meta`（guid=66eafcc93c624c2ea179e91e8ccd8c2a）、`Assets/Resources/Data/buildings.json.meta`（guid=6eb4525a4c194776982e7572540c01bc）— 新增
+  - `Assets/Data/units.json`、`Assets/Resources/Data/units.json` — 末尾追加 `ra2_mcv`（基地车，gameMode=classic_ra2，requires 任一阵营战车工厂）；原 8 条逐字未改
+  - `Assets/Data/gamemodes.json`、`Assets/Resources/Data/gamemodes.json` — `classicConstructionEnabled`（classic_ra2=true，globalfire_original=false）
+  - `Assets/Resources/Loc/zh-CN.json`、`Assets/Resources/Loc/en-US.json` — 18 个新定义的 name/desc 键
+  - `harness/visual-contract.json` — 按既定决策 (a) 为 18 个新定义登记最小 unitInvariants：`placeholderArt: true`、`artStatus: fallback_placeholder_non_shippable`、`remasterStatus: pending_golden_slice`，锚点复用既有原版/氛围锚点文件（哈希不变），并写明 Sprint 4 HD-2D 原创资源替换前不可发版。注：visual_gate 只强制 units.json，buildings.json 条目为自愿登记
+  - `Assets/Scripts/Core/GameData.cs` — `UnitDef.gameMode` / `UnitDef.requires`（"|" 分隔可替代项）；`BuildingDef : UnitDef`（side/tab/footprint/hiddenFromSidebar/undeployTo）；`BuildingTable`；`GameModeDef.classicConstructionEnabled`
+  - `Assets/Scripts/Core/DataManager.cs` — 加载 buildings.json 并合并进 `Units`（id 冲突报错），`Buildings` / `Construction`；交叉校验 power.json 条目、requires 引用、建造厂/基地车引用
+  - `Assets/Scripts/Economy/ConstructionSystem.cs`（+ .meta guid=ba4bedf691ad4f17a1ebf6df12c71710）— 新增：每玩家每页签单一建造条目；开始即扣款、暂停/继续、取消全额退款；低电按 power.json 曲线减速；失去建造厂时暂停计时；完成后待放置；MCV 展开 / 建造厂收起（保留生命比例，形态转换静默移除不发布 UnitDied）；阵营过滤与前置；确定性有序序列化
+  - `Assets/Scripts/Core/PlacementRules.cs` — `CanPlaceClassic`：占地逐格边界/障碍/可通行，不压占据点与矿格，与存活建筑矩形不重叠，与己方建筑间隙 ≤ buildRadius（展开 MCV 不要求邻接）
+  - `Assets/Scripts/GameWorld.cs` — 接入 `Construction`（Step 中推进）；`IsDefAvailable`（gameMode 隔离 + 经典模式阵营/前置）用于 Train/QueueTrain；`BuildStructure` 对经典建筑改走“放置已完成建筑”，旧建筑保持即时建造（现有 UI/联机自检在 GF-P1-10 前继续可用）；`AddPlayer` 在 classic_ra2 接受 allies/soviets；经典经济字节块追加建造队列
+  - `Assets/Scripts/Net/CommandTypes.cs` — CommandKind 末尾追加 `Deploy, ConstructStart, ConstructPause, ConstructCancel`（既有枚举值不变）；放置复用 `Build`
+  - `Assets/Scripts/Net/SessionStateMachine.cs` — CommandExecutor 分派新指令
+  - `Assets/Scripts/Net/WorldSnapshot.cs` — FormatVersion 4→5（经典字节块含建造队列；校验和经 ClassicEconomyHash 覆盖）
+  - `Assets/Tests/EditMode/Ra2ConstructionTests.cs`（+ .meta guid=a2f4f8083e524eafb56ece14bb34bc3f）— 13 项：数据合并、MCV 展开/收起、展开占位拒绝、计时、低电减速、暂停/取消退款、非法放置、出售返还、前置锁定与阵营过滤、失去建造厂暂停、指令接线、快照/校验和、原创模式隔离
+  - `Assets/Tests/PlayMode/RuntimeSceneTests.cs` — 按既定决策把 `Assert.AreEqual(8, Data.Units.Count)` 改为：原 8 个定义都在 + 每座经典建筑已并入 Units + 基地车定义已加载
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS（4 条本地专属证据 WARN，见 ENV-01） |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（28 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 272 项通过（259 + 新增 13）；PlayMode 8 项通过；覆盖率 66.41%（Reports/ci-20261224-023007） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS（8/8 数据文件同步） |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：1 / 3（第 1 次 `./ci.sh --fast` 编译失败：Ra2ConstructionTests.cs 缺少 `using GlobalFire.Units;`（CS0246 UnitRuntime），补上后通过）
+- 备注：扣款为开始时一次性扣除（与现有生产队列一致），而非红警2 的逐秒扣款；建造/展开为瞬时形态转换（无展开动画时长）；建筑数值为参考值，平衡在 GF-P1-07 统一。经典侧边栏 UI 尚未接入（GF-P1-10）；开局仍按旧 MapBuilder 布置，出生点 MCV 在 GF-P1-13 处理。Ra2PowerTests / Ra2OreEconomyTests 中的临时注入现在会直接使用真实数据定义（注入代码因 ContainsKey 判断自动跳过）。
