@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ra2_grizzly
   m_EditorClassIdentifier: 
   DefId: ra2_grizzly
-  WorldSize: {x: 32.484, y: 29.531}
+  WorldSize: {x: 33.075, y: 28.744}
   GroundOffset: 0.25
   HasTurret: 1
   Hull:
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 2
     Fps: 10
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: -0.098, y: 1.181}
+    PivotShift: {x: 0.0, y: 1.969}
   Turret:
     Albedo: {fileID: 2800000, guid: 3219f42cbcd4199c7ab8bfa2c90c8833, type: 3}
     Normal: {fileID: 2800000, guid: db68ee4b58a183015a060072bb6c6e18, type: 3}
@@ -38,5 +38,5 @@ MonoBehaviour:
     LocalOffset: {x: 0, y: 0, z: -0.05}
     Frames: 1
     Fps: 0
-    SizeScale: {x: 0.5576, y: 0.54}
-    PivotShift: {x: 0.0, y: 4.43}
+    SizeScale: {x: 1.2202, y: 1.2123}
+    PivotShift: {x: -0.098, y: 4.233}

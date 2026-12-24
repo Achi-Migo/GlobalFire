@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: ra2_rhino
   m_EditorClassIdentifier: 
   DefId: ra2_rhino
-  WorldSize: {x: 32.288, y: 29.334}
+  WorldSize: {x: 34.65, y: 30.909}
   GroundOffset: 0.25
   HasTurret: 1
   Hull:
-    Albedo: {fileID: 2800000, guid: e29c97cf23bc567435697ffaf7eff938, type: 3}
-    Normal: {fileID: 2800000, guid: 526a51e85503ee17ee15f1abc55ad527, type: 3}
-    Mste: {fileID: 2800000, guid: ae9b459a3ac21fc922cd52e41b53ac9d, type: 3}
+    Albedo: {fileID: 2800000, guid: 0eb786d9f1e25749150368510f93f440, type: 3}
+    Normal: {fileID: 2800000, guid: 58c0a5c31e3141b141ccdba3c553b9d0, type: 3}
+    Mste: {fileID: 2800000, guid: 15d39b97616cfb014df51594f2de58ed, type: 3}
     Cols: 8
     Rows: 4
     Directions: 16
@@ -27,16 +27,16 @@ MonoBehaviour:
     Frames: 2
     Fps: 10
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 1.28}
+    PivotShift: {x: 0.0, y: 2.461}
   Turret:
-    Albedo: {fileID: 2800000, guid: f3a89ac56cb69ffb36f811be7b51a539, type: 3}
-    Normal: {fileID: 2800000, guid: a85454babc298422761e3082e0acfb89, type: 3}
-    Mste: {fileID: 2800000, guid: 178fe8d83af280861e70999367d87aef, type: 3}
+    Albedo: {fileID: 2800000, guid: ec0cdb57e9a68948480033cfdd76cd98, type: 3}
+    Normal: {fileID: 2800000, guid: e040c8efd1f698433bce03b42bab81ba, type: 3}
+    Mste: {fileID: 2800000, guid: 174c2608a4c7c6669b3b549dcde5a585, type: 3}
     Cols: 4
     Rows: 4
     Directions: 16
     LocalOffset: {x: 0, y: 0, z: -0.05}
     Frames: 1
     Fps: 0
-    SizeScale: {x: 0.5488, y: 0.5302}
-    PivotShift: {x: 0.0, y: 4.43}
+    SizeScale: {x: 1.1648, y: 1.1402}
+    PivotShift: {x: -0.098, y: 4.233}

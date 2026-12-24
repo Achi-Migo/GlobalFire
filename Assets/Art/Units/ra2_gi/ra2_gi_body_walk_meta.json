@@ -1,0 +1,56 @@
+{
+  "unit": "ra2_gi",
+  "part": "body",
+  "anim": "walk",
+  "directions": 8,
+  "frames": 6,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 6,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 128,
+  "cellHeight": 170,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.1209,
+  "frameAspect": 0.9213,
+  "files": {
+    "albedo": "ra2_gi_body_walk_Albedo.png",
+    "normal": "ra2_gi_body_walk_Normal.png",
+    "mste": "ra2_gi_body_walk_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "009559aded8a8a5a",
+    "normal": "62f6d9a4bcf07174",
+    "mste": "2ac91a46a32b20aa"
+  },
+  "fps": 12,
+  "loop": true,
+  "worldSize": [
+    12.3,
+    13.35
+  ],
+  "pivotShift": [
+    0.0,
+    2.625
+  ],
+  "frameSize": 128,
+  "orthoScale": 1.6,
+  "bboxPx": [
+    23,
+    2,
+    105,
+    91
+  ],
+  "source": {
+    "master": "art/masters/ra2_gi/ra2_gi_master.blend",
+    "stage": "wip",
+    "blender": "4.3.2",
+    "samples": 16,
+    "pipeline": "tools/art/art_pipeline.py"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "unit": "ra2_tesla_reactor",
+  "part": "building",
+  "anim": "build_up",
+  "directions": 1,
+  "frames": 12,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 4,
+  "rows": 3,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 341,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.8024,
+  "frameAspect": 1.0,
+  "files": {
+    "albedo": "ra2_tesla_reactor_building_build_up_Albedo.png",
+    "normal": "ra2_tesla_reactor_building_build_up_Normal.png",
+    "mste": "ra2_tesla_reactor_building_build_up_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "d41da0c0e180f837",
+    "normal": "479eb09b29e0df2a",
+    "mste": "35d996b32efee1b3"
+  },
+  "fps": 12,
+  "loop": false,
+  "worldSize": [
+    24.3,
+    24.3
+  ],
+  "pivotShift": [
+    0.0,
+    2.025
+  ],
+  "frameSize": 256,
+  "orthoScale": 4.8,
+  "bboxPx": [
+    74,
+    65,
+    182,
+    173
+  ],
+  "source": {
+    "master": "art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend",
+    "stage": "wip",
+    "blender": "4.3.2",
+    "samples": 16,
+    "pipeline": "tools/art/art_pipeline.py"
+  }
+}

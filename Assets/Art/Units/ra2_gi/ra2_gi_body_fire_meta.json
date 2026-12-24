@@ -1,0 +1,56 @@
+{
+  "unit": "ra2_gi",
+  "part": "body",
+  "anim": "fire",
+  "directions": 8,
+  "frames": 4,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 4,
+  "atlasWidth": 1024,
+  "atlasHeight": 512,
+  "cellWidth": 128,
+  "cellHeight": 128,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.1191,
+  "frameAspect": 0.9213,
+  "files": {
+    "albedo": "ra2_gi_body_fire_Albedo.png",
+    "normal": "ra2_gi_body_fire_Normal.png",
+    "mste": "ra2_gi_body_fire_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "51d83359520c2677",
+    "normal": "5e7415f917487cd4",
+    "mste": "fd2e8f60fd75be67"
+  },
+  "fps": 12,
+  "loop": false,
+  "worldSize": [
+    12.3,
+    13.35
+  ],
+  "pivotShift": [
+    0.0,
+    2.625
+  ],
+  "frameSize": 128,
+  "orthoScale": 1.6,
+  "bboxPx": [
+    23,
+    2,
+    105,
+    91
+  ],
+  "source": {
+    "master": "art/masters/ra2_gi/ra2_gi_master.blend",
+    "stage": "wip",
+    "blender": "4.3.2",
+    "samples": 16,
+    "pipeline": "tools/art/art_pipeline.py"
+  }
+}

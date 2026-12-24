@@ -1,0 +1,167 @@
+{
+  "$schema": "globalfire.hd2d_formal_rig.v1",
+  "defId": "ra2_gi",
+  "kind": "infantry",
+  "stage": "wip",
+  "master": "art/masters/ra2_gi/ra2_gi_master.blend",
+  "masterSha256": "ac02b407ed1524cf",
+  "blender": "4.3.2",
+  "samples": 16,
+  "scale": 1.0,
+  "worldSize": [
+    12.3,
+    13.35
+  ],
+  "attachmentsNote": "挂点为精灵平面坐标（Unity 世界单位，原点=地面枢轴=帧中心，x 右 y 上），每方向一项",
+  "parts": {
+    "body": {
+      "primary": "walk",
+      "worldSize": [
+        12.3,
+        13.35
+      ],
+      "pivotShift": [
+        0.0,
+        2.625
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6,
+          "cols": 8,
+          "rows": 4,
+          "files": {
+            "albedo": "ra2_gi_body_idle_Albedo.png",
+            "normal": "ra2_gi_body_idle_Normal.png",
+            "mste": "ra2_gi_body_idle_MSTE.png"
+          }
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 12,
+          "cols": 8,
+          "rows": 6,
+          "files": {
+            "albedo": "ra2_gi_body_walk_Albedo.png",
+            "normal": "ra2_gi_body_walk_Normal.png",
+            "mste": "ra2_gi_body_walk_MSTE.png"
+          }
+        },
+        "fire": {
+          "frames": 4,
+          "fps": 12,
+          "cols": 8,
+          "rows": 4,
+          "files": {
+            "albedo": "ra2_gi_body_fire_Albedo.png",
+            "normal": "ra2_gi_body_fire_Normal.png",
+            "mste": "ra2_gi_body_fire_MSTE.png"
+          }
+        },
+        "deploy": {
+          "frames": 6,
+          "fps": 12,
+          "cols": 8,
+          "rows": 6,
+          "files": {
+            "albedo": "ra2_gi_body_deploy_Albedo.png",
+            "normal": "ra2_gi_body_deploy_Normal.png",
+            "mste": "ra2_gi_body_deploy_MSTE.png"
+          }
+        },
+        "deployed_fire": {
+          "frames": 4,
+          "fps": 12,
+          "cols": 8,
+          "rows": 4,
+          "files": {
+            "albedo": "ra2_gi_body_deployed_fire_Albedo.png",
+            "normal": "ra2_gi_body_deployed_fire_Normal.png",
+            "mste": "ra2_gi_body_deployed_fire_MSTE.png"
+          }
+        },
+        "die": {
+          "frames": 8,
+          "fps": 12,
+          "cols": 8,
+          "rows": 8,
+          "files": {
+            "albedo": "ra2_gi_body_die_Albedo.png",
+            "normal": "ra2_gi_body_die_Normal.png",
+            "mste": "ra2_gi_body_die_MSTE.png"
+          }
+        }
+      },
+      "attachments": {
+        "muzzle_0": [
+          [
+            0.36,
+            7.27
+          ],
+          [
+            3.479,
+            5.951
+          ],
+          [
+            4.56,
+            3.191
+          ],
+          [
+            2.97,
+            0.605
+          ],
+          [
+            -0.36,
+            -0.291
+          ],
+          [
+            -3.479,
+            1.027
+          ],
+          [
+            -4.56,
+            3.788
+          ],
+          [
+            -2.97,
+            6.374
+          ]
+        ],
+        "overhead": [
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ],
+          [
+            0.0,
+            6.71
+          ]
+        ]
+      }
+    }
+  }
+}

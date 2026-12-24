@@ -1,0 +1,56 @@
+{
+  "unit": "ra2_rhino",
+  "part": "turret",
+  "anim": "fire",
+  "directions": 16,
+  "frames": 3,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 6,
+  "atlasWidth": 2048,
+  "atlasHeight": 2048,
+  "cellWidth": 256,
+  "cellHeight": 341,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.106,
+  "frameAspect": 1.1453,
+  "files": {
+    "albedo": "ra2_rhino_turret_fire_Albedo.png",
+    "normal": "ra2_rhino_turret_fire_Normal.png",
+    "mste": "ra2_rhino_turret_fire_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "bdf2582d0c32b537",
+    "normal": "fc21798d2fbe8745",
+    "mste": "ad8911bfc644bae7"
+  },
+  "fps": 15,
+  "loop": false,
+  "worldSize": [
+    40.359,
+    35.241
+  ],
+  "pivotShift": [
+    -0.098,
+    4.233
+  ],
+  "frameSize": 256,
+  "orthoScale": 4.2,
+  "bboxPx": [
+    25,
+    17,
+    230,
+    196
+  ],
+  "source": {
+    "master": "art/masters/ra2_rhino/ra2_rhino_master.blend",
+    "stage": "wip",
+    "blender": "4.3.2",
+    "samples": 16,
+    "pipeline": "tools/art/art_pipeline.py"
+  }
+}

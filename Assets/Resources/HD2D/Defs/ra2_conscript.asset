@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: ra2_conscript
   m_EditorClassIdentifier: 
   DefId: ra2_conscript
-  WorldSize: {x: 8.4, y: 9.0}
+  WorldSize: {x: 13.2, y: 13.5}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:
-    Albedo: {fileID: 2800000, guid: 97a106c057225dcc07e54b336c25dc97, type: 3}
-    Normal: {fileID: 2800000, guid: 0033dd4fcb9ecc904fe387f773fcdd50, type: 3}
-    Mste: {fileID: 2800000, guid: 80fe27667c8c47b7f4754e1513fae909, type: 3}
+    Albedo: {fileID: 2800000, guid: 6ce32b23720a5cb77d279a41af51abdd, type: 3}
+    Normal: {fileID: 2800000, guid: 3a389979b12c5a4001e978d3f90f0f89, type: 3}
+    Mste: {fileID: 2800000, guid: dd3da765c5954db0317bfe3f99f01e63, type: 3}
     Cols: 8
     Rows: 6
     Directions: 8
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 6
     Fps: 12
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 2.4}
+    PivotShift: {x: 0.0, y: 2.85}
   Turret:
     Albedo: {fileID: 0}
     Normal: {fileID: 0}

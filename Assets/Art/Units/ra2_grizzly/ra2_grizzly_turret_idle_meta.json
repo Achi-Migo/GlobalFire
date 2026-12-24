@@ -16,39 +16,39 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.3896,
-  "frameAspect": 1.1358,
+  "opaqueCoverage": 0.1151,
+  "frameAspect": 1.1582,
   "files": {
     "albedo": "ra2_grizzly_turret_idle_Albedo.png",
     "normal": "ra2_grizzly_turret_idle_Normal.png",
     "mste": "ra2_grizzly_turret_idle_MSTE.png"
   },
   "sha256": {
-    "albedo": "e8d07532a36d39fa",
-    "normal": "db16c604cfff514b",
-    "mste": "eac228f17398f71b"
+    "albedo": "feb2b81a7b099e3b",
+    "normal": "c57d21b40d565dbc",
+    "mste": "a618e284ed484023"
   },
   "fps": 1,
   "loop": true,
   "worldSize": [
-    18.113,
-    15.947
+    40.359,
+    34.847
   ],
   "pivotShift": [
-    0.0,
-    4.43
+    -0.098,
+    4.233
   ],
   "frameSize": 256,
   "orthoScale": 4.2,
   "bboxPx": [
-    82,
-    65,
-    174,
-    146
+    25,
+    18,
+    230,
+    195
   ],
   "source": {
     "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
-    "stage": "greybox",
+    "stage": "wip",
     "blender": "4.3.2",
     "samples": 16,
     "pipeline": "tools/art/art_pipeline.py"

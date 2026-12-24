@@ -169,7 +169,28 @@
         "anims": {
           "body": "walk"
         },
-        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出",
+        "removed": "2026-12-24：已由正式美术管线 Phase A 风格样张图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
+      },
+      "formalArt": {
+        "stage": "wip",
+        "master": "art/masters/ra2_gi/ra2_gi_master.blend",
+        "atlasDir": "Assets/Art/Units/ra2_gi",
+        "rig": "Assets/Art/Units/ra2_gi/ra2_gi_rig.json",
+        "wired": {
+          "body": "walk"
+        },
+        "bakedAnims": {
+          "body": [
+            "idle",
+            "walk",
+            "fire",
+            "deploy",
+            "deployed_fire",
+            "die"
+          ]
+        },
+        "pipeline": "tools/art/art_pipeline.py"
       }
     },
     {
@@ -379,7 +400,7 @@
         "removed": "2026-12-24：已由正式美术管线灰模图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
       },
       "formalArt": {
-        "stage": "greybox",
+        "stage": "wip",
         "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
         "atlasDir": "Assets/Art/Units/ra2_grizzly",
         "rig": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_rig.json",
@@ -609,7 +630,26 @@
         "anims": {
           "body": "walk"
         },
-        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出",
+        "removed": "2026-12-24：已由正式美术管线 Phase A 风格样张图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
+      },
+      "formalArt": {
+        "stage": "wip",
+        "master": "art/masters/ra2_conscript/ra2_conscript_master.blend",
+        "atlasDir": "Assets/Art/Units/ra2_conscript",
+        "rig": "Assets/Art/Units/ra2_conscript/ra2_conscript_rig.json",
+        "wired": {
+          "body": "walk"
+        },
+        "bakedAnims": {
+          "body": [
+            "idle",
+            "walk",
+            "fire",
+            "die"
+          ]
+        },
+        "pipeline": "tools/art/art_pipeline.py"
       }
     },
     {
@@ -765,7 +805,29 @@
           "hull": "move",
           "turret": "idle"
         },
-        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出",
+        "removed": "2026-12-24：已由正式美术管线 Phase A 风格样张图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
+      },
+      "formalArt": {
+        "stage": "wip",
+        "master": "art/masters/ra2_rhino/ra2_rhino_master.blend",
+        "atlasDir": "Assets/Art/Units/ra2_rhino",
+        "rig": "Assets/Art/Units/ra2_rhino/ra2_rhino_rig.json",
+        "wired": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "bakedAnims": {
+          "hull": [
+            "idle",
+            "move"
+          ],
+          "turret": [
+            "idle",
+            "fire"
+          ]
+        },
+        "pipeline": "tools/art/art_pipeline.py"
       }
     },
     {
@@ -1030,7 +1092,7 @@
         "removed": "2026-12-24：已由正式美术管线灰模图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
       },
       "formalArt": {
-        "stage": "greybox",
+        "stage": "wip",
         "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
         "atlasDir": "Assets/Art/Units/ra2_allied_power_plant",
         "rig": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_rig.json",
@@ -1099,7 +1161,26 @@
         "anims": {
           "building": "idle"
         },
-        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出",
+        "removed": "2026-12-24：已由正式美术管线 Phase A 风格样张图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
+      },
+      "formalArt": {
+        "stage": "wip",
+        "master": "art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend",
+        "atlasDir": "Assets/Art/Units/ra2_tesla_reactor",
+        "rig": "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_rig.json",
+        "wired": {
+          "building": "idle"
+        },
+        "bakedAnims": {
+          "building": [
+            "build_up",
+            "idle",
+            "damaged",
+            "destroyed"
+          ]
+        },
+        "pipeline": "tools/art/art_pipeline.py"
       }
     },
     {

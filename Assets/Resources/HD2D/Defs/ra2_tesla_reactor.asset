@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: ra2_tesla_reactor
   m_EditorClassIdentifier: 
   DefId: ra2_tesla_reactor
-  WorldSize: {x: 23.85, y: 28.575}
+  WorldSize: {x: 24.3, y: 24.3}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:
-    Albedo: {fileID: 2800000, guid: 1fd2f850bae964794060cd3afb4ec0ef, type: 3}
-    Normal: {fileID: 2800000, guid: e195019eaefb8a8acf2dc6a6927f3857, type: 3}
-    Mste: {fileID: 2800000, guid: bb4191343f15700515809626c4adacab, type: 3}
+    Albedo: {fileID: 2800000, guid: 200362b6368372887ff03106cea2e712, type: 3}
+    Normal: {fileID: 2800000, guid: 9ae4a1569d5a464e83bf78e0cab642c2, type: 3}
+    Mste: {fileID: 2800000, guid: 75cc19eec6d690a6480ce39a10dabfe3, type: 3}
     Cols: 2
     Rows: 2
     Directions: 1
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 4
     Fps: 6
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 4.162}
+    PivotShift: {x: 0.0, y: 2.025}
   Turret:
     Albedo: {fileID: 0}
     Normal: {fileID: 0}

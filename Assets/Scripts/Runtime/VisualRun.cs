@@ -107,12 +107,17 @@ namespace GlobalFire.Runtime
             }
             if (classic && _scene == "center" && Environment.GetEnvironmentVariable("GFARTPROOF") == "1")
             {
-                // Capture-only formal-art pipeline proof (docs/art/pipeline.md §6), off unless GFARTPROOF=1:
-                // the two formal-pipeline defs (left) beside procedural-placeholder counterparts (right) at the map centre.
+                // Capture-only formal-art proof (docs/art/pipeline.md §6), off unless GFARTPROOF=1:
+                // the six Phase A style masters at the map centre — Allies left, Soviets right.
                 World.Combat.Spawn("ra2_allied_power_plant", 0, new Vector2(-48f, 30f));
                 World.Combat.Spawn("ra2_tesla_reactor", 0, new Vector2(48f, 30f));
                 World.Combat.Spawn("ra2_grizzly", 0, new Vector2(-30f, -36f));
                 World.Combat.Spawn("ra2_rhino", 0, new Vector2(30f, -36f));
+                for (int i = 0; i < 3; i++)
+                {
+                    World.Combat.Spawn("ra2_gi", 0, new Vector2(-62f + i * 9f, -72f));
+                    World.Combat.Spawn("ra2_conscript", 0, new Vector2(44f + i * 9f, -72f));
+                }
             }
         }
 

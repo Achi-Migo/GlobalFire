@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: ra2_gi
   m_EditorClassIdentifier: 
   DefId: ra2_gi
-  WorldSize: {x: 8.4, y: 9.0}
+  WorldSize: {x: 12.3, y: 13.35}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:
-    Albedo: {fileID: 2800000, guid: d7fa28eb4f482aaabc52f76a3ec05eb3, type: 3}
-    Normal: {fileID: 2800000, guid: 055e95ecd34e037c74ceacede1355f5b, type: 3}
-    Mste: {fileID: 2800000, guid: 2ef0a49c89ad2ee1e4d7e72a2b9e832f, type: 3}
+    Albedo: {fileID: 2800000, guid: 66cc14fb0ef08cf586734283626536f9, type: 3}
+    Normal: {fileID: 2800000, guid: 7f5c762517af2e339d3e3ee6b3f51aa0, type: 3}
+    Mste: {fileID: 2800000, guid: 7a6be312db315d8f50bd1e7037a4c873, type: 3}
     Cols: 8
     Rows: 6
     Directions: 8
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 6
     Fps: 12
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 2.4}
+    PivotShift: {x: 0.0, y: 2.625}
   Turret:
     Albedo: {fileID: 0}
     Normal: {fileID: 0}

@@ -1,0 +1,56 @@
+{
+  "unit": "ra2_conscript",
+  "part": "body",
+  "anim": "idle",
+  "directions": 8,
+  "frames": 4,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 4,
+  "atlasWidth": 1024,
+  "atlasHeight": 512,
+  "cellWidth": 128,
+  "cellHeight": 128,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.1145,
+  "frameAspect": 0.9778,
+  "files": {
+    "albedo": "ra2_conscript_body_idle_Albedo.png",
+    "normal": "ra2_conscript_body_idle_Normal.png",
+    "mste": "ra2_conscript_body_idle_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "d8ede24af02864b2",
+    "normal": "0fea305853ce5467",
+    "mste": "7a7902188078d56e"
+  },
+  "fps": 6,
+  "loop": true,
+  "worldSize": [
+    13.2,
+    13.5
+  ],
+  "pivotShift": [
+    0.0,
+    2.85
+  ],
+  "frameSize": 128,
+  "orthoScale": 1.6,
+  "bboxPx": [
+    20,
+    0,
+    108,
+    90
+  ],
+  "source": {
+    "master": "art/masters/ra2_conscript/ra2_conscript_master.blend",
+    "stage": "wip",
+    "blender": "4.3.2",
+    "samples": 16,
+    "pipeline": "tools/art/art_pipeline.py"
+  }
+}

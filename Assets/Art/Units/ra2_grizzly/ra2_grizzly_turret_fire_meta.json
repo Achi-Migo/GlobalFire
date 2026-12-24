@@ -16,39 +16,39 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.3908,
-  "frameAspect": 1.1358,
+  "opaqueCoverage": 0.1157,
+  "frameAspect": 1.1582,
   "files": {
     "albedo": "ra2_grizzly_turret_fire_Albedo.png",
     "normal": "ra2_grizzly_turret_fire_Normal.png",
     "mste": "ra2_grizzly_turret_fire_MSTE.png"
   },
   "sha256": {
-    "albedo": "ac7d8aa9701e5938",
-    "normal": "d298b39e0060d8fe",
-    "mste": "46caada69678bfdf"
+    "albedo": "d0c3cafd7878688d",
+    "normal": "00449bd0898443a4",
+    "mste": "79ab86018d154159"
   },
   "fps": 15,
   "loop": false,
   "worldSize": [
-    18.113,
-    15.947
+    40.359,
+    34.847
   ],
   "pivotShift": [
-    0.0,
-    4.43
+    -0.098,
+    4.233
   ],
   "frameSize": 256,
   "orthoScale": 4.2,
   "bboxPx": [
-    82,
-    65,
-    174,
-    146
+    25,
+    18,
+    230,
+    195
   ],
   "source": {
     "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
-    "stage": "greybox",
+    "stage": "wip",
     "blender": "4.3.2",
     "samples": 16,
     "pipeline": "tools/art/art_pipeline.py"

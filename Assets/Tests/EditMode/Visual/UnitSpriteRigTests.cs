@@ -143,7 +143,9 @@ namespace GlobalFire.Tests.Visual
             Assert.IsTrue(rhino.HasTurret && rhino.Turret.IsValid, "犀牛坦克须带独立炮塔图层");
             Assert.AreEqual(16, rhino.Turret.Directions);
             Vector2 ts = rhino.Turret.ResolvedSizeScale;
-            Assert.IsTrue(ts.x > 0f && ts.x < 1f && ts.y > 0f && ts.y < 1f, "炮塔独立紧致裁切，四边形应小于车身");
+            // 正式母版的炮管 16 方向扫掠圆（含炮口焰）可以略超出车身裁切框，只要求独立裁切且不过分放大
+            Assert.IsTrue(ts.x > 0f && ts.y > 0f && ts != Vector2.one, "炮塔须独立紧致裁切（SizeScale 不能是默认 1）");
+            Assert.IsTrue(ts.x < 1.5f && ts.y < 1.5f, "炮塔裁切框不应超过车身 1.5 倍");
             Assert.Greater(rhino.Turret.PivotShift.y, rhino.Hull.PivotShift.y, "炮塔高于车身，枢轴偏移应更大");
         }
 

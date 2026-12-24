@@ -33,54 +33,344 @@
     {
       "id": "formal:ra2_allied_power_plant",
       "category": "unit-sprite-atlas",
-      "stage": "greybox",
+      "stage": "wip",
       "paths": [
         "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_*"
       ],
-      "author": "GlobalFire 项目（灰模由 tools/art/art_greybox_spec.py 程序化生成）",
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
       "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
       "sourceFiles": [
         "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
-        "tools/art/art_greybox_spec.py",
-        "tools/art/gen_ra2_procedural_sprites.py"
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_buildings.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_allied_power_plant_concept.jpg"
       ],
       "license": "project-owned",
       "aiTools": {
-        "used": false,
-        "tools": []
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_allied_power_plant.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
       },
-      "thirdPartyInputs": [],
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
       "date": "2026-12-24",
       "shippable": false,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "灰模烘焙用于验证正式美术管线，非最终美术。"
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "formal:ra2_conscript",
+      "category": "unit-sprite-atlas",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_*"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "art/masters/ra2_conscript/ra2_conscript_master.blend",
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_infantry.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_conscript_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_conscript.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "formal:ra2_gi",
+      "category": "unit-sprite-atlas",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_*"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "art/masters/ra2_gi/ra2_gi_master.blend",
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_infantry.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_gi_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_gi.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     },
     {
       "id": "formal:ra2_grizzly",
       "category": "unit-sprite-atlas",
-      "stage": "greybox",
+      "stage": "wip",
       "paths": [
         "Assets/Art/Units/ra2_grizzly/ra2_grizzly_*"
       ],
-      "author": "GlobalFire 项目（灰模由 tools/art/art_greybox_spec.py 程序化生成）",
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
       "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
       "sourceFiles": [
         "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
-        "tools/art/art_greybox_spec.py",
-        "tools/art/gen_ra2_procedural_sprites.py"
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_tanks.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_grizzly_concept.jpg"
       ],
       "license": "project-owned",
       "aiTools": {
-        "used": false,
-        "tools": []
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_grizzly.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
       },
-      "thirdPartyInputs": [],
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
       "date": "2026-12-24",
       "shippable": false,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "灰模烘焙用于验证正式美术管线，非最终美术。"
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "formal:ra2_rhino",
+      "category": "unit-sprite-atlas",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_*"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "art/masters/ra2_rhino/ra2_rhino_master.blend",
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_tanks.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_rhino_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_rhino.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "formal:ra2_tesla_reactor",
+      "category": "unit-sprite-atlas",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_*"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend",
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_buildings.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_tesla_reactor_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_tesla_reactor.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     },
     {
       "id": "ledger:Assets/Art/Units/D4Pack/atesla",
@@ -843,31 +1133,6 @@
       "ledgerFiles": 3
     },
     {
-      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_conscript",
-      "category": "unit-sprite-atlas",
-      "stage": "placeholder-procedural",
-      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
-      "tool": "tools/art/gen_ra2_procedural_sprites.py",
-      "license": "project-owned-procedural",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "shippable": false,
-      "paths": [
-        "Assets/Art/Units/HD2D_RA2/ra2_conscript/*"
-      ],
-      "sourceFiles": [
-        "tools/art/gen_ra2_procedural_sprites.py"
-      ],
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
-      "ledgerFiles": 3
-    },
-    {
       "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_construction_yard",
       "category": "unit-sprite-atlas",
       "stage": "placeholder-procedural",
@@ -906,31 +1171,6 @@
       "shippable": false,
       "paths": [
         "Assets/Art/Units/HD2D_RA2/ra2_flak_trooper/*"
-      ],
-      "sourceFiles": [
-        "tools/art/gen_ra2_procedural_sprites.py"
-      ],
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
-      "ledgerFiles": 3
-    },
-    {
-      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_gi",
-      "category": "unit-sprite-atlas",
-      "stage": "placeholder-procedural",
-      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
-      "tool": "tools/art/gen_ra2_procedural_sprites.py",
-      "license": "project-owned-procedural",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "shippable": false,
-      "paths": [
-        "Assets/Art/Units/HD2D_RA2/ra2_gi/*"
       ],
       "sourceFiles": [
         "tools/art/gen_ra2_procedural_sprites.py"
@@ -1065,31 +1305,6 @@
       "approvedBy": null,
       "approvedAt": null,
       "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
-      "ledgerFiles": 6
-    },
-    {
-      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_rhino",
-      "category": "unit-sprite-atlas",
-      "stage": "placeholder-procedural",
-      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
-      "tool": "tools/art/gen_ra2_procedural_sprites.py",
-      "license": "project-owned-procedural",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "shippable": false,
-      "paths": [
-        "Assets/Art/Units/HD2D_RA2/ra2_rhino/*"
-      ],
-      "sourceFiles": [
-        "tools/art/gen_ra2_procedural_sprites.py"
-      ],
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
       "ledgerFiles": 6
     },
     {
@@ -1368,31 +1583,6 @@
       "ledgerFiles": 3
     },
     {
-      "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor",
-      "category": "unit-sprite-atlas",
-      "stage": "placeholder-procedural",
-      "author": "GlobalFire 项目（程序化生成，无第三方输入）",
-      "tool": "tools/art/gen_ra2_procedural_sprites.py",
-      "license": "project-owned-procedural",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "shippable": false,
-      "paths": [
-        "Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor/*"
-      ],
-      "sourceFiles": [
-        "tools/art/gen_ra2_procedural_sprites.py"
-      ],
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。",
-      "ledgerFiles": 3
-    },
-    {
       "id": "ledger:Assets/Art/Units/HD2D_RA2/ra2_v3",
       "category": "unit-sprite-atlas",
       "stage": "placeholder-procedural",
@@ -1473,7 +1663,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1484,10 +1674,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_MSTE.png",
@@ -1495,7 +1685,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1506,10 +1696,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Normal.png",
@@ -1517,7 +1707,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1528,10 +1718,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Albedo.png",
@@ -1539,7 +1729,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1550,10 +1740,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_MSTE.png",
@@ -1561,7 +1751,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1572,10 +1762,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Normal.png",
@@ -1583,7 +1773,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1594,10 +1784,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Albedo.png",
@@ -1605,7 +1795,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1616,10 +1806,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_MSTE.png",
@@ -1627,7 +1817,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1638,10 +1828,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Normal.png",
@@ -1649,7 +1839,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1660,10 +1850,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Albedo.png",
@@ -1671,7 +1861,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1682,10 +1872,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_MSTE.png",
@@ -1693,7 +1883,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1704,10 +1894,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Normal.png",
@@ -1715,7 +1905,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1726,10 +1916,670 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_die_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_die_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
       "date": "unknown",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_die_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_die_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_die_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_die_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_fire_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_fire_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_fire_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_fire_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_fire_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_fire_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_walk_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_walk_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_walk_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_walk_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_conscript/ra2_conscript_body_walk_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_conscript/ra2_conscript_body_walk_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_conscript/ra2_conscript_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_conscript；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_deploy_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_deploy_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_deploy_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_deploy_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_deploy_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_deploy_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_deployed_fire_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_deployed_fire_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_deployed_fire_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_deployed_fire_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_deployed_fire_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_deployed_fire_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_die_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_die_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_die_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_die_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_die_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_die_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_fire_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_fire_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_fire_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_fire_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_fire_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_fire_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_walk_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_walk_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_walk_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_walk_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_gi/ra2_gi_body_walk_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_gi/ra2_gi_body_walk_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_gi/ra2_gi_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_gi；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Albedo.png",
@@ -1737,7 +2587,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1748,10 +2598,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_MSTE.png",
@@ -1759,7 +2609,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1770,10 +2620,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Normal.png",
@@ -1781,7 +2631,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1792,10 +2642,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Albedo.png",
@@ -1803,7 +2653,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1814,10 +2664,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_MSTE.png",
@@ -1825,7 +2675,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1836,10 +2686,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Normal.png",
@@ -1847,7 +2697,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1858,10 +2708,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Albedo.png",
@@ -1869,7 +2719,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1880,10 +2730,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_MSTE.png",
@@ -1891,7 +2741,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1902,10 +2752,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Normal.png",
@@ -1913,7 +2763,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1924,10 +2774,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Albedo.png",
@@ -1935,7 +2785,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1946,10 +2796,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_MSTE.png",
@@ -1957,7 +2807,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1968,10 +2818,10 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
-      "date": "unknown",
+      "date": "2026-12-24",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Normal.png",
@@ -1979,7 +2829,7 @@
       "stage": "unclassified",
       "author": "未知",
       "tool": "未记录",
-      "license": "project-owned-greybox",
+      "license": "project-owned",
       "aiTools": {
         "used": false,
         "tools": []
@@ -1990,10 +2840,538 @@
       ],
       "sourceFiles": [],
       "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_hull_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_hull_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
       "date": "unknown",
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py；正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_hull_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_hull_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_hull_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_hull_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_hull_move_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_hull_move_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_hull_move_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_hull_move_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_hull_move_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_hull_move_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_turret_fire_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_turret_fire_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_turret_fire_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_turret_fire_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_turret_fire_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_turret_fire_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_turret_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_turret_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_turret_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_turret_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_rhino/ra2_rhino_turret_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_rhino/ra2_rhino_turret_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_rhino/ra2_rhino_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_rhino；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_build_up_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_build_up_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_build_up_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_build_up_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_build_up_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_build_up_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_damaged_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_damaged_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_damaged_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_damaged_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_damaged_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_damaged_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_destroyed_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_destroyed_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_destroyed_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_destroyed_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_destroyed_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_destroyed_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_Albedo.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_Albedo.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_MSTE.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_MSTE.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+    },
+    {
+      "id": "ledger:Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_Normal.png",
+      "category": "unit-sprite-atlas",
+      "stage": "unclassified",
+      "author": "未知",
+      "tool": "未记录",
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "shippable": false,
+      "paths": [
+        "Assets/Art/Units/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_Normal.png"
+      ],
+      "sourceFiles": [],
+      "thirdPartyInputs": [],
+      "date": "unknown",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Blender 4.3.2 烘焙自 art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend（wip）via tools/art/art_pipeline.py；正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
     },
     {
       "id": "ledger:Assets/Audio/Resources/bgm_battle_loop.wav",
@@ -3018,183 +4396,37 @@
       "notes": "侧边栏建造图标（cameo）占位：由 D4Pack 截取，不可商用；正式美术阶段需按 docs/art/production-brief.md 重新制作。"
     },
     {
-      "id": "master:_template",
-      "category": "blender-master",
-      "stage": "template",
-      "paths": [
-        "art/masters/_template/*.blend"
-      ],
-      "author": "GlobalFire 项目（脚本生成）",
-      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
-      "sourceFiles": [
-        "tools/art/blender/gf_master_lib.py",
-        "tools/art/blender/gf_make_master_template.py"
-      ],
-      "license": "project-owned",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "shippable": false,
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "母版模板（相机/光照/通道/命名约定）"
-    },
-    {
-      "id": "master:ra2_allied_power_plant",
-      "category": "blender-master",
-      "stage": "greybox",
-      "paths": [
-        "art/masters/ra2_allied_power_plant/*.blend"
-      ],
-      "author": "GlobalFire 项目（脚本生成）",
-      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
-      "sourceFiles": [
-        "tools/art/blender/gf_master_lib.py",
-        "tools/art/blender/gf_make_greybox_master.py",
-        "tools/art/art_greybox_spec.py",
-        "tools/art/gen_ra2_procedural_sprites.py"
-      ],
-      "license": "project-owned",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "shippable": false,
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "灰模母版：尺度/占地/枢轴/炮塔拆分/挂点/占位动画，供美术在其上建模；交付正式母版时更新本条目（stage=wip/final、author、aiTools）。"
-    },
-    {
-      "id": "master:ra2_grizzly",
-      "category": "blender-master",
-      "stage": "greybox",
-      "paths": [
-        "art/masters/ra2_grizzly/*.blend"
-      ],
-      "author": "GlobalFire 项目（脚本生成）",
-      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
-      "sourceFiles": [
-        "tools/art/blender/gf_master_lib.py",
-        "tools/art/blender/gf_make_greybox_master.py",
-        "tools/art/art_greybox_spec.py",
-        "tools/art/gen_ra2_procedural_sprites.py"
-      ],
-      "license": "project-owned",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "thirdPartyInputs": [],
-      "date": "2026-12-24",
-      "shippable": false,
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "灰模母版：尺度/占地/枢轴/炮塔拆分/挂点/占位动画，供美术在其上建模；交付正式母版时更新本条目（stage=wip/final、author、aiTools）。"
-    },
-    {
-      "id": "manual:cc0:painted_steel",
+      "id": "manual:cc0:concrete",
       "category": "source-texture",
       "stage": "licensed-final",
       "paths": [
-        "art/materials/cc0/painted_steel/*"
+        "art/materials/cc0/concrete/*"
       ],
-      "author": "Poly Haven",
+      "author": "ambientCG (Lennart Demes)",
       "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
       "sourceFiles": [
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg"
+        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Color.jpg",
+        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_NormalGL.jpg",
+        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Roughness.jpg"
       ],
-      "license": "CC0 1.0 Universal (Poly Haven)",
+      "license": "CC0 1.0 Universal (ambientCG)",
       "aiTools": {
         "used": false,
         "tools": []
       },
       "thirdPartyInputs": [
         {
-          "name": "blue_metal_plate",
-          "url": "https://polyhaven.com/a/blue_metal_plate",
+          "name": "Concrete034",
+          "url": "https://ambientcg.com/a/Concrete034",
           "license": "CC0-1.0",
-          "licenseUrl": "https://polyhaven.com/license"
+          "licenseUrl": "https://docs.ambientcg.com/license/"
         }
       ],
       "date": "2026-12-24",
       "shippable": true,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "盟军漆面钢（去饱和后按阵营着色；取法线/粗糙度/划痕明暗）；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/blue_metal_plate 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
-    },
-    {
-      "id": "manual:cc0:worn_steel",
-      "category": "source-texture",
-      "stage": "licensed-final",
-      "paths": [
-        "art/materials/cc0/worn_steel/*"
-      ],
-      "author": "Poly Haven",
-      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
-      "sourceFiles": [
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_metal_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg"
-      ],
-      "license": "CC0 1.0 Universal (Poly Haven)",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "thirdPartyInputs": [
-        {
-          "name": "metal_plate_02",
-          "url": "https://polyhaven.com/a/metal_plate_02",
-          "license": "CC0-1.0",
-          "licenseUrl": "https://polyhaven.com/license"
-        }
-      ],
-      "date": "2026-12-24",
-      "shippable": true,
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "裸钢/炮管/机械件；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/metal_plate_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
-    },
-    {
-      "id": "manual:cc0:soviet_armor",
-      "category": "source-texture",
-      "stage": "licensed-final",
-      "paths": [
-        "art/materials/cc0/soviet_armor/*"
-      ],
-      "author": "Poly Haven",
-      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
-      "sourceFiles": [
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
-        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_rough_1k.jpg"
-      ],
-      "license": "CC0 1.0 Universal (Poly Haven)",
-      "aiTools": {
-        "used": false,
-        "tools": []
-      },
-      "thirdPartyInputs": [
-        {
-          "name": "rusty_metal_02",
-          "url": "https://polyhaven.com/a/rusty_metal_02",
-          "license": "CC0-1.0",
-          "licenseUrl": "https://polyhaven.com/license"
-        }
-      ],
-      "date": "2026-12-24",
-      "shippable": true,
-      "approvedBy": null,
-      "approvedAt": null,
-      "notes": "苏军红褐装甲（锈点、剥落漆）；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/rusty_metal_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+      "notes": "建筑地基/混凝土墙体；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/Concrete034 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
     },
     {
       "id": "manual:cc0:corrugated",
@@ -3231,6 +4463,73 @@
       "notes": "建筑波纹钢板屋面/墙板；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/corrugated_iron_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
     },
     {
+      "id": "manual:cc0:diamond_plate",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/diamond_plate/*"
+      ],
+      "author": "ambientCG (Lennart Demes)",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Color.jpg",
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Metalness.jpg",
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_NormalGL.jpg",
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Roughness.jpg"
+      ],
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "DiamondPlate008C",
+          "url": "https://ambientcg.com/a/DiamondPlate008C",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://docs.ambientcg.com/license/"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "防滑钢板（车体顶板/建筑平台）；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/DiamondPlate008C 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:painted_steel",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/painted_steel/*"
+      ],
+      "author": "Poly Haven",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "blue_metal_plate",
+          "url": "https://polyhaven.com/a/blue_metal_plate",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "盟军漆面钢（去饱和后按阵营着色；取法线/粗糙度/划痕明暗）；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/blue_metal_plate 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
       "id": "manual:cc0:rubber",
       "category": "source-texture",
       "stage": "licensed-final",
@@ -3264,71 +4563,466 @@
       "notes": "履带/轮胎橡胶；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/Rubber004 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
     },
     {
-      "id": "manual:cc0:concrete",
+      "id": "manual:cc0:soviet_armor",
       "category": "source-texture",
       "stage": "licensed-final",
       "paths": [
-        "art/materials/cc0/concrete/*"
+        "art/materials/cc0/soviet_armor/*"
       ],
-      "author": "ambientCG (Lennart Demes)",
+      "author": "Poly Haven",
       "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
       "sourceFiles": [
-        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Color.jpg",
-        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_NormalGL.jpg",
-        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Roughness.jpg"
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_rough_1k.jpg"
       ],
-      "license": "CC0 1.0 Universal (ambientCG)",
+      "license": "CC0 1.0 Universal (Poly Haven)",
       "aiTools": {
         "used": false,
         "tools": []
       },
       "thirdPartyInputs": [
         {
-          "name": "Concrete034",
-          "url": "https://ambientcg.com/a/Concrete034",
+          "name": "rusty_metal_02",
+          "url": "https://polyhaven.com/a/rusty_metal_02",
           "license": "CC0-1.0",
-          "licenseUrl": "https://docs.ambientcg.com/license/"
+          "licenseUrl": "https://polyhaven.com/license"
         }
       ],
       "date": "2026-12-24",
       "shippable": true,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "建筑地基/混凝土墙体；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/Concrete034 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+      "notes": "苏军红褐装甲（锈点、剥落漆）；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/rusty_metal_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
     },
     {
-      "id": "manual:cc0:diamond_plate",
+      "id": "manual:cc0:worn_steel",
       "category": "source-texture",
       "stage": "licensed-final",
       "paths": [
-        "art/materials/cc0/diamond_plate/*"
+        "art/materials/cc0/worn_steel/*"
       ],
-      "author": "ambientCG (Lennart Demes)",
+      "author": "Poly Haven",
       "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
       "sourceFiles": [
-        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Color.jpg",
-        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Metalness.jpg",
-        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_NormalGL.jpg",
-        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Roughness.jpg"
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_metal_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg"
       ],
-      "license": "CC0 1.0 Universal (ambientCG)",
+      "license": "CC0 1.0 Universal (Poly Haven)",
       "aiTools": {
         "used": false,
         "tools": []
       },
       "thirdPartyInputs": [
         {
-          "name": "DiamondPlate008C",
-          "url": "https://ambientcg.com/a/DiamondPlate008C",
+          "name": "metal_plate_02",
+          "url": "https://polyhaven.com/a/metal_plate_02",
           "license": "CC0-1.0",
-          "licenseUrl": "https://docs.ambientcg.com/license/"
+          "licenseUrl": "https://polyhaven.com/license"
         }
       ],
       "date": "2026-12-24",
       "shippable": true,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "防滑钢板（车体顶板/建筑平台）；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/DiamondPlate008C 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+      "notes": "裸钢/炮管/机械件；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/metal_plate_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:concepts",
+      "category": "reference-image",
+      "stage": "reference-only",
+      "paths": [
+        "art/concepts/*.jpg"
+      ],
+      "author": "AI 生成（Grok Bot GenerateImage），GlobalFire 项目提示词",
+      "tool": "Grok Bot GenerateImage（AI 图像生成）",
+      "sourceFiles": [
+        "art/concepts/README.md"
+      ],
+      "license": "project-owned（AI 生成；x.ai 消费者条款 §4：输出归用户，服务方获广泛许可，使用输出时有注明 AI 生成的要求）",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot GenerateImage",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md 文字提示词（无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "只作建模造型参考，不进游戏；提示词逐条记录在 art/concepts/README.md。"
+    },
+    {
+      "id": "master:_template",
+      "category": "blender-master",
+      "stage": "template",
+      "paths": [
+        "art/masters/_template/*.blend"
+      ],
+      "author": "GlobalFire 项目（脚本生成）",
+      "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
+      "sourceFiles": [
+        "tools/art/blender/gf_master_lib.py",
+        "tools/art/blender/gf_make_master_template.py"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "母版模板（相机/光照/通道/命名约定）"
+    },
+    {
+      "id": "master:ra2_allied_power_plant",
+      "category": "blender-master",
+      "stage": "wip",
+      "paths": [
+        "art/masters/ra2_allied_power_plant/*.blend"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_buildings.py",
+      "sourceFiles": [
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_buildings.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_allied_power_plant_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_allied_power_plant.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "master:ra2_conscript",
+      "category": "blender-master",
+      "stage": "wip",
+      "paths": [
+        "art/masters/ra2_conscript/*.blend"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_infantry.py",
+      "sourceFiles": [
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_infantry.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_conscript_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_conscript.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "master:ra2_gi",
+      "category": "blender-master",
+      "stage": "wip",
+      "paths": [
+        "art/masters/ra2_gi/*.blend"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_infantry.py",
+      "sourceFiles": [
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_infantry.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_gi_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_gi.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "master:ra2_grizzly",
+      "category": "blender-master",
+      "stage": "wip",
+      "paths": [
+        "art/masters/ra2_grizzly/*.blend"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_tanks.py",
+      "sourceFiles": [
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_tanks.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_grizzly_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_grizzly.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "master:ra2_rhino",
+      "category": "blender-master",
+      "stage": "wip",
+      "paths": [
+        "art/masters/ra2_rhino/*.blend"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_tanks.py",
+      "sourceFiles": [
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_tanks.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_rhino_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_rhino.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "master:ra2_tesla_reactor",
+      "category": "blender-master",
+      "stage": "wip",
+      "paths": [
+        "art/masters/ra2_tesla_reactor/*.blend"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_buildings.py",
+      "sourceFiles": [
+        "tools/art/blender/masters/gf_build_master.py",
+        "tools/art/blender/masters/gf_kit.py",
+        "tools/art/blender/masters/gf_buildings.py",
+        "art/materials/cc0/kit.json",
+        "art/concepts/ra2_tesla_reactor_concept.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "docs/art/art-bible.md",
+              "docs/art/specs/ra2_tesla_reactor.md"
+            ]
+          },
+          {
+            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/concepts/README.md（文字提示词，无参考图）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
+        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
+        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     }
   ]
 }

@@ -16,39 +16,39 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.6707,
-  "frameAspect": 0.8438,
+  "opaqueCoverage": 0.6538,
+  "frameAspect": 0.8504,
   "files": {
     "albedo": "ra2_allied_power_plant_building_destroyed_Albedo.png",
     "normal": "ra2_allied_power_plant_building_destroyed_Normal.png",
     "mste": "ra2_allied_power_plant_building_destroyed_MSTE.png"
   },
   "sha256": {
-    "albedo": "a3dedcd2ae501a1a",
-    "normal": "7fe9e0e2eb8a7020",
-    "mste": "880f259aae66d27f"
+    "albedo": "6b595ad58c19f1a4",
+    "normal": "a4ab931eb746fdd3",
+    "mste": "6e5857be602beb44"
   },
   "fps": 1,
   "loop": true,
   "worldSize": [
     24.3,
-    28.8
+    28.575
   ],
   "pivotShift": [
     0.0,
-    4.275
+    4.162
   ],
   "frameSize": 256,
   "orthoScale": 4.8,
   "bboxPx": [
     74,
-    45,
+    46,
     182,
     173
   ],
   "source": {
     "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
-    "stage": "greybox",
+    "stage": "wip",
     "blender": "4.3.2",
     "samples": 16,
     "pipeline": "tools/art/art_pipeline.py"
