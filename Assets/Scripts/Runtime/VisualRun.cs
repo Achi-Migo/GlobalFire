@@ -81,12 +81,29 @@ namespace GlobalFire.Runtime
             }
             Application.runInBackground = true;
             AutoPlay = _scene == "end";
+            bool classic = MapBuilder.ClassicMap(World) != null;
             if (_scene == "perf")
             {
                 // Synthetic rendering fixture, never enabled in a normal match.
                 for (int i=0;i<40;i++)
-                    World.Combat.Spawn(i%2==0 ? "rifle" : "tank", i/20,
+                    World.Combat.Spawn(classic ? (i%2==0 ? "ra2_gi" : "ra2_rhino") : (i%2==0 ? "rifle" : "tank"), i/20,
                         new Vector2((i%8-3.5f)*36f, (i/8-2)*40f));
+            }
+            if (classic && (_scene == "input" || _scene == "production"))
+            {
+                // Capture-only classic_ra2 fixture: deploy player 0's MCV with the real Deploy rule so the
+                // sidebar has a construction yard, then add one more start unit to select / move.
+                var spawn = MapBuilder.ClassicMap(World).Spawn(0);
+                foreach (var u in World.Combat.Units)
+                    if (!u.IsDead && u.OwnerId == 0 && !u.IsBuilding) { World.DeployUnit(0, u.Id); break; }
+                if (spawn?.startUnits != null && spawn.startUnits.Length > 0)
+                    World.Combat.Spawn(spawn.startUnits[0], 0, spawn.Position + new Vector2(0f, 90f));
+            }
+            if (classic && _scene == "end")
+            {
+                // Capture-only classic_ra2 fixture: remove player 1's start units so the real annihilation rule ends the match.
+                foreach (var u in World.Combat.Units)
+                    if (!u.IsDead && u.OwnerId == 1) u.ApplyDamage(u.Hp + 1f);
             }
         }
 
@@ -96,9 +113,11 @@ namespace GlobalFire.Runtime
             if(_scene=="center" || _scene=="perf") _cameraRig.Focus(Vector2.zero);
             if(_scene=="slice") _cameraRig.Home();
             if(_scene=="end") while (!BattleView.Frame.IsOver) yield return null;
+            bool classicFrame = BattleView.Frame.ClassicConstruction;
             if(_scene=="input" || _scene=="production")
             {
-                _hud.UguiView.SelectTab(HudTab.Production);
+                // classic_ra2: first tab (HudTab.Defense slot) is the classic buildings tab.
+                _hud.UguiView.SelectTab(classicFrame ? HudTab.Defense : HudTab.Production);
                 yield return null;
                 yield return new WaitForEndOfFrame();
             }
@@ -112,7 +131,17 @@ namespace GlobalFire.Runtime
             if(_scene=="production")
             {
                 var pos=MapBuilder.PlayerSpawn(0);
-                SubmitIntent(new PlayerCommand{Kind=CommandKind.Train,StrA="rifle",X=pos.x,Y=pos.y});
+                if(classicFrame)
+                {
+                    // classic_ra2: start the first unlocked, affordable building (real ConstructStart rule).
+                    string pick=null;
+                    foreach(var kv in GlobalFire.Core.DataManager.Instance.Buildings)
+                        if(BattleView.Frame.IsClassicUnlocked(kv.Key) && kv.Value.cost>0 && kv.Value.cost<=BattleView.Frame.Resources) { pick=kv.Key; break; }
+                    if(pick==null) { Debug.LogError("VISUAL_FAIL no classic building to construct"); yield break; }
+                    SubmitIntent(new PlayerCommand{Kind=CommandKind.ConstructStart,StrA=pick});
+                }
+                else
+                    SubmitIntent(new PlayerCommand{Kind=CommandKind.Train,StrA="rifle",X=pos.x,Y=pos.y});
                 while(BattleView.Frame.Resources==800) yield return null;
             }
             for(int i=0;i<3;i++) yield return new WaitForEndOfFrame();
@@ -150,9 +179,10 @@ namespace GlobalFire.Runtime
             float dist=float.MaxValue;
             foreach(var u in BattleView.Frame.Units)
             {
-                if(u.OwnerId!=0 || u.DefId!="tank") continue;
+                // Prefer the original-mode tank; classic_ra2 has no tank at start, so fall back to any own mobile unit.
+                if(u.OwnerId!=0 || u.IsBuilding) continue;
                 var v=cam.WorldToViewportPoint(new Vector3(u.Position.x,0,u.Position.y));
-                float d=Vector2.Distance(new Vector2(v.x,v.y),new Vector2(.40f,.59f));
+                float d=Vector2.Distance(new Vector2(v.x,v.y),new Vector2(.40f,.59f)) + (u.DefId=="tank" ? 0f : 10f);
                 if(d<dist) {best=u;dist=d;}
             }
             return best;

@@ -544,3 +544,31 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
   `./ci.sh --fast` 未在本次状态变更时重跑（无代码变化），沿用 1525d4a 的实测结果：exit 0，EditMode 327 / PlayMode 8 通过（Reports/ci-20261224-034903）。
 
+
+### GF-P1-19 · 经典侧边栏与 HUD 视觉升级（done，2026-12-24 05:27 IST）
+
+- 解除阻塞：用户 2026-12-24 10:01 IST 决定把 harness 的 input / end / normal 三个场景改为经典模式版本，原创模式版本保留在 `globalfire_original` 下。
+- 分两次提交：①经典模式开局修复；②侧边栏/HUD 升级 + 截图场景。
+- 改动文件（提交①：经典开局修复）：
+  - `Assets/Scripts/Runtime/GameBootstrap.cs` — 根因修复：bootstrap 以前在所有模式下都生成原创模式开局（HQ + 坦克 + 步兵），导致经典模式实机画面仍显示旧素材；现在经典模式按 maps.json 每方一辆 MCV 开局（`MapBuilder.SpawnClassicStart`）。新增 `-gfmode <id>` 命令行参数与 `GameModeOverride` 测试钩子；开局阵营优先取当前模式专属阵营（经典模式默认盟军 vs 苏军），否则原创 8 国阵营会让经典 AI（按阵营取建造顺序）空转。
+  - `Assets/Scripts/Core/GameData.cs`、`Assets/Scripts/GameWorld.cs`、`Assets/Data/gamemodes.json` = `Assets/Resources/Data/gamemodes.json` — 开局资金改为数据驱动 `startingCredits`：classic_ra2 = 10000（红警2 遭遇战默认），globalfire_original = 800（原值不变）。原因：只有 MCV 开局时 800 资金无法建起基地。
+  - `Assets/Tests/PlayMode/InputLatencyProbeTests.cs`（原创模式训练契约，固定以原创模式运行）、`Assets/Tests/PlayMode/RuntimeSceneTests.cs`（经典模式开局断言每方有开局单位，原创模式仍为 ≥4）。
+- 改动文件（提交②：侧边栏/HUD + 截图场景）：
+  - `Assets/Scripts/UI/UguiHudView.cs`、新增 `Assets/Scripts/UI/ClassicSidebarLogic.cs`(+.meta) — 资金滚动计数、真实电力条（发电亮格 + 耗电刻度 + 正常/临界/低电配色）、小地图黑幕/迷雾与雷达断电黑屏（"雷达离线"）、基地/矿车遇袭闪烁指示与雷达脉冲环。
+  - `Assets/Resources/Loc/en-US.json`、`zh-CN.json` — 3 条新文案。
+  - 新增 `Assets/Tests/EditMode/ClassicSidebarHudTests.cs`(+.meta) — 3 项测试。
+  - `Assets/Scripts/Runtime/VisualRun.cs`、`tools/harness/capture.py` — 场景从 9 个变为 12 个：input（经典：点击建筑页第 1 格开始建造并断言扣款）、end（经典全歼结算画面）、normal（经典对局：双方 AI 展开 MCV 后各自重新拥有 ≥2 个可移动单位）；legacy-input / legacy-end / legacy-normal 以 `-gfmode globalfire_original` 保留原创模式原契约。
+- 实测命令与结果（重试计数自用户决定起算：0 / 3，首轮即通过）：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `./ci.sh --fast` | 0 | EditMode 330 通过、PlayMode 8 通过；覆盖率 68.06%（Reports/ci-20261224-052049） |
+  | `Unity -batchmode -executeMethod GlobalFire.EditorTools.CiPipeline.BuildLinuxOnly` | 0 | BUILD_RESULT: PASS |
+  | `python3 -m tools.harness capture --run autopilot-ui --size 1280x720` | 0 | 12/12 场景 PASS（base, move, center, production, end, perf, normal, input, slice, legacy-input, legacy-end, legacy-normal） |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS（ENV-01 既有 WARN） |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（46 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS（727 文件 / 882 meta） |
+
+- 实机截图：经典 normal 场景 60 秒（normal-progress.png）可见新的程序化 HD-2D 建筑与载具图集、经典四页签侧边栏、雷达离线小地图；不再出现旧的蓝色原创素材。
+- 性能参考（非目标硬件，llvmpipe 软件渲染）：perf 场景 fps=23.72、p95=47.88ms，仅作记录，不代表真机结果。

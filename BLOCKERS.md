@@ -12,7 +12,7 @@
 | ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:33 |
 | ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:34 |
 | GF-P1-17 后续（正式美术：原创 3D 母版完整动作集） | manual_art_signoff | 未关闭（任务已 done，占位通过） | 2026-12-24 10:06 |
-| GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | blocked（WIP 已存入 git stash） | 2026-12-24 09:48 |
+| GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | 已解除（用户 10:01 IST 决定；任务 done） | 2026-12-24 09:48；解除 2026-12-24 05:27 |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -145,4 +145,5 @@
 - 已尝试次数：1 / 3（另做 1 次不含本任务改动的基线复现）。没有继续"修复重试"：要让它通过必须改 `VisualRun.cs` / `tools/harness/capture.py` 的场景契约（任务目标文件以外），属于需要人工拍板的取舍。
 - 需要的人工操作（二选一）：①同意让 input / end / normal 这 3 个旧场景显式以原创模式运行（它们本来就是原创模式契约），经典侧边栏由 base / production / slice 覆盖；②同意把这 3 个场景改写为经典模式契约（例如 input 改为训练经典步兵、end / normal 改为脚本化全歼或缩短的经典对局）。
 - 解除后处理：`git stash pop` 恢复本任务改动 → 按决定修改 harness 场景 → 依次复跑本任务全部验收命令 → 通过后标 done 并提交。补丁副本：`/workspace/globalfire-review/GF-P1-19-wip.patch`（仓库外）。
+- **已解除（2026-12-24 05:27 IST）**：用户 2026-12-24 10:01 IST 选择方案②——input / end / normal 改为经典模式契约，原创模式版本保留为 legacy-input / legacy-end / legacy-normal（以 `-gfmode globalfire_original` 启动）。stash 已恢复；全部验收命令复跑 exit 0（12 个截图场景全 PASS），任务标 done，详见 PROGRESS.md。
 

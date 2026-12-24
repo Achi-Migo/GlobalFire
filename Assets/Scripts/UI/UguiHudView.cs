@@ -240,6 +240,35 @@ namespace GlobalFire.UI
         bool _audioEventsBound;
         readonly EvaAlertDetector _evaDetector = new();
         readonly List<EvaAlert> _evaAlerts = new(8);
+
+        // GF-P1-19：经典侧边栏（资金滚动、真实电力条、雷达断电/黑幕、遇袭指示）
+        struct RadarPing
+        {
+            public Vector2 Position;
+            public float Start;
+            public bool Harvester;
+        }
+        const int MaxRadarPings = 4;
+        readonly List<RadarPing> _radarPings = new(MaxRadarPings);
+        float _hudClock;
+        int _shownCredits;
+        bool _creditsTicking;
+        bool _creditsInit;
+        float _attackAlertStart = -1f;
+        bool _attackAlertHarvester;
+        bool _attackAlertLit;
+        bool _radarOffline;
+        bool _radarHadPings;
+        bool _lastRadarOffline;
+        Text _attackAlertText;
+        GameObject _radarOfflineGo;
+        Text _radarOfflineText;
+        string _cAttackAlert;
+        string _cRadarOffline;
+        public bool RadarOfflineVisible => _radarOffline;
+        public bool AttackAlertActive => _attackAlertStart >= 0f;
+        public int ActiveRadarPingCount => _radarPings.Count;
+        public int ShownCredits => _shownCredits;
         Action<UnitDied> _onUnitDiedSfx;
         Action<StructureCaptured> _onCapturedSfx;
         Action<CardActivated> _onCardSfx;
@@ -439,6 +468,7 @@ namespace GlobalFire.UI
             _evaAlerts.Clear();
             if (frame != null && _evaDetector.Detect(frame, Time.unscaledTime, _evaAlerts) > 0)
                 AudioService.Instance?.ConsumeEvaAlerts(_evaAlerts);
+            SyncClassicSidebarFrame(frame, model, deltaTime);
 
             int ctrlHash = ComputeUiStateHash(frame);
             bool langChanged = !string.Equals(_lastLang, Loc.CurrentLanguage, StringComparison.Ordinal);
@@ -661,6 +691,17 @@ namespace GlobalFire.UI
             var sweepImg = AddSolidImage("RadarSweep", radarRt, new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, -2f), new Vector2(0f, 2f), new Color(0.45f, 0.94f, 1f, 0.58f), raycast: false);
             _radarSweepLine = sweepImg.rectTransform;
+
+            // GF-P1-19：雷达断电提示（覆盖小地图中央）与遇袭闪烁指示（小地图顶部）
+            var offlineRt = CreateRect("RadarOffline", radarRt, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(0f, 30f));
+            _radarOfflineText = CreateText("RadarOfflineText", offlineRt, 16, FontStyle.Bold, new Color(0.55f, 0.62f, 0.68f, 1f), TextAnchor.MiddleCenter, 0f);
+            _radarOfflineText.raycastTarget = false;
+            _radarOfflineGo = offlineRt.gameObject;
+            _radarOfflineGo.SetActive(false);
+            _attackAlertText = CreateTextAt("AttackAlert", sideProxy, 14f, 80f, radarSize, 22f, 14, FontStyle.Bold, new Color(1f, 0.3f, 0.24f, 1f), TextAnchor.MiddleCenter);
+            _attackAlertText.raycastTarget = false;
+            _attackAlertText.enabled = false;
 
             // 左侧 20 段电力条
             float railTop = 78f + radarSize + 72f;
@@ -1307,19 +1348,33 @@ namespace GlobalFire.UI
                 DirtyWriteCount++;
             }
 
-            SetTextIfChanged(_creditText, ref _cCredit, $"${model.EffectiveDisplayCredits}");
+            if (!_creditsTicking)
+                SetTextIfChanged(_creditText, ref _cCredit, $"${model.EffectiveDisplayCredits}");
             SetTextIfChanged(_tpText, ref _cTp, Loc.Get("hud.tactical_points", model.TacticalPoints));
 
             // 20 段电力条：档位未变时不触碰 Image
             int lit = model.PowerLitSegments(20);
-            if (lit != _lastPowerLit)
+            int drainMark = -1;
+            var powerState = PowerBarState.Normal;
+            int powerKey = lit;
+            if (model.ClassicPower)
             {
-                _lastPowerLit = lit;
+                // 经典模式：真实发电量（亮格）+ 耗电刻度（白格），颜色随供电状态整体变化
+                ClassicSidebarLogic.ComputePowerBar(model.PowerOutput, model.PowerDrain, model.LowPower, 20,
+                    out lit, out drainMark, out powerState);
+                powerKey = 1000 + lit * 100 + (drainMark + 1) * 3 + (int)powerState;
+            }
+            if (powerKey != _lastPowerLit)
+            {
+                _lastPowerLit = powerKey;
                 for (int i = 0; i < 20; i++)
                 {
                     bool on = i < lit;
-                    Color baseCol = i < 6 ? PowerRed : i < 12 ? PowerYellow : PowerGreen;
-                    Color targetCol = on ? baseCol : new Color(baseCol.r * 0.16f, baseCol.g * 0.16f, baseCol.b * 0.16f, 1f);
+                    Color baseCol = model.ClassicPower
+                        ? (powerState == PowerBarState.Low ? PowerRed : powerState == PowerBarState.Tight ? PowerYellow : PowerGreen)
+                        : i < 6 ? PowerRed : i < 12 ? PowerYellow : PowerGreen;
+                    Color targetCol = i == drainMark ? CrispWhite
+                        : on ? baseCol : new Color(baseCol.r * 0.16f, baseCol.g * 0.16f, baseCol.b * 0.16f, 1f);
                     if (_powerSegs[i].color != targetCol)
                     {
                         _powerSegs[i].color = targetCol;
@@ -1765,8 +1820,13 @@ namespace GlobalFire.UI
             float camX = cam ? cam.transform.position.x : 0f;
             float camZ = cam ? cam.transform.position.z : 0f;
             int selCount = _uiState != null ? _uiState.SelectedIds.Count : 0;
+            bool offline = _radarOffline;
+            bool animating = _radarPings.Count > 0 || _radarHadPings;
+            _radarHadPings = _radarPings.Count > 0;
 
-            if (_lastRadarTick == frame.Tick
+            if (!animating
+                && _lastRadarOffline == offline
+                && _lastRadarTick == frame.Tick
                 && _lastRadarSelectedCount == selCount
                 && _lastRadarColorblind == ColorblindMode
                 && Mathf.Abs(_lastRadarCamX - camX) < 1f
@@ -1780,8 +1840,18 @@ namespace GlobalFire.UI
             _lastRadarColorblind = ColorblindMode;
             _lastRadarCamX = camX;
             _lastRadarCamZ = camZ;
+            _lastRadarOffline = offline;
 
             FillRadarBackground();
+
+            // 经典模式雷达断电 / 无雷达建筑：黑屏 + 暗扫描线（确定性图案，不用随机数）
+            if (offline)
+            {
+                DrawRadarOffline(frame.Tick);
+                _radarTex.SetPixels32(_radarPixels);
+                _radarTex.Apply(false, false);
+                return;
+            }
 
             // 1. 地形障碍
             Color32 obsCol = new Color32(42, 88, 118, 255);
@@ -1809,6 +1879,10 @@ namespace GlobalFire.UI
                 else
                     DrawRadarRect(px.x - 1, px.y - 1, 3, 3, c);
             }
+
+            // 2.5 黑幕 / 迷雾：未探索全黑，已探索但不在视野内压暗
+            if (frame.ShroudEnabled && frame.ClassicConstruction)
+                ApplyRadarShroud(frame);
 
             // 3. 单位与建筑（色盲模式下：己方=实心方/圆，敌方=菱形/三角，清晰形状区分）
             for (int i = 0; i < frame.Units.Count; i++)
@@ -1844,6 +1918,17 @@ namespace GlobalFire.UI
                     Vector2Int bp = WorldToRadarPx(frame.IntelBlips[i].Position);
                     DrawRadarTriangle(bp.x, bp.y, 2, blipCol);
                 }
+            }
+
+            // 4.5 遇袭脉冲环（基地红色 / 矿车橙色）
+            for (int i = 0; i < _radarPings.Count; i++)
+            {
+                var ping = _radarPings[i];
+                Vector2Int pp = WorldToRadarPx(ping.Position);
+                int rad = ClassicSidebarLogic.PingRadius(_hudClock - ping.Start, 9);
+                Color32 pc = ping.Harvester ? new Color32(255, 160, 40, 255) : new Color32(255, 56, 48, 255);
+                DrawRadarRing(pp.x, pp.y, rad, pc);
+                DrawRadarRect(pp.x - 1, pp.y - 1, 3, 3, pc);
             }
 
             // 5. 当前相机白色视口矩形框
@@ -1907,6 +1992,133 @@ namespace GlobalFire.UI
                     _radarPixels[y * RadarRes + x] = (gx || gy) ? grid : bg;
                 }
             }
+        }
+
+        void DrawRadarOffline(int tick)
+        {
+            Color32 black = new Color32(4, 6, 8, 255);
+            Color32 line = new Color32(14, 20, 26, 255);
+            int phase = (tick / 2) % 4;
+            for (int y = 0; y < RadarRes; y++)
+            {
+                Color32 c = ((y + phase) & 3) == 0 ? line : black;
+                int row = y * RadarRes;
+                for (int x = 0; x < RadarRes; x++) _radarPixels[row + x] = c;
+            }
+        }
+
+        static Vector2 RadarPxToWorld(int x, int y)
+        {
+            float span = 2f * MapBuilder.Half;
+            return new Vector2((x + 0.5f) / RadarRes * span - MapBuilder.Half, (y + 0.5f) / RadarRes * span - MapBuilder.Half);
+        }
+
+        void ApplyRadarShroud(PresentationFrame frame)
+        {
+            Color32 hidden = new Color32(0, 0, 0, 255);
+            for (int y = 0; y < RadarRes; y++)
+            {
+                int row = y * RadarRes;
+                for (int x = 0; x < RadarRes; x++)
+                {
+                    Vector2 wpos = RadarPxToWorld(x, y);
+                    if (!frame.IsExploredAt(wpos))
+                    {
+                        _radarPixels[row + x] = hidden;
+                    }
+                    else if (!frame.IsVisibleAt(wpos))
+                    {
+                        var c = _radarPixels[row + x];
+                        _radarPixels[row + x] = new Color32((byte)(c.r >> 1), (byte)(c.g >> 1), (byte)(c.b >> 1), 255);
+                    }
+                }
+            }
+        }
+
+        void DrawRadarRing(int cx, int cy, int r, Color32 col)
+        {
+            int x = r, y = 0, err = 1 - r;
+            while (x >= y)
+            {
+                PlotRadar(cx + x, cy + y, col); PlotRadar(cx + y, cy + x, col);
+                PlotRadar(cx - y, cy + x, col); PlotRadar(cx - x, cy + y, col);
+                PlotRadar(cx - x, cy - y, col); PlotRadar(cx - y, cy - x, col);
+                PlotRadar(cx + y, cy - x, col); PlotRadar(cx + x, cy - y, col);
+                y++;
+                if (err < 0) err += 2 * y + 1;
+                else { x--; err += 2 * (y - x) + 1; }
+            }
+        }
+
+        void PlotRadar(int x, int y, Color32 col)
+        {
+            if (x >= 0 && x < RadarRes && y >= 0 && y < RadarRes)
+                _radarPixels[y * RadarRes + x] = col;
+        }
+
+        // GF-P1-19：每帧更新经典侧边栏动态部分（不依赖 Model.Revision）
+        void SyncClassicSidebarFrame(PresentationFrame frame, HudModel model, float deltaTime)
+        {
+            float dt = Mathf.Max(0f, deltaTime);
+            _hudClock += dt;
+            bool classic = frame != null && frame.ClassicConstruction;
+
+            // 资金滚动计数
+            _creditsTicking = classic;
+            if (classic && _creditText != null)
+            {
+                int target = model.EffectiveDisplayCredits;
+                if (!_creditsInit) { _shownCredits = target; _creditsInit = true; }
+                else _shownCredits = ClassicSidebarLogic.StepCredits(_shownCredits, target, dt);
+                SetTextIfChanged(_creditText, ref _cCredit, "$" + _shownCredits);
+            }
+            else
+            {
+                _creditsInit = false;
+            }
+
+            // 遇袭指示 + 雷达脉冲
+            for (int i = 0; i < _evaAlerts.Count; i++)
+            {
+                var a = _evaAlerts[i];
+                bool harvester = a.Kind == EvaAlertKind.HarvesterUnderAttack;
+                if (!harvester && a.Kind != EvaAlertKind.BaseUnderAttack) continue;
+                if (_radarPings.Count >= MaxRadarPings) _radarPings.RemoveAt(0);
+                _radarPings.Add(new RadarPing { Position = a.Position, Start = _hudClock, Harvester = harvester });
+                _attackAlertStart = _hudClock;
+                _attackAlertHarvester = harvester;
+            }
+            for (int i = _radarPings.Count - 1; i >= 0; i--)
+                if (_hudClock - _radarPings[i].Start > ClassicSidebarLogic.RadarPingSeconds) _radarPings.RemoveAt(i);
+            if (!classic) { _radarPings.Clear(); _attackAlertStart = -1f; }
+
+            if (_attackAlertText != null)
+            {
+                bool active = _attackAlertStart >= 0f && _hudClock - _attackAlertStart <= ClassicSidebarLogic.AttackAlertSeconds;
+                if (!active) _attackAlertStart = -1f;
+                bool lit = active && ClassicSidebarLogic.AlertBlinkOn(_hudClock - _attackAlertStart);
+                if (lit != _attackAlertLit)
+                {
+                    _attackAlertLit = lit;
+                    _attackAlertText.enabled = lit;
+                    DirtyWriteCount++;
+                }
+                if (active)
+                    SetTextIfChanged(_attackAlertText, ref _cAttackAlert,
+                        Loc.Get(_attackAlertHarvester ? "hud.alert.harvester_under_attack" : "hud.alert.base_under_attack"));
+            }
+
+            // 雷达断电黑屏
+            _radarOffline = ClassicSidebarLogic.IsRadarOffline(frame);
+            if (_radarOfflineGo != null && _radarOfflineGo.activeSelf != _radarOffline)
+            {
+                _radarOfflineGo.SetActive(_radarOffline);
+                DirtyWriteCount++;
+            }
+            if (_radarOffline && _radarOfflineText != null)
+                SetTextIfChanged(_radarOfflineText, ref _cRadarOffline, Loc.Get("hud.radar.offline"));
+            if (_radarSweepLine != null && _radarSweepLine.gameObject.activeSelf == _radarOffline)
+                _radarSweepLine.gameObject.SetActive(!_radarOffline);
         }
 
         static Vector2Int WorldToRadarPx(Vector2 worldPos)

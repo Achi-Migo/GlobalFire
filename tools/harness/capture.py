@@ -8,7 +8,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER = ROOT / 'Build/Linux/GlobalFire.x86_64'
-SCENES = ('base', 'move', 'center', 'production', 'end', 'perf', 'normal', 'input', 'slice')
+SCENES = ('base', 'move', 'center', 'production', 'end', 'perf', 'normal', 'input', 'slice',
+          'legacy-input', 'legacy-end', 'legacy-normal')
+# input / end / normal run in the default classic_ra2 mode; their original-mode contracts are kept as
+# legacy-* scenes that launch the player with -gfmode globalfire_original.
+LEGACY_PREFIX = 'legacy-'
+LEGACY_MODE = 'globalfire_original'
+# classic_ra2 normal match: both skirmish AIs field >= 2 mobile units again after deploying the MCV
+# (refinery harvester + produced units), i.e. deploy -> power -> refinery -> production actually runs.
+CLASSIC_PROGRESS = r'TICK tick=\d+ t=\S+ alive=(?:[2-9]|\d{2,})v(?:[2-9]|\d{2,})\b'
 FATAL = re.compile(r'LOGIC_THREAD_ERROR|VISUAL_ERROR|VISUAL_FAIL|^\w*Exception:|Crash!!!|Fatal Error', re.M)
 
 
@@ -30,6 +38,11 @@ def check_action(action, line):
     # Base rifle cost is $60; default player faction (china) applies -15% infantry discount ($51).
     if action == 'train' and not re.search(r'\bbefore=800\s+after=749\b', line):
         raise ValueError('unexpected training cost: ' + line)
+    # classic_ra2: sidebar buildings slot 0 starts construction and pays the building cost up front.
+    if action == 'constructstart':
+        found = re.search(r'\bbefore=(\d+)\s+after=(\d+)\b', line)
+        if not found or not int(found[2]) < int(found[1]):
+            raise ValueError('unexpected construction cost: ' + line)
 
 
 def command(*args):
@@ -46,10 +59,13 @@ def screenshot(path, size):
 
 def worker(folder, scene, size, timeout):
     width, height = map(int, size.split('x'))
-    mode = scene
+    legacy = scene.startswith(LEGACY_PREFIX)
+    mode = scene[len(LEGACY_PREFIX):] if legacy else scene
     log = folder / 'player.log'
     args = [PLAYER, '-screen-fullscreen', '0', '-screen-width', str(width), '-screen-height', str(height), '-logFile', log]
-    if scene != 'normal':
+    if legacy:
+        args += ['-gfmode', LEGACY_MODE]
+    if mode != 'normal':
         args += ['-gfvisual', mode]
     deadline = time.monotonic() + timeout
     result = {'scene': scene, 'size': size, 'markers': [], 'images': []}
@@ -85,21 +101,26 @@ def worker(folder, scene, size, timeout):
                 time.sleep(.2)
 
     try:
-        if scene == 'normal':
+        if mode == 'normal':
             wait(r'WORLD_READY\b')
             wait(r'TICK tick=[1-9]\d*\b')
             snap('normal')
-            wait(r'GAME_ENDED\b.*\btick=[1-9]\d*\b')
-            snap('normal-end')
+            if legacy:
+                wait(r'GAME_ENDED\b.*\btick=[1-9]\d*\b')
+                snap('normal-end')
+            else:
+                wait(CLASSIC_PROGRESS)
+                snap('normal-progress')
         else:
             wait(rf'VISUAL_READY scene={mode} tick=\d+ width={width} height={height} hud=1\b')
             if scene == 'perf':
                 wait(r'VISUAL_PERF\s+\S+=\S+')
-            if scene == 'input':
+            if mode == 'input':
                 xy = points(wait(r'VISUAL_INPUT\b'), width, height)
                 time.sleep(.6)
+                build = 'train' if legacy else 'constructstart'
                 for action, button, pt in [('select', 1, xy['unit']), ('move', 3, (width//2, height//2)),
-                                           ('train', 1, xy['train']), ('map', 1, xy['map'])]:
+                                           (build, 1, xy['train']), ('map', 1, xy['map'])]:
                     start = len(logs())
                     command('xdotool', 'mousemove', *pt, 'sleep', '.15', 'mousedown', button, 'sleep', '.12', 'mouseup', button)
                     check_action(action, wait(rf'VISUAL_ACTION kind={action}\b', start))
