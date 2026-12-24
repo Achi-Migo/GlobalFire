@@ -1716,6 +1716,8 @@ namespace GlobalFire.UI
                     "time_limit" => frame.WinnerId < 0 ? "result.reason.time_limit_draw" : "result.reason.time_limit",
                     "hq_destroyed" => "result.reason.hq_destroyed",
                     "hq_draw" => "result.reason.hq_draw",
+                    "annihilation" => "result.reason.annihilation",
+                    "annihilation_draw" => "result.reason.annihilation_draw",
                     _ => "result.reason.default"
                 };
                 _resultReasonTxt.text = $"{Loc.Get(reasonKey)}   ·   {model.TimeText}";

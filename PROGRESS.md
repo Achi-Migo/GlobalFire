@@ -19,7 +19,7 @@
 | GF-P1-08 | 2 | 战斗克制与工程师占领 | done | 2026-12-24 08:15 |
 | GF-P1-09 | 2 | 黑幕与雷达电力联动 | done | 2026-12-24 08:20 |
 | GF-P1-10 | 2 | 经典四页签侧边栏 | done | 2026-12-24 08:25 |
-| GF-P1-11 | 2 | 全歼胜利条件 | pending | — |
+| GF-P1-11 | 2 | 全歼胜利条件 | done | 2026-12-24 08:28 |
 | GF-P1-12 | 3 | 基地建设遭遇战 AI | pending | — |
 | GF-P1-13 | 3 | 经典遭遇战地图 | pending | — |
 | GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | pending | — |
@@ -335,3 +335,29 @@
 
 - 重试次数：0 / 3
 - 备注：建造格仍为 6 格，条目多于 6 个时仅显示前 6 个（已解锁优先），翻页/滚动留待后续 HUD 打磨；`HudUiState.cs` 本任务无需改动。
+
+### GF-P1-11 · 全歼胜利条件与 classic_ra2 对局结束流程
+
+- 状态：done
+- 完成时间：2026-12-24 08:28 IST
+- 提交：见本节所在提交（feat(victory): GF-P1-11 …）
+- 改动文件：
+  - `Assets/Scripts/Core/GameData.cs` — GameModeDef.annihilationVictoryEnabled、annihilationExcludedDefIds
+  - `Assets/Data/gamemodes.json`（两份同步）— 经典 annihilationVictoryEnabled=true、原创 false；annihilationExcludedDefIds=[]（默认采矿车/MCV 均计入存活，按红警2规则；如需排除，在此列出 defId）
+  - `Assets/Scripts/GameWorld.cs` — 全歼模式下 CheckEndConditions 改走 CheckAnnihilation：无计入存活建筑/单位的玩家出局，仅剩一人获胜（annihilation），同帧全灭平局（annihilation_draw）；不再按主基地、信标积分或时间上限结算；新增 HasAnnihilationAssets
+  - `Assets/Scripts/UI/UguiHudView.cs` — 结算画面显示 annihilation / annihilation_draw 原因
+  - `Assets/Resources/Loc/zh-CN.json`、`en-US.json` — result.reason.annihilation / annihilation_draw
+  - `Assets/Tests/EditMode/Ra2VictoryTests.cs`（新增，+ .meta guid=8bc3f46158f648cea964f689c8474a9e）— 7 项
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 300 项通过（293 + 新增 7）；PlayMode 8 项通过；覆盖率 66.77%（Reports/ci-20261224-025645） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 备注：PresentationFrame 已有 WinnerId/EndReason，无需改动。经典模式不设时间上限（红警2无限时）。

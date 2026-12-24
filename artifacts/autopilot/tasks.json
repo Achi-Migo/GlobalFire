@@ -485,7 +485,7 @@
       "sprint": 2,
       "track": "gameplay",
       "title": "全歼胜利条件与 classic_ra2 对局结束流程",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-08",
         "GF-P1-09"

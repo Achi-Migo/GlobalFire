@@ -13,7 +13,9 @@
       "pointIncomeEnabled": false,
       "classicConstructionEnabled": true,
       "classicCombatEnabled": true,
-      "shroudEnabled": true
+      "shroudEnabled": true,
+      "annihilationVictoryEnabled": true,
+      "annihilationExcludedDefIds": []
     },
     {
       "id": "globalfire_original",
@@ -27,7 +29,9 @@
       "pointIncomeEnabled": true,
       "classicConstructionEnabled": false,
       "classicCombatEnabled": false,
-      "shroudEnabled": false
+      "shroudEnabled": false,
+      "annihilationVictoryEnabled": false,
+      "annihilationExcludedDefIds": []
     }
   ]
 }

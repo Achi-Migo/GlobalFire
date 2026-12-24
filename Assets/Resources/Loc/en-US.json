@@ -153,6 +153,8 @@
   "result.reason.time_limit": "Time Limit Reached",
   "result.reason.hq_destroyed": "Headquarters Destroyed",
   "result.reason.hq_draw": "Both HQs Destroyed (Draw)",
+  "result.reason.annihilation": "All Enemy Forces Destroyed",
+  "result.reason.annihilation_draw": "Mutual Annihilation (Draw)",
   "result.reason.default": "Match Ended",
   "result.score_line": "Allies  {0}      :      {1}  Enemy",
   "result.btn.play_again": "Play Again",

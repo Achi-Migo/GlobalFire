@@ -855,6 +855,12 @@ namespace GlobalFire
 
         void CheckEndConditions()
         {
+            if (Mode.annihilationVictoryEnabled)
+            {
+                CheckAnnihilation();
+                return;
+            }
+
             // 1. 主基地被毁即刻判负（无主基地的轻量测试世界沿用全灭兜底）；同帧双失按平局
             var defeated = new List<int>(2);
             foreach (var p in Players)
@@ -918,6 +924,38 @@ namespace GlobalFire
                 }
                 End(tied ? -1 : bestId, "time_limit");
             }
+        }
+
+        /// <summary>
+        /// classic_ra2 全歼判定（GF-P1-11）：存活计入单位（含建筑，排除 annihilationExcludedDefIds）为 0 的玩家出局；
+        /// 仅剩一名玩家即获胜，同帧全部出局判平局。无信标积分、无时间上限结算。
+        /// </summary>
+        void CheckAnnihilation()
+        {
+            if (Players.Count < 2) return;
+            int survivors = 0;
+            int lastSurvivor = -1;
+            foreach (var p in Players)
+            {
+                if (HasAnnihilationAssets(p.Id)) { survivors++; lastSurvivor = p.Id; }
+            }
+            if (survivors == 0) End(-1, "annihilation_draw");
+            else if (survivors == 1) End(lastSurvivor, "annihilation");
+        }
+
+        /// <summary>该玩家是否仍有计入全歼判定的存活建筑或单位。</summary>
+        public bool HasAnnihilationAssets(int playerId)
+        {
+            var excluded = Mode.annihilationExcludedDefIds;
+            var alive = Combat.AliveUnits;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (u.IsDead || u.OwnerId != playerId) continue;
+                if (excluded != null && System.Array.IndexOf(excluded, u.DefId) >= 0) continue;
+                return true;
+            }
+            return false;
         }
 
         public void End(int winnerId, string reason)

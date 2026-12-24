@@ -259,6 +259,10 @@ namespace GlobalFire.Core
         public bool classicCombatEnabled;
         /// <summary>红警2 经典黑幕（未探索）与战争迷雾（已探索不可见），以及“无雷达建筑则小地图离线”。GF-P1-09。</summary>
         public bool shroudEnabled;
+        /// <summary>红警2 全歼胜利：一方失去全部计入的建筑与单位即判负，不再按主基地/信标/时间结算。GF-P1-11。</summary>
+        public bool annihilationVictoryEnabled;
+        /// <summary>全歼判定中不计入的单位/建筑定义（例如若规定采矿车或 MCV 不算存活，就列在此处）。</summary>
+        public string[] annihilationExcludedDefIds;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef

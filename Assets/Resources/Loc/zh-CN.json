@@ -153,6 +153,8 @@
   "result.reason.time_limit": "对局时间结束",
   "result.reason.hq_destroyed": "主基地被摧毁",
   "result.reason.hq_draw": "双方主基地同帧摧毁（平局）",
+  "result.reason.annihilation": "敌方被全歼",
+  "result.reason.annihilation_draw": "双方同时被全歼（平局）",
   "result.reason.default": "战斗结束",
   "result.score_line": "我方  {0}      :      {1}  敌方",
   "result.btn.play_again": "再来一局",
