@@ -1,0 +1,895 @@
+{
+  "schema_version": "1.0",
+  "project": "Achi-Migo/GlobalFire",
+  "baseline_commit": "d3de67da576dd0e061ca1cf942d215ba2effb717",
+  "engine": {
+    "unity": "2022.3.62f1c1",
+    "render_pipeline": "URP 12.1.15",
+    "ui": "uGUI 五层画布",
+    "netcode": "Photon Fusion（确定性帧同步）"
+  },
+  "locked_decisions": {
+    "visual_direction": "沿用仓库 HD-2D 路线：3D URP 舞台光影/水体/特效 + 8 方向高清法线动画精灵；类 3D 商业画质与 UI 升级，保留红警2经典手感；不转全 3D 模型游戏",
+    "phase1_scope": "先完整打通纯红警2原版核心循环（盟军 vs 苏军）：真实电力、矿石/宝石矿+精炼厂+采矿车、MCV 展开+建造厂+侧边栏计时建造+放置+出售+科技前置、经典四页签侧边栏、黑幕+雷达断电、盟军/苏军核心兵种与克制、会建基地的遭遇战 AI、老兵/碾压/驻军、全歼胜利、可商用 8 方向动画 HD-2D 美术替代 D4Pack、URP 地形/水体/光照与 UI 打磨",
+    "legacy_modes": "现有原创 8 国/卡牌/信标/据点玩法通过游戏模式开关隔离（globalfire_original），保留到 Phase 2 作为扩展模式，不删除"
+  },
+  "hard_constraints": [
+    "严禁引入 Yuri 阵营（代码、数据、资源）",
+    "GlobalFire.Presentation 中禁止引用 UnityEngine.Random 或 GameWorld；表现层只读 PresentationFrame（快照桥 Assets/Scripts/Presentation/Contracts/PresentationFrame.cs 的 Capture/Publish 入参为既有架构例外）",
+    "Assets/ 下新增或修改的每个文件/目录必须有配对 .meta，guid 为全局唯一 32 位小写十六进制",
+    "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+    "需要 Unity Editor/许可证、真实硬件 60 FPS 或主观美术签收的任务标记 requires_unity / manual_gate，无法执行时写入 BLOCKERS.md，不得编造通过"
+  ],
+  "status_values": [
+    "pending",
+    "in_progress",
+    "done",
+    "blocked"
+  ],
+  "tracks": [
+    "gameplay",
+    "ui",
+    "art_hd2d",
+    "ai_map",
+    "qa"
+  ],
+  "sprints": {
+    "1": "模式隔离与核心经济：电力 / 矿区 / 建造",
+    "2": "盟军/苏军名册、战斗克制、黑幕、四页签侧边栏、全歼胜利",
+    "3": "基地建设 AI、遭遇战地图、老兵/碾压/驻军、音效",
+    "4": "HD-2D 8 方向管线、URP 视觉、UI 打磨、QA 总验收"
+  },
+  "execution_policy": {
+    "select": "按列表顺序选择第一个 status=pending 且 depends_on 全部为 done 的任务，置为 in_progress",
+    "audit_command": "python3 -B tools/art/audit_deliverables.py",
+    "unity_detection": "UNITY 环境变量或 $HOME/Unity/2022.3.62f1/Editor/Unity 可执行（ci.sh 约定）；不存在则 requires_unity=true 的任务记入 BLOCKERS.md 并保持 pending 或标 blocked，不得标 done",
+    "max_retries": 3,
+    "on_success": "任务标 done，更新 PROGRESS.md（改动文件 + 实测命令与结果），git commit（不推送）",
+    "on_failure": "超过 3 次仍失败：标 blocked，复现命令与完整报错追加 BLOCKERS.md，回滚未提交改动",
+    "manual_gate": "manual_gate 非空的任务，其人工部分完成后才能最终标 done；自动化部分可先记录证据",
+    "commit": "每个完成任务一次 git commit；不执行 git push"
+  },
+  "reference_commands": {
+    "static_gates": "python3 -m tools.harness check && python3 -m tools.harness visual-check && python3 -m tools.harness selftest",
+    "fast_ci": "./ci.sh --fast",
+    "full_ci": "./ci.sh",
+    "git_gate": "可选（有 git 仓库时）：python3 .githooks/check_gates.py pre-commit",
+    "audit": "python3 -B tools/art/audit_deliverables.py"
+  },
+  "tasks": [
+    {
+      "id": "GF-P1-01",
+      "sprint": 1,
+      "track": "gameplay",
+      "title": "游戏模式开关：隔离原创 8 国/卡牌/信标，默认纯红警2经典模式",
+      "status": "pending",
+      "depends_on": [],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "新增数据驱动的 GameMode（classic_ra2 为 Phase 1 默认；globalfire_original 保留现有 8 国/卡牌/信标/据点玩法供 Phase 2）。classic_ra2 下禁用卡牌、情报伪造、信标计分与 8 国被动/主动技能，但不得删除现有数据与代码路径，保证原有 EditMode 基线（121+6）在 globalfire_original 模式下继续通过。",
+      "target_files": [
+        "Assets/Data/gamemodes.json (new)",
+        "Assets/Resources/Data/gamemodes.json (new)",
+        "Assets/Scripts/Core/GameData.cs",
+        "Assets/Scripts/Core/DataManager.cs",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Scripts/Cards/CardSystem.cs",
+        "Assets/Scripts/Intel/IntelSystem.cs",
+        "Assets/Scripts/Net/CommandTypes.cs (MatchHandshake 携带模式 id)",
+        "Assets/Tests/EditMode/Ra2GameModeTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "不得删除 factions.json / cards.json 中的原创内容，只通过模式开关隔离",
+        "联机握手必须让双端模式一致，WorldChecksum/WorldSnapshot 需包含模式 id（若状态受模式影响）"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "gamemodes.json（两份同步）",
+        "模式开关代码",
+        "Ra2GameModeTests：classic_ra2 下卡牌/信标/8国技能不生效，globalfire_original 行为与基线一致"
+      ]
+    },
+    {
+      "id": "GF-P1-02",
+      "sprint": 1,
+      "track": "gameplay",
+      "title": "红警2 盟军/苏军阵营与电力数据结构",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-01"
+      ],
+      "requires_unity": false,
+      "manual_gate": null,
+      "goal": "在 classic_ra2 模式下新增盟军（allies）与苏军（soviets）两个阵营定义及电力配置：发电量（powerOutput）、耗电量（powerDrain）、低电阈值与生产减速曲线、雷达所需电力。仅数据与加载/校验，不改战斗逻辑。",
+      "target_files": [
+        "Assets/Data/factions.json",
+        "Assets/Resources/Data/factions.json",
+        "Assets/Data/power.json (new)",
+        "Assets/Resources/Data/power.json (new)",
+        "Assets/Scripts/Core/GameData.cs",
+        "Assets/Scripts/Core/DataManager.cs",
+        "tools/autopilot/validate_ra2_data.py (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "阵营 id 只允许 allies / soviets（classic_ra2），原创 8 国数据保持原样",
+        "所有电力数值写入 JSON，脚本不得写死"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/autopilot/validate_ra2_data.py",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "allies/soviets 阵营条目",
+        "power.json（两份同步）",
+        "validate_ra2_data.py：JSON 合法性、双目录同步、阵营/字段完整性、无禁用阵营"
+      ]
+    },
+    {
+      "id": "GF-P1-03",
+      "sprint": 1,
+      "track": "gameplay",
+      "title": "真实电力经济：发电厂、耗电、低电减速、雷达断电",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-02"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "实现按建筑统计的发电/耗电：发电厂供电，基地/兵营/矿厂/雷达等耗电；供电不足时建造/生产按数据曲线减速，防御建筑（如磁暴线圈）停摆，雷达小地图断电黑屏（状态写入 PresentationFrame）。替换当前按人口上限计算的电力条（仅 classic_ra2）。",
+      "target_files": [
+        "Assets/Scripts/Economy/PowerSystem.cs (new)",
+        "Assets/Scripts/Economy/EconomySystem.cs",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Scripts/Presentation/Contracts/PresentationFrame.cs",
+        "Assets/Scripts/UI/HudModel.cs",
+        "Assets/Tests/EditMode/Ra2PowerTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "电力状态进入 WorldChecksum，保证联机确定性"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "PowerSystem",
+        "PresentationFrame 电力/雷达断电字段",
+        "Ra2PowerTests：供电充足/不足/恢复三种状态"
+      ]
+    },
+    {
+      "id": "GF-P1-04",
+      "sprint": 1,
+      "track": "gameplay",
+      "title": "矿区闭环：矿石/宝石矿、矿石再生、采矿车、矿石精炼厂",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-03"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "实现矿石与宝石矿地块（含容量、宝石价值倍率、按数据速率再生）、采矿车自动采矿-返回精炼厂-卸货入账循环、精炼厂容纳采矿车与免费采矿车补充规则；classic_ra2 下以采矿收入替代据点/主基地收入。",
+      "target_files": [
+        "Assets/Scripts/Economy/OreFieldSystem.cs (new)",
+        "Assets/Scripts/Economy/HarvesterSystem.cs (new)",
+        "Assets/Scripts/Economy/EconomySystem.cs",
+        "Assets/Scripts/Nav/NavigationGrid.cs",
+        "Assets/Scripts/MapBuilder.cs",
+        "Assets/Data/gameplay.json",
+        "Assets/Resources/Data/gameplay.json",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Tests/EditMode/Ra2OreEconomyTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "矿石再生与采矿车决策必须确定性（不得使用 UnityEngine.Random）",
+        "新增状态纳入 WorldSnapshot/WorldChecksum"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "矿区/采矿系统",
+        "Ra2OreEconomyTests：采矿入账、宝石倍率、再生、采矿车被毁后精炼厂补车"
+      ]
+    },
+    {
+      "id": "GF-P1-05",
+      "sprint": 1,
+      "track": "gameplay",
+      "title": "MCV 展开/收起、建造厂、侧边栏计时建造队列、放置、取消、出售与科技前置",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-03"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "实现基地车（MCV）展开为建造厂与（可选）收起；侧边栏按造价/时间计时建造、暂停/取消退款、完成后进入放置模式并按 PlacementRules 邻接规则落位；出售返还 sellRefundRatio（gameplay.json 已有 0.5）；建筑/单位按 requires 前置（如兵营需发电厂、战车工厂需矿石精炼厂）解锁。现有 CommandKind 已含 Build/Train/CancelTrain/Repair/Sell，新增指令（如 Deploy）须同步 CommandScheduler/快照。",
+      "target_files": [
+        "Assets/Scripts/Economy/ConstructionSystem.cs (new)",
+        "Assets/Scripts/Core/PlacementRules.cs",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Scripts/Net/CommandTypes.cs",
+        "Assets/Scripts/Net/CommandScheduler.cs",
+        "Assets/Data/buildings.json (new)",
+        "Assets/Resources/Data/buildings.json (new)",
+        "Assets/Tests/EditMode/Ra2ConstructionTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "复用已有 Repair/Sell 指令与 RepairSellTests 语义，不破坏 globalfire_original 模式"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "buildings.json（两份同步，含造价/时间/耗电/前置/footprint）",
+        "建造队列与放置逻辑",
+        "Ra2ConstructionTests：MCV 展开、计时、低电减速、取消退款、非法放置拒绝、出售返还、前置锁定"
+      ]
+    },
+    {
+      "id": "GF-P1-06",
+      "sprint": 1,
+      "track": "qa",
+      "title": "Sprint 1 集成验收：MCV→采矿→电力→建造闭环可跑通",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-04",
+        "GF-P1-05"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "编写经典模式核心循环的集成测试：开局 MCV 展开→建电厂→建精炼厂→采矿车收入→按前置建造兵营/战车工厂，并运行完整快速 CI 确认无回归。",
+      "target_files": [
+        "Assets/Tests/EditMode/Ra2CoreLoopIntegrationTests.cs (new)",
+        "PROGRESS.md"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "若本机无 Unity 2022.3.62f1c1 或许可证，按规则写入 BLOCKERS.md，不得标记 done"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "集成测试",
+        "快速 CI 通过记录（EditMode/PlayMode 数量）"
+      ]
+    },
+    {
+      "id": "GF-P1-07",
+      "sprint": 2,
+      "track": "gameplay",
+      "title": "盟军/苏军核心兵种表与护甲-弹头克制矩阵",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-06"
+      ],
+      "requires_unity": false,
+      "manual_gate": null,
+      "goal": "按红警2原版建立 classic_ra2 核心名册数据：盟军（美国大兵、火箭飞行兵、工程师、谭雅、灰熊坦克、IFV、超时空采矿车、幻影坦克等）与苏军（动员兵、防空步兵、工程师、犀牛坦克、天启坦克、武装采矿车、V3 火箭发射车等），建筑（建造厂、发电厂、矿石精炼厂、兵营、战车工厂、雷达、维修厂、作战实验室、盟军/苏军基础防御）。扩展 counters.json 的护甲/弹头克制矩阵（none/flak/plate/light/medium/heavy/concrete 等 × SA/HE/AP/idents）。只做数据与校验脚本。",
+      "target_files": [
+        "Assets/Data/units.json",
+        "Assets/Resources/Data/units.json",
+        "Assets/Data/buildings.json",
+        "Assets/Resources/Data/buildings.json",
+        "Assets/Data/counters.json",
+        "Assets/Resources/Data/counters.json",
+        "tools/autopilot/validate_ra2_data.py"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "名册只含盟军与苏军；数值以公开红警2规则（如 ModEnc/OpenRA 规则文档）为设计参考，不复制 GPL 代码或版权素材"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/autopilot/validate_ra2_data.py",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "扩充后的 units/buildings/counters（两份同步）",
+        "校验脚本覆盖 faction、producer、requires、armor、warhead 引用完整性"
+      ]
+    },
+    {
+      "id": "GF-P1-08",
+      "sprint": 2,
+      "track": "gameplay",
+      "title": "战斗接入克制矩阵、工程师占领、谭雅/特殊单位基础能力",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-07"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "classic_ra2 下 CombatSystem 按新护甲-弹头矩阵结算伤害；实现工程师进入敌方/中立建筑占领、谭雅炸建筑等核心能力；保留 globalfire_original 模式原有战斗行为。",
+      "target_files": [
+        "Assets/Scripts/Combat/CombatSystem.cs",
+        "Assets/Scripts/Units/UnitRuntime.cs",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Tests/EditMode/Ra2CombatCountersTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "克制结算接入",
+        "Ra2CombatCountersTests：典型克制关系与工程师占领"
+      ]
+    },
+    {
+      "id": "GF-P1-09",
+      "sprint": 2,
+      "track": "gameplay",
+      "title": "战争迷雾黑幕（Shroud）与雷达电力联动",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-06"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "实现未探索黑幕（Shroud）与已探索战争迷雾（Fog）：单位视野揭开黑幕，黑幕永久揭开、迷雾随视野离开恢复；雷达断电或无雷达建筑时小地图不显示。当前 PresentationFrame.Capture 已有 fogOfWar 参数，需把 shroud/explored 状态按玩家写入帧数据。",
+      "target_files": [
+        "Assets/Scripts/Core/ShroudSystem.cs (new)",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Scripts/Presentation/Contracts/PresentationFrame.cs",
+        "Assets/Scripts/Net/WorldSnapshot.cs",
+        "Assets/Scripts/Net/WorldChecksum.cs",
+        "Assets/Tests/EditMode/Ra2ShroudTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "迷雾渲染只能读取 PresentationFrame，不得在表现层访问 GameWorld"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "ShroudSystem",
+        "帧数据中的 shroud/explored/radarOnline",
+        "Ra2ShroudTests"
+      ]
+    },
+    {
+      "id": "GF-P1-10",
+      "sprint": 2,
+      "track": "ui",
+      "title": "经典四页签侧边栏：建筑 / 防御 / 步兵 / 载具",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-05",
+        "GF-P1-07"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "classic_ra2 下将右侧银钢×深海蓝侧边栏页签切换为红警2经典四类：建筑、防御、步兵、载具；显示建造进度、就绪（READY）状态、前置锁定与电力状态条；沿用 uGUI 五层画布规范（_bmad-output/standards/ugui-canvas-split.md）。globalfire_original 模式保留现有四页签。",
+      "target_files": [
+        "Assets/Scripts/UI/UguiHudView.cs",
+        "Assets/Scripts/UI/HudModel.cs",
+        "Assets/Scripts/UI/PlayerController.cs",
+        "Assets/Scripts/Presentation/Contracts/HudUiState.cs",
+        "Assets/Resources/Loc/zh-CN.json",
+        "Assets/Resources/Loc/en-US.json",
+        "Assets/Tests/EditMode/HudModelTests.cs"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "UI 只读 PresentationFrame 与只读 DataManager"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "四页签侧边栏",
+        "本地化键（中/英）",
+        "HudModel 页签分类测试"
+      ]
+    },
+    {
+      "id": "GF-P1-11",
+      "sprint": 2,
+      "track": "gameplay",
+      "title": "全歼胜利条件与 classic_ra2 对局结束流程",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-08",
+        "GF-P1-09"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "classic_ra2 下胜负改为全歼：一方失去全部建筑与单位（按数据定义是否计入采矿车/MCV）即判负；移除信标积分胜利；结算画面显示胜负原因。globalfire_original 保留信标积分胜利。",
+      "target_files": [
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Scripts/Presentation/Contracts/PresentationFrame.cs",
+        "Assets/Scripts/UI/UguiHudView.cs",
+        "Assets/Tests/EditMode/Ra2VictoryTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "全歼判定",
+        "Ra2VictoryTests"
+      ]
+    },
+    {
+      "id": "GF-P1-12",
+      "sprint": 3,
+      "track": "ai_map",
+      "title": "会建基地的遭遇战 AI（Skirmish）",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-11",
+        "GF-P1-10"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "扩展 SkirmishAiDirector：classic_ra2 下 AI 展开 MCV、按建造顺序建设电厂/精炼厂/兵营/战车工厂/防御、管理采矿车与电力、按难度定时组织进攻与防守；全部决策确定性，指令走 CommandKind 指令流（兼容掉线 AI 托管）。",
+      "target_files": [
+        "Assets/Scripts/Runtime/SkirmishAiDirector.cs",
+        "Assets/Data/ai.json (new)",
+        "Assets/Resources/Data/ai.json (new)",
+        "Assets/Tests/EditMode/Ra2SkirmishAiTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "AI 随机必须来自 DeterministicRandom 并纳入快照"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "ai.json（两份同步，难度参数）",
+        "基地建设 AI",
+        "Ra2SkirmishAiTests：AI 在 N tick 内建成精炼厂并产出部队"
+      ]
+    },
+    {
+      "id": "GF-P1-13",
+      "sprint": 3,
+      "track": "ai_map",
+      "title": "经典遭遇战地图：出生点 MCV、矿区/宝石矿分布、对称性",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-04"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "MapBuilder 为 classic_ra2 生成/加载 1v1 遭遇战地图：双方出生点各一辆 MCV、主矿区与宝石矿、对称或公平的资源距离；地形类型（草地/泥地/水面/悬崖）为后续 HD-2D 地形表现提供数据。",
+      "target_files": [
+        "Assets/Scripts/MapBuilder.cs",
+        "Assets/Data/maps.json (new)",
+        "Assets/Resources/Data/maps.json (new)",
+        "Assets/Tests/EditMode/Ra2MapTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "maps.json（两份同步）",
+        "Ra2MapTests：出生点、矿区、可达性"
+      ]
+    },
+    {
+      "id": "GF-P1-14",
+      "sprint": 3,
+      "track": "gameplay",
+      "title": "老兵晋升、碾压与驻军",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-08"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "实现老兵等级（击杀累积经验→老兵/精英，提升伤害/护甲/射速并可自愈，数值来自 JSON）、履带载具碾压敌方步兵（按 crushable 标记）、步兵进驻可驻军民用建筑并向外射击。",
+      "target_files": [
+        "Assets/Scripts/Combat/VeterancySystem.cs (new)",
+        "Assets/Scripts/Combat/CombatSystem.cs",
+        "Assets/Scripts/Units/UnitRuntime.cs",
+        "Assets/Scripts/GameWorld.cs",
+        "Assets/Data/gameplay.json",
+        "Assets/Resources/Data/gameplay.json",
+        "Assets/Tests/EditMode/Ra2VeterancyCrushGarrisonTests.cs (new)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "新增状态纳入 WorldSnapshot/WorldChecksum"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "老兵/碾压/驻军逻辑",
+        "对应 EditMode 测试"
+      ]
+    },
+    {
+      "id": "GF-P1-15",
+      "sprint": 3,
+      "track": "gameplay",
+      "title": "经典模式音效与 EVA 提示事件接线",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-12",
+        "GF-P1-14",
+        "GF-P1-13"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "为 classic_ra2 接入建造完成、单位就绪、电力不足、矿车遇袭、基地遇袭、建筑丢失等提示事件；复用 Assets/Audio/Resources 现有 sfx 与 tools/audio/gen_sfx.py 程序化生成的原创音效；AudioService 只消费帧/事件数据。",
+      "target_files": [
+        "Assets/Scripts/Presentation/Audio/AudioService.cs",
+        "Assets/Audio/Resources/ (新增原创 wav 及其 .meta)",
+        "tools/audio/gen_sfx.py",
+        "Assets/Tests/EditMode/Phase2UiAndAudioTests.cs"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "不得引入红警2原版版权音频；新增音频须为原创或明确可商用授权，授权不明时写入 BLOCKERS.md"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "提示事件与音效映射",
+        "音频测试"
+      ]
+    },
+    {
+      "id": "GF-P1-16",
+      "sprint": 4,
+      "track": "art_hd2d",
+      "title": "HD-2D 8 方向动画精灵管线：盟军/苏军核心单位与建筑帧规格与清单",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-07"
+      ],
+      "requires_unity": false,
+      "manual_gate": null,
+      "goal": "基于 tools/art/blender_hd2d_baker.py（支持 --dirs 8/16，输出 albedo/normal/mste）、tools/art/atlas_packer.py 与 tools/art/verify_hd2d_pipeline.py，定义可商用原创 HD-2D 资产规格：步兵 8 方向 + 待机/行走/开火/死亡序列帧，载具车身/炮塔 16 或 8 方向，建筑含建造/受损/断电状态；产出资产清单与命名/锚点/队伍色遮罩规范，替代 D4Pack 占位素材（D4Pack 标记为不可商用样板）。",
+      "target_files": [
+        "tools/art/hd2d_ra2_asset_manifest.json (new)",
+        "docs/hd2d-ra2-asset-spec.md (new)",
+        "tools/art/blender_hd2d_baker.py",
+        "tools/art/atlas_packer.py",
+        "tools/art/verify_hd2d_pipeline.py"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "只产出规格、清单与管线校验，不把 D4Pack 或红警2提取素材当作可交付商用素材"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/art/atlas_packer.py --smoke-test --out-dir /tmp/gf_smoke_atlas",
+        "python3 -B tools/art/verify_hd2d_pipeline.py",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "资产清单与规格文档",
+        "管线冒烟通过记录"
+      ]
+    },
+    {
+      "id": "GF-P1-17",
+      "sprint": 4,
+      "track": "art_hd2d",
+      "title": "生成/接入原创 8 方向动画 HD-2D 单位资源并替换 D4Pack 映射",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-16"
+      ],
+      "requires_unity": true,
+      "manual_gate": "asset_source_or_license",
+      "goal": "按 GF-P1-16 规格制作盟军/苏军核心单位与建筑的 8 方向（载具含炮塔）法线/MSTE 动画图集，接入 Assets/Resources/HD2D/UnitSpriteCatalog.asset 与 UnitSpriteRig 动画状态；classic_ra2 下不再使用 D4Pack。",
+      "target_files": [
+        "Assets/Art/Units/HD2D_RA2/ (new)",
+        "Assets/Resources/HD2D/Defs/ (new defs)",
+        "Assets/Resources/HD2D/UnitSpriteCatalog.asset",
+        "Assets/Scripts/Presentation/Units/UnitSpriteRig.cs",
+        "Assets/Scripts/Presentation/Units/UnitSpriteDef.cs"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "需要 Blender 与原创 3D 母版；缺少 Blender/母版或需外部素材授权时写入 BLOCKERS.md 并标 blocked",
+        "新图集须通过 texture_gate（POT、透明边缘、体积）"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/harness/texture_gate.py --warn-only",
+        "python3 -B tools/art/verify_hd2d_pipeline.py",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "8 方向动画图集与 Def",
+        "目录映射切换"
+      ]
+    },
+    {
+      "id": "GF-P1-18",
+      "sprint": 4,
+      "track": "art_hd2d",
+      "title": "URP 舞台：地形混合、水体、光照与弹道特效打磨",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-13",
+        "GF-P1-17"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "在 HD-2D 路线内升级 URP 舞台：地形瓦片/混合（草地、矿区、水面岸线）、URP 水体反射与波光、Style A 明快日光主光与单位贴地实时投影、炮火点光源、弹道/爆炸特效；保持 3D URP 舞台 + 2D 精灵主角，不转全 3D。",
+      "target_files": [
+        "Assets/Scripts/Presentation/Terrain/TerrainView.cs",
+        "Assets/Scripts/Presentation/Terrain/TerrainTextures.cs",
+        "Assets/Scripts/Presentation/Terrain/MapWeatherProfile.cs",
+        "Assets/Scripts/Presentation/Feedback/BattleFeedback.cs",
+        "Assets/Art/Shaders/GlobalFire_HD2D_UnitLit.shader",
+        "Assets/Settings/GlobalFireURP.asset"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "禁止 HDRP API；受 harness/visual-contract.json 与 tools/harness/visual_gate.py 约束"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness golden-check",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "地形/水体/光照/特效升级",
+        "视觉门禁结果"
+      ]
+    },
+    {
+      "id": "GF-P1-19",
+      "sprint": 4,
+      "track": "ui",
+      "title": "经典侧边栏与 HUD 视觉升级：小地图黑幕/雷达断电、电力条、来袭指示",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-10",
+        "GF-P1-09"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "升级右侧经典侧边栏高清金属质感与微动效，小地图显示黑幕/迷雾与雷达断电黑屏、真实电力条、资金计数滚动、基地/矿车遇袭指示；保持与红警2原版右侧边栏布局基本一致。",
+      "target_files": [
+        "Assets/Scripts/UI/UguiHudView.cs",
+        "Assets/Scripts/UI/HudIconAtlas.cs",
+        "Assets/Scripts/Presentation/Feedback/BattleFeedback.cs"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "UI 视觉风格属于主观审美决策，最终风格需人工拍板"
+      ],
+      "acceptance_commands": [
+        "python3 -m tools.harness capture --run autopilot-ui --size 1280x720",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh --fast",
+        "python3 -B tools/art/audit_deliverables.py"
+      ],
+      "deliverables": [
+        "HUD 升级",
+        "1280x720 截图证据"
+      ]
+    },
+    {
+      "id": "GF-P1-20",
+      "sprint": 4,
+      "track": "qa",
+      "title": "Phase 1 QA 总验收门：全量 CI、确定性、性能与主观美术签收",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-15",
+        "GF-P1-18",
+        "GF-P1-19",
+        "GF-P1-11"
+      ],
+      "requires_unity": true,
+      "manual_gate": "subjective_art_signoff_and_real_hardware_60fps",
+      "goal": "运行全量 CI（含三平台构建）、审计脚本、视觉门禁与性能基线；确认 classic_ra2 从 MCV 展开到全歼胜利完整可玩，globalfire_original 模式仍可进入；整理 Phase 1 验收报告并提交人工美术/手感签收。",
+      "target_files": [
+        "docs/phase1-ra2-acceptance.md (new)",
+        "PROGRESS.md",
+        "BLOCKERS.md"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "真实硬件 60 FPS 与主观美术签收必须人工完成，未完成前只能记录为待人工确认，不得写已通过"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/art/audit_deliverables.py",
+        "python3 -m tools.harness check",
+        "python3 -m tools.harness visual-check",
+        "python3 -m tools.harness selftest",
+        "./ci.sh",
+        "python3 -m tools.harness golden-check"
+      ],
+      "deliverables": [
+        "Phase 1 验收报告",
+        "全量 CI 结果",
+        "人工签收记录（或 BLOCKERS.md 待办）"
+      ]
+    }
+  ]
+}
