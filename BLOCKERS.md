@@ -13,6 +13,7 @@
 | ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:34 |
 | GF-P1-17 后续（正式美术：原创 3D 母版完整动作集） | manual_art_signoff | 未关闭（任务已 done，占位通过） | 2026-12-24 10:06 |
 | GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | 已解除（用户 10:01 IST 决定；任务 done） | 2026-12-24 09:48；解除 2026-12-24 05:27 |
+| GF-P1-20（Phase 1 QA 总验收门） | hardware_perf + manual_art_signoff（含 golden 锁定图重新批准） | blocked（自动化部分已完成） | 2026-12-24 05:48 |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -146,4 +147,32 @@
 - 需要的人工操作（二选一）：①同意让 input / end / normal 这 3 个旧场景显式以原创模式运行（它们本来就是原创模式契约），经典侧边栏由 base / production / slice 覆盖；②同意把这 3 个场景改写为经典模式契约（例如 input 改为训练经典步兵、end / normal 改为脚本化全歼或缩短的经典对局）。
 - 解除后处理：`git stash pop` 恢复本任务改动 → 按决定修改 harness 场景 → 依次复跑本任务全部验收命令 → 通过后标 done 并提交。补丁副本：`/workspace/globalfire-review/GF-P1-19-wip.patch`（仓库外）。
 - **已解除（2026-12-24 05:27 IST）**：用户 2026-12-24 10:01 IST 选择方案②——input / end / normal 改为经典模式契约，原创模式版本保留为 legacy-input / legacy-end / legacy-normal（以 `-gfmode globalfire_original` 启动）。stash 已恢复；全部验收命令复跑 exit 0（12 个截图场景全 PASS），任务标 done，详见 PROGRESS.md。
+
+### GF-P1-20 · Phase 1 QA 总验收门：真机 60 FPS、主观美术/手感签收、golden 锁定图重新批准
+
+- 类型：hardware_perf / manual_art_signoff
+- 记录时间：2026-12-24 05:48 IST
+- 任务状态：blocked（manual_gate: subjective_art_signoff_and_real_hardware_60fps）；自动化部分已完成，报告见 `docs/phase1-ra2-acceptance.md`
+- 自动化结果：`./ci.sh` 13 项中 12 项 PASS（EditMode 333、PlayMode 8、性能基准、三平台构建、发货版实跑与自然终局）；截图 12/12、审计、harness-check、visual-check、selftest、golden-check 全部 exit 0。
+- 已修复（重试 1/3）：第一次 `./ci.sh` 失败于"未观察到自然终局"。原因是发货版实跑用默认的 classic_ra2，只按全歼判胜，120 秒内不会结束（trace：模拟 420 秒时存活 28v22）。修复：`ci.sh` 的自然终局实跑加 `-gfmode globalfire_original`（原创模式契约，和用户 10:01 IST 对截图场景的决定一致）。复跑后自然终局 PASS（tick=1367）。
+- 仍失败且需人工：golden 画面门禁。
+- 复现命令：
+
+  ```bash
+  ./ci.sh
+  python3 -B -m tools.harness.golden verify --run <run-name>
+  ```
+
+- 完整报错（Reports/ci-20261224-054319/golden.log）：
+
+  ```text
+  FAIL base-1280x720-style0-baseline ssim=0.45256 rmse=0.21692
+  FAIL base-1280x720-style1-classic-hd ssim=0.43587 rmse=0.24113
+  FAIL base-1280x720-style2-perspective ssim=0.59032 rmse=0.21404
+  FAIL base-1280x720-style3-cinematic ssim=0.64279 rmse=0.21525
+  ValueError: golden 画面门禁失败（画面漂移超阈值）: base-1280x720-style0-baseline, base-1280x720-style1-classic-hd, base-1280x720-style2-perspective, base-1280x720-style3-cinematic
+  ```
+
+- 原因：锁定图（approvedBy=ceo，2026-12-23）拍的是原创模式开局，Phase 1 把默认模式改成了经典红警2（MCV 开局、经典侧边栏、新图集、地图舞台），画面变化是预期内的；重新锁定需要填写批准人，不能由自动化代批。差异图副本：/workspace/globalfire-review/golden-drift/。
+- 需要的人工操作：①在目标硬件上验证 60 FPS（本机为 llvmpipe 软件渲染，perf 场景 22.34 fps，仅供参考）；②主观美术 / HUD / 手感签收；③决定 golden 处理方式：把经典模式新渲染用 `golden lock --approve-by <批准人>` 锁定为新基线，或让 golden 门禁固定按原创模式渲染；④人工试玩一局完整经典对局（MCV → 全歼）。
 

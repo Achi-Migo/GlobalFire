@@ -594,3 +594,21 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
   | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
   | `Unity -batchmode -executeMethod GlobalFire.EditorTools.CiPipeline.BuildLinuxOnly` | 0 | BUILD_RESULT: PASS |
   | `python3 -m tools.harness capture --run p18-stage --size 1280x720 --scene normal,base` | 0 | 2/2 PASS；normal-progress.png 可见矿区晶簇与泥地渐变混合 |
+
+### GF-P1-20 · Phase 1 QA 总验收门（blocked：人工关卡，2026-12-24 05:48 IST）
+
+- 改动文件：新增 `docs/phase1-ra2-acceptance.md`（验收报告）；`ci.sh`（自然终局实跑加 `-gfmode globalfire_original`，原因见 BLOCKERS.md）；`BLOCKERS.md`；`artifacts/autopilot/tasks.json`。
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `./ci.sh`（第 1 次） | 1 | 未观察到自然终局（默认 classic_ra2 只按全歼判胜），golden 因前置失败跳过；其余 PASS（Reports/ci-20261224-053327） |
+  | `./ci.sh`（修复后） | 1 | 12/13 PASS；golden 画面门禁 FAIL（锁定图是原创模式开局，需人工重新批准）（Reports/ci-20261224-054319） |
+  | `python3 -m tools.harness capture --run autopilot-final --size 1280x720` | 0 | 12/12 PASS；perf 场景 llvmpipe 22.34 fps / p95 51.77 ms（非目标硬件） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `python3 -m tools.harness golden-check` | 0 | PASS（基线完整性） |
+
+- 状态：blocked。真机 60 FPS、主观美术/手感签收、golden 锁定图重新批准属于人工关卡，没有标为通过。

@@ -853,7 +853,7 @@
       "sprint": 4,
       "track": "qa",
       "title": "Phase 1 QA 总验收门：全量 CI、确定性、性能与主观美术签收",
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GF-P1-15",
         "GF-P1-18",

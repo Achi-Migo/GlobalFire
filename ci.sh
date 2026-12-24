@@ -276,7 +276,9 @@ PY
 )"
     if ((fail == 0)) && [ -x "$BIN" ]; then
         rm -f "$TRACE"
-        timeout 150 "$BIN" -screen-width 800 -screen-height 450 \
+        # 自然终局实跑沿用原创模式契约（信标/时限判胜，120 秒内可结束）；默认的 classic_ra2 只按全歼判胜，
+        # 其对局推进由 harness capture 的 normal 场景验证（GF-P1-20）。
+        timeout 150 "$BIN" -gfmode globalfire_original -screen-width 800 -screen-height 450 \
             -logFile "$OUT/player.log" >/dev/null 2>&1 &
         PLAYER_PID=$!
 
