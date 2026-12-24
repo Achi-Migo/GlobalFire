@@ -17,7 +17,7 @@
 | GF-P1-06 | 1 | Sprint 1 集成验收 | done | 2026-12-24 08:05 |
 | GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | done | 2026-12-24 08:11 |
 | GF-P1-08 | 2 | 战斗克制与工程师占领 | done | 2026-12-24 08:15 |
-| GF-P1-09 | 2 | 黑幕与雷达电力联动 | pending | — |
+| GF-P1-09 | 2 | 黑幕与雷达电力联动 | done | 2026-12-24 08:20 |
 | GF-P1-10 | 2 | 经典四页签侧边栏 | pending | — |
 | GF-P1-11 | 2 | 全歼胜利条件 | pending | — |
 | GF-P1-12 | 3 | 基地建设遭遇战 AI | pending | — |
@@ -281,3 +281,31 @@
 
 - 重试次数：0 / 3
 - 备注：C4 为即时爆破（未做引爆倒计时，因此无需新增快照字段）；占领无动画/事件。中立建筑（据点/油井）仍走原有占点逻辑，不在本任务范围。
+
+### GF-P1-09 · 红警2 经典黑幕/战争迷雾与雷达小地图联动
+
+- 状态：done
+- 完成时间：2026-12-24 08:20 IST
+- 提交：见本节所在提交（feat(shroud): GF-P1-09 …）
+- 改动文件：
+  - `Assets/Scripts/Core/ShroudSystem.cs`（新增，+ .meta guid=5c2bcd9fc56842d9b26b8fd4497042ad）— 按 shroudCellSize 划格（2048m 地图 / 16m = 128×128），每帧按己方存活单位 Def.view 计算可见格，可见即永久并入已探索；已探索按位打包序列化
+  - `Assets/Scripts/Core/GameData.cs` — GameplaySettings.shroudCellSize（默认 16）；GameModeDef.shroudEnabled
+  - `Assets/Scripts/Economy/PowerSystem.cs` — `HasRadarBuilding`（power.json category=radar 的存活己方建筑）
+  - `Assets/Scripts/GameWorld.cs` — Shroud 属性、按模式开关、AddPlayer 注册、Step 中刷新；经典状态 blob 追加已探索数据（因此进入 WorldChecksum 经济子哈希，WorldChecksum.cs 无需改动）
+  - `Assets/Scripts/Net/WorldSnapshot.cs` — FormatVersion 5 → 6
+  - `Assets/Scripts/Presentation/Contracts/PresentationFrame.cs` — 帧新增 ShroudEnabled / 宽高 / 格长 / 原点 / ShroudExplored / ShroudVisible（只读拷贝）与 IsExploredAt / IsVisibleAt；RadarOnline 在黑幕模式下额外要求拥有雷达建筑（仍要求供电达标）。未在 Presentation 新增任何 GameWorld / UnityEngine.Random 引用（只改现有桥接文件）
+  - `Assets/Data/gamemodes.json`、`gameplay.json`（两份同步）— shroudEnabled（经典 true / 原创 false）；shroudCellSize=16
+  - `Assets/Tests/EditMode/Ra2ShroudTests.cs`（新增，+ .meta guid=01d79fbbad024eee942e5fede41d29b7）— 7 项：数据与开关、初始黑幕与视野揭开、离开视野保留迷雾、帧数据与雷达上线、雷达断电离线、原创模式隔离、快照往返与校验和
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 289 项通过（282 + 新增 7）；PlayMode 8 项通过；覆盖率 66.85%（Reports/ci-20261224-024832） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 备注：敌方单位可见性仍沿用原 IsEnemyVisible（视野圆判定，与可见格等价口径）；迷雾中“最后所见敌方建筑”残影与黑幕渲染/小地图绘制留给表现层任务（GF-P1-19）。

@@ -49,6 +49,8 @@ namespace GlobalFire
         public HarvesterSystem Harvesters { get; }
         /// <summary>红警2 经典建造（MCV 展开、计时建造队列、放置、科技前置）。GF-P1-05。</summary>
         public ConstructionSystem Construction { get; }
+        /// <summary>红警2 经典黑幕/迷雾。GF-P1-09。</summary>
+        public ShroudSystem Shroud { get; }
 
         public List<PlayerState> Players { get; } = new();
         public DeterministicRandom ServerRng { get; }
@@ -140,6 +142,7 @@ namespace GlobalFire
             Ore = new OreFieldSystem(data);
             Harvesters = new HarvesterSystem(data);
             Construction = new ConstructionSystem(data);
+            Shroud = new ShroudSystem(data);
 
             Mode = data.ResolveGameMode(gameModeId);
             Power.Enabled = Mode.classicPowerEnabled;
@@ -147,6 +150,7 @@ namespace GlobalFire
             Harvesters.Enabled = Mode.oreEconomyEnabled;
             Construction.Enabled = Mode.classicConstructionEnabled;
             Combat.ClassicCountersEnabled = Mode.classicCombatEnabled;
+            Shroud.Enabled = Mode.shroudEnabled;
             Economy.PointIncomeEnabled = Mode.pointIncomeEnabled;
             Cards.Enabled = Mode.cardsEnabled;
             Intel.Enabled = Mode.intelEnabled;
@@ -171,6 +175,7 @@ namespace GlobalFire
             };
             Players.Add(p);
             _productionQueues[id] = new List<ProductionOrder>();
+            Shroud.RegisterPlayer(id);
             Economy.RegisterPlayer(id, 800, 300, abilities ? f.EffectiveGatherMultiplier : 1f);
             if (abilities) Combat.RegisterFactionPassive(id, factionId);
             return p;
@@ -758,6 +763,9 @@ namespace GlobalFire
             Harvesters.StepGlobal(this, dt);
             Economy.Tick(Clock, Combat.AliveUnits);
 
+            // 2.5 黑幕/迷雾：按存活单位视野刷新（classic_ra2）
+            Shroud.Update(Combat.AliveUnits);
+
             // 3. 清理死亡单位的路径缓存与活跃索引（保留 Combat.Units 顺序供 WorldChecksum）
             Combat.SweepDead(OnUnitDeadCleanup);
 
@@ -922,7 +930,7 @@ namespace GlobalFire
             EventBus.Publish(new GameEnded { WinnerId = winnerId, Reason = reason, FinalScore = score });
         }
 
-        /// <summary>classic_ra2 矿区、采矿车与建造队列状态的确定性序列化（快照 v5）。</summary>
+        /// <summary>classic_ra2 矿区、采矿车、建造队列与黑幕已探索状态的确定性序列化（快照 v6）。</summary>
         public byte[] SaveClassicEconomyState()
         {
             using var ms = new System.IO.MemoryStream();
@@ -931,6 +939,7 @@ namespace GlobalFire
                 Ore.Write(bw);
                 Harvesters.Write(bw);
                 Construction.Write(bw);
+                Shroud.Write(bw);
             }
             return ms.ToArray();
         }
@@ -943,6 +952,7 @@ namespace GlobalFire
             Ore.Read(br);
             Harvesters.Read(br);
             Construction.Read(br);
+            Shroud.Read(br);
         }
 
         /// <summary>矿区/采矿车状态 FNV-1a 摘要（纳入 WorldChecksum）。</summary>

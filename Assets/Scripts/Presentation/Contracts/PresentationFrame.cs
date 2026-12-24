@@ -62,6 +62,8 @@ namespace GlobalFire.Presentation
         readonly List<ProductionOrderView> productionQueue = new(8);
         readonly List<UnitRuntime> sightScratch = new(64);
         readonly HashSet<int> intelRevealedUnits = new();
+        readonly List<bool> shroudExplored = new(0);
+        readonly List<bool> shroudVisible = new(0);
 
         public IReadOnlyList<UnitView> Units => units;
         public IReadOnlyList<PointView> Points => points;
@@ -76,6 +78,25 @@ namespace GlobalFire.Presentation
         /// <summary>红警2 经典电力（classic_ra2）：本方发电/耗电、低电、雷达是否供电。</summary>
         public int PowerOutput, PowerDrain;
         public bool ClassicPower, LowPower, RadarOnline;
+        /// <summary>红警2 经典黑幕（classic_ra2）：本方已探索/当前可见格（行优先，Width×Height，原点为地图左下角）。GF-P1-09。</summary>
+        public bool ShroudEnabled;
+        public int ShroudWidth, ShroudHeight;
+        public float ShroudCellSize;
+        public Vector2 ShroudOrigin;
+        public IReadOnlyList<bool> ShroudExplored => shroudExplored;
+        public IReadOnlyList<bool> ShroudVisible => shroudVisible;
+
+        public bool IsExploredAt(Vector2 pos) => !ShroudEnabled || ShroudLookup(shroudExplored, pos);
+        public bool IsVisibleAt(Vector2 pos) => !ShroudEnabled || ShroudLookup(shroudVisible, pos);
+
+        bool ShroudLookup(List<bool> grid, Vector2 pos)
+        {
+            if (ShroudCellSize <= 0f || grid.Count != ShroudWidth * ShroudHeight) return false;
+            int x = Mathf.FloorToInt((pos.x - ShroudOrigin.x) / ShroudCellSize);
+            int y = Mathf.FloorToInt((pos.y - ShroudOrigin.y) / ShroudCellSize);
+            if (x < 0 || y < 0 || x >= ShroudWidth || y >= ShroudHeight) return false;
+            return grid[y * ShroudWidth + x];
+        }
 
         public float GetPlayerScore(int playerId)
         {
@@ -106,7 +127,16 @@ namespace GlobalFire.Presentation
             PowerOutput = power.Output;
             PowerDrain = power.Drain;
             LowPower = w.Power.IsLowPower(power);
-            RadarOnline = w.Power.IsRadarPowered(power);
+            // 经典黑幕模式下：无雷达建筑或雷达断电 → 小地图离线
+            RadarOnline = w.Power.IsRadarPowered(power) &&
+                          (!w.Shroud.Enabled || w.Power.HasRadarBuilding(player, w.Combat.AliveUnits));
+            ShroudEnabled = w.Shroud.Enabled;
+            ShroudWidth = w.Shroud.Width;
+            ShroudHeight = w.Shroud.Height;
+            ShroudCellSize = w.Shroud.CellSize;
+            ShroudOrigin = w.Shroud.Origin;
+            if (ShroudEnabled) w.Shroud.CopyTo(player, shroudExplored, shroudVisible);
+            else { shroudExplored.Clear(); shroudVisible.Clear(); }
 
             units.Clear();
             points.Clear();

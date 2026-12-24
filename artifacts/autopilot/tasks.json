@@ -399,7 +399,7 @@
       "sprint": 2,
       "track": "gameplay",
       "title": "战争迷雾黑幕（Shroud）与雷达电力联动",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-06"
       ],

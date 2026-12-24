@@ -79,6 +79,20 @@ namespace GlobalFire.Economy
         public float ProductionMultiplier(int ownerId) =>
             Enabled ? _data.Power.ProductionMultiplier(Get(ownerId).Ratio) : 1f;
 
+        /// <summary>是否拥有存活雷达建筑（power.json category=radar）。GF-P1-09 小地图联动。</summary>
+        public bool HasRadarBuilding(int ownerId, IReadOnlyList<UnitRuntime> alive)
+        {
+            if (alive == null) return false;
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var u = alive[i];
+                if (u == null || u.IsDead || u.OwnerId != ownerId || !u.IsBuilding) continue;
+                var def = _data.Power?.Find(u.DefId);
+                if (def != null && def.category == "radar") return true;
+            }
+            return false;
+        }
+
         /// <summary>耗电防御建筑在供电不足时停摆。</summary>
         public bool IsDefenseOffline(UnitRuntime u)
         {

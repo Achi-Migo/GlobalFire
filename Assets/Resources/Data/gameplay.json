@@ -30,5 +30,6 @@
   "freeHarvesterPerRefinery": 1,
   "harvesterReplaceDelay": 30.0,
   "engineerCaptureRange": 6.0,
-  "c4Range": 6.0
+  "c4Range": 6.0,
+  "shroudCellSize": 16.0
 }

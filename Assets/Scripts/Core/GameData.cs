@@ -224,6 +224,8 @@ namespace GlobalFire.Core
         public float engineerCaptureRange = 6f;
         /// <summary>谭雅与目标建筑占地矩形的间隙 ≤ 该值即安放 C4 爆破（米）。</summary>
         public float c4Range = 6f;
+        /// <summary>黑幕/迷雾格边长（米）。GF-P1-09。</summary>
+        public float shroudCellSize = 16f;
     }
 
     /// <summary>对局模式 id 常量（gamemodes.json）。</summary>
@@ -255,6 +257,8 @@ namespace GlobalFire.Core
         public bool classicConstructionEnabled;
         /// <summary>红警2 经典战斗：护甲×弹头矩阵（counters.json classic_ra2）、工程师占领、谭雅 C4。GF-P1-08。</summary>
         public bool classicCombatEnabled;
+        /// <summary>红警2 经典黑幕（未探索）与战争迷雾（已探索不可见），以及“无雷达建筑则小地图离线”。GF-P1-09。</summary>
+        public bool shroudEnabled;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef
