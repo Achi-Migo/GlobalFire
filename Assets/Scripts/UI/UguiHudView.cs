@@ -248,6 +248,11 @@ namespace GlobalFire.UI
         int _lastPowerLit = -1;
         string _lastLang = "";
         HudTab _lastSyncedTab = (HudTab)(-1);
+        // GF-P1-10：经典四页签侧边栏
+        readonly List<string> _classicItems = new();
+        readonly string[] _classicKeys = new string[6];
+        bool _classicLabels;
+        bool _lastSyncedClassic;
         string _cTopTitle, _cTopForces, _cTopScore, _cTopTime;
         string _cCredit, _cTp, _cBanner;
         float _cScoreRatio = -1f;
@@ -380,6 +385,15 @@ namespace GlobalFire.UI
                 _uiState.PendingBuildId = null;
                 AudioService.Instance?.PlayUi("sfx_ui_click");
                 _model.TouchRevision();
+                return true;
+            }
+
+            var cframe = _uiState?.Frame;
+            if (cframe != null && cframe.ClassicConstruction && _uiState.Submit != null &&
+                cframe.TryGetClassicSlot(itemKey, out _))
+            {
+                _uiState.Submit(new PlayerCommand { Kind = CommandKind.ConstructCancel, PlayerId = cframe.PlayerId, StrA = itemKey });
+                AudioService.Instance?.PlayUi("sfx_ui_click");
                 return true;
             }
 
@@ -1381,8 +1395,7 @@ namespace GlobalFire.UI
             _btnRepairTxt.text = Loc.Get("hud.btn.repair");
             _btnSellTxt.text = Loc.Get("hud.btn.sell");
             _btnLobbyTxt.text = Loc.Get("hud.btn.options");
-            for (int i = 0; i < 4; i++)
-                _tabTexts[i].text = Loc.Get(TabLocKeys[i]);
+            RefreshTabLabels(frame != null && frame.ClassicConstruction);
 
             if (_btnRepair != null)
                 _btnRepair.GetComponent<Image>().color = _uiState != null && _uiState.PendingRepair ? BlueTabActive : SteelPlate;
@@ -1405,6 +1418,30 @@ namespace GlobalFire.UI
             _ctrlPauseBtn.GetComponent<Image>().color = _uiState.IsPaused ? SovietRed : SteelPlate;
         }
 
+        /// <summary>classic_ra2：建筑/防御/步兵/载具；原创模式保留原四页签。</summary>
+        void RefreshTabLabels(bool classic)
+        {
+            _classicLabels = classic;
+            var keys = classic ? HudModel.ClassicTabLocKeys : TabLocKeys;
+            for (int i = 0; i < 4; i++)
+                if (_tabTexts[i] != null) _tabTexts[i].text = Loc.Get(keys[i]);
+        }
+
+        int ActiveTabIndex()
+        {
+            for (int i = 0; i < TabOrder.Length; i++)
+                if (TabOrder[i] == ActiveTab) return i;
+            return 0;
+        }
+
+        static bool ClassicTabBusy(PresentationFrame frame, string tab)
+        {
+            var slots = frame.ClassicSlots;
+            for (int i = 0; i < slots.Count; i++)
+                if (slots[i].Tab == tab) return true;
+            return false;
+        }
+
         void RefreshTabButtonVisuals()
         {
             for (int i = 0; i < 4; i++)
@@ -1418,16 +1455,30 @@ namespace GlobalFire.UI
         {
             if (data == null || !data.IsLoaded) return;
 
-            bool tabChanged = _lastSyncedTab != ActiveTab;
+            bool classic = frame != null && frame.ClassicConstruction;
+            bool tabChanged = _lastSyncedTab != ActiveTab || _lastSyncedClassic != classic;
             _lastSyncedTab = ActiveTab;
+            _lastSyncedClassic = classic;
+            if (_classicLabels != classic) RefreshTabLabels(classic);
 
-            string[] keys = ActiveTab switch
+            string[] keys;
+            if (classic)
             {
-                HudTab.Defense => DefenseSlotKeys,
-                HudTab.Tactical => TacticalCardIds,
-                HudTab.Intel => IntelCardIds,
-                _ => ProductionSlotKeys
-            };
+                HudModel.ClassicTabItems(data, frame.ClassicSide, ActiveTabIndex(), _classicItems, frame);
+                for (int k = 0; k < _classicKeys.Length; k++)
+                    _classicKeys[k] = k < _classicItems.Count ? _classicItems[k] : "";
+                keys = _classicKeys;
+            }
+            else
+            {
+                keys = ActiveTab switch
+                {
+                    HudTab.Defense => DefenseSlotKeys,
+                    HudTab.Tactical => TacticalCardIds,
+                    HudTab.Intel => IntelCardIds,
+                    _ => ProductionSlotKeys
+                };
+            }
 
             bool hasCap = frame == null || frame.UnitCap <= 0 || model.AliveUnits < frame.UnitCap;
             int credits = model.EffectiveDisplayCredits;
@@ -1456,8 +1507,34 @@ namespace GlobalFire.UI
                 bool enabled = true;
                 bool armed = false;
                 string iconKey = isUnit ? itemKey : "hq";
+                bool classicBuilding = false;
+                float classicProg = 0f;
+                var classicState = HudModel.ClassicSlotStatus.Available;
 
-                if (isUnit)
+                if (isUnit && classic && HudModel.ClassifyClassic(data, itemKey) >= 0)
+                {
+                    var u = data.Unit(itemKey);
+                    title = u.DisplayName;
+                    price = $"${u.cost}";
+                    classicState = HudModel.ClassicSlotState(frame, itemKey, out classicProg);
+                    classicBuilding = data.Buildings.TryGetValue(itemKey, out var bdef);
+                    bool tabBusy = classicBuilding && classicState == HudModel.ClassicSlotStatus.Available && ClassicTabBusy(frame, bdef.tab);
+                    timeLabel = classicState switch
+                    {
+                        HudModel.ClassicSlotStatus.Ready => Loc.Get("hud.slot.ready"),
+                        HudModel.ClassicSlotStatus.Paused => Loc.Get("hud.slot.paused"),
+                        HudModel.ClassicSlotStatus.Locked => Loc.Get("hud.slot.locked"),
+                        _ => u.buildTime > 0f ? $"{u.buildTime:0}s" : ""
+                    };
+                    armed = classicBuilding && _uiState != null && _uiState.PendingBuildId == itemKey;
+                    enabled = !frame.IsOver && classicState switch
+                    {
+                        HudModel.ClassicSlotStatus.Locked => false,
+                        HudModel.ClassicSlotStatus.Available => !tabBusy && credits >= u.cost && (classicBuilding || hasCap),
+                        _ => true
+                    };
+                }
+                else if (isUnit)
                 {
                     var u = data.Unit(itemKey);
                     title = u.DisplayName;
@@ -1491,8 +1568,8 @@ namespace GlobalFire.UI
                 SetTextIfChanged(slot.Price, ref slot.LastPrice, price);
                 SetTextIfChanged(slot.BuildTime, ref slot.LastTime, timeLabel);
 
-                int qCount = isUnit ? model.GetQueueCount(itemKey) : 0;
-                float prog = isUnit ? model.GetHeadProgress01(itemKey) : 0f;
+                int qCount = isUnit && !classicBuilding ? model.GetQueueCount(itemKey) : 0;
+                float prog = classicBuilding ? classicProg : isUnit ? model.GetHeadProgress01(itemKey) : 0f;
                 string qStr = qCount > 0 ? $"×{qCount}" : "";
                 SetTextIfChanged(slot.QueueBadge, ref slot.LastQueue, qStr);
 
@@ -1505,7 +1582,8 @@ namespace GlobalFire.UI
                     DirtyWriteCount++;
                 }
 
-                bool showCancel = qCount > 0 || armed;
+                bool showCancel = qCount > 0 || armed ||
+                                  (classicBuilding && classicState != HudModel.ClassicSlotStatus.Available && classicState != HudModel.ClassicSlotStatus.Locked);
                 if (slot.LastCancelVisible != showCancel)
                 {
                     slot.LastCancelVisible = showCancel;
@@ -1894,6 +1972,13 @@ namespace GlobalFire.UI
 
             if (frame == null || frame.IsOver || _model == null) return;
             var def = data.Unit(itemKey);
+            if (frame.ClassicConstruction && data.Buildings.ContainsKey(itemKey) && HudModel.ClassifyClassic(data, itemKey) >= 0)
+            {
+                OnClassicBuildingClicked(frame, itemKey);
+                return;
+            }
+            if (frame.ClassicConstruction && HudModel.ClassicSlotState(frame, itemKey, out _) == HudModel.ClassicSlotStatus.Locked)
+                return;
             if (itemKey == "bunker")
             {
                 AudioService.Instance?.PlayUi("sfx_ui_click");
@@ -1926,6 +2011,33 @@ namespace GlobalFire.UI
                 X = p.x,
                 Y = p.y
             });
+        }
+
+        /// <summary>经典建筑槽：可建造→开始；建造中/暂停→切换暂停；就绪→进入放置（再次点击取消放置）。</summary>
+        void OnClassicBuildingClicked(PresentationFrame frame, string defId)
+        {
+            if (_uiState?.Submit == null) return;
+            var state = HudModel.ClassicSlotState(frame, defId, out _);
+            if (state == HudModel.ClassicSlotStatus.Locked) return;
+            AudioService.Instance?.PlayUi("sfx_ui_click");
+            _uiState.NotifyHumanInput?.Invoke();
+            switch (state)
+            {
+                case HudModel.ClassicSlotStatus.Ready:
+                    _uiState.PendingCardId = null;
+                    _uiState.PendingRepair = false;
+                    _uiState.PendingSell = false;
+                    _uiState.PendingBuildId = _uiState.PendingBuildId == defId ? null : defId;
+                    _model.TouchRevision();
+                    break;
+                case HudModel.ClassicSlotStatus.Building:
+                case HudModel.ClassicSlotStatus.Paused:
+                    _uiState.Submit(new PlayerCommand { Kind = CommandKind.ConstructPause, PlayerId = frame.PlayerId, StrA = defId });
+                    break;
+                default:
+                    _uiState.Submit(new PlayerCommand { Kind = CommandKind.ConstructStart, PlayerId = frame.PlayerId, StrA = defId });
+                    break;
+            }
         }
 
         static bool IntelCardIdsListContains(string cid)

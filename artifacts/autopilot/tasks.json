@@ -441,7 +441,7 @@
       "sprint": 2,
       "track": "ui",
       "title": "经典四页签侧边栏：建筑 / 防御 / 步兵 / 载具",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-05",
         "GF-P1-07"

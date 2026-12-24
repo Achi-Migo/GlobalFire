@@ -371,6 +371,15 @@ namespace GlobalFire.UI
         void PlaceBuilding(PresentationFrame frame, string buildId, Vector2 pos)
         {
             if (UiState.Submit == null || DataManager.Instance == null) return;
+            // GF-P1-10：经典建造已预付，就绪后直接提交放置，由逻辑层 CanPlaceClassic 校验
+            if (frame.ClassicConstruction && frame.TryGetClassicSlot(buildId, out var cslot))
+            {
+                if (!cslot.Ready) return;
+                UiState.Submit(new PlayerCommand { Kind = CommandKind.Build, PlayerId = frame.PlayerId, StrA = buildId, X = pos.x, Y = pos.y });
+                ShowOrderMarker(pos, isAttack: false);
+                UiState.PendingBuildId = null;
+                return;
+            }
             if (!PlacementRules.CanBuildAt(frame, pos, defId: buildId, data: DataManager.Instance))
             {
                 UiState.PushNotice(Loc.Get("notice.build_invalid"));

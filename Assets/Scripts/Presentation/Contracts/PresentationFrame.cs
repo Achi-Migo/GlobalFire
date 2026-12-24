@@ -36,6 +36,16 @@ namespace GlobalFire.Presentation
         public string DefId;
     }
 
+    /// <summary>经典建造页签槽位快照（GF-P1-10）。</summary>
+    public struct ClassicBuildSlotView
+    {
+        public string Tab;
+        public string DefId;
+        public float Progress01;
+        public bool Ready;
+        public bool Paused;
+    }
+
     public struct ProductionOrderView
     {
         public int OrderId;
@@ -62,6 +72,8 @@ namespace GlobalFire.Presentation
         readonly List<ProductionOrderView> productionQueue = new(8);
         readonly List<UnitRuntime> sightScratch = new(64);
         readonly HashSet<int> intelRevealedUnits = new();
+        readonly List<ClassicBuildSlotView> classicSlots = new();
+        readonly HashSet<string> classicUnlocked = new(StringComparer.Ordinal);
         readonly List<bool> shroudExplored = new(0);
         readonly List<bool> shroudVisible = new(0);
 
@@ -79,6 +91,20 @@ namespace GlobalFire.Presentation
         public int PowerOutput, PowerDrain;
         public bool ClassicPower, LowPower, RadarOnline;
         /// <summary>红警2 经典黑幕（classic_ra2）：本方已探索/当前可见格（行优先，Width×Height，原点为地图左下角）。GF-P1-09。</summary>
+        /// <summary>红警2 经典建造（classic_ra2）：本方经典阵营、各页签在建槽位、已解锁定义。GF-P1-10 侧边栏。</summary>
+        public bool ClassicConstruction;
+        public string ClassicSide = "";
+        public IReadOnlyList<ClassicBuildSlotView> ClassicSlots => classicSlots;
+        public bool IsClassicUnlocked(string defId) => defId != null && classicUnlocked.Contains(defId);
+        public bool TryGetClassicSlot(string defId, out ClassicBuildSlotView slot)
+        {
+            for (int i = 0; i < classicSlots.Count; i++)
+            {
+                if (string.Equals(classicSlots[i].DefId, defId, StringComparison.Ordinal)) { slot = classicSlots[i]; return true; }
+            }
+            slot = default;
+            return false;
+        }
         public bool ShroudEnabled;
         public int ShroudWidth, ShroudHeight;
         public float ShroudCellSize;
@@ -130,6 +156,32 @@ namespace GlobalFire.Presentation
             // 经典黑幕模式下：无雷达建筑或雷达断电 → 小地图离线
             RadarOnline = w.Power.IsRadarPowered(power) &&
                           (!w.Shroud.Enabled || w.Power.HasRadarBuilding(player, w.Combat.AliveUnits));
+            ClassicConstruction = w.Construction.Enabled;
+            classicSlots.Clear();
+            classicUnlocked.Clear();
+            ClassicSide = "";
+            if (ClassicConstruction)
+            {
+                ClassicSide = w.Construction.SideOf(w, player) ?? "";
+                var tabs = w.Data.Construction?.tabs;
+                if (tabs != null)
+                {
+                    for (int i = 0; i < tabs.Length; i++)
+                    {
+                        var s = w.Construction.GetSlot(player, tabs[i]);
+                        if (s == null) continue;
+                        classicSlots.Add(new ClassicBuildSlotView
+                        {
+                            Tab = s.Tab, DefId = s.DefId, Progress01 = s.Progress, Ready = s.Ready, Paused = s.Paused
+                        });
+                    }
+                }
+                foreach (var kv in w.Data.Units)
+                {
+                    if (kv.Value.gameMode == w.GameModeId && w.IsDefAvailable(player, kv.Value))
+                        classicUnlocked.Add(kv.Key);
+                }
+            }
             ShroudEnabled = w.Shroud.Enabled;
             ShroudWidth = w.Shroud.Width;
             ShroudHeight = w.Shroud.Height;

@@ -18,7 +18,7 @@
 | GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | done | 2026-12-24 08:11 |
 | GF-P1-08 | 2 | 战斗克制与工程师占领 | done | 2026-12-24 08:15 |
 | GF-P1-09 | 2 | 黑幕与雷达电力联动 | done | 2026-12-24 08:20 |
-| GF-P1-10 | 2 | 经典四页签侧边栏 | pending | — |
+| GF-P1-10 | 2 | 经典四页签侧边栏 | done | 2026-12-24 08:25 |
 | GF-P1-11 | 2 | 全歼胜利条件 | pending | — |
 | GF-P1-12 | 3 | 基地建设遭遇战 AI | pending | — |
 | GF-P1-13 | 3 | 经典遭遇战地图 | pending | — |
@@ -309,3 +309,29 @@
 
 - 重试次数：0 / 3
 - 备注：敌方单位可见性仍沿用原 IsEnemyVisible（视野圆判定，与可见格等价口径）；迷雾中“最后所见敌方建筑”残影与黑幕渲染/小地图绘制留给表现层任务（GF-P1-19）。
+
+### GF-P1-10 · 经典四页签侧边栏：建筑 / 防御 / 步兵 / 载具
+
+- 状态：done
+- 完成时间：2026-12-24 08:25 IST
+- 提交：见本节所在提交（feat(ui): GF-P1-10 …）
+- 改动文件：
+  - `Assets/Scripts/UI/HudModel.cs` — 纯数据静态逻辑：ClassicTab（建筑/防御/步兵/载具）、ClassicSlotStatus（锁定/可建/建造中/暂停/就绪）、ClassifyClassic（buildings.json tab；单位按 IsInfantry）、ClassicTabItems（阵营过滤、已解锁优先、按造价+id 稳定排序）、ClassicSlotState
+  - `Assets/Scripts/Presentation/Contracts/PresentationFrame.cs` — 帧新增 ClassicConstruction / ClassicSide / ClassicSlots（各页签在建槽位进度、暂停、就绪）/ IsClassicUnlocked（模式+阵营+前置）；仅改现有桥接文件
+  - `Assets/Scripts/UI/UguiHudView.cs` — classic_ra2 下页签文字切换为经典四类（QWER 热键索引不变），建造格按页签列出经典条目，显示造价、建造进度、READY / 暂停 / 未解锁、同页签占用时置灰；点击：可建→ConstructStart，建造中/暂停→ConstructPause，就绪→进入放置；× 按钮→ConstructCancel（退款由逻辑层完成）。原创模式保留原四页签。电力状态沿用既有 20 段电力条
+  - `Assets/Scripts/UI/PlayerController.cs` — 经典建筑就绪后放置直接提交 Build（已预付，跳过旧的资金/地块预检，由逻辑层 CanPlaceClassic 校验）
+  - `Assets/Resources/Loc/zh-CN.json`、`en-US.json` — hud.tab.classic_building/defense/infantry/vehicle、hud.slot.ready/paused/locked
+  - `Assets/Tests/EditMode/HudModelTests.cs` — 新增 4 项：页签分类、阵营过滤且四页签非空、槽位状态全流程（锁定→可建→建造中→暂停→就绪）、原创模式无经典数据
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 293 项通过（289 + 新增 4）；PlayMode 8 项通过；覆盖率 66.73%（Reports/ci-20261224-025337） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 备注：建造格仍为 6 格，条目多于 6 个时仅显示前 6 个（已解锁优先），翻页/滚动留待后续 HUD 打磨；`HudUiState.cs` 本任务无需改动。

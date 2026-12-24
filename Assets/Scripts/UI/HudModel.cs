@@ -83,6 +83,75 @@ namespace GlobalFire.UI
         Action<GameEnded> _onEnded;
         Action<TickAdvanced> _onTick;
 
+        // --------------------- 红警2 经典四页签侧边栏（GF-P1-10） ---------------------
+
+        /// <summary>经典侧边栏页签：建筑 / 防御 / 步兵 / 载具（与 QWER 页签热键索引一致）。</summary>
+        public enum ClassicTab { Building = 0, Defense = 1, Infantry = 2, Vehicle = 3 }
+
+        /// <summary>经典槽位状态：前置锁定 / 可建造 / 建造中 / 暂停 / 就绪（READY，待放置）。</summary>
+        public enum ClassicSlotStatus { Locked, Available, Building, Paused, Ready }
+
+        public static readonly string[] ClassicTabLocKeys =
+            { "hud.tab.classic_building", "hud.tab.classic_defense", "hud.tab.classic_infantry", "hud.tab.classic_vehicle" };
+
+        /// <summary>经典定义归属页签；非 classic_ra2 定义、侧栏隐藏建筑（如建造厂）返回 -1。</summary>
+        public static int ClassifyClassic(DataManager data, string defId)
+        {
+            if (data == null || string.IsNullOrEmpty(defId) || !data.Units.TryGetValue(defId, out var def)) return -1;
+            if (def.gameMode != GameModeIds.ClassicRa2) return -1;
+            if (data.Buildings.TryGetValue(defId, out var b))
+            {
+                if (b.hiddenFromSidebar) return -1;
+                return b.tab == "defense" ? (int)ClassicTab.Defense : (int)ClassicTab.Building;
+            }
+            return def.IsInfantry ? (int)ClassicTab.Infantry : (int)ClassicTab.Vehicle;
+        }
+
+        static string SideOfDef(DataManager data, UnitDef def) =>
+            data.Buildings.TryGetValue(def.id, out var b) && !string.IsNullOrEmpty(b.side) ? b.side : def.faction;
+
+        /// <summary>
+        /// 某页签下本方阵营可见的经典条目：按造价、id 稳定排序（确定性），frame 给出时已解锁条目排在锁定条目之前。
+        /// side 为空时不过滤阵营。
+        /// </summary>
+        public static void ClassicTabItems(DataManager data, string side, int tab, List<string> output, PresentationFrame frame = null)
+        {
+            output.Clear();
+            if (data == null) return;
+            foreach (var kv in data.Units)
+            {
+                if (ClassifyClassic(data, kv.Key) != tab) continue;
+                string s = SideOfDef(data, kv.Value);
+                bool sided = s == "allies" || s == "soviets";
+                if (!string.IsNullOrEmpty(side) && sided && s != side) continue;
+                output.Add(kv.Key);
+            }
+            output.Sort((a, b) =>
+            {
+                if (frame != null)
+                {
+                    bool ua = frame.IsClassicUnlocked(a), ub = frame.IsClassicUnlocked(b);
+                    if (ua != ub) return ua ? -1 : 1;
+                }
+                int c = data.Units[a].cost.CompareTo(data.Units[b].cost);
+                return c != 0 ? c : string.CompareOrdinal(a, b);
+            });
+        }
+
+        /// <summary>经典槽位状态与进度（建筑取自帧内建造槽；单位进度沿用生产队列）。</summary>
+        public static ClassicSlotStatus ClassicSlotState(PresentationFrame frame, string defId, out float progress01)
+        {
+            progress01 = 0f;
+            if (frame == null || string.IsNullOrEmpty(defId)) return ClassicSlotStatus.Locked;
+            if (frame.TryGetClassicSlot(defId, out var slot))
+            {
+                progress01 = slot.Progress01;
+                if (slot.Ready) return ClassicSlotStatus.Ready;
+                return slot.Paused ? ClassicSlotStatus.Paused : ClassicSlotStatus.Building;
+            }
+            return frame.IsClassicUnlocked(defId) ? ClassicSlotStatus.Available : ClassicSlotStatus.Locked;
+        }
+
         public void Bind()
         {
             if (_bound) return;
