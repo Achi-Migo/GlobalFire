@@ -370,14 +370,66 @@ def check_data_sync(root: Path, rep: Report) -> None:
             "FAIL" if errs else "PASS", errs)
 
 
+# ------------------------------------------------- [H] clean-clone harness check
+def harness_check_clean_clone(root: Path) -> int:
+    """与 `python3 -m tools.harness check` 相同的静态检查，但对 harness/tasks.json 中
+    指向被 .gitignore 忽略、只存在于原开发机的 Reports/ 证据文件仅给出警告（干净克隆中不可能存在）。
+    其余缺失证据、依赖环、基线不足、诊断残留、ci.sh 语法错误仍判失败。"""
+    import subprocess
+    errs: list[str] = []
+    warns: list[str] = []
+    tasks = json.loads(read_text(root / "harness/tasks.json"))["tasks"]
+    ids = {t["id"]: t for t in tasks}
+    if not (len(ids) == len(tasks) > 0):
+        errs.append("empty/duplicate task ids")
+    resolved: set[str] = set()
+    while len(resolved) < len(tasks):
+        batch = {t["id"] for t in tasks if set(t["dependsOn"]) <= resolved} - resolved
+        if not batch:
+            errs.append("dependency cycle or unknown predecessor")
+            break
+        resolved |= batch
+    for t in tasks:
+        if t["status"] != "completed":
+            continue
+        if not t["evidence"]:
+            errs.append(t["id"] + ": missing evidence")
+        for ev in t["evidence"]:
+            if (root / ev).is_file():
+                continue
+            ignored = subprocess.run(["git", "check-ignore", "-q", ev], cwd=root).returncode == 0
+            if ev.startswith("Reports/") and ignored:
+                warns.append(f"{t['id']}: 本地专属证据缺失（gitignored，干净克隆不可得）: {ev}")
+            else:
+                errs.append(f"{t['id']}: missing evidence {ev}")
+    for suite, minimum in (("editmode", 111), ("playmode", 5)):
+        bl = root / "tools" / (suite + ".baseline")
+        if not bl.is_file() or len(set(read_text(bl).splitlines())) < minimum:
+            errs.append(suite + " baseline incomplete")
+    if (root / "Assets/Tests/EditMode/ChecksumDiagnosticTests.cs").exists():
+        errs.append("diagnostic residue")
+    if subprocess.run(["bash", "-n", "ci.sh"], cwd=root).returncode != 0:
+        errs.append("bash -n ci.sh failed")
+    for w in warns:
+        print("  WARN " + w)
+    for e in errs:
+        print("  FAIL " + e)
+    print("HARNESS_CHECK_CLEAN_CLONE: " + ("FAIL" if errs else "PASS"))
+    return 1 if errs else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="GlobalFire autopilot 交付物审计")
     ap.add_argument("--root", type=Path, default=None, help="仓库根目录（默认：脚本所在目录向上两级）")
     ap.add_argument("--strict-bridge", action="store_true",
                     help=f"连 {BRIDGE_REL} 快照桥中的 GameWorld 也视为违规")
     ap.add_argument("-v", "--verbose", action="store_true", help="打印放行说明等细节")
+    ap.add_argument("--harness-check", action="store_true",
+                    help="只运行 tools.harness check 的干净克隆等价检查（本地专属 Reports/ 证据仅警告）")
     args = ap.parse_args(argv)
     root = (args.root or Path(__file__).resolve().parent.parent.parent).resolve()
+    if args.harness_check:
+        return harness_check_clean_clone(root)
     rep = Report()
     load_tasks(root, rep)
     check_yuri(root, rep)

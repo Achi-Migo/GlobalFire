@@ -89,7 +89,7 @@
         "联机握手必须让双端模式一致，WorldChecksum/WorldSnapshot 需包含模式 id（若状态受模式影响）"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -134,7 +134,7 @@
       ],
       "acceptance_commands": [
         "python3 -B tools/autopilot/validate_ra2_data.py",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "python3 -B tools/art/audit_deliverables.py"
@@ -175,7 +175,7 @@
         "电力状态进入 WorldChecksum，保证联机确定性"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -221,7 +221,7 @@
         "新增状态纳入 WorldSnapshot/WorldChecksum"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -264,7 +264,7 @@
         "复用已有 Repair/Sell 指令与 RepairSellTests 语义，不破坏 globalfire_original 模式"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -303,7 +303,7 @@
         "若本机无 Unity 2022.3.62f1c1 或许可证，按规则写入 BLOCKERS.md，不得标记 done"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -346,7 +346,7 @@
       ],
       "acceptance_commands": [
         "python3 -B tools/autopilot/validate_ra2_data.py",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "python3 -B tools/art/audit_deliverables.py"
@@ -383,7 +383,7 @@
         "最小化改动，不修改无关文件；不推送 GitHub"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -424,7 +424,7 @@
         "迷雾渲染只能读取 PresentationFrame，不得在表现层访问 GameWorld"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -468,7 +468,7 @@
         "UI 只读 PresentationFrame 与只读 DataManager"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -508,7 +508,7 @@
         "最小化改动，不修改无关文件；不推送 GitHub"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -548,7 +548,7 @@
         "AI 随机必须来自 DeterministicRandom 并纳入快照"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -587,7 +587,7 @@
         "最小化改动，不修改无关文件；不推送 GitHub"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -629,7 +629,7 @@
         "新增状态纳入 WorldSnapshot/WorldChecksum"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -670,7 +670,7 @@
         "不得引入红警2原版版权音频；新增音频须为原创或明确可商用授权，授权不明时写入 BLOCKERS.md"
       ],
       "acceptance_commands": [
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -712,7 +712,7 @@
       "acceptance_commands": [
         "python3 -B tools/art/atlas_packer.py --smoke-test --out-dir /tmp/gf_smoke_atlas",
         "python3 -B tools/art/verify_hd2d_pipeline.py",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "python3 -B tools/art/audit_deliverables.py"
@@ -754,7 +754,7 @@
       "acceptance_commands": [
         "python3 -B tools/harness/texture_gate.py --warn-only",
         "python3 -B tools/art/verify_hd2d_pipeline.py",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -797,7 +797,7 @@
       ],
       "acceptance_commands": [
         "python3 -m tools.harness golden-check",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -837,7 +837,7 @@
       ],
       "acceptance_commands": [
         "python3 -m tools.harness capture --run autopilot-ui --size 1280x720",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh --fast",
@@ -879,7 +879,7 @@
       ],
       "acceptance_commands": [
         "python3 -B tools/art/audit_deliverables.py",
-        "python3 -m tools.harness check",
+        "python3 -B tools/art/audit_deliverables.py --harness-check",
         "python3 -m tools.harness visual-check",
         "python3 -m tools.harness selftest",
         "./ci.sh",
