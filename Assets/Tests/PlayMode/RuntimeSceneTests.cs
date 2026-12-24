@@ -72,7 +72,15 @@ namespace GlobalFire.Tests.Play
                 Assert.IsTrue(world.Data.Units.ContainsKey(id), $"经典建筑 {id} 未并入 Units");
             Assert.IsTrue(world.Data.Units.ContainsKey(world.Data.Construction.mcvDefId), "基地车定义应已加载");
             Assert.GreaterOrEqual(world.Economy.Points.Count, 3, "地图点位应已建立");
-            Assert.GreaterOrEqual(world.Combat.Units.Count, 4, "应有初始单位");
+            if (MapBuilder.ClassicMap(world) != null)
+            {
+                // classic_ra2（maps.json，红警2 开局）：每方只有一辆基地车（可能已被 AI 展开为建造厂）
+                Assert.GreaterOrEqual(world.Combat.Units.Count, 2, "经典模式开局应为每方一辆基地车");
+                foreach (var p in world.Players)
+                    Assert.IsTrue(world.Combat.Units.Exists(u => u.OwnerId == p.Id), $"玩家 {p.Id} 缺少开局单位");
+            }
+            else
+                Assert.GreaterOrEqual(world.Combat.Units.Count, 4, "应有初始单位");
 
             Object.DestroyImmediate(go);
             yield return null;

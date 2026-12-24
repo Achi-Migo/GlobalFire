@@ -186,7 +186,7 @@ namespace GlobalFire
             Players.Add(p);
             _productionQueues[id] = new List<ProductionOrder>();
             Shroud.RegisterPlayer(id);
-            Economy.RegisterPlayer(id, 800, 300, abilities ? f.EffectiveGatherMultiplier : 1f);
+            Economy.RegisterPlayer(id, Mode.startingCredits > 0 ? Mode.startingCredits : 800, 300, abilities ? f.EffectiveGatherMultiplier : 1f);
             if (abilities) Combat.RegisterFactionPassive(id, factionId);
             return p;
         }

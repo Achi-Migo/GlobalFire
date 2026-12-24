@@ -82,6 +82,8 @@ namespace GlobalFire.Tests.Play
             cam.transform.position = new Vector3(0, 900, -900);
             cam.transform.rotation = Quaternion.Euler(56f, 0, 0);
 
+            // 本探针测的是原创模式的训练指令契约（rifle），经典模式（默认）开局只有 MCV，故固定为原创模式运行。
+            GameBootstrap.GameModeOverride = GameModeIds.GlobalFireOriginal;
             var bootGo = new GameObject("ProbeBootstrap");
             // GameSpeedBonus 字段默认 4f（Awake 在 AddComponent 时即读取），
             // stepMs = clamp(100/4, 8, 200) = 25ms/tick，与 60fps 渲染帧同量级。
@@ -92,6 +94,7 @@ namespace GlobalFire.Tests.Play
         public void Teardown()
         {
             _measuring = false;
+            GameBootstrap.GameModeOverride = null;
             _submitStamps.Clear();
             if (_origSubmit != null) BattleView.Submit = _origSubmit;
             if (_origNotify != null) BattleView.NotifyHumanInput = _origNotify;

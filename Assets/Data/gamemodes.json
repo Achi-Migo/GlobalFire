@@ -15,7 +15,8 @@
       "classicCombatEnabled": true,
       "shroudEnabled": true,
       "annihilationVictoryEnabled": true,
-      "annihilationExcludedDefIds": []
+      "annihilationExcludedDefIds": [],
+      "startingCredits": 10000
     },
     {
       "id": "globalfire_original",
@@ -31,7 +32,8 @@
       "classicCombatEnabled": false,
       "shroudEnabled": false,
       "annihilationVictoryEnabled": false,
-      "annihilationExcludedDefIds": []
+      "annihilationExcludedDefIds": [],
+      "startingCredits": 800
     }
   ]
 }

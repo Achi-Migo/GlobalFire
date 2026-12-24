@@ -43,6 +43,10 @@ namespace GlobalFire.Runtime
         int _matchCounter;
         int _configuredSimHz = 10;
         ulong _seedOverride;
+        // -gfmode <id>：显式指定对局模式（如 globalfire_original）；为空时用 gamemodes.json 默认（classic_ra2）。
+        string _cliGameModeId;
+        /// <summary>测试钩子：未传 -gfmode 时使用的对局模式（null = gamemodes.json 默认）。原创模式契约的 PlayMode 测试用它固定模式。</summary>
+        public static string GameModeOverride;
         string _sessionName = "GlobalFireMatch";
         string _localFactionId = "";
         bool _hasPendingReconfig;
@@ -83,6 +87,8 @@ namespace GlobalFire.Runtime
                 }
                 if (args[i] == "-gffaction" && i + 1 < args.Length)
                     cliFaction = args[i + 1];
+                if (args[i] == "-gfmode" && i + 1 < args.Length)
+                    _cliGameModeId = args[i + 1];
                 if (args[i] == "-gfseed" && i + 1 < args.Length && ulong.TryParse(args[i + 1], out var cliSeed) && cliSeed != 0)
                     _seedOverride = cliSeed;
                 if (args[i] == "-gfsimhz" && i + 1 < args.Length && int.TryParse(args[i + 1], out var cliHz) && cliHz > 0)
@@ -224,14 +230,38 @@ namespace GlobalFire.Runtime
                 MapId = BattleView.ActiveMapId,
                 WeatherId = BattleView.ActiveWeatherId,
                 SimHz = _configuredSimHz,
-                GameModeId = data.ResolveGameMode(null).id
+                GameModeId = data.ResolveGameMode(_cliGameModeId ?? GameModeOverride).id
             };
+        }
+
+        /// <summary>
+        /// 模式专属阵营（factions.json 带 gameMode，如 classic_ra2 的 allies / soviets）。该模式有专属阵营时开局阵营必须取自其中，
+        /// 否则经典 AI（按阵营取建造顺序）与侧边栏阵营过滤都会失效；模式无专属阵营时返回 null（沿用原创 8 国）。
+        /// </summary>
+        static string ResolveModeFaction(DataManager data, string modeId, string requested, int preferredIndex, string excludeId = null)
+        {
+            string first = null, pick = null;
+            int idx = 0;
+            foreach (var kv in data.ModeFactions)
+            {
+                if (kv.Value == null || kv.Value.gameMode != modeId) continue;
+                if (!string.IsNullOrWhiteSpace(requested) && string.Equals(kv.Key, requested.Trim(), StringComparison.Ordinal))
+                    return kv.Key;
+                if (string.Equals(kv.Key, excludeId, StringComparison.Ordinal)) continue;
+                first ??= kv.Key;
+                if (idx == preferredIndex && pick == null) pick = kv.Key;
+                idx++;
+            }
+            return pick ?? first;
         }
 
         MatchHandshake NormalizeHandshake(DataManager data, MatchHandshake handshake)
         {
-            string p0 = ResolveValidFaction(data, handshake.P0FactionId, preferredIndex: 0);
-            string p1 = ResolveValidFaction(data, handshake.P1FactionId, preferredIndex: 1, excludeId: p0);
+            string modeId = data.ResolveGameMode(handshake.GameModeId).id;
+            string p0 = ResolveModeFaction(data, modeId, handshake.P0FactionId, preferredIndex: 0)
+                        ?? ResolveValidFaction(data, handshake.P0FactionId, preferredIndex: 0);
+            string p1 = ResolveModeFaction(data, modeId, handshake.P1FactionId, preferredIndex: 1, excludeId: p0)
+                        ?? ResolveValidFaction(data, handshake.P1FactionId, preferredIndex: 1, excludeId: p0);
             var map = MapWeatherCatalog.GetMap(handshake.MapId);
             var weather = MapWeatherCatalog.GetWeather(
                 string.IsNullOrEmpty(handshake.WeatherId) ? map.DefaultWeatherId : handshake.WeatherId);
@@ -243,7 +273,7 @@ namespace GlobalFire.Runtime
                 MapId = map.MapId,
                 WeatherId = weather.Id,
                 SimHz = handshake.SimHz > 0 ? Mathf.Clamp(handshake.SimHz, 1, 125) : 10,
-                GameModeId = data.ResolveGameMode(handshake.GameModeId).id
+                GameModeId = modeId
             };
         }
 
@@ -281,6 +311,15 @@ namespace GlobalFire.Runtime
         {
             MapBuilder.BuildWithNav(World, out _);
             Trace($"NAV_READY blocked={World.Nav.BlockedCells} walkable={World.Nav.WalkableCells}");
+
+            // classic_ra2：按 maps.json 出生点生成开局单位（每方一辆 MCV），不再生成原创模式的 HQ / 矿车 / 坦克 / 步兵。
+            var classicMap = MapBuilder.ClassicMap(World);
+            if (classicMap != null)
+            {
+                int spawned = MapBuilder.SpawnClassicStart(World);
+                Trace($"CLASSIC_START map={classicMap.id} units={spawned}");
+                return;
+            }
 
             World.Combat.Spawn("hq", 0, MapBuilder.PlayerHq(0));
             World.Combat.Spawn("hq", 1, MapBuilder.PlayerHq(1));

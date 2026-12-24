@@ -295,6 +295,8 @@ namespace GlobalFire.Core
         public bool annihilationVictoryEnabled;
         /// <summary>全歼判定中不计入的单位/建筑定义（例如若规定采矿车或 MCV 不算存活，就列在此处）。</summary>
         public string[] annihilationExcludedDefIds;
+        /// <summary>开局资金（gamemodes.json）；0 / 缺省时沿用原创模式的 800。classic_ra2 取红警2 遭遇战默认 10000。</summary>
+        public int startingCredits;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef
