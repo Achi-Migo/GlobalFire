@@ -1,0 +1,87 @@
+{
+  "placementStep": 36.0,
+  "placementRings": 6,
+  "powerMargin": 0,
+  "difficulties": [
+    {
+      "level": 0,
+      "decisionIntervalTicks": 45,
+      "harvesterTarget": 1,
+      "maxDefenses": 1,
+      "maxProductionQueue": 1,
+      "attackWaveSize": 4,
+      "firstAttackTick": 4800,
+      "attackIntervalTicks": 2400,
+      "defendRadius": 200.0
+    },
+    {
+      "level": 1,
+      "decisionIntervalTicks": 20,
+      "harvesterTarget": 2,
+      "maxDefenses": 2,
+      "maxProductionQueue": 2,
+      "attackWaveSize": 6,
+      "firstAttackTick": 3600,
+      "attackIntervalTicks": 1800,
+      "defendRadius": 240.0
+    },
+    {
+      "level": 2,
+      "decisionIntervalTicks": 12,
+      "harvesterTarget": 3,
+      "maxDefenses": 3,
+      "maxProductionQueue": 3,
+      "attackWaveSize": 8,
+      "firstAttackTick": 2400,
+      "attackIntervalTicks": 1200,
+      "defendRadius": 280.0
+    }
+  ],
+  "sides": [
+    {
+      "side": "allies",
+      "powerPlant": "ra2_allied_power_plant",
+      "buildOrder": [
+        "ra2_allied_power_plant",
+        "ra2_allied_refinery",
+        "ra2_allied_barracks",
+        "ra2_allied_power_plant",
+        "ra2_allied_war_factory",
+        "ra2_allied_radar"
+      ],
+      "defenses": [
+        "ra2_pillbox",
+        "ra2_prism_tower"
+      ],
+      "infantry": [
+        "ra2_gi"
+      ],
+      "vehicles": [
+        "ra2_grizzly",
+        "ra2_ifv"
+      ]
+    },
+    {
+      "side": "soviets",
+      "powerPlant": "ra2_tesla_reactor",
+      "buildOrder": [
+        "ra2_tesla_reactor",
+        "ra2_soviet_refinery",
+        "ra2_soviet_barracks",
+        "ra2_tesla_reactor",
+        "ra2_soviet_war_factory",
+        "ra2_soviet_radar"
+      ],
+      "defenses": [
+        "ra2_sentry_gun",
+        "ra2_tesla_coil"
+      ],
+      "infantry": [
+        "ra2_conscript"
+      ],
+      "vehicles": [
+        "ra2_rhino"
+      ]
+    }
+  ]
+}

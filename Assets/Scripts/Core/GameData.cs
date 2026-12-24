@@ -355,6 +355,65 @@ namespace GlobalFire.Core
         public int FootprintH => footprint != null && footprint.Length >= 2 ? footprint[1] : 1;
     }
 
+    /// <summary>ai.json 难度档（GF-P1-12）。</summary>
+    [Serializable]
+    public class AiDifficultyDef
+    {
+        public int level;
+        public int decisionIntervalTicks = 20;
+        public int harvesterTarget = 2;
+        public int maxDefenses = 1;
+        public int maxProductionQueue = 2;
+        public int attackWaveSize = 6;
+        public int firstAttackTick = 2400;
+        public int attackIntervalTicks = 1500;
+        public float defendRadius = 220f;
+    }
+
+    /// <summary>ai.json 阵营建造顺序与兵种偏好（GF-P1-12）。</summary>
+    [Serializable]
+    public class AiSideDef
+    {
+        public string side;
+        public string powerPlant;
+        public string[] buildOrder;
+        public string[] defenses;
+        public string[] infantry;
+        public string[] vehicles;
+    }
+
+    /// <summary>ai.json 根对象：classic_ra2 遭遇战 AI（GF-P1-12）。</summary>
+    [Serializable]
+    public class AiTable
+    {
+        public float placementStep = 36f;
+        public int placementRings = 6;
+        public int powerMargin;
+        public AiDifficultyDef[] difficulties;
+        public AiSideDef[] sides;
+
+        public AiDifficultyDef Difficulty(int level)
+        {
+            if (difficulties == null || difficulties.Length == 0) return new AiDifficultyDef { level = level };
+            AiDifficultyDef best = difficulties[0];
+            foreach (var d in difficulties)
+            {
+                if (d == null) continue;
+                if (d.level == level) return d;
+                if (d.level <= level && d.level > best.level) best = d;
+            }
+            return best;
+        }
+
+        public AiSideDef Side(string side)
+        {
+            if (sides == null || string.IsNullOrEmpty(side)) return null;
+            foreach (var s in sides)
+                if (s != null && s.side == side) return s;
+            return null;
+        }
+    }
+
     /// <summary>buildings.json 根对象。</summary>
     [Serializable]
     public class BuildingTable

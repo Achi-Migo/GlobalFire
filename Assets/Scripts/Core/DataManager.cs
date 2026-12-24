@@ -24,6 +24,8 @@ namespace GlobalFire.Core
         public Dictionary<string, BuildingDef> Buildings { get; } = new();
         /// <summary>buildings.json 根配置（格尺寸、邻接半径、建造厂/基地车 id、页签）。</summary>
         public BuildingTable Construction { get; private set; } = new();
+        /// <summary>classic_ra2 遭遇战 AI 参数（ai.json，GF-P1-12）。</summary>
+        public AiTable Ai { get; private set; } = new();
         public Dictionary<string, CardDef> Cards { get; } = new();
         public CounterTable Counters { get; private set; } = new();
 
@@ -99,6 +101,7 @@ namespace GlobalFire.Core
 
                 LoadPower();
                 LoadBuildings();
+                LoadAi();
 
                 GameModes.Clear();
                 DefaultGameModeId = null;
@@ -190,6 +193,44 @@ namespace GlobalFire.Core
                 if (b.side != "allies" && b.side != "soviets" && b.side != "both")
                     LoadErrors.Add($"power.json '{b.defId}' side 非法: '{b.side}'");
             }
+        }
+
+        void LoadAi()
+        {
+            var raw = ReadRaw("ai.json").Trim();
+            var parsed = string.IsNullOrEmpty(raw) ? null : JsonUtility.FromJson<AiTable>(raw);
+            if (parsed?.sides == null || parsed.difficulties == null || parsed.difficulties.Length == 0)
+            {
+                LoadErrors.Add("ai.json 为空或解析失败");
+                Ai = new AiTable();
+                return;
+            }
+            Ai = parsed;
+            if (parsed.placementStep <= 0f || parsed.placementRings <= 0)
+                LoadErrors.Add("ai.json placementStep/placementRings 必须 > 0");
+            foreach (var d in parsed.difficulties)
+            {
+                if (d == null) { LoadErrors.Add("ai.json 存在空难度档"); continue; }
+                if (d.decisionIntervalTicks <= 0 || d.attackIntervalTicks <= 0 || d.attackWaveSize <= 0)
+                    LoadErrors.Add($"ai.json 难度 {d.level} 周期/波次必须 > 0");
+            }
+            foreach (var s in parsed.sides)
+            {
+                if (s == null || string.IsNullOrEmpty(s.side)) { LoadErrors.Add("ai.json 存在空阵营"); continue; }
+                CheckAiIds(s.side, new[] { s.powerPlant });
+                CheckAiIds(s.side, s.buildOrder);
+                CheckAiIds(s.side, s.defenses);
+                CheckAiIds(s.side, s.infantry);
+                CheckAiIds(s.side, s.vehicles);
+            }
+        }
+
+        void CheckAiIds(string side, string[] ids)
+        {
+            if (ids == null) return;
+            foreach (var id in ids)
+                if (string.IsNullOrEmpty(id) || !Units.ContainsKey(id))
+                    LoadErrors.Add($"ai.json 阵营 {side} 引用未知定义: '{id}'");
         }
 
         void LoadBuildings()

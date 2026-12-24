@@ -20,7 +20,7 @@
 | GF-P1-09 | 2 | 黑幕与雷达电力联动 | done | 2026-12-24 08:20 |
 | GF-P1-10 | 2 | 经典四页签侧边栏 | done | 2026-12-24 08:25 |
 | GF-P1-11 | 2 | 全歼胜利条件 | done | 2026-12-24 08:28 |
-| GF-P1-12 | 3 | 基地建设遭遇战 AI | pending | — |
+| GF-P1-12 | 3 | 基地建设遭遇战 AI | done | 2026-12-24 08:33 |
 | GF-P1-13 | 3 | 经典遭遇战地图 | pending | — |
 | GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | pending | — |
 | GF-P1-15 | 3 | 经典模式音效与提示事件 | pending | — |
@@ -361,3 +361,29 @@
 
 - 重试次数：0 / 3
 - 备注：PresentationFrame 已有 WinnerId/EndReason，无需改动。经典模式不设时间上限（红警2无限时）。
+
+### GF-P1-12 · 会建基地的遭遇战 AI（Skirmish）
+
+- 状态：done
+- 完成时间：2026-12-24 08:33 IST
+- 提交：见本节所在提交（feat(ai): GF-P1-12 …）
+- 改动文件：
+  - `Assets/Data/ai.json`、`Assets/Resources/Data/ai.json`（新增，逐字节一致；.meta guid=0ff414dd26794c799565b6cc90ed18b1 / 21c106276d2d49ba9ed6bcfbb7afa692）— 放置搜位步长/环数、电力余量；3 档难度（决策周期 45/20/12、采矿车目标、防御塔上限、生产队列上限、进攻波次规模、首波/间隔 tick、防守半径）；盟军/苏军建造顺序、电厂、防御塔、步兵、载具偏好
+  - `Assets/Scripts/Core/GameData.cs` — AiDifficultyDef / AiSideDef / AiTable
+  - `Assets/Scripts/Core/DataManager.cs` — `Ai` 属性与 LoadAi（校验数值与引用的定义 id 均存在）
+  - `Assets/Scripts/Runtime/SkirmishAiDirector.cs` — classic_ra2 分支 CollectClassic：展开 MCV → 按建造顺序建设（电力不足先插电厂）→ 就绪即放置（基地方环搜位，PlacementRules.CanPlaceClassic 校验，无位可放则取消退款）→ 建造顺序完成后补防御塔（朝敌方）→ 有精炼厂时补足采矿车 → 兵营/战车工厂按队列上限交替生产（为下一座建筑预留资金）→ 基地遇袭就近防守，按难度定时成波进攻。全部确定性遍历、只产出标准 PlayerCommand（Deploy / ConstructStart / Build / ConstructCancel / Train / AttackMove），兼容掉线托管。原创模式逻辑不变
+  - `Assets/Tests/EditMode/Ra2SkirmishAiTests.cs`（新增，+ .meta guid=c794ec9309e94e84bacb053075fe9272
+fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 tick 内双方建成精炼厂并产出部队（实测 tick 540 达成）、同种子确定性（Hard，1500 tick 校验和一致）、原创模式不发经典建造指令
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 305 项通过（300 + 新增 5）；PlayMode 8 项通过；覆盖率 66.96%（Reports/ci-20261224-030211） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 备注：MatchSessionRunner 仍按 SkirmishAiDirector.DecisionIntervalTicks（原硬编码 45/20/12）调度，ai.json 中的决策周期取相同数值；AI 宿主侧状态（下次进攻 tick）不进快照，指令本身走确定性指令流。采矿车沿用 gameplay.harvesterDefId（miner）。

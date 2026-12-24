@@ -524,7 +524,7 @@
       "sprint": 3,
       "track": "ai_map",
       "title": "会建基地的遭遇战 AI（Skirmish）",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-11",
         "GF-P1-10"
