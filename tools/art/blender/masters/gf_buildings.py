@@ -299,14 +299,14 @@ def build_tesla_reactor(M):
     tops = []
     for i, x in enumerate((-0.30, 0.30)):
         tw = empty(f"building_coil_{i}", t4, col, loc=(x, 0.05, 0.0))
-        B.track(cyl(f"building_coil_{i}_post", 0.06, 0.55, m["insulator"], tw, col, base=True, seg=14, bevel=0.0))
+        B.track(cyl(f"building_coil_{i}_post", 0.09, 0.55, m["insulator"], tw, col, base=True, seg=14, bevel=0.0))
         rings_ = []
         for k in range(5):
-            rr = 0.15 - k * 0.012
-            rg = ring(f"building_coil_{i}_ring{k}", rr, rr - 0.035, 0.045, m["copper"], tw, col, loc=(0, 0, 0.12 + k * 0.09), seg=24)
+            rr = 0.19 - k * 0.014   # Phase A2：线圈加粗（斜视角 720p 下可读）
+            rg = ring(f"building_coil_{i}_ring{k}", rr, rr - 0.05, 0.06, m["copper"], tw, col, loc=(0, 0, 0.12 + k * 0.09), seg=24)
             B.track(rg)
             rings_.append(rg)
-        top = sphere(f"building_coil_{i}_electrode", 0.09, m["light"], tw, col, loc=(0, 0, 0.66), seg=18, rings_=10)
+        top = sphere(f"building_coil_{i}_electrode", 0.11, m["light"], tw, col, loc=(0, 0, 0.66), seg=18, rings_=10)
         B.track(top)
         B.lights.append(top)
         tops.append((x, 0.05, 1.12 + 0.66))

@@ -4,7 +4,7 @@
     blender --background <master.blend> --python tools/art/blender/gf_bake_master.py -- \
         --out build/art/raw/<defId> --spec build/art/specs/<defId>_bake.json [--samples 16] [--scale 1.0] [--no-shadow]
 
-输出 <out>/<part>/{albedo|normal|mst|emit|alpha|shadow}_<anim>_dNN_fNN.png 与 <out>/bake_info.json（挂点投影等）。
+输出 <out>/<part>/{albedo|normal|mst|emit|alpha|ao|shadow}_<anim>_dNN_fNN.png 与 <out>/bake_info.json（挂点投影等）。
 相机/太阳/通道由 gf_master_lib 重建，母版里被改动的 GF_Rig 不会影响结果（保证与游戏投影一致）。
 """
 import json
@@ -17,7 +17,7 @@ import gf_master_lib as gl  # noqa: E402
 import bpy  # noqa: E402
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
 
-CHANNELS = ["albedo", "normal", "mst", "emit", "alpha", "shadow"]
+CHANNELS = ["albedo", "normal", "mst", "emit", "alpha", "ao", "shadow"]
 
 
 def arg(argv, name, default=None):
@@ -65,6 +65,9 @@ def main():
     scene.view_settings.look = "None"
     scene.render.use_compositing = True
     root, cam, sun = gl.build_rig(scene)
+    ng = bpy.data.node_groups.get(gl.MASTER_GROUP)
+    if ng is not None:
+        gl.ensure_group_ao(ng)
     gl.ensure_view_layer_passes(scene)
     info = {"defId": spec["defId"], "blender": bpy.app.version_string, "samples": samples, "scale": scale,
             "master": bpy.data.filepath, "stage": scene.get("gf_stage", "unknown"), "parts": {},

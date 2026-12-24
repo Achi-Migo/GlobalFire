@@ -5,10 +5,14 @@
   "spec_doc": "docs/hd2d-ra2-asset-spec.md",
   "camera": {
     "projection": "orthographic",
-    "pitchDeg": 56,
+    "pitchDeg": 30,
     "sliceModePitchDeg": 38,
     "direction0": "north (+Z), clockwise",
-    "pivot": "model origin = ground contact point = frame center"
+    "pivot": "model origin = ground contact point = frame center",
+    "yawDeg": 45,
+    "classicPreset": "ra2_dimetric (Assets/Scripts/Presentation/Contracts/CameraProjection.cs)",
+    "legacyPitchDeg": 56,
+    "note": "Phase A2: RA2-style 2:1 dimetric (pitch asin(1/2)=30deg, yaw 45deg). orthoScale/frameSize re-fit: infantry x1.5 / frame 192 (infantry modelled at 1.3x readability scale), buildings x4/3 / frame x1.25, vehicles unchanged."
   },
   "channels": {
     "albedo": "RGBA8 基础色，无烘焙阴影/光照",
@@ -118,8 +122,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "anims": [
             {
               "name": "idle",
@@ -201,8 +205,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 2.0,
+          "frameSize": 192,
+          "orthoScale": 3.0,
           "anims": [
             {
               "name": "idle",
@@ -254,8 +258,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "anims": [
             {
               "name": "idle",
@@ -298,8 +302,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "anims": [
             {
               "name": "idle",
@@ -591,8 +595,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "anims": [
             {
               "name": "idle",
@@ -660,8 +664,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.8,
+          "frameSize": 192,
+          "orthoScale": 2.7,
           "anims": [
             {
               "name": "idle",
@@ -713,8 +717,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "anims": [
             {
               "name": "idle",
@@ -995,8 +999,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 9.6,
+          "frameSize": 640,
+          "orthoScale": 12.8,
           "anims": [
             {
               "name": "build_up",
@@ -1049,8 +1053,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "build_up",
@@ -1122,8 +1126,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "build_up",
@@ -1195,8 +1199,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "build_up",
@@ -1255,8 +1259,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "build_up",
@@ -1315,8 +1319,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -1375,8 +1379,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -1435,8 +1439,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -1495,8 +1499,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -1555,8 +1559,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "build_up",
@@ -1615,8 +1619,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "build_up",
@@ -1675,8 +1679,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -1735,8 +1739,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -1795,8 +1799,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 2.4,
+          "frameSize": 320,
+          "orthoScale": 3.2,
           "anims": [
             {
               "name": "build_up",
@@ -1861,8 +1865,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.2,
+          "frameSize": 320,
+          "orthoScale": 5.6,
           "anims": [
             {
               "name": "build_up",
@@ -1899,8 +1903,8 @@
         {
           "part": "turret",
           "dirs": 16,
-          "frameSize": 256,
-          "orthoScale": 4.2,
+          "frameSize": 320,
+          "orthoScale": 5.6,
           "anims": [
             {
               "name": "idle",
@@ -1945,8 +1949,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 2.4,
+          "frameSize": 320,
+          "orthoScale": 3.2,
           "anims": [
             {
               "name": "build_up",
@@ -1983,8 +1987,8 @@
         {
           "part": "turret",
           "dirs": 16,
-          "frameSize": 256,
-          "orthoScale": 4.2,
+          "frameSize": 320,
+          "orthoScale": 5.6,
           "anims": [
             {
               "name": "idle",
@@ -2026,8 +2030,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.2,
+          "frameSize": 320,
+          "orthoScale": 5.6,
           "anims": [
             {
               "name": "build_up",
@@ -2095,8 +2099,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -2155,8 +2159,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
+          "frameSize": 640,
+          "orthoScale": 9.6,
           "anims": [
             {
               "name": "build_up",
@@ -2215,8 +2219,8 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
+          "frameSize": 320,
+          "orthoScale": 6.4,
           "anims": [
             {
               "name": "idle",

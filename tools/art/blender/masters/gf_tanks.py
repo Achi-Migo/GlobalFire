@@ -9,10 +9,11 @@ import math
 from gf_kit import (PAL, box, cyl, empty, frustum, hull, join, key, make_mat, ring, sphere, standard_materials)
 
 STYLE = {
-    "ra2_grizzly": dict(side="allies", length=2.30, width=1.26, track_w=0.30, wheel_r=0.115, wheels=6, wheel_z=0.135,
-                        skirts=True, hull_top=0.47, ring_r=0.34, barrel_r=0.042, barrel_len=1.0, turret="wedge"),
-    "ra2_rhino": dict(side="soviets", length=2.36, width=1.34, track_w=0.34, wheel_r=0.15, wheels=5, wheel_z=0.165,
-                      skirts=False, hull_top=0.47, ring_r=0.38, barrel_r=0.052, barrel_len=1.05, turret="cast"),
+    # Phase A2（红警2式厚重感）：车体加宽、履带加宽、炮塔放大、炮管加粗（720p 斜视角下 >= 3 px）
+    "ra2_grizzly": dict(side="allies", length=2.30, width=1.36, track_w=0.35, wheel_r=0.12, wheels=6, wheel_z=0.135,
+                        skirts=True, hull_top=0.47, ring_r=0.37, barrel_r=0.060, barrel_len=0.98, turret="wedge", turret_k=1.22),
+    "ra2_rhino": dict(side="soviets", length=2.36, width=1.46, track_w=0.40, wheel_r=0.155, wheels=5, wheel_z=0.165,
+                      skirts=False, hull_top=0.47, ring_r=0.42, barrel_r=0.074, barrel_len=1.02, turret="cast", turret_k=1.10),
 }
 
 
@@ -216,7 +217,7 @@ def build_turret(M, mats, st):
     z0 = st["hull_top"] + 0.04
     if al:
         # 楔形焊接炮塔：前窄后宽，侧面内倾；尾舱外伸
-        k_ = 1.12
+        k_ = st.get("turret_k", 1.12)
         bot = [(-0.40 * k_, -0.55 * k_), (0.40 * k_, -0.55 * k_), (0.43 * k_, 0.05), (0.26 * k_, 0.46 * k_), (-0.26 * k_, 0.46 * k_), (-0.43 * k_, 0.05)]
         topp = [(-0.33 * k_, -0.50 * k_), (0.33 * k_, -0.50 * k_), (0.35 * k_, 0.02), (0.19 * k_, 0.34 * k_), (-0.19 * k_, 0.34 * k_), (-0.35 * k_, 0.02)]
         h = 0.29
@@ -248,9 +249,10 @@ def build_turret(M, mats, st):
         mantlet_y, mantlet = 0.50, (0.32, 0.10, 0.17)
     else:
         # 铸造圆炮塔：扁球体 + 前部厚装甲
-        sphere("turret_body", 0.5, mats["armor"], pr, col, loc=(0, -0.05, z0 + 0.02), scale=(0.98, 1.08, 0.52), seg=28, rings_=14)
+        tk_ = st.get("turret_k", 1.0)
+        sphere("turret_body", 0.5, mats["armor"], pr, col, loc=(0, -0.05, z0 + 0.02), scale=(0.98 * tk_, 1.08 * tk_, 0.44 * tk_), seg=12, rings_=6)   # A2：低分段铸造炮塔，块面感
         # 阵营色：炮塔顶部弧形顶盖（按规格：炮塔顶部 + 车体前斜甲）
-        sphere("turret_roof_team", 0.5, mats["team"], pr, col, loc=(0, -0.05, z0 + 0.035), scale=(0.62, 0.70, 0.52), seg=24, rings_=12)
+        sphere("turret_roof_team", 0.5, mats["team"], pr, col, loc=(0, -0.05, z0 + 0.035), scale=(0.62 * tk_, 0.70 * tk_, 0.44 * tk_), seg=12, rings_=6)
         # 侧面附加装甲盒（焊接感）
         for sx in (-1, 1):
             hull(f"turret_side_armor_{'L' if sx < 0 else 'R'}", [

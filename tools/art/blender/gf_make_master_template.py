@@ -3,7 +3,7 @@
     blender --background --factory-startup --python tools/art/blender/gf_make_master_template.py -- \
         --out art/masters/_template/gf_master_template.blend
 
-模板内容：GF_Rig（与游戏一致的 56° 正交相机 + 太阳）、标准集合、GF_MasterSurface 节点组与示例材质、
+模板内容：GF_Rig（与游戏一致的红警2式 2:1 斜视角正交相机（俯角 30°、偏航 45°） + 太阳）、标准集合、GF_MasterSurface 节点组与示例材质、
 Cycles AOV 通道（albedo/normal/mst/emit/alpha）+ 阴影捕捉 + 合成器文件输出、GF_README 文本、单位/尺度。
 可重复生成：同一 Blender 版本下内容一致（.blend 二进制本身含时间戳，不做字节级比较）。
 """
@@ -48,6 +48,7 @@ def main():
         "gf_kind": "template",
         "gf_stage": "template",
         "gf_pitch_deg": gl.PITCH_DEG,
+        "gf_yaw_deg": gl.YAW_DEG,
         "gf_wu_per_m": gl.WU_PER_M,
         "gf_sun_euler_unity": list(gl.SUN_EULER_UNITY),
         "gf_parts": [],

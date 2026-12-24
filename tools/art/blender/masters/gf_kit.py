@@ -27,15 +27,16 @@ KIT_DIR = ROOT / "art/materials/cc0"
 
 # ------------------------------------------------------------------ 调色板（sRGB hex，见 art-bible §4）
 PAL = {
-    "allied_steel": "#8E99A3", "allied_steel_lt": "#A7B1BA", "allied_dark": "#5E6973",
-    "soviet_armor": "#85705F", "soviet_armor_dk": "#6E5444", "soviet_rust": "#7A4A33",
+    # Phase A2：比 Phase A 更饱和（盟军蓝灰钢偏蓝、苏军红褐装甲偏红），仍是中等饱和，阵营色/功能灯最饱和
+    "allied_steel": "#7487A0", "allied_steel_lt": "#93A7BD", "allied_dark": "#46566C",
+    "soviet_armor": "#8C503C", "soviet_armor_dk": "#5E3527", "soviet_rust": "#6E3322",
     "neutral_dark": "#38393B", "tread": "#292A2B", "glass": "#4D8CB3",
     "team_grey": "#9A9A9A",
     "light_warm": "#FFC04D", "light_tesla": "#73BFFF", "light_green": "#59A659",
     "concrete": "#9A968E", "concrete_dk": "#77736C",
     "copper": "#B0714A", "brass": "#A88B4A", "insulator": "#D9D2C3",
-    "uniform_allied": "#6F7A70", "uniform_allied_lt": "#8A947F", "webbing": "#5A5446",
-    "uniform_soviet": "#6D6248", "coat_soviet": "#6A5F45", "fur": "#5A4A3A",
+    "uniform_allied": "#647A55", "uniform_allied_lt": "#83976C", "webbing": "#5A5446",
+    "uniform_soviet": "#6D6248", "coat_soviet": "#715B3B", "fur": "#5A4A3A",
     "skin": "#C89A7A", "boot": "#3A3330", "gun": "#3C3D3F", "wood": "#7A5236",
     "sandbag": "#9C8C6A", "soot": "#262321", "rubble": "#7E7870",
 }
@@ -95,8 +96,9 @@ def _n(nt, typ, **kw):
 
 
 def make_mat(name, base, kit=None, metal=0.5, smooth=0.5, team=0.0, emit=0.0, emit_color=None,
-             detail=0.45, bump=0.25, tex_scale=1.0, smooth_var=0.12, bevel=0.022, ao=0.12,
-             rust_kit=None, rust_color=None, rust=0.0, char_ok=True):
+             detail=0.45, bump=0.25, tex_scale=1.0, smooth_var=0.12, bevel=0.022, ao=0.22,
+             rust_kit=None, rust_color=None, rust=0.0, char_ok=True,
+             paint=True, paint_var=0.16, edge=0.9, edge_r=0.045, grime=0.55, grime_h=0.45):
     """GF_MasterSurface 材质。
 
     base: sRGB hex 基础色；kit: CC0 贴图组名（取 color 亮度做明暗细节、roughness 做光滑度变化、亮度做凹凸）。
@@ -175,14 +177,17 @@ def make_mat(name, base, kit=None, metal=0.5, smooth=0.5, team=0.0, emit=0.0, em
         col = mix.outputs[2]
     # 缝隙 AO（<=12% 压暗）
     if ao > 0:
-        aon = _n(nt, "ShaderNodeAmbientOcclusion", samples=8, only_local=True)
-        aon.inputs["Distance"].default_value = 0.06
+        aon = _n(nt, "ShaderNodeAmbientOcclusion", samples=8, only_local=False)
+        aon.inputs["Distance"].default_value = 0.08
         am = _n(nt, "ShaderNodeMapRange")
         L(aon.outputs["AO"], am.inputs["Value"])
         am.inputs["To Min"].default_value = 1.0 - ao; am.inputs["To Max"].default_value = 1.0
         sc2 = _n(nt, "ShaderNodeVectorMath", operation="SCALE")
         L(col, sc2.inputs[0]); L(am.outputs[0], sc2.inputs["Scale"])
         col = sc2.outputs[0]
+    # —— Phase A2 红警2式手绘质感（全部程序化、确定性；方向性主光/体积 AO/描边在烘焙后处理里统一加）——
+    if paint and emit <= 0.0:
+        col = _paint_layers(nt, col, base, paint_var, edge, edge_r, grime, grime_h)
     # 焦痕（受损状态，gf_char 由对象属性 K 帧）
     if char_ok:
         ach = _n(nt, "ShaderNodeAttribute", attribute_type="OBJECT", attribute_name="gf_char")
@@ -235,6 +240,70 @@ def make_mat(name, base, kit=None, metal=0.5, smooth=0.5, team=0.0, emit=0.0, em
     return mat
 
 
+def _paint_layers(nt, col, base, paint_var, edge, edge_r, grime, grime_h):
+    """手绘层：1) 物体空间拉伸噪声做“笔触”明度起伏；2) 倒角法线 vs 几何法线检测硬边，画亮的磨损边；
+    3) 低处 + 噪声的泥污。返回新的颜色 socket（线性）。"""
+    L = nt.links.new
+    tc = _n(nt, "ShaderNodeTexCoord")
+    # 1) 笔触：竖向拉长（墙面雨痕/刷痕），±paint_var
+    if paint_var > 0:
+        mpb = _n(nt, "ShaderNodeMapping")
+        mpb.inputs["Scale"].default_value = (28.0, 28.0, 6.0)
+        L(tc.outputs["Object"], mpb.inputs["Vector"])
+        nb = _n(nt, "ShaderNodeTexNoise")
+        nb.inputs["Scale"].default_value = 1.0
+        nb.inputs["Detail"].default_value = 3.0
+        nb.inputs["Roughness"].default_value = 0.55
+        L(mpb.outputs[0], nb.inputs["Vector"])
+        mr = _n(nt, "ShaderNodeMapRange")
+        L(nb.outputs["Fac"], mr.inputs["Value"])
+        mr.inputs["From Min"].default_value = 0.30; mr.inputs["From Max"].default_value = 0.70
+        mr.inputs["To Min"].default_value = 1.0 - paint_var; mr.inputs["To Max"].default_value = 1.0 + paint_var
+        sc = _n(nt, "ShaderNodeVectorMath", operation="SCALE")
+        L(col, sc.inputs[0]); L(mr.outputs[0], sc.inputs["Scale"])
+        col = sc.outputs[0]
+    geo = _n(nt, "ShaderNodeNewGeometry")
+    # 2) 磨损亮边：硬边处倒角法线偏离几何法线
+    if edge > 0:
+        bv = _n(nt, "ShaderNodeBevel", samples=8)
+        bv.inputs["Radius"].default_value = edge_r
+        dt = _n(nt, "ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        L(bv.outputs["Normal"], dt.inputs[0]); L(geo.outputs["Normal"], dt.inputs[1])
+        em = _n(nt, "ShaderNodeMapRange")
+        L(dt.outputs["Value"], em.inputs["Value"])
+        em.inputs["From Min"].default_value = 0.995; em.inputs["From Max"].default_value = 0.80
+        em.inputs["To Min"].default_value = 0.0; em.inputs["To Max"].default_value = edge
+        hi = _n(nt, "ShaderNodeMix", data_type="RGBA", blend_type="SCREEN")
+        hi.inputs[0].default_value = 0.85
+        L(col, hi.inputs[6]); hi.inputs[7].default_value = hexlin("#D8D2C4")
+        mx = _n(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MIX")
+        L(em.outputs[0], mx.inputs[0]); L(col, mx.inputs[6]); L(hi.outputs[2], mx.inputs[7])
+        col = mx.outputs[2]
+    # 3) 泥污：离地 grime_h 米内渐强，叠低频噪声斑块
+    if grime > 0:
+        sz = _n(nt, "ShaderNodeSeparateXYZ")
+        L(geo.outputs["Position"], sz.inputs[0])
+        zm = _n(nt, "ShaderNodeMapRange")
+        L(sz.outputs["Z"], zm.inputs["Value"])
+        zm.inputs["From Min"].default_value = 0.0; zm.inputs["From Max"].default_value = grime_h
+        zm.inputs["To Min"].default_value = 1.0; zm.inputs["To Max"].default_value = 0.15
+        ng = _n(nt, "ShaderNodeTexNoise")
+        ng.inputs["Scale"].default_value = 3.0
+        ng.inputs["Detail"].default_value = 5.0
+        L(tc.outputs["Object"], ng.inputs["Vector"])
+        nm = _n(nt, "ShaderNodeMapRange")
+        L(ng.outputs["Fac"], nm.inputs["Value"])
+        nm.inputs["From Min"].default_value = 0.38; nm.inputs["From Max"].default_value = 0.66
+        mul = _n(nt, "ShaderNodeMath", operation="MULTIPLY")
+        L(zm.outputs[0], mul.inputs[0]); L(nm.outputs[0], mul.inputs[1])
+        amt = _n(nt, "ShaderNodeMath", operation="MULTIPLY", use_clamp=True)
+        L(mul.outputs[0], amt.inputs[0]); amt.inputs[1].default_value = grime
+        gm = _n(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+        L(amt.outputs[0], gm.inputs[0]); L(col, gm.inputs[6]); gm.inputs[7].default_value = hexlin("#6B5440")
+        col = gm.outputs[2]
+    return col
+
+
 def standard_materials(side):
     """统一材质语言。side: allies / soviets。返回 {role: material}。"""
     al = side == "allies"
@@ -246,9 +315,9 @@ def standard_materials(side):
         m["team"] = make_mat("GF_allied_team", PAL["team_grey"], kit="painted_steel", metal=0.45, smooth=0.55, team=1.0, detail=0.35)
         m["light"] = make_mat("GF_allied_light", PAL["light_warm"], metal=0.1, smooth=0.8, emit=1.0, emit_color=PAL["light_warm"], bevel=0.0, char_ok=False)
     else:
-        m["armor"] = make_mat("GF_soviet_armor", PAL["soviet_armor"], kit="worn_steel", metal=0.55, smooth=0.42, detail=0.5, tex_scale=0.8,
+        m["armor"] = make_mat("GF_soviet_armor", PAL["soviet_armor"], kit="worn_steel", metal=0.55, smooth=0.42, detail=0.9, tex_scale=0.8,
                               rust_kit="soviet_armor", rust_color=PAL["soviet_rust"], rust=0.45)
-        m["armor_lt"] = make_mat("GF_soviet_armor_lt", "#927B68", kit="worn_steel", metal=0.55, smooth=0.44, detail=0.45, tex_scale=0.8,
+        m["armor_lt"] = make_mat("GF_soviet_armor_lt", "#A3624A", kit="worn_steel", metal=0.55, smooth=0.44, detail=0.45, tex_scale=0.8,
                                  rust_kit="soviet_armor", rust_color=PAL["soviet_rust"], rust=0.35)
         m["armor_dk"] = make_mat("GF_soviet_armor_dk", PAL["soviet_armor_dk"], kit="worn_steel", metal=0.55, smooth=0.4, detail=0.5,
                                  rust_kit="soviet_armor", rust_color=PAL["soviet_rust"], rust=0.4)

@@ -127,6 +127,7 @@ def main():
         "gf_stage": "greybox",
         "gf_footprint": spec.get("footprint") or [],
         "gf_pitch_deg": gl.PITCH_DEG,
+        "gf_yaw_deg": gl.YAW_DEG,
         "gf_wu_per_m": gl.WU_PER_M,
         "gf_sun_euler_unity": list(gl.SUN_EULER_UNITY),
         "gf_parts": [{k: v for k, v in p.items() if k != "anims"} for p in parts],

@@ -31,7 +31,7 @@
 ## 3. 命令
 
 ```bash
-# 母版模板（相机 56° 正交、太阳、集合、GF_MasterSurface、AOV、合成器、GF_README）
+# 母版模板（相机 30°/45° 斜视角正交（A2；旧版 56°）、太阳、集合、GF_MasterSurface、AOV、合成器、GF_README）
 python3 -B tools/art/art_pipeline.py template
 
 # 灰模母版：单个（入库位置 art/masters）/ 全部（本地 build/art/masters）
@@ -61,7 +61,7 @@ python3 -B tools/art/audit_deliverables.py
 ## 4. 烘焙流程细节
 
 1. `gf_bake_master.py` 校验母版 `gf_spec_version`、`gf_def_id`，以及每段动画的时间轴区间与帧数是否与资产清单一致（不一致直接失败）。
-2. 重建相机（56° 正交、按部件 orthoScale）与渲染设置，忽略母版里对 GF_Rig 的改动。
+2. 重建相机（A2：俯角 30°、偏航 45° 的 2:1 斜视角正交，相机在西南方；按部件 orthoScale）与渲染设置，忽略母版里对 GF_Rig 的改动。
 3. 只显示当前部件集合（hull / turret / body / building），对每个方向旋转 `GF_Root`（俯视顺时针），逐帧渲染。
 4. 合成器把 AOV 除以覆盖率还原直通值：albedo 转 sRGB，normal / mst / emit / alpha / shadow 保持线性。
 5. `art_pipeline.py` 组装交付单帧（Albedo RGBA、Normal RGB、MSTE RGBA），同部件全部动画共用一个紧致裁切 → `atlas_packer.pack_sequence_atlas` 打包，meta 追加 fps/loop/worldSize/pivotShift/来源。
@@ -118,3 +118,12 @@ python3 -B tools/art/audit_deliverables.py
   python3 -B tools/art/gen_provenance.py && python3 -B tools/art/validate_art.py
   ```
 
+## 9. Phase A2：红警2 式斜视角 + 手绘预渲染质感（2026-12-24，等待用户批准）
+
+- 相机：经典模式改用 `ra2_dimetric` 预设（俯角 30° = asin(1/2)、偏航 45°、正交 112 / HD 100），由 `gamemodes.json` 的 `cameraProjection` 选择；`globalfire_original` 仍是 `legacy_topdown`（56° / 0 / 136 / 118）。代码：`Presentation/Contracts/CameraProjection.cs`、`UI/RtsCamera.cs`、`GlobalFire_HD2D_UnitLit.shader`（LiftBelowGround）、`TerrainView.cs`（太阳偏航 +166°）。测试：`Tests/EditMode/Visual/CameraProjectionTests.cs`。
+- 烘焙相机同步为 30°/45°（`gf_master_lib.py` `SPEC_VERSION = "gf-master-2"`，旧母版需重建）；新增 `gf_ao` AOV 与合成器 `ao` 通道。
+- 手绘后处理 `tools/art/paint_post.py`：`bake` 默认对每帧执行（`--no-paint` 关闭），参数集中在 `STYLE` 字典（形体明暗、AO、缝隙、饱和、色阶化、锐化、描边、MSTE 压低），详见美术圣经 §5。
+- 母版材质手绘层：`masters/gf_kit.py` `make_mat(paint=…, edge=…, grime=…)`；调色板加饱和（盟军蓝钢 #7487A0、苏军红褐 #8C503C）；步兵可读性放大 1.3；坦克加宽加粗；犀牛炮塔低分段铸造块面；磁暴反应堆线圈加粗。
+- 取景：清单里步兵 orthoScale ×1.5 / 单帧 192，建筑 orthoScale ×4/3 / 单帧 ×1.25（斜视角下物体在画面里更高）；载具不变 256 / 4.2。规格单由 `gen_art_specs.py` 重新生成。
+- 展示场景：harness `showcase` 场景（classic_ra2，六个样板放在地图中心，盟军在画面左、苏军在画面右），也是美术 golden 的候选场景；`center` + `GFARTPROOF=1` 保持同样内容。
+- 概念图：`art/concepts/<defId>_concept_a2.jpg`（AI 生成，斜视角，仅文字提示词，无参考图）。

@@ -14,12 +14,16 @@ import math
 import bpy
 import mathutils
 
-SPEC_VERSION = "gf-master-1"
-PITCH_DEG = 56.0            # RtsCamera.Pitch / UnitSpriteRig 默认 billboard Euler(56,0,0)
+SPEC_VERSION = "gf-master-2"   # gf-master-2：红警2式 2:1 斜视角（pitch 30° / yaw 45°）+ gf_ao 通道
+# 与 Assets/Scripts/Presentation/Contracts/CameraProjection.cs Ra2Dimetric 一致（classic_ra2 的游戏相机/billboard）：
+# pitch = asin(1/2) = 30° -> 地面正方格投影为 2:1 菱形；yaw 45° -> 相机朝东北看，可见建筑南/西两个侧面。
+PITCH_DEG = 30.0
+YAW_DEG = 45.0              # Unity 绕 +Y 顺时针（俯视）；Blender 里等于绕 Z 转 -45°
 CAM_DIST = 30.0             # 正交相机距离（只影响裁剪面，不影响投影）
 WU_PER_M = 12.0             # buildings.json cellWorldSize
-# MapWeatherProfile 默认晴天海岸（clear coast）太阳 Euler(48,-34,0)（Unity，ZXY 顺序）
-SUN_EULER_UNITY = (48.0, -34.0, 0.0)
+# MapWeatherProfile 默认晴天海岸太阳 Euler(48,-34,0) + CameraProjection.Ra2Dimetric.SunYawOffset(+166) = (48,132,0)：
+# 光从西北高空照来（Unity ZXY 顺序），视空间约 (-0.67, 0.63, 0.40)，即斜视角画面上的左上主光（tools/art/paint_post.py KEY_VIEW 同向）。
+SUN_EULER_UNITY = (48.0, 132.0, 0.0)
 
 ROOT_NAME = "GF_Root"
 CAMERA_NAME = "GF_BakeCamera"
@@ -29,7 +33,9 @@ GREYBOX_MAT = "GF_Greybox"
 PART_COLLECTIONS = {"body": "GF_Body", "hull": "GF_Hull", "turret": "GF_Turret", "building": "GF_Building"}
 COLLECTIONS = ["GF_Rig", "GF_Body", "GF_Hull", "GF_Turret", "GF_Building", "GF_Attach", "GF_Ref", "GF_ShadowCatcher"]
 # Cycles AOV：全部为“覆盖率加权（预乘）”值，烘焙器在合成器里除以 gf_alpha 还原直通值
-AOVS = [("gf_albedo", "COLOR"), ("gf_normal", "COLOR"), ("gf_mst", "COLOR"), ("gf_emit", "VALUE"), ("gf_alpha", "VALUE")]
+AOVS = [("gf_albedo", "COLOR"), ("gf_normal", "COLOR"), ("gf_mst", "COLOR"), ("gf_emit", "VALUE"), ("gf_alpha", "VALUE"),
+        ("gf_ao", "VALUE")]   # gf_ao：Cycles 环境光遮蔽（0.45 m），烘焙后处理用来做手绘式体积暗部/接缝污渍，不单独进图集
+AO_DISTANCE = 0.45
 
 
 def srgb_to_linear(c):
@@ -91,6 +97,7 @@ def ensure_master_group():
     """
     ng = bpy.data.node_groups.get(MASTER_GROUP)
     if ng is not None:
+        ensure_group_ao(ng)
         return ng
     ng = bpy.data.node_groups.new(MASTER_GROUP, "ShaderNodeTree")
     itf = ng.interface
@@ -157,7 +164,21 @@ def ensure_master_group():
     aov("gf_mst", mst.outputs[0])
     aov("gf_emit", gi.outputs["Emissive"], is_value=True)
     aov("gf_alpha", None, is_value=True)
+    ensure_group_ao(ng)
     return ng
+
+
+def ensure_group_ao(ng):
+    """给 GF_MasterSurface 补上 gf_ao AOV（旧母版打开烘焙时也会自动补齐）。"""
+    if any(x.bl_idname == "ShaderNodeOutputAOV" and x.aov_name == "gf_ao" for x in ng.nodes):
+        return
+    ao = ng.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 16
+    ao.only_local = False
+    ao.inputs["Distance"].default_value = AO_DISTANCE
+    out = ng.nodes.new("ShaderNodeOutputAOV")
+    out.aov_name = "gf_ao"
+    ng.links.new(ao.outputs["AO"], out.inputs["Value"])
 
 
 def ensure_greybox_material():
@@ -217,8 +238,10 @@ def build_rig(scene, ortho_scale=4.2):
     cam.data.clip_end = CAM_DIST * 3.0
     cam.data.sensor_fit = "AUTO"
     p = math.radians(PITCH_DEG)
-    cam.location = (0.0, -CAM_DIST * math.cos(p), CAM_DIST * math.sin(p))
-    cam.rotation_euler = (math.radians(90.0 - PITCH_DEG), 0.0, 0.0)
+    y = math.radians(YAW_DEG)
+    # 相机在西南方、朝东北看（Unity Euler(30,45,0)）：Blender 前向 = (sin y·cos p, cos y·cos p, -sin p)
+    cam.location = (-CAM_DIST * math.cos(p) * math.sin(y), -CAM_DIST * math.cos(p) * math.cos(y), CAM_DIST * math.sin(p))
+    cam.rotation_euler = (math.radians(90.0 - PITCH_DEG), 0.0, -y)
     cam.lock_location = cam.lock_rotation = (True, True, True)
     scene.camera = cam
     sun = bpy.data.objects.get(SUN_NAME)
@@ -373,6 +396,10 @@ def build_compositor(scene, out_dir, with_shadow=True, with_preview=False):
     tree.links.new(mx.outputs[0], dv.inputs[1])
     file_out("emit", dv.outputs[0], "BW")
     file_out("alpha", rl.outputs["gf_alpha"], "BW")
+    ax = tree.nodes.new("CompositorNodeMath"); ax.operation = "DIVIDE"; ax.use_clamp = True
+    tree.links.new(rl.outputs["gf_ao"], ax.inputs[0])
+    tree.links.new(mx.outputs[0], ax.inputs[1])
+    file_out("ao", ax.outputs[0], "BW")
     if with_shadow:
         file_out("shadow", rl.outputs["Shadow Catcher"], "BW")
     if with_preview:
@@ -389,10 +416,10 @@ README_TEXT = """GlobalFire 正式美术母版（{spec}）
 1. 只在 GF_Body / GF_Hull / GF_Turret / GF_Building 集合里建模；所有可见物体父级链最终挂到 GF_Root（烘焙时旋转它）。
 2. 1 Blender 单位 = 1 游戏米 = 1 格 = 12 Unity 单位；模型原点 = 地面接触点 = (0,0,0)；正面朝 +Y（北）。
 3. 炮塔绕 (0,0) 竖轴旋转：炮塔环中心必须在 x=y=0（运行时炮塔层与车身共用枢轴）。
-4. 材质最终必须经过节点组 GF_MasterSurface（Base Color/Metallic/Smoothness/TeamMask/Emissive/Normal）；不要烘焙光照或阴影进贴图。
+4. 材质最终必须经过节点组 GF_MasterSurface（Base Color/Metallic/Smoothness/TeamMask/Emissive/Normal）；Base Color 画手绘质感（AO/边缘磨损/污渍可画进去），方向性主光由烘焙后处理统一加（docs/art/art-bible.md §5）。
 5. 动画 = 时间轴区间：时间轴 marker '<part>:<anim>' 标记起始帧，场景属性 gf_anims 记录 start/frames/fps/step；1 时间轴帧 = 1 精灵帧（step=1）。
 6. 挂点 = GF_Attach 集合里的空物体 ATT_<part>_<name>（muzzle_0、exhaust_0、fx_smoke_0、exit…），父级到对应部件根。
-7. 不要改 GF_Rig（相机俯角 56°、正交、太阳方向与游戏一致）；烘焙：python3 -B tools/art/art_pipeline.py bake --def <defId>
+7. 不要改 GF_Rig（红警2式 2:1 斜视角：俯角 30°、偏航 45°、正交，太阳方向与游戏一致）；烘焙：python3 -B tools/art/art_pipeline.py bake --def <defId>
 8. 严禁复制/描摹红警2 原版（Westwood/EA）模型、精灵或截图；不得出现第三阵营。
 """
 

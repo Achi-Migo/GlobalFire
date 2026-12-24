@@ -229,7 +229,7 @@ def cmd_master(a) -> int:
 
 # ------------------------------------------------------------------ bake
 
-def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int) -> None:
+def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int, px_per_m: float | None = None) -> None:
     """Blender 原始通道 -> 交付约定单帧：albedo RGBA（直通 alpha）、normal RGB（背景 128,128,255）、
     MSTE RGBA（R=M G=S B=Team A=Emissive，背景 A=1），shadow L（阴影不透明度，仅评审/接触阴影参考，不进精灵）。"""
     frames.mkdir(parents=True, exist_ok=True)
@@ -251,6 +251,12 @@ def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int) 
             ms[..., 2] = np.where(mst[..., 2] <= 2, 0, mst[..., 2])
             ms[..., 3] = np.maximum(emit, 1)
             ms[empty] = (0, 0, 0, 1)
+            if px_per_m:
+                # Phase A2：红警2式手绘预渲染后处理（tools/art/paint_post.py，确定性）
+                import paint_post
+                aop = raw / f"ao_{sfx}"
+                ao = np.asarray(Image.open(aop).convert("L")) if aop.is_file() else None
+                alb, nrm, ms = paint_post.paint(alb, nrm, ao, alpha, ms, px_per_m)
             Image.fromarray(alb, "RGBA").save(frames / f"albedo_{sfx}")
             Image.fromarray(nrm, "RGB").save(frames / f"normal_{sfx}")
             Image.fromarray(ms, "RGBA").save(frames / f"mste_{sfx}")
@@ -302,7 +308,8 @@ def bake_def(did: str, a) -> dict:
         size = info["parts"][pname]["frameSize"]
         fdir = frames_root / pname
         for an in part["anims"]:
-            compose_frames(raw / pname, fdir, an["name"], part["dirs"], an["frames"])
+            compose_frames(raw / pname, fdir, an["name"], part["dirs"], an["frames"],
+                           px_per_m=None if a.no_paint else size / float(part["orthoScale"]))
         all_albedo = [Image.open(p).convert("RGBA") for p in sorted(fdir.glob("albedo_*.png"))]
         # 同部件全部动画共用一个非对称紧致裁切（与 GF-P1-17 程序化代理同一算法），枢轴偏移由 pivotShift 补偿：
         # 切换动画时锚点不跳，且炮塔等偏心部件不会因对称裁切浪费大量透明像素
@@ -523,6 +530,7 @@ def main(argv=None) -> int:
     b.add_argument("--samples", type=int, default=16)
     b.add_argument("--scale", type=float, default=1.0, help="单帧尺寸缩放（冒烟用；正式交付必须 1.0）")
     b.add_argument("--no-shadow", action="store_true")
+    b.add_argument("--no-paint", action="store_true", help="跳过 Phase A2 手绘后处理（tools/art/paint_post.py），只做通道整理")
     b.add_argument("--wire", action="store_true", help="写 .meta / Def 资产 / 台账 / 来源登记 / 清单")
     a = ap.parse_args(argv)
     return {"template": cmd_template, "greybox": cmd_greybox, "master": cmd_master, "bake": cmd_bake}[a.cmd](a)

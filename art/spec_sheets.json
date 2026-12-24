@@ -4,14 +4,16 @@
   "source": "tools/art/hd2d_ra2_asset_manifest.json + tools/art/art_greybox_spec.py + tools/art/art_def_notes.py",
   "camera": {
     "projection": "orthographic",
-    "pitchDeg": 56.0,
-    "yawDeg": 0,
+    "preset": "ra2_dimetric",
+    "pitchDeg": 30.0,
+    "yawDeg": 45.0,
     "wuPerMeter": 12.0,
-    "orthoSizeDefault": 136.0,
+    "infantryReadabilityScale": 1.3,
+    "orthoSizeDefault": 112.0,
     "orthoSizeMinZoom": 56.0,
     "screenPxPerMeter": {
-      "default1080p": 47.65,
-      "default720p": 31.76,
+      "default1080p": 57.86,
+      "default720p": 38.57,
       "maxZoom1080p": 115.71
     }
   },
@@ -36,16 +38,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          78,
-          142
+          189,
+          151
         ],
         "default720p": [
-          52,
-          95
+          126,
+          100
         ],
         "maxZoom1080p": [
-          189,
-          346
+          378,
+          301
         ]
       },
       "pivot": {
@@ -113,22 +115,22 @@
       "role": "盟军基础步兵，可部署沙袋工事",
       "footprintCells": null,
       "sizeMeters": [
-        0.24,
-        0.41,
-        0.83
+        0.31,
+        0.53,
+        1.08
       ],
       "onScreenPx": {
         "default1080p": [
-          11,
-          20
+          34,
+          71
         ],
         "default720p": [
-          8,
-          13
+          23,
+          48
         ],
         "maxZoom1080p": [
-          28,
-          47
+          69,
+          143
         ]
       },
       "pivot": {
@@ -143,8 +145,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "bakePxPerMeter": 80.0,
           "anims": [
             {
@@ -215,22 +217,22 @@
       "role": "盟军空中步兵",
       "footprintCells": null,
       "sizeMeters": [
-        0.24,
-        0.51,
-        0.92
+        0.31,
+        0.66,
+        1.2
       ],
       "onScreenPx": {
         "default1080p": [
-          11,
-          24
+          40,
+          80
         ],
         "default720p": [
-          8,
-          16
+          26,
+          53
         ],
         "maxZoom1080p": [
-          28,
-          59
+          79,
+          160
         ]
       },
       "pivot": {
@@ -245,8 +247,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 2.0,
+          "frameSize": 192,
+          "orthoScale": 3.0,
           "bakePxPerMeter": 64.0,
           "anims": [
             {
@@ -304,22 +306,22 @@
       "role": "占领/修理建筑",
       "footprintCells": null,
       "sizeMeters": [
-        0.24,
-        0.24,
-        0.83
+        0.31,
+        0.31,
+        1.08
       ],
       "onScreenPx": {
         "default1080p": [
-          11,
-          11
+          25,
+          67
         ],
         "default720p": [
-          8,
-          8
+          17,
+          45
         ],
         "maxZoom1080p": [
-          28,
-          28
+          51,
+          134
         ]
       },
       "pivot": {
@@ -334,8 +336,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "bakePxPerMeter": 80.0,
           "anims": [
             {
@@ -384,22 +386,22 @@
       "role": "盟军英雄步兵，C4 爆破",
       "footprintCells": null,
       "sizeMeters": [
-        0.24,
-        0.41,
-        0.83
+        0.31,
+        0.53,
+        1.08
       ],
       "onScreenPx": {
         "default1080p": [
-          11,
-          20
+          34,
+          71
         ],
         "default720p": [
-          8,
-          13
+          23,
+          48
         ],
         "maxZoom1080p": [
-          28,
-          47
+          69,
+          143
         ]
       },
       "pivot": {
@@ -414,8 +416,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "bakePxPerMeter": 80.0,
           "anims": [
             {
@@ -478,16 +480,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          60,
-          110
+          146,
+          114
         ],
         "default720p": [
-          40,
-          73
+          97,
+          76
         ],
         "maxZoom1080p": [
-          146,
-          266
+          291,
+          228
         ]
       },
       "pivot": {
@@ -578,16 +580,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          60,
-          110
+          146,
+          118
         ],
         "default720p": [
-          40,
-          73
+          97,
+          79
         ],
         "maxZoom1080p": [
-          146,
-          266
+          291,
+          236
         ]
       },
       "pivot": {
@@ -678,16 +680,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          66,
-          121
+          160,
+          139
         ],
         "default720p": [
-          44,
-          80
+          107,
+          93
         ],
         "maxZoom1080p": [
-          160,
-          293
+          320,
+          278
         ]
       },
       "pivot": {
@@ -761,16 +763,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          60,
-          110
+          146,
+          114
         ],
         "default720p": [
-          40,
-          73
+          97,
+          76
         ],
         "maxZoom1080p": [
-          146,
-          266
+          291,
+          228
         ]
       },
       "pivot": {
@@ -855,22 +857,22 @@
       "role": "苏军基础步兵",
       "footprintCells": null,
       "sizeMeters": [
-        0.24,
-        0.41,
-        0.83
+        0.31,
+        0.53,
+        1.08
       ],
       "onScreenPx": {
         "default1080p": [
-          11,
-          20
+          34,
+          71
         ],
         "default720p": [
-          8,
-          13
+          23,
+          48
         ],
         "maxZoom1080p": [
-          28,
-          47
+          69,
+          143
         ]
       },
       "pivot": {
@@ -885,8 +887,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "bakePxPerMeter": 80.0,
           "anims": [
             {
@@ -943,22 +945,22 @@
       "role": "苏军防空步兵",
       "footprintCells": null,
       "sizeMeters": [
-        0.28,
-        0.4,
-        0.83
+        0.36,
+        0.52,
+        1.08
       ],
       "onScreenPx": {
         "default1080p": [
-          13,
-          19
+          36,
+          72
         ],
         "default720p": [
-          9,
-          13
+          24,
+          48
         ],
         "maxZoom1080p": [
-          32,
-          46
+          72,
+          144
         ]
       },
       "pivot": {
@@ -973,8 +975,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.8,
+          "frameSize": 192,
+          "orthoScale": 2.7,
           "bakePxPerMeter": 71.1,
           "anims": [
             {
@@ -1031,22 +1033,22 @@
       "role": "占领/修理建筑",
       "footprintCells": null,
       "sizeMeters": [
-        0.24,
-        0.24,
-        0.83
+        0.31,
+        0.31,
+        1.08
       ],
       "onScreenPx": {
         "default1080p": [
-          11,
-          11
+          25,
+          67
         ],
         "default720p": [
-          8,
-          8
+          17,
+          45
         ],
         "maxZoom1080p": [
-          28,
-          28
+          51,
+          134
         ]
       },
       "pivot": {
@@ -1061,8 +1063,8 @@
         {
           "part": "body",
           "dirs": 8,
-          "frameSize": 128,
-          "orthoScale": 1.6,
+          "frameSize": 192,
+          "orthoScale": 2.4,
           "bakePxPerMeter": 80.0,
           "anims": [
             {
@@ -1117,16 +1119,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          60,
-          110
+          146,
+          114
         ],
         "default720p": [
-          40,
-          73
+          97,
+          76
         ],
         "maxZoom1080p": [
-          146,
-          266
+          291,
+          228
         ]
       },
       "pivot": {
@@ -1217,16 +1219,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          75,
-          137
+          182,
+          132
         ],
         "default720p": [
-          50,
-          91
+          121,
+          88
         ],
         "maxZoom1080p": [
-          182,
-          333
+          364,
+          264
         ]
       },
       "pivot": {
@@ -1318,16 +1320,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          69,
-          126
+          168,
+          137
         ],
         "default720p": [
-          46,
-          84
+          112,
+          91
         ],
         "maxZoom1080p": [
-          168,
-          307
+          335,
+          274
         ]
       },
       "pivot": {
@@ -1409,16 +1411,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          60,
-          110
+          146,
+          117
         ],
         "default720p": [
-          40,
-          73
+          97,
+          78
         ],
         "maxZoom1080p": [
-          146,
-          266
+          291,
+          234
         ]
       },
       "pivot": {
@@ -1495,16 +1497,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          181,
-          181
+          311,
+          165
         ],
         "default720p": [
-          121,
-          121
+          207,
+          110
         ],
         "maxZoom1080p": [
-          440,
-          440
+          622,
+          331
         ]
       },
       "pivot": {
@@ -1519,9 +1521,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 9.6,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 640,
+          "orthoScale": 12.8,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -1589,16 +1591,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          86
         ],
         "default720p": [
-          60,
-          60
+          104,
+          57
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          172
         ]
       },
       "pivot": {
@@ -1613,9 +1615,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -1682,16 +1684,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          86
         ],
         "default720p": [
-          60,
-          60
+          104,
+          57
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          172
         ]
       },
       "pivot": {
@@ -1706,9 +1708,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -1775,16 +1777,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          82
         ],
         "default720p": [
-          60,
-          60
+          104,
+          55
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          164
         ]
       },
       "pivot": {
@@ -1799,9 +1801,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -1876,16 +1878,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          82
         ],
         "default720p": [
-          60,
-          60
+          104,
+          55
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          164
         ]
       },
       "pivot": {
@@ -1900,9 +1902,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -1977,16 +1979,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          126
         ],
         "default720p": [
-          91,
-          91
+          155,
+          84
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          251
         ]
       },
       "pivot": {
@@ -2001,9 +2003,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -2078,16 +2080,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          126
         ],
         "default720p": [
-          91,
-          91
+          155,
+          84
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          251
         ]
       },
       "pivot": {
@@ -2102,9 +2104,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -2179,16 +2181,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          124
         ],
         "default720p": [
-          91,
-          91
+          155,
+          82
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          247
         ]
       },
       "pivot": {
@@ -2203,9 +2205,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -2280,16 +2282,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          124
         ],
         "default720p": [
-          91,
-          91
+          155,
+          82
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          247
         ]
       },
       "pivot": {
@@ -2304,9 +2306,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -2381,16 +2383,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          87
         ],
         "default720p": [
-          60,
-          60
+          104,
+          58
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          174
         ]
       },
       "pivot": {
@@ -2405,9 +2407,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -2481,16 +2483,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          87
         ],
         "default720p": [
-          60,
-          60
+          104,
+          58
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          174
         ]
       },
       "pivot": {
@@ -2505,9 +2507,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "build_up",
@@ -2581,16 +2583,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          125
         ],
         "default720p": [
-          91,
-          91
+          155,
+          83
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          249
         ]
       },
       "pivot": {
@@ -2605,9 +2607,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -2681,16 +2683,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          125
         ],
         "default720p": [
-          91,
-          91
+          155,
+          83
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          249
         ]
       },
       "pivot": {
@@ -2705,9 +2707,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -2781,16 +2783,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          45,
-          45
+          78,
+          42
         ],
         "default720p": [
-          30,
-          30
+          52,
+          28
         ],
         "maxZoom1080p": [
-          110,
-          110
+          155,
+          84
         ]
       },
       "pivot": {
@@ -2805,9 +2807,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 2.4,
-          "bakePxPerMeter": 106.7,
+          "frameSize": 320,
+          "orthoScale": 3.2,
+          "bakePxPerMeter": 100.0,
           "anims": [
             {
               "name": "build_up",
@@ -2889,16 +2891,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          45,
-          45
+          78,
+          78
         ],
         "default720p": [
-          30,
-          30
+          52,
+          52
         ],
         "maxZoom1080p": [
-          110,
-          110
+          155,
+          156
         ]
       },
       "pivot": {
@@ -2913,9 +2915,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.2,
-          "bakePxPerMeter": 61.0,
+          "frameSize": 320,
+          "orthoScale": 5.6,
+          "bakePxPerMeter": 57.1,
           "anims": [
             {
               "name": "build_up",
@@ -2957,9 +2959,9 @@
         {
           "part": "turret",
           "dirs": 16,
-          "frameSize": 256,
-          "orthoScale": 4.2,
-          "bakePxPerMeter": 61.0,
+          "frameSize": 320,
+          "orthoScale": 5.6,
+          "bakePxPerMeter": 57.1,
           "anims": [
             {
               "name": "idle",
@@ -3014,16 +3016,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          45,
-          45
+          78,
+          78
         ],
         "default720p": [
-          30,
-          30
+          52,
+          52
         ],
         "maxZoom1080p": [
-          110,
-          110
+          155,
+          156
         ]
       },
       "pivot": {
@@ -3038,9 +3040,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 2.4,
-          "bakePxPerMeter": 106.7,
+          "frameSize": 320,
+          "orthoScale": 3.2,
+          "bakePxPerMeter": 100.0,
           "anims": [
             {
               "name": "build_up",
@@ -3082,9 +3084,9 @@
         {
           "part": "turret",
           "dirs": 16,
-          "frameSize": 256,
-          "orthoScale": 4.2,
-          "bakePxPerMeter": 61.0,
+          "frameSize": 320,
+          "orthoScale": 5.6,
+          "bakePxPerMeter": 57.1,
           "anims": [
             {
               "name": "idle",
@@ -3138,16 +3140,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          45,
-          45
+          78,
+          52
         ],
         "default720p": [
-          30,
-          30
+          52,
+          35
         ],
         "maxZoom1080p": [
-          110,
-          110
+          155,
+          104
         ]
       },
       "pivot": {
@@ -3162,9 +3164,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.2,
-          "bakePxPerMeter": 61.0,
+          "frameSize": 320,
+          "orthoScale": 5.6,
+          "bakePxPerMeter": 57.1,
           "anims": [
             {
               "name": "build_up",
@@ -3246,16 +3248,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          123
         ],
         "default720p": [
-          91,
-          91
+          155,
+          82
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          245
         ]
       },
       "pivot": {
@@ -3270,9 +3272,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -3347,16 +3349,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          136,
-          136
+          233,
+          123
         ],
         "default720p": [
-          91,
-          91
+          155,
+          82
         ],
         "maxZoom1080p": [
-          330,
-          330
+          466,
+          245
         ]
       },
       "pivot": {
@@ -3371,9 +3373,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 512,
-          "orthoScale": 7.2,
-          "bakePxPerMeter": 71.1,
+          "frameSize": 640,
+          "orthoScale": 9.6,
+          "bakePxPerMeter": 66.7,
           "anims": [
             {
               "name": "build_up",
@@ -3448,16 +3450,16 @@
       ],
       "onScreenPx": {
         "default1080p": [
-          91,
-          91
+          155,
+          133
         ],
         "default720p": [
-          60,
-          60
+          104,
+          89
         ],
         "maxZoom1080p": [
-          220,
-          220
+          311,
+          267
         ]
       },
       "pivot": {
@@ -3472,9 +3474,9 @@
         {
           "part": "building",
           "dirs": 1,
-          "frameSize": 256,
-          "orthoScale": 4.8,
-          "bakePxPerMeter": 53.3,
+          "frameSize": 320,
+          "orthoScale": 6.4,
+          "bakePxPerMeter": 50.0,
           "anims": [
             {
               "name": "idle",

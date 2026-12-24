@@ -23,11 +23,14 @@ OUT_JSON = ROOT / "art/spec_sheets.json"
 OUT_DIR = ROOT / "docs/art/specs"
 BT = chr(96)
 
-# 实测自代码（见 docs/art/art-bible.md §2）：RtsCamera.Pitch=56、经典正交 BaseSize=136（16:9 下 orthographicSize=136）、
-# MinHeight=56（最大放大）、buildings.json cellWorldSize=12
-PITCH = 56.0
+# 实测自代码（见 docs/art/art-bible.md §2）：classic_ra2 用 CameraProjection.Ra2Dimetric（pitch 30°、yaw 45°、
+# 正交 112；RtsCamera.MinHeight=56 为最大放大）、buildings.json cellWorldSize=12
+import math  # noqa: E402
+PITCH = 30.0
+YAW = 45.0
 WU_PER_M = 12.0
-ORTHO_DEFAULT, ORTHO_MIN = 136.0, 56.0
+ORTHO_DEFAULT, ORTHO_MIN = 112.0, 56.0
+INFANTRY_READABILITY_SCALE = 1.3   # tools/art/blender/masters/gf_infantry.py READABILITY_SCALE（Phase A2）
 BUDGET_MIB = {"infantry": 2.0, "vehicle": 4.0, "building256": 2.0, "building512": 4.0}
 MAX_FILE_BYTES = 4 * 1024 * 1024
 ANIM_DESC = {
@@ -61,6 +64,14 @@ def size_m(spec):
     return [round(hi[0] - lo[0], 2), round(hi[1] - lo[1], 2), round(hi[2] - max(0.0, lo[2]), 2)]
 
 
+def screen_box_m(sz):
+    """斜视角下体积 (x, y, 高) 在屏幕上的包围盒（游戏米）：宽 = x·cos(yaw)+y·sin(yaw)，
+    高 = (x·sin(yaw)+y·cos(yaw))·sin(pitch) + 高·cos(pitch)。"""
+    cy, sy = math.cos(math.radians(YAW)), math.sin(math.radians(YAW))
+    sp, cp = math.sin(math.radians(PITCH)), math.cos(math.radians(PITCH))
+    return (sz[0] * cy + sz[1] * sy, (sz[0] * sy + sz[1] * cy) * sp + sz[2] * cp)
+
+
 def budget_key(a):
     if a["kind"] != "building":
         return a["kind"]
@@ -81,6 +92,9 @@ def build():
         n = DEF_NOTES[did]
         spec = gs.build_spec(did)
         sz = size_m(spec)
+        if a["kind"] == "infantry":
+            sz = [round(v * INFANTRY_READABILITY_SCALE, 2) for v in sz]
+        sb = screen_box_m(sz)
         req = set(man["rules"]["requiredAnims"].get(a["kind"], []))
         parts = []
         for p in a["parts"]:
@@ -97,9 +111,9 @@ def build():
         defs[did] = {
             "defId": did, "nameZh": n["name"], "kind": a["kind"], "side": a["side"], "role": n["role"],
             "footprintCells": a.get("footprint"), "sizeMeters": sz,
-            "onScreenPx": {"default1080p": [round(sz[0] * f1080), round(sz[1] * f1080)],
-                           "default720p": [round(sz[0] * f720), round(sz[1] * f720)],
-                           "maxZoom1080p": [round(sz[0] * fmax), round(sz[1] * fmax)]},
+            "onScreenPx": {"default1080p": [round(sb[0] * f1080), round(sb[1] * f1080)],
+                           "default720p": [round(sb[0] * f720), round(sb[1] * f720)],
+                           "maxZoom1080p": [round(sb[0] * fmax), round(sb[1] * fmax)]},
             "pivot": {"model": "原点 (0,0,0) = 地面接触点" + ("（占地中心）" if a["kind"] == "building" else "（车体/人体中心投影）"),
                       "sprite": [0.5, 0.5],
                       "turretPivot": "炮塔环中心必须位于 x=y=0" if any(p["part"] == "turret" for p in a["parts"]) else None},
@@ -114,7 +128,8 @@ def build():
         "$schema": "globalfire.art_spec_sheets.v1",
         "generatedBy": "tools/art/gen_art_specs.py",
         "source": "tools/art/hd2d_ra2_asset_manifest.json + tools/art/art_greybox_spec.py + tools/art/art_def_notes.py",
-        "camera": {"projection": "orthographic", "pitchDeg": PITCH, "yawDeg": 0, "wuPerMeter": WU_PER_M,
+        "camera": {"projection": "orthographic", "preset": "ra2_dimetric", "pitchDeg": PITCH, "yawDeg": YAW, "wuPerMeter": WU_PER_M,
+                   "infantryReadabilityScale": INFANTRY_READABILITY_SCALE,
                    "orthoSizeDefault": ORTHO_DEFAULT, "orthoSizeMinZoom": ORTHO_MIN,
                    "screenPxPerMeter": {"default1080p": round(px_per_m(1080, ORTHO_DEFAULT), 2),
                                         "default720p": round(px_per_m(720, ORTHO_DEFAULT), 2),
@@ -132,8 +147,8 @@ def md_for(d):
          f"| 类别 / 阵营 | {d['kind']} / {d['side']} |",
          f"| 定位 | {d['role']} |",
          f"| 占地（格） | {d['footprintCells'] if d['footprintCells'] else '—（单位，无占地）'} |",
-         f"| 体积（游戏米 x × y × 高） | {' × '.join(str(x) for x in d['sizeMeters'])}（1 m = 1 格 = 12 Unity 单位；取自已接受的占位尺度，允许 ±10%） |",
-         f"| 屏幕尺寸（像素，宽 × 深） | 默认缩放 1080p ≈ {o['default1080p'][0]}×{o['default1080p'][1]}；720p ≈ {o['default720p'][0]}×{o['default720p'][1]}；最大放大 1080p ≈ {o['maxZoom1080p'][0]}×{o['maxZoom1080p'][1]} |",
+         f"| 体积（游戏米 x × y × 高） | {' × '.join(str(x) for x in d['sizeMeters'])}（1 m = 1 格 = 12 Unity 单位；取自已接受的占位尺度，允许 ±10%" + ("；步兵已含 1.3 倍可读性放大" if d['kind'] == 'infantry' else "") + "） |",
+         f"| 屏幕尺寸（像素，斜视角包围盒宽 × 高） | 默认缩放 1080p ≈ {o['default1080p'][0]}×{o['default1080p'][1]}；720p ≈ {o['default720p'][0]}×{o['default720p'][1]}；最大放大 1080p ≈ {o['maxZoom1080p'][0]}×{o['maxZoom1080p'][1]} |",
          f"| 枢轴 | {d['pivot']['model']}；精灵 pivot (0.5, 0.5)" + (f"；{d['pivot']['turretPivot']}" if d['pivot']['turretPivot'] else "") + " |",
          f"| 母版 | {code(d['master'])} |",
          f"| 输出 | {code(d['outputDir'])} |",

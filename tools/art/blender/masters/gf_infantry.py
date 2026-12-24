@@ -2,11 +2,16 @@
 
 分层刚体骨骼（空物体关节 + 胶囊/台体网格），不用蒙皮，动画全部按帧写旋转/位移关键帧（常量插值），确定性。
 身高约 0.83 m（规格单体积 0.24 × 0.41 × 0.83，±10%）；头部略放大（1/6.3 身高）以保证 720p 下可读。
+Phase A2（红警2式厚重手绘感）：整体按可读性规则放大 READABILITY_SCALE = 1.3 倍（部件根缩放，挂点同步），
+四肢/躯干加粗 LIMB = 1.3、头盔/帽子 HEAD = 1.22、武器加粗 GUN = 1.5，轮廓更敦实、斜视角下一眼可读。
 动画按规格单：idle 4@6、walk 6@12、fire 4@12、die 8@12；GI 另有 deploy 6@12、deployed_fire 4@12。
 """
 import math
 
 from gf_kit import PAL, box, capsule, cyl, empty, frustum, key, make_mat, sphere, standard_materials
+
+READABILITY_SCALE = 1.3   # docs/art/art-bible.md §3：步兵按 1.3 倍建模（红警2式夸张比例，斜视角 720p 下约 40 px 高）
+LIMB, HEAD, GUN = 1.3, 1.22, 1.5
 
 STYLE = {
     "ra2_gi": dict(side="allies", coat=False),
@@ -48,69 +53,69 @@ def build_body(M, m, st):
     b.pelvis = empty("body_rig_pelvis", b.root, col, loc=(0, 0, 0.40))
     b.spine = empty("body_rig_spine", b.pelvis, col, loc=(0, 0, 0.02))
     # 骨盆 / 腿
-    box("body_hips", (0.16, 0.10, 0.08), m["uniform_dk"], b.pelvis, col, loc=(0, 0, 0.0), bevel=0.02)
+    box("body_hips", (0.16 * LIMB, 0.10 * LIMB, 0.08), m["uniform_dk"], b.pelvis, col, loc=(0, 0, 0.0), bevel=0.02)
     b.hip, b.knee = {}, {}
     for s, sx in (("L", -1), ("R", 1)):
         h = empty(f"body_rig_hip_{s}", b.pelvis, col, loc=(sx * 0.048, 0, -0.02))
-        capsule(f"body_thigh_{s}", 0.036, 0.15, m["uniform"], h, col, scale_xy=(1.0, 1.1))
+        capsule(f"body_thigh_{s}", 0.036 * LIMB, 0.15, m["uniform"], h, col, scale_xy=(1.0, 1.1))
         k = empty(f"body_rig_knee_{s}", h, col, loc=(0, 0, -0.18))
-        capsule(f"body_shin_{s}", 0.031, 0.14, m["uniform"], k, col)
-        box(f"body_boot_{s}", (0.055, 0.10, 0.05), m["boot"], k, col, loc=(0, 0.018, -0.185), bevel=0.015)
+        capsule(f"body_shin_{s}", 0.031 * LIMB, 0.14, m["uniform"], k, col)
+        box(f"body_boot_{s}", (0.055 * LIMB, 0.11, 0.06), m["boot"], k, col, loc=(0, 0.018, -0.185), bevel=0.015)
         b.hip[s], b.knee[s] = h, k
     # 躯干
     b.chest = empty("body_rig_chest", b.spine, col, loc=(0, 0, 0.0))
     if al:
-        frustum("body_torso", (0.15, 0.10), (0.19, 0.11), 0.0, 0.22, m["uniform"], b.chest, col, bevel=0.03)
+        frustum("body_torso", (0.15 * LIMB, 0.10 * LIMB), (0.19 * LIMB, 0.11 * LIMB), 0.0, 0.22, m["uniform"], b.chest, col, bevel=0.03)
         # 阵营色战术背心（胸前 + 肩）
-        frustum("body_vest", (0.165, 0.118), (0.20, 0.125), 0.04, 0.20, m["team_cloth"], b.chest, col, bevel=0.025)
+        frustum("body_vest", (0.165 * LIMB, 0.118 * LIMB), (0.20 * LIMB, 0.125 * LIMB), 0.04, 0.20, m["team_cloth"], b.chest, col, bevel=0.025)
         for k_ in range(3):
             box(f"body_pouch_{k_}", (0.035, 0.03, 0.04), m["webbing"], b.chest, col, loc=((k_ - 1) * 0.045, 0.07, 0.07), bevel=0.008)
         # 背负沙袋卷/背包（部署道具的来源）
-        box("body_pack", (0.15, 0.07, 0.13), m["webbing"], b.chest, col, loc=(0, -0.085, 0.12), bevel=0.025)
+        box("body_pack", (0.15 * LIMB, 0.08, 0.13), m["webbing"], b.chest, col, loc=(0, -0.10, 0.12), bevel=0.025)
         cyl("body_bedroll", 0.03, 0.16, m["sandbag"], b.chest, col, loc=(0, -0.10, 0.215), rot=(0, math.pi / 2, 0), seg=12)
     else:
-        frustum("body_torso", (0.17, 0.12), (0.21, 0.13), 0.0, 0.22, m["uniform"], b.chest, col, bevel=0.035)
+        frustum("body_torso", (0.17 * LIMB, 0.12 * LIMB), (0.21 * LIMB, 0.13 * LIMB), 0.0, 0.22, m["uniform"], b.chest, col, bevel=0.035)
         # 大衣肩部（阵营色）+ 腰带
-        frustum("body_shoulder_cape", (0.22, 0.135), (0.20, 0.12), 0.15, 0.215, m["team_cloth"], b.chest, col, bevel=0.025)
-        box("body_belt", (0.18, 0.13, 0.025), m["webbing"], b.chest, col, loc=(0, 0, 0.02), bevel=0.008)
+        frustum("body_shoulder_cape", (0.22 * LIMB, 0.135 * LIMB), (0.20 * LIMB, 0.12 * LIMB), 0.15, 0.215, m["team_cloth"], b.chest, col, bevel=0.025)
+        box("body_belt", (0.18 * LIMB, 0.13 * LIMB, 0.03), m["webbing"], b.chest, col, loc=(0, 0, 0.02), bevel=0.008)
         box("body_satchel", (0.06, 0.04, 0.06), m["webbing"], b.chest, col, loc=(0.10, 0.02, -0.01), bevel=0.012)
         # 大衣下摆：挂在骨盆上，外扩成裙摆（区分轮廓的关键）
-        frustum("body_coat_skirt_main", (0.25, 0.19), (0.18, 0.13), -0.20, 0.02, m["uniform"], b.pelvis, col, bevel=0.03)
+        frustum("body_coat_skirt_main", (0.25 * LIMB, 0.19 * LIMB), (0.18 * LIMB, 0.13 * LIMB), -0.20, 0.02, m["uniform"], b.pelvis, col, bevel=0.03)
     # 头
     b.neck = empty("body_rig_neck", b.chest, col, loc=(0, 0, 0.23))
-    sphere("body_head", 0.052, m["skin"], b.neck, col, loc=(0, 0.005, 0.06), scale=(0.95, 1.0, 1.1), seg=14, rings_=8)
+    sphere("body_head", 0.052 * HEAD, m["skin"], b.neck, col, loc=(0, 0.005, 0.06), scale=(0.95, 1.0, 1.1), seg=14, rings_=8)
     if al:
         # 圆顶钢盔（阵营色）+ 帽檐
-        sphere("body_helmet", 0.066, m["team_cloth"], b.neck, col, loc=(0, -0.003, 0.085), scale=(1.0, 1.08, 0.78), seg=16, rings_=8)
-        cyl("body_helmet_brim", 0.07, 0.012, m["uniform_dk"], b.neck, col, loc=(0, -0.003, 0.068), seg=16, bevel=0.0)
+        sphere("body_helmet", 0.066 * HEAD, m["team_cloth"], b.neck, col, loc=(0, -0.003, 0.085), scale=(1.0, 1.08, 0.78), seg=16, rings_=8)
+        cyl("body_helmet_brim", 0.07 * HEAD, 0.014, m["uniform_dk"], b.neck, col, loc=(0, -0.003, 0.068), seg=16, bevel=0.0)
     else:
         # 护耳毛帽：方顶 + 前翻檐 + 两侧护耳（阵营色帽身）
-        box("body_hat", (0.12, 0.12, 0.07), m["team_cloth"], b.neck, col, loc=(0, 0, 0.10), bevel=0.025)
-        box("body_hat_fold", (0.13, 0.03, 0.04), make_mat("GF_inf_fur", PAL["fur"], metal=0.0, smooth=0.1, bevel=0.0), b.neck, col,
+        box("body_hat", (0.12 * HEAD, 0.12 * HEAD, 0.075), m["team_cloth"], b.neck, col, loc=(0, 0, 0.10), bevel=0.025)
+        box("body_hat_fold", (0.13 * HEAD, 0.035, 0.045), make_mat("GF_inf_fur", PAL["fur"], metal=0.0, smooth=0.1, bevel=0.0), b.neck, col,
             loc=(0, 0.06, 0.10), bevel=0.012)
         for sx in (-1, 1):
             box(f"body_hat_flap_{'L' if sx < 0 else 'R'}", (0.02, 0.07, 0.06), make_mat("GF_inf_fur", PAL["fur"]), b.neck, col,
-                loc=(sx * 0.062, 0, 0.065), bevel=0.008)
+                loc=(sx * 0.062 * HEAD, 0, 0.065), bevel=0.008)
     # 手臂（持枪姿态）
     b.sh, b.el = {}, {}
     for s, sx in (("L", -1), ("R", 1)):
-        sh = empty(f"body_rig_shoulder_{s}", b.chest, col, loc=(sx * (0.11 if al else 0.12), 0, 0.19))
-        capsule(f"body_upperarm_{s}", 0.03, 0.10, m["uniform"], sh, col)
+        sh = empty(f"body_rig_shoulder_{s}", b.chest, col, loc=(sx * (0.11 if al else 0.12) * LIMB, 0, 0.19))
+        capsule(f"body_upperarm_{s}", 0.03 * LIMB, 0.10, m["uniform"], sh, col)
         el = empty(f"body_rig_elbow_{s}", sh, col, loc=(0, 0, -0.125))
-        capsule(f"body_forearm_{s}", 0.026, 0.09, m["uniform"], el, col)
-        sphere(f"body_hand_{s}", 0.022, m["skin"], el, col, loc=(0, 0, -0.115), seg=10, rings_=6)
+        capsule(f"body_forearm_{s}", 0.026 * LIMB, 0.09, m["uniform"], el, col)
+        sphere(f"body_hand_{s}", 0.022 * LIMB, m["skin"], el, col, loc=(0, 0, -0.115), seg=10, rings_=6)
         b.sh[s], b.el[s] = sh, el
     # 步枪：挂在胸部的“持枪点”上（动画转动它来举枪/后坐）
     b.gun = empty("body_rig_gun", b.chest, col, loc=(0.03, 0.10, 0.10))
     if al:
-        box("body_rifle_body", (0.03, 0.22, 0.045), m["gun"], b.gun, col, loc=(0, 0.04, 0), bevel=0.006)
-        box("body_rifle_mag", (0.022, 0.03, 0.06), m["gun"], b.gun, col, loc=(0, 0.06, -0.045), bevel=0.004)
-        box("body_rifle_stock", (0.028, 0.08, 0.04), m["dark"], b.gun, col, loc=(0, -0.10, -0.01), bevel=0.006)
-        cyl("body_rifle_barrel", 0.012, 0.12, m["gun"], b.gun, col, loc=(0, 0.21, 0.008), rot=(math.pi / 2, 0, 0), seg=8, bevel=0.0)
+        box("body_rifle_body", (0.03 * GUN, 0.22, 0.045 * GUN), m["gun"], b.gun, col, loc=(0, 0.04, 0), bevel=0.006)
+        box("body_rifle_mag", (0.022 * GUN, 0.035, 0.06), m["gun"], b.gun, col, loc=(0, 0.06, -0.045), bevel=0.004)
+        box("body_rifle_stock", (0.028 * GUN, 0.08, 0.04 * GUN), m["dark"], b.gun, col, loc=(0, -0.10, -0.01), bevel=0.006)
+        cyl("body_rifle_barrel", 0.012 * GUN, 0.12, m["gun"], b.gun, col, loc=(0, 0.21, 0.008), rot=(math.pi / 2, 0, 0), seg=8, bevel=0.0)
         muzzle_y = 0.28
     else:
-        box("body_rifle_stock", (0.03, 0.26, 0.04), m["wood"], b.gun, col, loc=(0, -0.02, -0.005), bevel=0.008)
-        cyl("body_rifle_barrel", 0.012, 0.24, m["gun"], b.gun, col, loc=(0, 0.20, 0.012), rot=(math.pi / 2, 0, 0), seg=8, bevel=0.0)
+        box("body_rifle_stock", (0.03 * GUN, 0.26, 0.04 * GUN), m["wood"], b.gun, col, loc=(0, -0.02, -0.005), bevel=0.008)
+        cyl("body_rifle_barrel", 0.012 * GUN, 0.24, m["gun"], b.gun, col, loc=(0, 0.20, 0.012), rot=(math.pi / 2, 0, 0), seg=8, bevel=0.0)
         box("body_rifle_bolt", (0.04, 0.02, 0.02), m["gun"], b.gun, col, loc=(0.02, 0.05, 0.02), bevel=0.0)
         muzzle_y = 0.32
     b.flash = cyl("body_muzzle_flash", 0.035, 0.08, m["flash"], b.gun, col, loc=(0, muzzle_y + 0.04, 0.008), rot=(math.pi / 2, 0, 0),
@@ -211,6 +216,7 @@ def build_deploy(M, b, m):
 def build(M):
     st = STYLE[M.did]
     m = mats_for(st)
+    M.part_root["body"].scale = (READABILITY_SCALE,) * 3
     b = build_body(M, m, st)
     build_anims(M, b, st)
     if "deploy" in M.anim["body"]:
