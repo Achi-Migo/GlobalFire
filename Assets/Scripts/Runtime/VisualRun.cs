@@ -105,18 +105,21 @@ namespace GlobalFire.Runtime
                 foreach (var u in World.Combat.Units)
                     if (!u.IsDead && u.OwnerId == 1) u.ApplyDamage(u.Hp + 1f);
             }
-            if (classic && _scene == "center" && Environment.GetEnvironmentVariable("GFARTPROOF") == "1")
+            if (classic && (_scene == "showcase" || (_scene == "center" && Environment.GetEnvironmentVariable("GFARTPROOF") == "1")))
             {
-                // Capture-only formal-art proof (docs/art/pipeline.md §6), off unless GFARTPROOF=1:
-                // the six Phase A style masters at the map centre — Allies left, Soviets right.
-                World.Combat.Spawn("ra2_allied_power_plant", 0, new Vector2(-48f, 30f));
-                World.Combat.Spawn("ra2_tesla_reactor", 0, new Vector2(48f, 30f));
-                World.Combat.Spawn("ra2_grizzly", 0, new Vector2(-30f, -36f));
-                World.Combat.Spawn("ra2_rhino", 0, new Vector2(30f, -36f));
+                // Capture-only formal-art proof (docs/art/pipeline.md §6): the "showcase" golden scene, or "center" with GFARTPROOF=1.
+                // The six style masters at the map centre — Allies screen-left, Soviets screen-right. Offsets are
+                // screen-aligned (x right, y up, metres) and mapped through the active camera projection (works for both presets).
+                var proj = CameraProjection.Active;
+                Vector2 At(float sx, float sy) => proj.ScreenToGround(new Vector2(sx, sy));
+                World.Combat.Spawn("ra2_allied_power_plant", 0, At(-48f, 30f));
+                World.Combat.Spawn("ra2_tesla_reactor", 0, At(48f, 30f));
+                World.Combat.Spawn("ra2_grizzly", 0, At(-30f, -36f));
+                World.Combat.Spawn("ra2_rhino", 0, At(30f, -36f));
                 for (int i = 0; i < 3; i++)
                 {
-                    World.Combat.Spawn("ra2_gi", 0, new Vector2(-62f + i * 9f, -72f));
-                    World.Combat.Spawn("ra2_conscript", 0, new Vector2(44f + i * 9f, -72f));
+                    World.Combat.Spawn("ra2_gi", 0, At(-62f + i * 9f, -72f));
+                    World.Combat.Spawn("ra2_conscript", 0, At(44f + i * 9f, -72f));
                 }
             }
         }
@@ -124,7 +127,7 @@ namespace GlobalFire.Runtime
         IEnumerator VisualRun()
         {
             for(int i=0;i<8;i++) yield return new WaitForEndOfFrame();
-            if(_scene=="center" || _scene=="perf") _cameraRig.Focus(Vector2.zero);
+            if(_scene=="center" || _scene=="perf" || _scene=="showcase") _cameraRig.Focus(Vector2.zero);
             if(_scene=="slice") _cameraRig.Home();
             if(_scene=="end") while (!BattleView.Frame.IsOver) yield return null;
             bool classicFrame = BattleView.Frame.ClassicConstruction;

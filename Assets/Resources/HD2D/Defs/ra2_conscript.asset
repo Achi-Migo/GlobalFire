@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ra2_conscript
   m_EditorClassIdentifier: 
   DefId: ra2_conscript
-  WorldSize: {x: 13.2, y: 13.5}
+  WorldSize: {x: 17.7, y: 16.5}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 6
     Fps: 12
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 2.85}
+    PivotShift: {x: 0.0, y: 4.8}
   Turret:
     Albedo: {fileID: 0}
     Normal: {fileID: 0}

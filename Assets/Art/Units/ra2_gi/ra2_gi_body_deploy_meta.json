@@ -7,44 +7,44 @@
   "layout": "index=dir*frames+frame,row-major,top-left",
   "cols": 8,
   "rows": 6,
-  "atlasWidth": 1024,
-  "atlasHeight": 1024,
-  "cellWidth": 128,
-  "cellHeight": 170,
+  "atlasWidth": 2048,
+  "atlasHeight": 2048,
+  "cellWidth": 256,
+  "cellHeight": 341,
   "paddingPx": 2,
   "pivot": [
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.1588,
-  "frameAspect": 0.9213,
+  "opaqueCoverage": 0.2535,
+  "frameAspect": 1.0185,
   "files": {
     "albedo": "ra2_gi_body_deploy_Albedo.png",
     "normal": "ra2_gi_body_deploy_Normal.png",
     "mste": "ra2_gi_body_deploy_MSTE.png"
   },
   "sha256": {
-    "albedo": "1a76c9e9d86d678a",
-    "normal": "2345022306b2561d",
-    "mste": "bca6ec5dbcd37a5b"
+    "albedo": "0d2b6d64d9670bfa",
+    "normal": "1d5e88cdfd878110",
+    "mste": "c46f6340f01058ee"
   },
   "fps": 12,
   "loop": false,
   "worldSize": [
-    12.3,
-    13.35
+    16.5,
+    16.2
   ],
   "pivotShift": [
     0.0,
-    2.625
+    4.65
   ],
-  "frameSize": 128,
-  "orthoScale": 1.6,
+  "frameSize": 192,
+  "orthoScale": 2.4,
   "bboxPx": [
-    23,
-    2,
-    105,
-    91
+    41,
+    11,
+    151,
+    119
   ],
   "source": {
     "master": "art/masters/ra2_gi/ra2_gi_master.blend",

@@ -15,7 +15,8 @@
 | ART-PREP（正式美术前置：生产方 / 预算 / 存储 / 签收 / 运行时多动作） | asset_license + manual_art_signoff + other | 待人工决定（自动化前置已完成） | 2026-12-24 |
 | GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | 已解除（用户 10:01 IST 决定；任务 done） | 2026-12-24 09:48；解除 2026-12-24 05:27 |
 | GF-P1-20（Phase 1 QA 总验收门） | hardware_perf + manual_art_signoff（含 golden 锁定图重新批准） | blocked（自动化部分已完成） | 2026-12-24 05:48 |
-| ART-PHASE-A（Phase A 风格母版 6 个样板 + golden 候选） | manual_art_signoff | 等待用户批准（已本地提交，未推送） | 2026-12-24 13:27 IST（07:57 UTC） |
+| ART-PHASE-A（Phase A 风格母版 6 个样板 + golden 候选） | manual_art_signoff | 已被 ART-PHASE-A2 取代（用户 13:45 IST 否决） | 2026-12-24 13:27 IST（07:57 UTC） |
+| ART-PHASE-A2（红警2 式斜视角 + 厚重手绘质感，6 个样板重做 + showcase golden 候选） | manual_art_signoff | 等待用户批准 A2 母版与 golden（已本地提交，未推送） | 2026-12-24 14:32 IST（09:02 UTC） |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -142,7 +143,30 @@
   GFARTPROOF=1 python3 -m tools.harness capture --scene center --size 1920x1080
   ```
 
-### ART-PHASE-A · 等待用户批准 Phase A 母版与 golden 候选
+### ART-PHASE-A2 · 等待用户批准 A2 母版（红警2 式斜视角 + 厚重手绘质感）与 showcase golden 候选
+
+- 类型：manual_art_signoff
+- 记录时间：2026-12-24 14:32 IST（09:02 UTC）
+- 状态：等待人工（自动化部分已完成，已本地提交，未推送）。取代 ART-PHASE-A（用户 2026-12-24 13:45 IST 否决 Phase A：“要更接近红警2那种厚重的手绘质感，重做样张”“先改成红警2式斜视角并重新烘焙，再给我看新的 golden 候选”）。
+- 需要用户做的：
+  1. 审阅 `/workspace/globalfire-review/phaseA2/`：contact_allies_native.png / contact_allies_2x.png、contact_soviets_native.png / contact_soviets_2x.png、compare_allies_A_vs_A2.png、compare_soviets_A_vs_A2.png、compare_ingame_A_vs_A2.png、ingame/（classic_1280x720_showcase_wide.png、classic_1280x720_showcase_crop2x.png、classic_1920x1080_showcase_wide.png、classic_1280x720_base.png、classic_1280x720_production.png）、concepts_a2_sheet.jpg。确认斜视角（俯角 30°、偏航 45°、正交 112）和 6 个样板的手绘质感方向，作为后续 30 个定义的母版基准。
+  2. 审阅 golden 候选 `phaseA2/golden-candidates/showcase-1280x720-style{0..3}-*.png`（新 harness 场景 `showcase`：经典模式 + 地形 + 侧边栏，6 个样板在地图中心；Linux 播放器 `CiPipeline.BuildLinuxOnly` 构建，xvfb + llvmpipe 截图）。
+  3. 批准后由人执行锁定（自动化不得代批）。每个风格一条：
+     ```bash
+     python3 -m tools.harness.golden lock --id showcase-1280x720-style0-baseline --from /workspace/globalfire-review/phaseA2/golden-candidates/showcase-1280x720-style0-baseline.png --scene showcase --size 1280x720 --style 0 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden lock --id showcase-1280x720-style1-classic-hd --from /workspace/globalfire-review/phaseA2/golden-candidates/showcase-1280x720-style1-classic-hd.png --scene showcase --size 1280x720 --style 1 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden lock --id showcase-1280x720-style2-perspective --from /workspace/globalfire-review/phaseA2/golden-candidates/showcase-1280x720-style2-perspective.png --scene showcase --size 1280x720 --style 2 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden lock --id showcase-1280x720-style3-cinematic --from /workspace/globalfire-review/phaseA2/golden-candidates/showcase-1280x720-style3-cinematic.png --scene showcase --size 1280x720 --style 3 --approve-by <姓名> --ssim-min 0.99 --rmse-max 0.02
+     python3 -m tools.harness.golden verify
+     ```
+     说明：旧的 4 张 `base` 锁定图是原创模式 56° 开局，斜视角下必然漂移（既有 GF-P1-20 问题）。是否同时重新锁定 `base` 场景（`python3 -m tools.harness capture --run <id> --scene base --size 1280x720` 后同样用 lock），由用户决定。
+- 其他待决定 / 风险：
+  - **其余 30 个定义的旧占位**是按 56° 烘焙的程序化代理，在斜视角下看起来像俯视图（例如 base 场景里的 MCV）。批准 A2 后需要按新相机量产或重烘占位。
+  - **图集体积**：手绘噪声和更大的取景让 PNG 变大。6 个样板合计约 45 MiB（Phase A 约 20.5 MiB）；validate 对灰熊 / 犀牛 / 动员兵 / 两座建筑报预算警告（软门禁，errors=0）。量产前要定：降帧、缩小单帧、或提高预算。
+  - **透视风格 2/3** 仍用 30° 精灵，只是展示模式，有轻微透视误差。旧版原创模式（56°）也会显示 30° 精灵，属已知取舍。
+  - **AI 条款**：同 ART-PHASE-A（A2 概念图同样只作参考、不进游戏）。
+
+### ART-PHASE-A · 等待用户批准 Phase A 母版与 golden 候选（已被 ART-PHASE-A2 取代）
 
 - 类型：manual_art_signoff
 - 记录时间：2026-12-24 13:27 IST（07:57 UTC）

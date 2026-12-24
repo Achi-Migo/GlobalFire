@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ra2_rhino
   m_EditorClassIdentifier: 
   DefId: ra2_rhino
-  WorldSize: {x: 34.65, y: 30.909}
+  WorldSize: {x: 36.028, y: 23.822}
   GroundOffset: 0.25
   HasTurret: 1
   Hull:
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 2
     Fps: 10
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 2.461}
+    PivotShift: {x: 0.098, y: 3.445}
   Turret:
     Albedo: {fileID: 2800000, guid: ec0cdb57e9a68948480033cfdd76cd98, type: 3}
     Normal: {fileID: 2800000, guid: e040c8efd1f698433bce03b42bab81ba, type: 3}
@@ -38,5 +38,5 @@ MonoBehaviour:
     LocalOffset: {x: 0, y: 0, z: -0.05}
     Frames: 1
     Fps: 0
-    SizeScale: {x: 1.1648, y: 1.1402}
-    PivotShift: {x: -0.098, y: 4.233}
+    SizeScale: {x: 1.1257, y: 1.0413}
+    PivotShift: {x: 0.0, y: 6.694}

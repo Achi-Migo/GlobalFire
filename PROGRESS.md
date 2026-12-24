@@ -685,3 +685,37 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 - 审阅材料（仓库外）：`/workspace/globalfire-review/phaseA/`。包括 contact_allies.png / contact_soviets.png（原尺寸 + 2x）、compare_*_old_vs_new.png、ingame/、golden-candidates/、concepts_sheet.jpg、old_proxies/。
 - 未完成 / 需要人工：等待用户批准 Phase A 母版和 golden 候选（见 BLOCKERS.md「ART-PHASE-A」）。没有执行 golden lock，也没有推送。
 
+## ART-PHASE-A2 · 红警2 式斜视角 + 厚重手绘质感（6 个样板重做）· 等待用户批准 A2 母版与 golden 候选
+
+- 时间：2026-12-24 14:32 IST（09:02 UTC）。起因：用户 13:45 IST 否决 Phase A（“要更接近红警2那种厚重的手绘质感，重做样张”“先改成红警2式斜视角并重新烘焙，再给我看新的 golden 候选”）。
+- 相机 / 投影（数据驱动，旧模式保留）：
+  - 新增 `Assets/Scripts/Presentation/Contracts/CameraProjection.cs`：预设 `ra2_dimetric`（俯角 30° = asin(1/2)，偏航 45°，正交 112 / HD 100，太阳偏航 +166°）与 `legacy_topdown`（56° / 0 / 136 / 118 / 0）。`gamemodes.json`（两份同步）新增 `cameraProjection`：classic_ra2 → ra2_dimetric，globalfire_original → legacy_topdown；`GameData.GameModeDef.cameraProjection`；`GameBootstrap` 建世界后 `CameraProjection.Select`。
+  - `RtsCamera.cs`：俯角 / 偏航 / 尺寸取预设；平移按 GroundRight/GroundUp 换算屏幕→地面；总览用 FootprintSpan；斜视角下相机距离 `30 + size/tan(pitch)`、远裁剪面动态加大、正交边界按 ±Bounds 夹取；旧公式不变。
+  - `UnitSpriteRig.cs` / `BattleFeedback.cs`：相机缺失时的 billboard 回退改为 `CameraProjection.Active.Rotation`。`TerrainView.cs`：太阳偏航加预设偏移（经典模式主光在屏幕左上）。
+  - `GlobalFire_HD2D_UnitLit.shader`：ForwardLit / DepthOnly 把四边形沿指向相机方向整体平移 `_GroundLift`（屏幕位置不变，下半部不再被地形遮挡；车身与炮塔共用同一值，前后关系不变）；ShadowCaster 把后仰的 billboard 立直成“立牌”，影子从脚底长出。
+  - **修复既有 bug**：`UnitSpriteRig.PlaceBillboard` 的 PivotShift 是“枢轴 → 裁切框中心”，但共享四边形原点在底边，所有带 PivotShift 的新图集（GF-P1-17 代理与正式图集）都被抬高半个四边形高度、看起来悬空；现减去半高。旧资源（shift = 0）仍按底边锚定。
+  - 拾取 / 框选 / 放置虚影 / 小地图都用 ScreenPointToRay / ViewportPointToRay 对地平面求交，与预设无关；`Assets/Tests/EditMode/Visual/CameraProjectionTests.cs`（4 项）覆盖数据选择、2:1 菱形、斜视角屏幕↔地面往返与平移方向、旧版 56°/136。
+- 美术（原创造型，只借鉴红警2 的分量感与配色语言；不复制、不描摹任何 Westwood/EA 素材）：
+  - 烘焙相机 30°/45°（`gf_master_lib.py` `SPEC_VERSION gf-master-2`），新增 `gf_ao` AOV。
+  - 新增 `tools/art/paint_post.py`（`bake` 默认执行，`--no-paint` 关闭）：左上暖主光 + 右侧冷补光的形体明暗、AO、缝隙暗部、饱和度 ×1.18、28 级色阶化、锐化、按 px/m 算宽度的深色描边、MSTE 金属 / 光滑度压低。
+  - `masters/gf_kit.py`：材质手绘层（笔触噪声、边缘磨损高光、底部污渍）、更饱和的阵营调色板；`gf_infantry.py` 步兵可读性放大 1.3（四肢 / 头 / 武器加粗）；`gf_tanks.py` 灰熊 / 犀牛加宽加粗，犀牛炮塔改低分段铸造块面；`gf_buildings.py` 磁暴反应堆线圈加粗。
+  - 清单：步兵 orthoScale ×1.5 / 单帧 192，建筑 orthoScale ×4/3 / 单帧 ×1.25；载具不变。规格单（`gen_art_specs.py`，art/spec_sheets.json + docs/art/specs 38 个文件）重新生成。
+  - AI 概念图 `art/concepts/<defId>_concept_a2.jpg`（斜视角，只用文字提示词，提示词在 art/concepts/README.md）。
+  - 迭代 3 轮（每轮按游戏原尺寸联系表自审）：第 1 轮形体明暗太弱、犀牛炮塔像光滑“蛋”；第 2 轮加强缝隙 / AO / 色阶 / 锐化 / 边缘高光 / 红褐调色；第 3 轮犀牛炮塔块面化、反应堆线圈加粗。
+- harness：新增 `showcase` 场景（`capture.py` SCENES、`VisualRun.cs`；6 个样板按屏幕对齐摆在地图中心，盟军左、苏军右；`center` + `GFARTPROOF=1` 内容相同）。
+- 文档：`docs/art/art-bible.md` v1.1-A2（§0 修订、§1 支柱 4、§2 相机、§2.1 密度、§3 步兵尺度、§5 光照、§6 AOV、§7 描边、§9），`docs/art/pipeline.md` 第 2/4 节与新增 §9。
+- 验证：
+  | 命令 | 退出码 | 结果 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/art_pipeline.py template` + `master --all` + 6 × `bake --def <id> --wire` | 0 | 6 个定义全部烘焙接入 |
+  | `python3 -B tools/art/gen_provenance.py` | 0 | 187 条，0 条未登记 |
+  | `python3 -B tools/art/validate_art.py` | 0 | ART_VALIDATION: PASS（errors=0，warnings=22：预算 / 透明占比 / 废墟无阵营色，软门禁） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `./ci.sh --fast`（最终代码，Reports/ci-20261224-090040） | 0 | 8 PASS / 3 SKIP；EditMode 337/0、PlayMode 8/0、Texture 门禁 PASS、覆盖率 67.97% |
+  | `python3 -m tools.harness selftest` / `golden-check` | 0 / 0 | 11 项 PASS / 基线完整（4 张锁定图） |
+  | Unity `CiPipeline.BuildLinuxOnly` | 0 | BUILD_RESULT: PASS |
+  | `GFSTYLE={0,1,2,3} python3 -m tools.harness capture --run a2-showcase-s{N} --scene showcase --size 1280x720` | 0 | 4/4 PASS |
+  | `GFSTYLE=0 python3 -m tools.harness capture --run a2-base-s0 --scene base,production,center --size 1280x720`；`--run a2-showcase-1080 --scene showcase --size 1920x1080` | 0 | 4/4 PASS |
+- 未运行：完整 `./ci.sh`（golden 画面门禁在斜视角下必然对旧锁定图失败，属待批准事项）。
+- 审阅材料（仓库外）：`/workspace/globalfire-review/phaseA2/`（联系表原尺寸 / 2x、A vs A2 对比、游戏内截图、概念图、golden-candidates/）。
+- 未完成 / 需要人工：等待用户批准 A2 母版和 showcase golden 候选（见 BLOCKERS.md「ART-PHASE-A2」）。没有执行 golden lock，也没有推送。

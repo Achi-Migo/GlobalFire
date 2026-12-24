@@ -4,25 +4,25 @@
   "kind": "building",
   "stage": "wip",
   "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
-  "masterSha256": "715099b0644fc296",
+  "masterSha256": "58b5310c6441ed2a",
   "blender": "4.3.2",
   "samples": 16,
   "scale": 1.0,
   "worldSize": [
-    24.3,
-    28.575
+    33.84,
+    32.16
   ],
   "attachmentsNote": "挂点为精灵平面坐标（Unity 世界单位，原点=地面枢轴=帧中心，x 右 y 上），每方向一项",
   "parts": {
     "building": {
       "primary": "idle",
       "worldSize": [
-        24.3,
-        28.575
+        33.84,
+        32.16
       ],
       "pivotShift": [
-        0.0,
-        4.162
+        0.12,
+        7.2
       ],
       "anims": {
         "build_up": {
@@ -73,26 +73,26 @@
       "attachments": {
         "fx_fire_0": [
           [
-            -3.0,
-            7.37
+            -2.97,
+            9.236
           ]
         ],
         "fx_smoke_0": [
           [
-            5.04,
-            14.721
+            0.509,
+            20.56
           ]
         ],
         "fx_smoke_1": [
           [
-            -5.04,
-            14.721
+            -6.619,
+            16.997
           ]
         ],
         "overhead": [
           [
             0.0,
-            14.36
+            22.24
           ]
         ]
       }

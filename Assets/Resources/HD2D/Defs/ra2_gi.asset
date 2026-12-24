@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ra2_gi
   m_EditorClassIdentifier: 
   DefId: ra2_gi
-  WorldSize: {x: 12.3, y: 13.35}
+  WorldSize: {x: 16.5, y: 16.2}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 6
     Fps: 12
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 2.625}
+    PivotShift: {x: 0.0, y: 4.65}
   Turret:
     Albedo: {fileID: 0}
     Normal: {fileID: 0}

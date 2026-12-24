@@ -4,25 +4,25 @@
   "kind": "building",
   "stage": "wip",
   "master": "art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend",
-  "masterSha256": "58007a724811ef9b",
+  "masterSha256": "a03730959defc164",
   "blender": "4.3.2",
   "samples": 16,
   "scale": 1.0,
   "worldSize": [
-    24.3,
-    24.3
+    33.84,
+    30.72
   ],
   "attachmentsNote": "挂点为精灵平面坐标（Unity 世界单位，原点=地面枢轴=帧中心，x 右 y 上），每方向一项",
   "parts": {
     "building": {
       "primary": "idle",
       "worldSize": [
-        24.3,
-        24.3
+        33.84,
+        30.72
       ],
       "pivotShift": [
-        0.0,
-        2.025
+        0.12,
+        6.48
       ],
       "anims": {
         "build_up": {
@@ -73,26 +73,26 @@
       "attachments": {
         "fx_fire_0": [
           [
-            0.0,
-            9.695
+            -2.546,
+            11.665
           ]
         ],
         "fx_smoke_0": [
           [
-            6.6,
-            13.189
+            -0.0,
+            16.618
           ]
         ],
         "fx_smoke_1": [
           [
-            -6.6,
-            13.189
+            -9.334,
+            11.951
           ]
         ],
         "overhead": [
           [
             0.0,
-            14.36
+            22.24
           ]
         ]
       }

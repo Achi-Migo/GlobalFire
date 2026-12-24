@@ -7,44 +7,44 @@
   "layout": "index=dir*frames+frame,row-major,top-left",
   "cols": 4,
   "rows": 3,
-  "atlasWidth": 1024,
+  "atlasWidth": 2048,
   "atlasHeight": 1024,
-  "cellWidth": 256,
+  "cellWidth": 512,
   "cellHeight": 341,
   "paddingPx": 2,
   "pivot": [
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.8024,
-  "frameAspect": 1.0,
+  "opaqueCoverage": 0.3908,
+  "frameAspect": 1.1016,
   "files": {
     "albedo": "ra2_tesla_reactor_building_build_up_Albedo.png",
     "normal": "ra2_tesla_reactor_building_build_up_Normal.png",
     "mste": "ra2_tesla_reactor_building_build_up_MSTE.png"
   },
   "sha256": {
-    "albedo": "d41da0c0e180f837",
-    "normal": "479eb09b29e0df2a",
-    "mste": "35d996b32efee1b3"
+    "albedo": "5ed29f8e47f25d29",
+    "normal": "106ad70256aa2936",
+    "mste": "c7c021007f099e9b"
   },
   "fps": 12,
   "loop": false,
   "worldSize": [
-    24.3,
-    24.3
+    33.84,
+    30.72
   ],
   "pivotShift": [
-    0.0,
-    2.025
+    0.12,
+    6.48
   ],
-  "frameSize": 256,
-  "orthoScale": 4.8,
+  "frameSize": 320,
+  "orthoScale": 6.4,
   "bboxPx": [
-    74,
-    65,
-    182,
-    173
+    90,
+    69,
+    231,
+    197
   ],
   "source": {
     "master": "art/masters/ra2_tesla_reactor/ra2_tesla_reactor_master.blend",

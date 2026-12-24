@@ -16,35 +16,35 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.106,
-  "frameAspect": 1.1453,
+  "opaqueCoverage": 0.1553,
+  "frameAspect": 1.6349,
   "files": {
     "albedo": "ra2_rhino_turret_fire_Albedo.png",
     "normal": "ra2_rhino_turret_fire_Normal.png",
     "mste": "ra2_rhino_turret_fire_MSTE.png"
   },
   "sha256": {
-    "albedo": "bdf2582d0c32b537",
-    "normal": "fc21798d2fbe8745",
-    "mste": "ad8911bfc644bae7"
+    "albedo": "d622caabf145bfc0",
+    "normal": "35f28a19334e962c",
+    "mste": "f7faef5777e632dd"
   },
   "fps": 15,
   "loop": false,
   "worldSize": [
-    40.359,
-    35.241
+    40.556,
+    24.806
   ],
   "pivotShift": [
-    -0.098,
-    4.233
+    0.0,
+    6.694
   ],
   "frameSize": 256,
   "orthoScale": 4.2,
   "bboxPx": [
     25,
-    17,
-    230,
-    196
+    31,
+    231,
+    157
   ],
   "source": {
     "master": "art/masters/ra2_rhino/ra2_rhino_master.blend",

@@ -7,44 +7,44 @@
   "layout": "index=dir*frames+frame,row-major,top-left",
   "cols": 1,
   "rows": 1,
-  "atlasWidth": 256,
-  "atlasHeight": 256,
-  "cellWidth": 256,
-  "cellHeight": 256,
+  "atlasWidth": 512,
+  "atlasHeight": 512,
+  "cellWidth": 512,
+  "cellHeight": 512,
   "paddingPx": 2,
   "pivot": [
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.6538,
-  "frameAspect": 0.8504,
+  "opaqueCoverage": 0.3,
+  "frameAspect": 1.0522,
   "files": {
     "albedo": "ra2_allied_power_plant_building_destroyed_Albedo.png",
     "normal": "ra2_allied_power_plant_building_destroyed_Normal.png",
     "mste": "ra2_allied_power_plant_building_destroyed_MSTE.png"
   },
   "sha256": {
-    "albedo": "6b595ad58c19f1a4",
-    "normal": "a4ab931eb746fdd3",
-    "mste": "6e5857be602beb44"
+    "albedo": "e3ad378519fa8af6",
+    "normal": "98b4e4e2c6b9ce01",
+    "mste": "3ba992f2e16fbdfd"
   },
   "fps": 1,
   "loop": true,
   "worldSize": [
-    24.3,
-    28.575
+    33.84,
+    32.16
   ],
   "pivotShift": [
-    0.0,
-    4.162
+    0.12,
+    7.2
   ],
-  "frameSize": 256,
-  "orthoScale": 4.8,
+  "frameSize": 320,
+  "orthoScale": 6.4,
   "bboxPx": [
-    74,
-    46,
-    182,
-    173
+    90,
+    63,
+    231,
+    197
   ],
   "source": {
     "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",

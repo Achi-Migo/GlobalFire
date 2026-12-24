@@ -7,44 +7,44 @@
   "layout": "index=dir*frames+frame,row-major,top-left",
   "cols": 8,
   "rows": 4,
-  "atlasWidth": 1024,
-  "atlasHeight": 512,
-  "cellWidth": 128,
-  "cellHeight": 128,
+  "atlasWidth": 2048,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 256,
   "paddingPx": 2,
   "pivot": [
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.1196,
-  "frameAspect": 0.9778,
+  "opaqueCoverage": 0.2277,
+  "frameAspect": 1.0727,
   "files": {
     "albedo": "ra2_conscript_body_fire_Albedo.png",
     "normal": "ra2_conscript_body_fire_Normal.png",
     "mste": "ra2_conscript_body_fire_MSTE.png"
   },
   "sha256": {
-    "albedo": "0d17904a5de54857",
-    "normal": "ff29812c720ee94f",
-    "mste": "ba1d10da9ece1635"
+    "albedo": "50b0d91a7e21a8d4",
+    "normal": "d9900e0283128388",
+    "mste": "4bf323a6c3660b92"
   },
   "fps": 12,
   "loop": false,
   "worldSize": [
-    13.2,
-    13.5
+    17.7,
+    16.5
   ],
   "pivotShift": [
     0.0,
-    2.85
+    4.8
   ],
-  "frameSize": 128,
-  "orthoScale": 1.6,
+  "frameSize": 192,
+  "orthoScale": 2.4,
   "bboxPx": [
-    20,
-    0,
-    108,
-    90
+    37,
+    9,
+    155,
+    119
   ],
   "source": {
     "master": "art/masters/ra2_conscript/ra2_conscript_master.blend",

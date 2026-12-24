@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER = ROOT / 'Build/Linux/GlobalFire.x86_64'
 SCENES = ('base', 'move', 'center', 'production', 'end', 'perf', 'normal', 'input', 'slice',
-          'legacy-input', 'legacy-end', 'legacy-normal')
+          'legacy-input', 'legacy-end', 'legacy-normal', 'showcase')
+# showcase: classic_ra2 formal-art proof (the six style masters at the map centre) used as the art golden scene.
 # input / end / normal run in the default classic_ra2 mode; their original-mode contracts are kept as
 # legacy-* scenes that launch the player with -gfmode globalfire_original.
 LEGACY_PREFIX = 'legacy-'

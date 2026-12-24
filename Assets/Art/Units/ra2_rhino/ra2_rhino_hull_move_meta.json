@@ -16,35 +16,35 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.4393,
-  "frameAspect": 1.121,
+  "opaqueCoverage": 0.4868,
+  "frameAspect": 1.5124,
   "files": {
     "albedo": "ra2_rhino_hull_move_Albedo.png",
     "normal": "ra2_rhino_hull_move_Normal.png",
     "mste": "ra2_rhino_hull_move_MSTE.png"
   },
   "sha256": {
-    "albedo": "a9c76e58e6d481d0",
-    "normal": "4793b6ccfe6c5dba",
-    "mste": "69e0a6ec693deb57"
+    "albedo": "455e8f2f20cd9f9a",
+    "normal": "44dc9a7a0f2e5a2b",
+    "mste": "ff7c3a8f9c4bf12b"
   },
   "fps": 10,
   "loop": true,
   "worldSize": [
-    34.65,
-    30.909
+    36.028,
+    23.822
   ],
   "pivotShift": [
-    0.0,
-    2.461
+    0.098,
+    3.445
   ],
   "frameSize": 256,
   "orthoScale": 4.2,
   "bboxPx": [
-    40,
     37,
-    216,
-    194
+    50,
+    220,
+    171
   ],
   "source": {
     "master": "art/masters/ra2_rhino/ra2_rhino_master.blend",
