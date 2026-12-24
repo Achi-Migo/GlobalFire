@@ -572,3 +572,25 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 - 实机截图：经典 normal 场景 60 秒（normal-progress.png）可见新的程序化 HD-2D 建筑与载具图集、经典四页签侧边栏、雷达离线小地图；不再出现旧的蓝色原创素材。
 - 性能参考（非目标硬件，llvmpipe 软件渲染）：perf 场景 fps=23.72、p95=47.88ms，仅作记录，不代表真机结果。
+
+### GF-P1-18 · URP 舞台：地形混合、水体、光照与弹道特效打磨（done，2026-12-24 05:33 IST）
+
+- 改动文件：
+  - `Assets/Scripts/Presentation/Terrain/TerrainView.cs` — 新增 classic_ra2 地图舞台：按 maps.json 地形分区构建泥地三层渐变混合（外圈 / 中圈 / 内圈由草地色过渡到泥地色）、沙质岸线 + 水面（高光滑度涟漪法线，LateUpdate 中滚动法线并脉动光滑度形成波光）、悬崖岩体 + 岩顶、矿 / 宝石晶簇（落在与逻辑相同的矿格中心，宝石带冷色自发光；朝向用整数哈希，不用随机数）；启用日光实时软阴影（单位 / 建筑 / 悬崖贴地投影）。布局为纯函数 `LayoutClassicStage(MapDef, List)`，只读数据 MapDef，不引用 GameWorld。
+  - `Assets/Scripts/Presentation/Feedback/BattleFeedback.cs` — 新增炮火 / 爆炸点光源池（URP 附加点光源，上限 6 盏、满池复用最早一盏、二次衰减、到期回收）：坦克炮口、光棱炮口、死亡爆炸各一盏。
+  - `Assets/Scripts/Runtime/GameBootstrap.cs` — 创建 TerrainView 后传入 `MapBuilder.ClassicMap(World)`（原创模式为 null，不生成舞台）。
+  - 新增 `Assets/Tests/EditMode/Visual/ClassicStageTests.cs`(+.meta, guid 90ecb500d9a54d969901c8834c6074d6) — 3 项：舞台布局覆盖全部分区与矿格且确定；无经典地图时不生成；点光源池上限与回收复用。
+- 未改动：`GlobalFire_HD2D_UnitLit.shader` 已有 ShadowCaster 通道；`GlobalFireURP.asset` 已开启主光软阴影与逐像素附加光源（每物体 4 盏），无需修改。
+- 已知局限（如实记录）：矿晶簇按地图初始矿格绘制，暂不随开采减少而消失；联网模式下 Start 时若 World 尚未建立则不生成经典舞台。
+- 实测命令与结果（重试 0 / 3，首轮即通过）：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `./ci.sh --fast` | 0 | EditMode 333 通过（330 + 新增 3）、PlayMode 8 通过；覆盖率 67.97%（Reports/ci-20261224-053043） |
+  | `python3 -m tools.harness golden-check` | 0 | PASS（4 张锁定图） |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS（ENV-01 既有 WARN） |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（46 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `Unity -batchmode -executeMethod GlobalFire.EditorTools.CiPipeline.BuildLinuxOnly` | 0 | BUILD_RESULT: PASS |
+  | `python3 -m tools.harness capture --run p18-stage --size 1280x720 --scene normal,base` | 0 | 2/2 PASS；normal-progress.png 可见矿区晶簇与泥地渐变混合 |

@@ -770,7 +770,7 @@
       "sprint": 4,
       "track": "art_hd2d",
       "title": "URP 舞台：地形混合、水体、光照与弹道特效打磨",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-13",
         "GF-P1-17"

@@ -51,6 +51,8 @@ namespace GlobalFire.Presentation
         const int MaxBlasts = 48;
         const int MaxSmoke = 48;
         const int LightningSegments = 9; // 10 vertices
+        /// <summary>GF-P1-18 炮火 / 爆炸点光源池上限（URP 逐物体附加光源上限为 4，池小以控制开销）。</summary>
+        public const int MaxFlashLights = 6;
 
         static readonly int PropBaseColor = Shader.PropertyToID("_BaseColor");
         static readonly int PropColor = Shader.PropertyToID("_Color");
@@ -166,6 +168,17 @@ namespace GlobalFire.Presentation
         readonly List<BlastFx> _blastLive = new(MaxBlasts);
         readonly Stack<SmokeFx> _smokeIdle = new(MaxSmoke);
         readonly List<SmokeFx> _smokeLive = new(MaxSmoke);
+        readonly Stack<FlashLightFx> _lightIdle = new(MaxFlashLights);
+        readonly List<FlashLightFx> _lightLive = new(MaxFlashLights);
+
+        sealed class FlashLightFx
+        {
+            public Light Light;
+            public float Age, Life, Peak;
+        }
+
+        /// <summary>当前亮着的炮火 / 爆炸点光源数（不超过 MaxFlashLights）。</summary>
+        public int LiveFlashLights => _lightLive.Count;
 
         // Diff tracking containers (reused every tick, zero per-tick allocations)
         readonly Dictionary<int, float> _prevHp = new(128);
@@ -602,6 +615,7 @@ namespace GlobalFire.Presentation
             SpawnBeam(BeamKind.PrismBeam, muzzle, impact, PrismOuterHdr, outerW, outerW * 0.72f, beamLife, 1f, 0f, seed);
             SpawnBeam(BeamKind.PrismBeam, muzzle, impact, PrismCoreHdr, coreW, coreW * 0.65f, beamLife * 0.82f, 1f, 0f, seed + 1);
 
+            SpawnFlashLight(muzzle, new Color(0.62f, 0.86f, 1f), 5f, 54f, 0.20f);
             // Muzzle prism lens flash
             SpawnBlast(muzzle, Vector3.zero, Vector3.one, Quaternion.identity,
                 PrismCoreHdr, PrismOuterHdr, 1.4f, heavyBunker ? 5.2f : 3.8f, 0.14f);
@@ -633,6 +647,7 @@ namespace GlobalFire.Presentation
             // 2. Expanding translucent air shockwave ring at cannon muzzle (tilted slightly upward for RTS camera readability)
             Quaternion ringTilt = Quaternion.LookRotation(dirNorm, Vector3.up) * Quaternion.Euler(68f, 0f, 0f);
             SpawnRing(muzzle + dirNorm * 2.2f, ringTilt, CannonShockHdr, 2.4f, 14.5f, 230f, 0.24f, additive: true);
+            SpawnFlashLight(muzzle + dirNorm * 1.4f, new Color(1f, 0.72f, 0.38f), 6f, 60f, 0.18f);
 
             // 3. Fast glowing golden shell tracer streak flying from muzzle to target
             SpawnBeam(BeamKind.ShellTracer, muzzle, impact, CannonTracerHdr, 0.45f, 1.75f, 0.14f, 0.34f, 0f, seed);
@@ -725,6 +740,7 @@ namespace GlobalFire.Presentation
             Vector3 ground = new Vector3(info.Position.x, 0.9f, info.Position.y);
             Vector3 center = ground + Vector3.up * (large ? 6.5f : 4.5f);
 
+            SpawnFlashLight(center, new Color(1f, 0.56f, 0.24f), 8f * scaleMul, 90f * scaleMul, 0.45f);
             // Part 1: Bright HDR orange-white fireball core + secondary bursts
             SpawnBlast(center, Vector3.up * 6f, new Vector3(1.15f, 0.88f, 1.15f), Quaternion.identity,
                 FireballHotHdr, FireballCoolHdr, 3.5f * scaleMul, 19.5f * scaleMul, 0.38f);
@@ -791,6 +807,56 @@ namespace GlobalFire.Presentation
         }
 
         // --------------------- Pooled Spawners ---------------------
+
+        /// <summary>GF-P1-18：短促的炮火 / 爆炸点光源（URP 附加光源，池化复用；满池时复用最早的一盏）。</summary>
+        public void SpawnFlashLight(Vector3 position, Color color, float intensity, float range, float life)
+        {
+            FlashLightFx fx;
+            if (_lightIdle.Count > 0) fx = _lightIdle.Pop();
+            else if (_lightLive.Count < MaxFlashLights)
+            {
+                var go = new GameObject("FlashLight");
+                go.transform.SetParent(_fxRoot ? _fxRoot : transform, false);
+                var light = go.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.shadows = LightShadows.None;
+                fx = new FlashLightFx { Light = light };
+            }
+            else
+            {
+                fx = _lightLive[0];
+                _lightLive.RemoveAt(0);
+            }
+            fx.Light.transform.position = position;
+            fx.Light.color = color;
+            fx.Light.range = range;
+            fx.Light.intensity = intensity;
+            fx.Light.enabled = true;
+            fx.Peak = intensity;
+            fx.Age = 0f;
+            fx.Life = Mathf.Max(0.01f, life);
+            _lightLive.Add(fx);
+        }
+
+        /// <summary>推进点光源衰减（二次衰减），到期回收入池。</summary>
+        public void AdvanceFlashLights(float dt)
+        {
+            for (int i = _lightLive.Count - 1; i >= 0; i--)
+            {
+                var fx = _lightLive[i];
+                fx.Age += dt;
+                float t = fx.Age / fx.Life;
+                if (t >= 1f)
+                {
+                    if (fx.Light) fx.Light.enabled = false;
+                    _lightLive.RemoveAt(i);
+                    _lightIdle.Push(fx);
+                    continue;
+                }
+                float k = 1f - t;
+                if (fx.Light) fx.Light.intensity = fx.Peak * k * k;
+            }
+        }
 
         void SpawnBeam(BeamKind kind, Vector3 start, Vector3 end, Color color,
             float startWidth, float endWidth, float life, float streakFraction, float jitterAmp, int seed)
@@ -986,6 +1052,7 @@ namespace GlobalFire.Presentation
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.08f);
             if (dt <= 0f) return;
+            AdvanceFlashLights(dt);
 
             // 1. Beams, tracers & lightning bolts
             for (int i = _beamLive.Count - 1; i >= 0; i--)
@@ -1183,6 +1250,7 @@ namespace GlobalFire.Presentation
 
         void RecycleAllFx()
         {
+            AdvanceFlashLights(float.MaxValue);
             for (int i = _beamLive.Count - 1; i >= 0; i--) RecycleBeam(_beamLive[i]);
             _beamLive.Clear();
             for (int i = _ringLive.Count - 1; i >= 0; i--) RecycleRing(_ringLive[i]);

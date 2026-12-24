@@ -4,6 +4,7 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
 using GlobalFire.Economy;
+using GlobalFire.Core;
 
 namespace GlobalFire.Presentation
 {
@@ -870,6 +871,7 @@ namespace GlobalFire.Presentation
                 ApplyWeather(BattleView.ActiveWeatherId);
 
             StepWeatherFx();
+            StepClassicWater();
 
             var f = BattleView.Frame;
             if (f == null) return;
@@ -917,6 +919,172 @@ namespace GlobalFire.Presentation
                     break;
             }
             return new Marker { Root = go.transform, Flag = flag, Glow = glow, Kind = p.Kind };
+        }
+
+        // ---------------- GF-P1-18 · classic_ra2 地图舞台：maps.json 地形分区（泥地混合 / 岸线 + 水体 / 悬崖）与矿区晶簇 ----------------
+        // 纯表现：只读 MapDef（数据），不触碰确定性逻辑；晶簇朝向用整数哈希，不使用随机数。
+
+        public enum ClassicStageKind { DirtEdge, DirtBlend, Dirt, Shore, Water, Cliff, CliffCap, Ore, Gem }
+
+        public struct ClassicStagePiece
+        {
+            public ClassicStageKind Kind;
+            public Vector3 Position;
+            public Vector3 Scale;
+            public float Yaw;
+        }
+
+        static readonly Color ClassicDirt = new Color32(128, 100, 68, 255);
+        static readonly Color ClassicShore = new Color32(192, 174, 128, 255);
+        static readonly Color ClassicWater = new Color32(34, 92, 136, 255);
+        static readonly Color ClassicGem = new Color32(112, 206, 236, 255);
+
+        Transform _classicRoot;
+        Material _classicDirtMat, _classicDirtBlendMat, _classicDirtEdgeMat, _classicShoreMat, _classicWaterMat, _classicOreMat, _classicGemMat;
+        float _waterClock;
+
+        public string ClassicMapId { get; private set; }
+
+        /// <summary>经典地图舞台布局（纯函数，便于 EditMode 测试）：每个地形分区 / 矿格对应的几何片。</summary>
+        public static void LayoutClassicStage(MapDef map, List<ClassicStagePiece> pieces)
+        {
+            pieces.Clear();
+            if (map == null) return;
+            if (map.terrain != null)
+            {
+                foreach (var r in map.terrain)
+                {
+                    if (r == null) continue;
+                    var c = new Vector3(r.x, 0f, r.y);
+                    switch (r.type)
+                    {
+                        case "water":
+                            // 浅色沙质岸线略大一圈，水面在其上，形成岸线过渡
+                            pieces.Add(Piece(ClassicStageKind.Shore, c + Vector3.up * 0.23f, new Vector3(r.w * 1.16f, 0.012f, r.h * 1.16f)));
+                            pieces.Add(Piece(ClassicStageKind.Water, c + Vector3.up * 0.25f, new Vector3(r.w, 0.012f, r.h)));
+                            break;
+                        case "cliff":
+                            pieces.Add(Piece(ClassicStageKind.Cliff, c + Vector3.up * 13f, new Vector3(r.w, 26f, r.h)));
+                            pieces.Add(Piece(ClassicStageKind.CliffCap, c + Vector3.up * 28f, new Vector3(r.w * 0.78f, 6f, r.h * 0.78f)));
+                            break;
+                        default:
+                            // 泥地：外圈 → 中圈 → 内圈三层由草地色渐变到泥地色，模拟地形混合
+                            pieces.Add(Piece(ClassicStageKind.DirtEdge, c + Vector3.up * 0.200f, new Vector3(r.w * 1.32f, 0.01f, r.h * 1.32f)));
+                            pieces.Add(Piece(ClassicStageKind.DirtBlend, c + Vector3.up * 0.205f, new Vector3(r.w * 1.16f, 0.01f, r.h * 1.16f)));
+                            pieces.Add(Piece(ClassicStageKind.Dirt, c + Vector3.up * 0.210f, new Vector3(r.w, 0.01f, r.h)));
+                            break;
+                    }
+                }
+            }
+            if (map.orePatches == null) return;
+            for (int i = 0; i < map.orePatches.Length; i++)
+            {
+                var p = map.orePatches[i];
+                if (p == null) continue;
+                var kind = p.gem ? ClassicStageKind.Gem : ClassicStageKind.Ore;
+                // 与逻辑 MapBuilder.AddOrePatch 相同的矿格中心：(2r+1)² 格，间距 oreSpacing
+                for (int dy = -p.radius; dy <= p.radius; dy++)
+                    for (int dx = -p.radius; dx <= p.radius; dx++)
+                    {
+                        var cell = new Vector3(p.x + dx * map.oreSpacing, 0f, p.y + dy * map.oreSpacing);
+                        int h = (dx * 73 + dy * 151 + i * 37) & 0x7fffffff;
+                        float yaw = h % 90;
+                        pieces.Add(Piece(kind, cell + Vector3.up * 2.1f, new Vector3(3.0f, 4.2f, 3.0f), yaw));
+                        pieces.Add(Piece(kind, cell + new Vector3(1.8f, 1.4f, 1.2f), new Vector3(2.0f, 2.8f, 2.0f), yaw + 35f));
+                    }
+            }
+        }
+
+        static ClassicStagePiece Piece(ClassicStageKind kind, Vector3 pos, Vector3 scale, float yaw = 0f) =>
+            new ClassicStagePiece { Kind = kind, Position = pos, Scale = scale, Yaw = yaw };
+
+        /// <summary>classic_ra2：按 maps.json 构建地图舞台（泥地混合、岸线 + 波光水面、悬崖、矿/宝石晶簇），并启用日光实时软阴影。</summary>
+        public void ApplyClassicTerrain(MapDef map)
+        {
+            if (map == null || _root == null) return;
+            if (_classicRoot)
+            {
+                if (Application.isPlaying) Destroy(_classicRoot.gameObject);
+                else DestroyImmediate(_classicRoot.gameObject);
+            }
+            EnsureClassicMats();
+            var go = new GameObject($"ClassicTerrain:{map.id}");
+            go.transform.SetParent(_root, false);
+            _classicRoot = go.transform;
+            ClassicMapId = map.id;
+
+            var pieces = new List<ClassicStagePiece>(256);
+            LayoutClassicStage(map, pieces);
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                var p = pieces[i];
+                bool flat = p.Kind == ClassicStageKind.DirtEdge || p.Kind == ClassicStageKind.DirtBlend || p.Kind == ClassicStageKind.Dirt
+                            || p.Kind == ClassicStageKind.Shore || p.Kind == ClassicStageKind.Water;
+                var piece = Box($"{p.Kind}#{i}", _classicRoot, p.Position, p.Scale, ClassicMat(p.Kind),
+                    flat ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+                if (p.Yaw != 0f) piece.transform.localRotation = Quaternion.Euler(0f, p.Yaw, 0f);
+                if (flat) piece.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
+
+            // Style A 明快日光：主光实时软阴影，单位 / 建筑 / 悬崖贴地投影
+            EnsureSunLight();
+            if (_sunLight)
+            {
+                _sunLight.shadows = LightShadows.Soft;
+                _sunLight.shadowStrength = Mathf.Max(_sunLight.shadowStrength, 0.78f);
+            }
+        }
+
+        Material ClassicMat(ClassicStageKind kind) => kind switch
+        {
+            ClassicStageKind.DirtEdge => _classicDirtEdgeMat,
+            ClassicStageKind.DirtBlend => _classicDirtBlendMat,
+            ClassicStageKind.Dirt => _classicDirtMat,
+            ClassicStageKind.Shore => _classicShoreMat,
+            ClassicStageKind.Water => _classicWaterMat,
+            ClassicStageKind.Cliff => _mtnMat,
+            ClassicStageKind.CliffCap => _mtnCapMat,
+            ClassicStageKind.Gem => _classicGemMat,
+            _ => _classicOreMat,
+        };
+
+        void EnsureClassicMats()
+        {
+            if (_classicDirtMat) return;
+            var ground = _weather.GroundTint;
+            _classicDirtMat = Mat("ClassicDirt", ClassicDirt, 0.18f, 0.04f);
+            ApplyPbr(_classicDirtMat, _textures.GrassDirtAlbedo, _textures.GrassDirtNormal, new Vector2(3f, 3f), 0.85f);
+            _classicDirtBlendMat = Mat("ClassicDirtBlend", Color.Lerp(ground, ClassicDirt, 0.62f), 0.20f, 0.05f);
+            ApplyPbr(_classicDirtBlendMat, _textures.GrassDirtAlbedo, _textures.GrassDirtNormal, new Vector2(3f, 3f), 0.72f);
+            _classicDirtEdgeMat = Mat("ClassicDirtEdge", Color.Lerp(ground, ClassicDirt, 0.30f), 0.22f, 0.05f);
+            ApplyPbr(_classicDirtEdgeMat, _textures.GrassDirtAlbedo, _textures.GrassDirtNormal, new Vector2(3f, 3f), 0.62f);
+            _classicShoreMat = Mat("ClassicShore", ClassicShore, 0.34f, 0.06f);
+            ApplyPbr(_classicShoreMat, _textures.GrassDirtAlbedo, _textures.GrassDirtNormal, new Vector2(2f, 2f), 0.55f);
+            // 水面：高光滑度 + 涟漪法线，LateUpdate 中滚动法线并脉动光滑度形成波光
+            _classicWaterMat = Mat("ClassicWater", ClassicWater, 0.92f, 0.22f);
+            ApplyNormalOnly(_classicWaterMat, _textures.PuddleRippleNormal, new Vector2(6f, 6f), 0.42f);
+            _classicOreMat = Mat("ClassicOre", Ore, 0.62f, 0.48f);
+            Glow(_classicOreMat, Ore * 0.32f);
+            _classicGemMat = Mat("ClassicGem", ClassicGem, 0.86f, 0.30f);
+            Glow(_classicGemMat, ClassicGem * 0.45f);
+        }
+
+        static void Glow(Material m, Color emission)
+        {
+            if (!m || !m.HasProperty("_EmissionColor")) return;
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", emission);
+        }
+
+        void StepClassicWater()
+        {
+            if (!_classicWaterMat) return;
+            _waterClock += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            var offset = new Vector2(_waterClock * 0.021f, _waterClock * 0.013f);
+            if (_classicWaterMat.HasProperty("_BaseMap")) _classicWaterMat.SetTextureOffset("_BaseMap", offset);
+            if (_classicWaterMat.HasProperty("_BumpMap")) _classicWaterMat.SetTextureOffset("_BumpMap", offset);
+            if (_classicWaterMat.HasProperty("_Smoothness"))
+                _classicWaterMat.SetFloat("_Smoothness", 0.86f + 0.10f * (0.5f + 0.5f * Mathf.Sin(_waterClock * 1.7f)));
         }
 
         static GameObject Part(string name, Transform parent, Vector3 pos, Vector3 scale, Vector3 euler, Material mat)

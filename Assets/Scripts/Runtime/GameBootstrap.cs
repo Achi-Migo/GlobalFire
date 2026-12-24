@@ -429,7 +429,9 @@ namespace GlobalFire.Runtime
                 SetupUI();
                 if (!_legacy)
                 {
-                    gameObject.AddComponent<TerrainView>();
+                    var terrain = gameObject.AddComponent<TerrainView>();
+                    // GF-P1-18：classic_ra2 按 maps.json 构建地图舞台（只传数据 MapDef，不向表现层暴露 GameWorld）
+                    terrain.ApplyClassicTerrain(MapBuilder.ClassicMap(World));
                     gameObject.AddComponent<BattleFeedback>();
                     if (_netMode == NetMode.None && _scene != null) StartCoroutine(VisualRun());
                 }
