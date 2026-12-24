@@ -14,7 +14,7 @@
 | GF-P1-03 | 1 | 真实电力经济 | done | 2026-12-24 07:42 |
 | GF-P1-04 | 1 | 矿区闭环 | done | 2026-12-24 07:47 |
 | GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | done | 2026-12-24 08:02 |
-| GF-P1-06 | 1 | Sprint 1 集成验收 | pending | — |
+| GF-P1-06 | 1 | Sprint 1 集成验收 | done | 2026-12-24 08:05 |
 | GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | pending | — |
 | GF-P1-08 | 2 | 战斗克制与工程师占领 | pending | — |
 | GF-P1-09 | 2 | 黑幕与雷达电力联动 | pending | — |
@@ -205,3 +205,23 @@
 
 - 重试次数：1 / 3（第 1 次 `./ci.sh --fast` 编译失败：Ra2ConstructionTests.cs 缺少 `using GlobalFire.Units;`（CS0246 UnitRuntime），补上后通过）
 - 备注：扣款为开始时一次性扣除（与现有生产队列一致），而非红警2 的逐秒扣款；建造/展开为瞬时形态转换（无展开动画时长）；建筑数值为参考值，平衡在 GF-P1-07 统一。经典侧边栏 UI 尚未接入（GF-P1-10）；开局仍按旧 MapBuilder 布置，出生点 MCV 在 GF-P1-13 处理。Ra2PowerTests / Ra2OreEconomyTests 中的临时注入现在会直接使用真实数据定义（注入代码因 ContainsKey 判断自动跳过）。
+
+### GF-P1-06 · Sprint 1 集成验收：MCV→采矿→电力→建造闭环可跑通
+
+- 状态：done
+- 完成时间：2026-12-24 08:05 IST
+- 提交：见本节所在提交（test(integration): GF-P1-06 …）
+- 改动文件：
+  - `Assets/Tests/EditMode/Ra2CoreLoopIntegrationTests.cs`（+ .meta guid=7722b353bee340d0a7ba23fe54360426）— 2 项：①全程经 CommandExecutor 指令：MCV 展开 → 发电厂（发电 200）→ 矿石精炼厂（赠采矿车）→ 采矿车满载卸矿入账 ≥ harvesterCapacity → 兵营 → 战车工厂（前置逐级解锁）→ 战车工厂生产基地车，全程供电充足、对局不结束；②同种子同指令序列两次运行最终 WorldChecksum 一致
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 274 项通过（272 + 新增 2）；PlayMode 8 项通过；覆盖率 66.43%（Reports/ci-20261224-023425） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+
+- 重试次数：1 / 3（第 1 次两项集成测试在“生产基地车”断言失败：测试初始资金 6000 不足以覆盖全部建筑 + 基地车 3000；改为红警2 遭遇战常用的 10000 后通过。属于测试参数问题，未改玩法代码）
+- 备注：经典模式快速 CI 记录：EditMode 274 / PlayMode 8。

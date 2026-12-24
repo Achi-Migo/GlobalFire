@@ -281,7 +281,7 @@
       "sprint": 1,
       "track": "qa",
       "title": "Sprint 1 集成验收：MCV→采矿→电力→建造闭环可跑通",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-04",
         "GF-P1-05"
