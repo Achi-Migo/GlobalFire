@@ -49,10 +49,32 @@ namespace GlobalFire
             eco.AddPoint(StructureKind.Beacon, new Vector2(0f, -340f), 12f);
             eco.AddPoint(StructureKind.Beacon, new Vector2(0f, 340f), 12f);
 
+            if (world.Ore.Enabled) BuildOreFields(world);
+
             return eco.Points;
         }
 
         /// <summary>建造落位空间初筛（边界与静态障碍检查，供逻辑与 UI 预览复用）。</summary>
+        /// <summary>classic_ra2 矿区：每方基地附近一片矿石，中线两侧各一片宝石矿（180° 对称）。</summary>
+        public static void BuildOreFields(GameWorld world)
+        {
+            var ore = world.Ore;
+            for (int side = 0; side < 2; side++)
+            {
+                var s = side == 0 ? 1f : -1f;
+                AddOrePatch(ore, new Vector2(s * -300f, s * -700f), gem: false);
+                AddOrePatch(ore, new Vector2(s * 360f, s * -40f), gem: true);
+            }
+        }
+
+        static void AddOrePatch(OreFieldSystem ore, Vector2 center, bool gem)
+        {
+            const float spacing = 8f;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    ore.AddCell(center + new Vector2(dx * spacing, dy * spacing), gem);
+        }
+
         public static bool IsBuildSpotClear(Vector2 pos)
         {
             if (Mathf.Abs(pos.x) > Half - 24f || Mathf.Abs(pos.y) > Half - 24f)

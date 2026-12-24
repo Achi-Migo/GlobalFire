@@ -14,5 +14,19 @@
   "intelFakeDefId": "rifle",
   "repairHpPerSecond": 80.0,
   "repairCostPerHp": 0.35,
-  "sellRefundRatio": 0.5
+  "sellRefundRatio": 0.5,
+  "harvesterDefId": "miner",
+  "refineryDefIds": ["ra2_allied_refinery", "ra2_soviet_refinery"],
+  "harvesterCapacity": 1000,
+  "harvestPerSecond": 200.0,
+  "unloadPerSecond": 500.0,
+  "gemValueMultiplier": 2.0,
+  "oreCellCapacity": 1500,
+  "gemCellCapacity": 1000,
+  "oreRegenPerSecond": 3.0,
+  "gemRegenPerSecond": 0.0,
+  "harvestArriveDist": 1.5,
+  "refineryDockDist": 14.0,
+  "freeHarvesterPerRefinery": 1,
+  "harvesterReplaceDelay": 30.0
 }

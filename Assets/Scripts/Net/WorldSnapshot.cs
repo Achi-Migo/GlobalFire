@@ -22,7 +22,7 @@ namespace GlobalFire.Net
     public sealed class WorldSnapshot
     {
         public const uint Magic = 0x504E5347u; // "GFSP"
-        public const int FormatVersion = 3;
+        public const int FormatVersion = 4;
 
         public sealed class PlayerRecord
         {
@@ -139,6 +139,8 @@ namespace GlobalFire.Net
         public float BeaconWinScore;
         /// <summary>对局模式 id（v3）：恢复时重建相同的模式开关。</summary>
         public string GameModeId;
+        /// <summary>classic_ra2 矿区/采矿车状态（v4，GameWorld 自序列化的不透明字节）。</summary>
+        public byte[] ClassicEconomyState;
 
         public readonly List<PlayerRecord> Players = new();
         public readonly Dictionary<int, List<ProductionOrderRecord>> ProductionQueues = new();
@@ -399,6 +401,7 @@ namespace GlobalFire.Net
             }
 
             CopyDict(world.PathTargets, snap.PathTargets);
+            snap.ClassicEconomyState = world.SaveClassicEconomyState();
             return snap;
         }
 
@@ -578,6 +581,7 @@ namespace GlobalFire.Net
                 Refineries,
                 MinerUpdatedTicks,
                 queues);
+            world.LoadClassicEconomyState(ClassicEconomyState);
 
             return world;
         }
@@ -815,6 +819,9 @@ namespace GlobalFire.Net
                 }
 
                 WriteVec2Dict(w, PathTargets);
+                var classic = ClassicEconomyState ?? Array.Empty<byte>();
+                w.Write(classic.Length);
+                w.Write(classic);
             }
 
             var payload = ms.ToArray();
@@ -1105,6 +1112,13 @@ namespace GlobalFire.Net
                 }
 
                 ReadVec2Dict(r, result.PathTargets);
+                int classicLen = r.ReadInt32();
+                if (classicLen < 0 || classicLen > payloadLen)
+                {
+                    error = $"bad_classic_len {classicLen}";
+                    return false;
+                }
+                result.ClassicEconomyState = r.ReadBytes(classicLen);
 
                 if (ms.Position != payloadLen)
                 {

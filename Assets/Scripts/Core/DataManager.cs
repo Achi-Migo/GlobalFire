@@ -308,6 +308,20 @@ namespace GlobalFire.Core
         /// </summary>
         void Validate()
         {
+            var gp = Gameplay;
+            if (gp != null)
+            {
+                if (string.IsNullOrEmpty(gp.harvesterDefId) || gp.refineryDefIds == null || gp.refineryDefIds.Length == 0)
+                    LoadErrors.Add("gameplay.json 缺少 harvesterDefId/refineryDefIds");
+                if (gp.harvesterCapacity <= 0 || gp.harvestPerSecond <= 0f || gp.unloadPerSecond <= 0f ||
+                    gp.gemValueMultiplier <= 0f || gp.oreCellCapacity <= 0 || gp.gemCellCapacity <= 0 ||
+                    gp.harvestArriveDist <= 0f || gp.refineryDockDist <= 0f)
+                    LoadErrors.Add("gameplay.json 矿区/采矿车参数必须为正");
+                if (gp.oreRegenPerSecond < 0f || gp.gemRegenPerSecond < 0f || gp.freeHarvesterPerRefinery < 0 ||
+                    gp.harvesterReplaceDelay < 0f)
+                    LoadErrors.Add("gameplay.json 矿石再生/补车参数不得为负");
+            }
+
             var allowed = new[] { "pure_stat", "server_roll", "nojudge" };
 
             foreach (var c in Cards.Values)

@@ -8,7 +8,9 @@
       "intelEnabled": false,
       "beaconScoringEnabled": false,
       "factionAbilitiesEnabled": false,
-      "classicPowerEnabled": true
+      "classicPowerEnabled": true,
+      "oreEconomyEnabled": true,
+      "pointIncomeEnabled": false
     },
     {
       "id": "globalfire_original",
@@ -17,7 +19,9 @@
       "intelEnabled": true,
       "beaconScoringEnabled": true,
       "factionAbilitiesEnabled": true,
-      "classicPowerEnabled": false
+      "classicPowerEnabled": false,
+      "oreEconomyEnabled": false,
+      "pointIncomeEnabled": true
     }
   ]
 }

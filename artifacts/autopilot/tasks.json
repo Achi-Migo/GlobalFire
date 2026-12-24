@@ -192,7 +192,7 @@
       "sprint": 1,
       "track": "gameplay",
       "title": "矿区闭环：矿石/宝石矿、矿石再生、采矿车、矿石精炼厂",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-03"
       ],

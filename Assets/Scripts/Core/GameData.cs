@@ -180,6 +180,34 @@ namespace GlobalFire.Core
         public float repairCostPerHp = 0.35f;
         /// <summary>出售建筑时按造价返还的比例。</summary>
         public float sellRefundRatio = 0.5f;
+
+        // ---- 红警2 经典矿区（classic_ra2）----
+        /// <summary>采矿车单位 defId。</summary>
+        public string harvesterDefId = "miner";
+        /// <summary>矿石精炼厂 defId 列表。</summary>
+        public string[] refineryDefIds = { "ra2_allied_refinery", "ra2_soviet_refinery" };
+        /// <summary>采矿车满载资金量。</summary>
+        public int harvesterCapacity = 1000;
+        /// <summary>每秒采集矿石单位。</summary>
+        public float harvestPerSecond = 200f;
+        /// <summary>精炼厂每秒卸货入账资金。</summary>
+        public float unloadPerSecond = 500f;
+        /// <summary>宝石矿相对矿石的价值倍率。</summary>
+        public float gemValueMultiplier = 2f;
+        /// <summary>单个矿石/宝石地块容量（矿石单位）。</summary>
+        public int oreCellCapacity = 1500;
+        public int gemCellCapacity = 1000;
+        /// <summary>每秒再生矿量（0=不再生）。</summary>
+        public float oreRegenPerSecond = 3f;
+        public float gemRegenPerSecond;
+        /// <summary>到达矿点判定距离（米）。</summary>
+        public float harvestArriveDist = 1.5f;
+        /// <summary>精炼厂停靠卸货距离（米）。</summary>
+        public float refineryDockDist = 14f;
+        /// <summary>每座精炼厂建成赠送的采矿车数量。</summary>
+        public int freeHarvesterPerRefinery = 1;
+        /// <summary>采矿车全灭且仍有精炼厂时补车延迟（秒）。</summary>
+        public float harvesterReplaceDelay = 30f;
     }
 
     /// <summary>对局模式 id 常量（gamemodes.json）。</summary>
@@ -203,6 +231,10 @@ namespace GlobalFire.Core
         public bool factionAbilitiesEnabled;
         /// <summary>红警2 经典电力（power.json）：发电/耗电、低电减速、雷达/防御断电。</summary>
         public bool classicPowerEnabled;
+        /// <summary>红警2 经典矿区/采矿车经济。</summary>
+        public bool oreEconomyEnabled;
+        /// <summary>据点/主基地（油井、扩张点）收入；classic_ra2 关闭，由采矿收入替代。</summary>
+        public bool pointIncomeEnabled;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef

@@ -9,8 +9,8 @@
 
 | 任务 | 类型 | 状态 | 记录时间 (IST) |
 | --- | --- | --- | --- |
-| ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:35 |
-| ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:38 |
+| ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:33 |
+| ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:34 |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -43,7 +43,7 @@
 ### ENV-01 · `python3 -m tools.harness check` 在干净克隆中必然失败（既有问题，非任务引入）
 
 - 类型：other
-- 记录时间：2026-12-24 07:35 IST
+- 记录时间：2026-12-24 07:33 IST
 - 任务状态：已绕行（非阻塞），等待人工决定
 - 阻塞原因：`harness/tasks.json` 中已完成的 H02 / I20 / A05 把证据指向 `Reports/…`（被 .gitignore 忽略、只存在于原开发机），干净克隆里这些文件不可能存在；在 d3de67d 未改动的代码上同样失败。
 - 复现命令：
@@ -69,7 +69,7 @@
 ### ENV-02 · 仓库 Git Hook（.githooks/pre-commit）在干净克隆中必然失败（既有问题）
 
 - 类型：other
-- 记录时间：2026-12-24 07:38 IST
+- 记录时间：2026-12-24 07:34 IST
 - 任务状态：已绕行（非阻塞），等待人工决定
 - 阻塞原因：克隆默认未启用 `core.hooksPath`。临时启用 `.githooks` 后，pre-commit 因两项与任务无关的本地专属文件缺失而拒绝提交：
 - 复现命令：

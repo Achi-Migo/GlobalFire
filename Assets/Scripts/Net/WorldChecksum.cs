@@ -554,6 +554,8 @@ namespace GlobalFire.Net
 
             // 红警2 经典电力（由存活建筑推导，按玩家顺序计入）
             h.Bool(world.Power.Enabled);
+            h.Bool(world.Ore.Enabled);
+            if (world.Ore.Enabled) h.Int(unchecked((int)world.ClassicEconomyHash()));
             if (world.Power.Enabled)
             {
                 for (int pi = 0; pi < world.Players.Count; pi++)

@@ -45,6 +45,8 @@ namespace GlobalFire
         public IntelSystem Intel { get; }
         public CardSystem Cards { get; }
         public PowerSystem Power { get; }
+        public OreFieldSystem Ore { get; }
+        public HarvesterSystem Harvesters { get; }
 
         public List<PlayerState> Players { get; } = new();
         public DeterministicRandom ServerRng { get; }
@@ -133,9 +135,14 @@ namespace GlobalFire
             Intel = new IntelSystem(data, ServerRng, Combat);
             Cards = new CardSystem(data, ServerRng, Combat, Economy);
             Power = new PowerSystem(data);
+            Ore = new OreFieldSystem(data);
+            Harvesters = new HarvesterSystem(data);
 
             Mode = data.ResolveGameMode(gameModeId);
             Power.Enabled = Mode.classicPowerEnabled;
+            Ore.Enabled = Mode.oreEconomyEnabled;
+            Harvesters.Enabled = Mode.oreEconomyEnabled;
+            Economy.PointIncomeEnabled = Mode.pointIncomeEnabled;
             Cards.Enabled = Mode.cardsEnabled;
             Intel.Enabled = Mode.intelEnabled;
             Economy.BeaconScoringEnabled = Mode.beaconScoringEnabled;
@@ -616,6 +623,13 @@ namespace GlobalFire
                 var u = alive[i];
                 if (u.IsDead) continue;
 
+                // classic_ra2：采矿车走红警2 矿区循环
+                if (Harvesters.Enabled && Harvesters.IsHarvester(u))
+                {
+                    Harvesters.Update(this, u, dt);
+                    continue;
+                }
+
                 // 矿车由状态机驱动（支持 Step 自主推进与 legacy UpdateMiner 同 tick 去重）
                 if (u.DefId == "miner")
                 {
@@ -699,7 +713,9 @@ namespace GlobalFire
                 u.Velocity = u.IsBuilding ? Vector2.zero : (u.Position - prevPos) / dt;
             }
 
-            // 2. 经济与占点
+            // 2. 经济与占点（classic_ra2：矿石再生、精炼厂赠车/补车）
+            Ore.Tick(dt);
+            Harvesters.StepGlobal(this, dt);
             Economy.Tick(Clock, Combat.AliveUnits);
 
             // 3. 清理死亡单位的路径缓存与活跃索引（保留 Combat.Units 顺序供 WorldChecksum）
@@ -812,6 +828,40 @@ namespace GlobalFire
             EndReason = reason;
             var score = winnerId >= 0 && Economy.Score.TryGetValue(winnerId, out var s) ? Mathf.RoundToInt(s) : 0;
             EventBus.Publish(new GameEnded { WinnerId = winnerId, Reason = reason, FinalScore = score });
+        }
+
+        /// <summary>classic_ra2 矿区与采矿车状态的确定性序列化（快照 v4）。</summary>
+        public byte[] SaveClassicEconomyState()
+        {
+            using var ms = new System.IO.MemoryStream();
+            using (var bw = new System.IO.BinaryWriter(ms))
+            {
+                Ore.Write(bw);
+                Harvesters.Write(bw);
+            }
+            return ms.ToArray();
+        }
+
+        public void LoadClassicEconomyState(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length == 0) return;
+            using var ms = new System.IO.MemoryStream(bytes);
+            using var br = new System.IO.BinaryReader(ms);
+            Ore.Read(br);
+            Harvesters.Read(br);
+        }
+
+        /// <summary>矿区/采矿车状态 FNV-1a 摘要（纳入 WorldChecksum）。</summary>
+        public uint ClassicEconomyHash()
+        {
+            uint h = 2166136261u;
+            var bytes = SaveClassicEconomyState();
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                h ^= bytes[i];
+                h *= 16777619u;
+            }
+            return h;
         }
 
         public PlayerState FindPlayer(int id)

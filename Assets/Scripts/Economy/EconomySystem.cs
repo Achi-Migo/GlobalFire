@@ -50,6 +50,8 @@ namespace GlobalFire.Economy
         public float BeaconScorePerSecond { get; set; } = 20f;
         /// <summary>对局模式开关：classic_ra2 下信标不计分。</summary>
         public bool BeaconScoringEnabled { get; set; } = true;
+        /// <summary>对局模式开关：classic_ra2 下油井/扩张点不产出（由采矿收入替代）。</summary>
+        public bool PointIncomeEnabled { get; set; } = true;
         public Dictionary<int, float> Score { get; } = new();
 
         readonly List<(int owner, int pointId)> _captureEvents = new();
@@ -191,7 +193,7 @@ namespace GlobalFire.Economy
                 // 产出与计分：使用小数累加器防止每 tick 取整失真
                 if (!p.IsNeutral)
                 {
-                    if (p.Kind == StructureKind.OilRig || p.Kind == StructureKind.Expansion)
+                    if ((p.Kind == StructureKind.OilRig || p.Kind == StructureKind.Expansion) && PointIncomeEnabled)
                     {
                         if (p.ResourceRate > 0f)
                         {
