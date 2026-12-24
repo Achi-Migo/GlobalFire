@@ -48,6 +48,10 @@ namespace GlobalFire
         public List<PlayerState> Players { get; } = new();
         public DeterministicRandom ServerRng { get; }
 
+        /// <summary>当前对局模式（gamemodes.json）。决定卡牌/情报/信标计分/阵营技能是否生效。</summary>
+        public GameModeDef Mode { get; private set; }
+        public string GameModeId => Mode?.id;
+
         /// <summary>导航栅格。为 null 时退化为直线移动（保持向后兼容与旧测试行为）。</summary>
         public NavigationGrid Nav { get; private set; }
 
@@ -112,7 +116,12 @@ namespace GlobalFire
         public float AttackMoveArriveDist =>
             Mathf.Clamp(Data.Gameplay.attackMoveArriveDist, 0.01f, 1f);
 
-        public GameWorld(DataManager data, ulong seed)
+        /// <summary>旧 API：保持原创玩法（globalfire_original），供既有测试/工具沿用基线行为。</summary>
+        public GameWorld(DataManager data, ulong seed) : this(data, seed, GameModeIds.GlobalFireOriginal)
+        {
+        }
+
+        public GameWorld(DataManager data, ulong seed, string gameModeId)
         {
             Data = data;
             ServerRng = new DeterministicRandom(seed);
@@ -122,24 +131,30 @@ namespace GlobalFire
             Economy = new EconomySystem(data);
             Intel = new IntelSystem(data, ServerRng, Combat);
             Cards = new CardSystem(data, ServerRng, Combat, Economy);
+
+            Mode = data.ResolveGameMode(gameModeId);
+            Cards.Enabled = Mode.cardsEnabled;
+            Intel.Enabled = Mode.intelEnabled;
+            Economy.BeaconScoringEnabled = Mode.beaconScoringEnabled;
         }
 
         public PlayerState AddPlayer(int id, string factionId, string name, bool isAi = false)
         {
             var f = Data.Faction(factionId);
+            bool abilities = Mode.factionAbilitiesEnabled;
             var p = new PlayerState
             {
                 Id = id,
                 FactionId = factionId,
                 Name = name,
-                HpBonus = f.hpBonus,
+                HpBonus = abilities ? f.hpBonus : 0f,
                 IsAI = isAi,
-                UnitCap = Data.Gameplay.defaultUnitCap + f.unitCapBonus
+                UnitCap = Data.Gameplay.defaultUnitCap + (abilities ? f.unitCapBonus : 0)
             };
             Players.Add(p);
             _productionQueues[id] = new List<ProductionOrder>();
-            Economy.RegisterPlayer(id, 800, 300, f.EffectiveGatherMultiplier);
-            Combat.RegisterFactionPassive(id, factionId);
+            Economy.RegisterPlayer(id, 800, 300, abilities ? f.EffectiveGatherMultiplier : 1f);
+            if (abilities) Combat.RegisterFactionPassive(id, factionId);
             return p;
         }
 
@@ -165,7 +180,7 @@ namespace GlobalFire
         public int GetUnitCost(int ownerId, UnitDef def)
         {
             var p = FindPlayer(ownerId);
-            return GetFactionUnitCost(p?.FactionId, def, Data);
+            return GetFactionUnitCost(Mode.factionAbilitiesEnabled ? p?.FactionId : null, def, Data);
         }
 
         public Vector2 ResolveTrainSpawn(int ownerId)
@@ -188,7 +203,7 @@ namespace GlobalFire
             if (!Data.Units.TryGetValue(defId, out var def) || !PlacementRules.IsPlayerTrainable(def)) return null;
             if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return null;
             if (Combat.CountAlive(ownerId) >= p.UnitCap) return null;
-            var price = GetFactionUnitCost(p.FactionId, def, Data);
+            var price = GetUnitCost(ownerId, def);
             if (!Economy.TrySpend(ownerId, price, 0)) return null;
 
             return Combat.Spawn(defId, ownerId, pos, p.HpBonus);
@@ -205,7 +220,7 @@ namespace GlobalFire
             var queue = GetOrCreateQueue(ownerId);
             if (Combat.CountAlive(ownerId) + queue.Count >= p.UnitCap) return null;
 
-            int price = GetFactionUnitCost(p.FactionId, def, Data);
+            int price = GetUnitCost(ownerId, def);
             if (!Economy.TrySpend(ownerId, price, 0)) return null;
 
             float duration = Mathf.Max(0f, def.buildTime);
@@ -256,7 +271,7 @@ namespace GlobalFire
         {
             if (IsOver) return false;
             var p = FindPlayer(ownerId);
-            if (p == null) return false;
+            if (p == null || !Mode.factionAbilitiesEnabled) return false;
             return Combat.TriggerActiveSkill(ownerId, target, Clock, p.UnitCap, p.HpBonus);
         }
 
@@ -750,10 +765,11 @@ namespace GlobalFire
                 return;
             }
 
-            // 2. 信标分数达标；同帧双达标按平局
+            // 2. 信标分数达标；同帧双达标按平局（仅信标计分模式）
             var scoreWinners = new List<int>(2);
             foreach (var p in Players)
             {
+                if (!Mode.beaconScoringEnabled) break;
                 if (Economy.Score.TryGetValue(p.Id, out var s) && s >= BeaconWinScore)
                     scoreWinners.Add(p.Id);
             }

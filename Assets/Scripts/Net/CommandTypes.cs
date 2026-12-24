@@ -33,6 +33,8 @@ namespace GlobalFire.Net
         public string MapId;
         public string WeatherId;
         public int SimHz;
+        /// <summary>对局模式 id（gamemodes.json）；双端必须一致。空值归一化为数据默认模式。</summary>
+        public string GameModeId;
 
         public bool IsValid =>
             Seed != 0 &&
@@ -49,7 +51,8 @@ namespace GlobalFire.Net
             P1FactionId = string.IsNullOrEmpty(P1FactionId) ? defaultP1 : P1FactionId,
             MapId = string.IsNullOrEmpty(MapId) ? "mediterranean_sun" : MapId,
             WeatherId = string.IsNullOrEmpty(WeatherId) ? "sunny_coast" : WeatherId,
-            SimHz = SimHz > 0 ? SimHz : 10
+            SimHz = SimHz > 0 ? SimHz : 10,
+            GameModeId = string.IsNullOrEmpty(GameModeId) ? GlobalFire.Core.GameModeIds.ClassicRa2 : GameModeId
         };
 
         /// <summary>生成非硬编码的对局随机种子（保证非 0）。</summary>
@@ -68,12 +71,13 @@ namespace GlobalFire.Net
             P1FactionId == other.P1FactionId &&
             MapId == other.MapId &&
             WeatherId == other.WeatherId &&
-            SimHz == other.SimHz;
+            SimHz == other.SimHz &&
+            GameModeId == other.GameModeId;
 
         public override bool Equals(object obj) => obj is MatchHandshake other && Equals(other);
 
         public override int GetHashCode() =>
-            HashCode.Combine(Seed, P0FactionId, P1FactionId, MapId, WeatherId, SimHz);
+            HashCode.Combine(Seed, P0FactionId, P1FactionId, MapId, WeatherId, SimHz, GameModeId);
     }
 
     /// <summary>

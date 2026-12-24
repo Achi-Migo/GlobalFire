@@ -1,0 +1,21 @@
+{
+  "defaultMode": "classic_ra2",
+  "modes": [
+    {
+      "id": "classic_ra2",
+      "name": "Classic RA2",
+      "cardsEnabled": false,
+      "intelEnabled": false,
+      "beaconScoringEnabled": false,
+      "factionAbilitiesEnabled": false
+    },
+    {
+      "id": "globalfire_original",
+      "name": "GlobalFire Original",
+      "cardsEnabled": true,
+      "intelEnabled": true,
+      "beaconScoringEnabled": true,
+      "factionAbilitiesEnabled": true
+    }
+  ]
+}

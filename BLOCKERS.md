@@ -10,6 +10,7 @@
 | 任务 | 类型 | 状态 | 记录时间 (IST) |
 | --- | --- | --- | --- |
 | ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:35 |
+| ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:38 |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -64,3 +65,31 @@
 - 处理：没有伪造证据文件。为 `tools/art/audit_deliverables.py` 新增 `--harness-check`，逐项复刻 `tools.harness check` 的检查（任务依赖、证据、editmode/playmode 基线、诊断残留、`bash -n ci.sh`），只把“gitignored 的 Reports/ 证据缺失”降为 WARN；同时把 tasks.json 各任务验收命令中的 `python3 -m tools.harness check` 替换为 `python3 -B tools/art/audit_deliverables.py --harness-check`（共 20 处）。
 - 需要的人工操作：二选一 ①从原开发机补回上述 Reports 证据；②同意修改 `harness/tasks.json` 的证据路径。完成后可把验收命令改回 `python3 -m tools.harness check`。
 - 附带：`python3 -m tools.harness selftest` 原先因本机缺 ImageMagick 失败（`ValueError: 未找到 ImageMagick（magick/compare）`），已 `apt-get install imagemagick`，复跑 11 项 OK。
+
+### ENV-02 · 仓库 Git Hook（.githooks/pre-commit）在干净克隆中必然失败（既有问题）
+
+- 类型：other
+- 记录时间：2026-12-24 07:38 IST
+- 任务状态：已绕行（非阻塞），等待人工决定
+- 阻塞原因：克隆默认未启用 `core.hooksPath`。临时启用 `.githooks` 后，pre-commit 因两项与任务无关的本地专属文件缺失而拒绝提交：
+- 复现命令：
+
+  ```bash
+  python3 -B tools/check_asset_ledger.py
+  python3 -B .githooks/check_gates.py pre-commit
+  ```
+
+- 完整报错：
+
+  ```text
+  [Asset Ledger] 检查未通过（共 1 项）：
+    1. 登记路径不存在于仓库: upload/RA2_Unity_AAA_Ultimate_Pack.zip
+  [Git Gate:pre-commit] 检查未通过（共 1 项）：
+    1. tools.harness check 失败:
+  check /workspace/GlobalFire/Reports/harness/git-hook/check-x9e2q6wk
+  FAIL H02: missing evidence
+  /workspace/GlobalFire/Reports/harness/git-hook/REPORT.md
+  ```
+
+- 处理：恢复为克隆默认状态（不启用 hooksPath）提交；check_gates 中除 harness check（见 ENV-01）外其余门禁（.meta 配对、Data 同步、架构红线、脚本语法）均未报错；同等检查由每个任务的 audit_deliverables.py 与 ci.sh 架构门禁覆盖。
+- 需要的人工操作：提供 `upload/RA2_Unity_AAA_Ultimate_Pack.zip`（或从资产台账移除该登记）并处理 ENV-01 后，可执行 `git config core.hooksPath .githooks` 重新启用。

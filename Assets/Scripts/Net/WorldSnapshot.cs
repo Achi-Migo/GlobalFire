@@ -22,7 +22,7 @@ namespace GlobalFire.Net
     public sealed class WorldSnapshot
     {
         public const uint Magic = 0x504E5347u; // "GFSP"
-        public const int FormatVersion = 2;
+        public const int FormatVersion = 3;
 
         public sealed class PlayerRecord
         {
@@ -137,6 +137,8 @@ namespace GlobalFire.Net
         public string EndReason;
         public float MatchTimeLimit;
         public float BeaconWinScore;
+        /// <summary>对局模式 id（v3）：恢复时重建相同的模式开关。</summary>
+        public string GameModeId;
 
         public readonly List<PlayerRecord> Players = new();
         public readonly Dictionary<int, List<ProductionOrderRecord>> ProductionQueues = new();
@@ -193,6 +195,7 @@ namespace GlobalFire.Net
                 EndReason = world.EndReason,
                 MatchTimeLimit = world.MatchTimeLimit,
                 BeaconWinScore = world.BeaconWinScore,
+                GameModeId = world.GameModeId,
                 BeaconScorePerSecond = world.Economy.BeaconScorePerSecond
             };
 
@@ -404,7 +407,7 @@ namespace GlobalFire.Net
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
 
-            var world = new GameWorld(data, 1UL);
+            var world = new GameWorld(data, 1UL, GameModeId);
             world.Clock.Restore(Tick);
             world.ServerRng.Restore((ServerRngS0, ServerRngS1));
             world.Combat.Rng.Restore((CombatRngS0, CombatRngS1));
@@ -611,6 +614,7 @@ namespace GlobalFire.Net
                 WriteString(w, EndReason);
                 w.Write(MatchTimeLimit);
                 w.Write(BeaconWinScore);
+                WriteString(w, GameModeId);
 
                 // Players
                 w.Write(Players.Count);
@@ -896,7 +900,8 @@ namespace GlobalFire.Net
                     WinnerId = r.ReadInt32(),
                     EndReason = ReadString(r),
                     MatchTimeLimit = r.ReadSingle(),
-                    BeaconWinScore = r.ReadSingle()
+                    BeaconWinScore = r.ReadSingle(),
+                    GameModeId = ReadString(r)
                 };
 
                 int playerCount = r.ReadInt32();

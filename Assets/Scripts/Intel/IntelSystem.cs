@@ -19,6 +19,9 @@ namespace GlobalFire.Intel
         readonly DeterministicRandom _rng;   // 服务端随机源
         readonly CombatSystem _combat;
 
+        /// <summary>对局模式开关：classic_ra2 下禁用情报购买/伪造。</summary>
+        public bool Enabled { get; set; } = true;
+
         public class IntelPackage
         {
             public int OwnerId;
@@ -84,6 +87,7 @@ namespace GlobalFire.Intel
 
         public bool TryPurchase(int ownerId, string cardId, Economy.EconomySystem economy, GameClock clock, Vector2? scanCenter)
         {
+            if (!Enabled) return false;
             int tier = TierFor(cardId);
             if (tier < 0 || !_data.Cards.TryGetValue(cardId, out var card)) return false;
             if (!economy.TrySpend(ownerId, 0, card.cost)) return false;
@@ -102,6 +106,7 @@ namespace GlobalFire.Intel
 
         IntelPackage PurchaseInternal(int ownerId, int tier, GameClock clock, Vector2? explicitCenter)
         {
+            if (!Enabled) return null;
             PruneExpired(clock);
 
             var card = FindCardForTier(tier);

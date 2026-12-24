@@ -24,6 +24,9 @@ namespace GlobalFire.Cards
 
         public List<(int owner, string cardId, float castAt)> CastLog { get; } = new();
 
+        /// <summary>对局模式开关：classic_ra2 下禁用卡牌。</summary>
+        public bool Enabled { get; set; } = true;
+
         public CardSystem(DataManager data, DeterministicRandom rng,
                           CombatSystem combat, EconomySystem economy)
         {
@@ -54,6 +57,7 @@ namespace GlobalFire.Cards
 
         public bool TryCast(int ownerId, string cardId, Vector2 target, GameClock clock)
         {
+            if (!Enabled) return false;
             if (!_data.Cards.TryGetValue(cardId, out var card)) return false;
             if (string.IsNullOrEmpty(card.effectType) || !_executors.TryGetValue(card.effectType, out var executor))
                 return false;

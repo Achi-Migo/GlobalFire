@@ -48,6 +48,8 @@ namespace GlobalFire.Economy
         public List<CapturePoint> Points { get; } = new();
 
         public float BeaconScorePerSecond { get; set; } = 20f;
+        /// <summary>对局模式开关：classic_ra2 下信标不计分。</summary>
+        public bool BeaconScoringEnabled { get; set; } = true;
         public Dictionary<int, float> Score { get; } = new();
 
         readonly List<(int owner, int pointId)> _captureEvents = new();
@@ -218,7 +220,7 @@ namespace GlobalFire.Economy
                             _tacticalAccum[p.OwnerId] = tacAcc;
                         }
                     }
-                    else if (p.Kind == StructureKind.Beacon)
+                    else if (p.Kind == StructureKind.Beacon && BeaconScoringEnabled)
                     {
                         AddScore(p.OwnerId, BeaconScorePerSecond * p.ScoreWeight * clock.FixedStep);
                     }

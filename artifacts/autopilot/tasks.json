@@ -62,7 +62,7 @@
       "sprint": 1,
       "track": "gameplay",
       "title": "游戏模式开关：隔离原创 8 国/卡牌/信标，默认纯红警2经典模式",
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
       "requires_unity": true,
       "manual_gate": null,

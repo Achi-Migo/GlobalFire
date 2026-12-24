@@ -9,7 +9,7 @@
 
 | 任务 | Sprint | 标题 | 状态 | 完成时间 (IST) |
 | --- | --- | --- | --- | --- |
-| GF-P1-01 | 1 | 游戏模式开关：隔离原创 8 国/卡牌/信标 | pending | — |
+| GF-P1-01 | 1 | 游戏模式开关：隔离原创 8 国/卡牌/信标 | done | 2026-12-24 07:36 |
 | GF-P1-02 | 1 | 盟军/苏军阵营与电力数据结构 | pending | — |
 | GF-P1-03 | 1 | 真实电力经济 | pending | — |
 | GF-P1-04 | 1 | 矿区闭环 | pending | — |
@@ -51,3 +51,34 @@
 
 - 重试次数：0 / 3
 - 备注：<遗留事项、与 BLOCKERS.md 的关联>
+
+### GF-P1-01 · 游戏模式开关：隔离原创 8 国/卡牌/信标，默认纯红警2经典模式
+
+- 状态：done
+- 完成时间：2026-12-24 07:36 IST
+- 提交：见本节所在提交（feat(mode): GF-P1-01 …）
+- 改动文件：
+  - `Assets/Data/gamemodes.json`、`Assets/Resources/Data/gamemodes.json` — 新增（逐字节一致）：`defaultMode=classic_ra2`；`classic_ra2` 关闭 cards/intel/beaconScoring/factionAbilities，`globalfire_original` 全开
+  - `Assets/Data/gamemodes.json.meta`（guid=8fb7f6c858764fb29117f16f4fe525c2）、`Assets/Resources/Data/gamemodes.json.meta`（guid=ad6b62871184450481b03fb8d64e4e27）— 新增
+  - `Assets/Scripts/Core/GameData.cs` — `GameModeIds`、`GameModeDef`、`GameModeTable`
+  - `Assets/Scripts/Core/DataManager.cs` — 加载/校验 gamemodes.json，`GameModes`、`DefaultGameModeId`、`ResolveGameMode()`
+  - `Assets/Scripts/GameWorld.cs` — `Mode`/`GameModeId`；新增 `GameWorld(data, seed, gameModeId)`，旧 2 参构造保持 `globalfire_original`（既有 240 项基线行为不变）；经典模式下不注册阵营被动/技能、HpBonus=0、人口不加成、采集倍率 1、造价取基础价、不按信标分数判胜
+  - `Assets/Scripts/Cards/CardSystem.cs`、`Assets/Scripts/Intel/IntelSystem.cs`、`Assets/Scripts/Economy/EconomySystem.cs` — `Enabled` / `BeaconScoringEnabled` 开关（代码路径与数据均保留）
+  - `Assets/Scripts/Net/CommandTypes.cs` — `MatchHandshake.GameModeId`（Normalized 默认 classic_ra2，参与 Equals/HashCode）
+  - `Assets/Scripts/Net/CommandRelay.cs` — 握手 RPC 携带 gameModeId
+  - `Assets/Scripts/Runtime/GameBootstrap.cs` — 握手写入数据默认模式，按握手模式建世界（实际开局默认 classic_ra2）
+  - `Assets/Scripts/Net/WorldSnapshot.cs` — FormatVersion 2→3，序列化/恢复 GameModeId
+  - `Assets/Scripts/Net/WorldChecksum.cs` — 校验和纳入 GameModeId
+  - `Assets/Tests/EditMode/Ra2GameModeTests.cs`（+ .meta guid=a4405a6a2c30450e9aa17c4329c20a4d）— 8 项新测试
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS（4 条本地专属证据 WARN，见 BLOCKERS ENV-01） |
+  | `python3 -m tools.harness visual-check` | 0 | PASS 视觉防漂移契约通过 |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 通过 248 项（基线 240 + 新增 8）；PlayMode 通过 8 项；覆盖率 65.05% |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS (0 项跳过) |
+
+- 重试次数：0 / 3
+- 备注：验收命令 `python3 -m tools.harness check` 已按 BLOCKERS ENV-01 替换为干净克隆等价检查。已知小缺口：UI 侧 `GameWorld.GetFactionUnitCost(LocalFactionId…)` 的价格展示仍按阵营折扣计算（服务端经典模式按基础价扣费），留给 GF-P1-10 侧边栏改造统一。

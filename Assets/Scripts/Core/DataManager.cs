@@ -22,6 +22,11 @@ namespace GlobalFire.Core
         /// <summary>全局战斗/操作数值（gameplay.json）：攻击移动阈值/索敌系数、编队组数等。</summary>
         public GameplaySettings Gameplay { get; private set; } = new();
 
+        /// <summary>对局模式表（gamemodes.json）。</summary>
+        public Dictionary<string, GameModeDef> GameModes { get; } = new();
+        /// <summary>数据表声明的默认模式（Phase 1 为 classic_ra2）。</summary>
+        public string DefaultGameModeId { get; private set; }
+
         public List<string> LoadErrors { get; } = new();
         public bool IsLoaded { get; private set; }
 
@@ -76,6 +81,28 @@ namespace GlobalFire.Core
                 }
 
                 Counters = ReadCounters("counters.json");
+
+                GameModes.Clear();
+                DefaultGameModeId = null;
+                var mRaw = ReadRaw("gamemodes.json").Trim();
+                var modeTable = string.IsNullOrEmpty(mRaw) ? null : JsonUtility.FromJson<GameModeTable>(mRaw);
+                if (modeTable?.modes == null || modeTable.modes.Length == 0)
+                {
+                    LoadErrors.Add("gamemodes.json 解析为空或格式错误");
+                }
+                else
+                {
+                    foreach (var m in modeTable.modes)
+                    {
+                        if (m == null || string.IsNullOrEmpty(m.id))
+                            LoadErrors.Add("gamemodes.json 存在空 id");
+                        else if (!GameModes.TryAdd(m.id, m))
+                            LoadErrors.Add($"gamemodes.json 存在重复 id: '{m.id}'");
+                    }
+                    DefaultGameModeId = modeTable.defaultMode;
+                    if (string.IsNullOrEmpty(DefaultGameModeId) || !GameModes.ContainsKey(DefaultGameModeId))
+                        LoadErrors.Add($"gamemodes.json defaultMode '{DefaultGameModeId}' 未定义");
+                }
 
                 var gRaw = ReadRaw("gameplay.json").Trim();
                 if (string.IsNullOrEmpty(gRaw))
@@ -381,6 +408,16 @@ namespace GlobalFire.Core
 
         public CardDef Card(string id) =>
             Cards.TryGetValue(id, out var c) ? c : throw new KeyNotFoundException($"未知卡牌: {id}");
+
+        /// <summary>
+        /// 解析对局模式：未知/空 id 回退到数据默认模式；未加载模式表时回退旧行为（原创玩法全开）。
+        /// </summary>
+        public GameModeDef ResolveGameMode(string id)
+        {
+            if (!string.IsNullOrEmpty(id) && GameModes.TryGetValue(id, out var m)) return m;
+            if (!string.IsNullOrEmpty(DefaultGameModeId) && GameModes.TryGetValue(DefaultGameModeId, out var d)) return d;
+            return GameModeDef.LegacyOriginal();
+        }
 
         public FactionDef Faction(string id) =>
             Factions.TryGetValue(id, out var f) ? f : throw new KeyNotFoundException($"未知阵营: {id}");

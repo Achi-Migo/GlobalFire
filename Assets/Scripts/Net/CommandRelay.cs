@@ -222,13 +222,15 @@ namespace GlobalFire.Net
                 handshake.P1FactionId ?? "",
                 handshake.MapId ?? "",
                 handshake.WeatherId ?? "",
-                handshake.SimHz);
+                handshake.SimHz,
+                handshake.GameModeId ?? "");
         }
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
         public void RpcBroadcastMatchHandshake(uint seedHi, uint seedLo,
                                                string p0FactionId, string p1FactionId,
                                                string mapId, string weatherId, int simHz,
+                                               string gameModeId,
                                                RpcInfo info = default)
         {
             ulong seed = ((ulong)seedHi << 32) | seedLo;
@@ -239,14 +241,15 @@ namespace GlobalFire.Net
                 P1FactionId = p1FactionId,
                 MapId = mapId,
                 WeatherId = weatherId,
-                SimHz = simHz
+                SimHz = simHz,
+                GameModeId = gameModeId
             };
             lock (_handshakeLock)
             {
                 _matchHandshake = hs;
                 _hasMatchHandshake = true;
             }
-            Debug.Log($"[Relay] 收到权威握手 seed={seed} p0={p0FactionId} p1={p1FactionId} map={mapId} weather={weatherId} hz={simHz}");
+            Debug.Log($"[Relay] 收到权威握手 seed={seed} p0={p0FactionId} p1={p1FactionId} map={mapId} weather={weatherId} hz={simHz} mode={gameModeId}");
         }
 
         public bool TryConsumeMatchHandshake(out MatchHandshake handshake)

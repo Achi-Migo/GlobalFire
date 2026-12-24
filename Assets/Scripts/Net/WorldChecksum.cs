@@ -550,6 +550,7 @@ namespace GlobalFire.Net
             h.String(world.EndReason);
             h.Float(world.MatchTimeLimit);
             h.Float(world.BeaconWinScore);
+            h.String(world.GameModeId);
 
             // 导航栅格状态
             h.Bool(world.Nav != null);

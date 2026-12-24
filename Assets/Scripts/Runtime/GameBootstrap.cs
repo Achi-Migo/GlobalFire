@@ -223,7 +223,8 @@ namespace GlobalFire.Runtime
                 P1FactionId = p1,
                 MapId = BattleView.ActiveMapId,
                 WeatherId = BattleView.ActiveWeatherId,
-                SimHz = _configuredSimHz
+                SimHz = _configuredSimHz,
+                GameModeId = data.ResolveGameMode(null).id
             };
         }
 
@@ -241,7 +242,8 @@ namespace GlobalFire.Runtime
                 P1FactionId = p1,
                 MapId = map.MapId,
                 WeatherId = weather.Id,
-                SimHz = handshake.SimHz > 0 ? Mathf.Clamp(handshake.SimHz, 1, 125) : 10
+                SimHz = handshake.SimHz > 0 ? Mathf.Clamp(handshake.SimHz, 1, 125) : 10,
+                GameModeId = data.ResolveGameMode(handshake.GameModeId).id
             };
         }
 
@@ -253,7 +255,7 @@ namespace GlobalFire.Runtime
             if (!_rpcSelfTest && _moveProbe == null && _netMode != NetMode.None)
                 _runner.SimHz = normalized.SimHz;
 
-            World = new GameWorld(data, normalized.Seed);
+            World = new GameWorld(data, normalized.Seed, normalized.GameModeId);
             bool p0Ai = _moveProbe == null && _netMode == NetMode.None && _runner.Player0AiAssist;
             bool p1Ai = _moveProbe == null && _netMode == NetMode.None;
             World.AddPlayer(0, normalized.P0FactionId, "PlayerA", isAi: p0Ai);

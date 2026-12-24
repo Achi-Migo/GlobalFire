@@ -180,6 +180,45 @@ namespace GlobalFire.Core
         public float sellRefundRatio = 0.5f;
     }
 
+    /// <summary>对局模式 id 常量（gamemodes.json）。</summary>
+    public static class GameModeIds
+    {
+        /// <summary>Phase 1 默认：纯红警2经典循环（禁用卡牌/情报/信标计分/8 国技能）。</summary>
+        public const string ClassicRa2 = "classic_ra2";
+        /// <summary>原创《全球烽火》玩法（8 国/卡牌/信标/据点），保留给 Phase 2 扩展模式。</summary>
+        public const string GlobalFireOriginal = "globalfire_original";
+    }
+
+    /// <summary>对局模式定义（gamemodes.json）：以开关隔离原创玩法，不删除任何数据与代码路径。</summary>
+    [Serializable]
+    public class GameModeDef
+    {
+        public string id;
+        public string name;
+        public bool cardsEnabled;
+        public bool intelEnabled;
+        public bool beaconScoringEnabled;
+        public bool factionAbilitiesEnabled;
+
+        /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
+        public static GameModeDef LegacyOriginal() => new GameModeDef
+        {
+            id = GameModeIds.GlobalFireOriginal,
+            name = "GlobalFire Original",
+            cardsEnabled = true,
+            intelEnabled = true,
+            beaconScoringEnabled = true,
+            factionAbilitiesEnabled = true
+        };
+    }
+
+    [Serializable]
+    public class GameModeTable
+    {
+        public string defaultMode;
+        public GameModeDef[] modes;
+    }
+
     [Serializable]
     public class CounterTable
     {
