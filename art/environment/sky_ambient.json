@@ -1,0 +1,20 @@
+{
+ "sky": [
+  0.8836,
+  0.9271,
+  1.0
+ ],
+ "equator": [
+  0.2467,
+  0.2777,
+  0.3601
+ ],
+ "ground": [
+  0.314,
+  0.366,
+  0.2171
+ ],
+ "sunAltitudeDeg": 47.99,
+ "sunAzimuthDeg": 214.28,
+ "source": "kloofendal_48d_partly_cloudy_puresky_1k.hdr"
+}

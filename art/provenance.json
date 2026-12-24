@@ -4664,6 +4664,444 @@
       "notes": "只作建模造型参考，不进游戏；提示词逐条记录在 art/concepts/README.md。"
     },
     {
+      "id": "manual:polyhaven-env:ground",
+      "category": "environment-texture",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Environment/Resources/Env/Ground/*"
+      ],
+      "author": "Poly Haven（Amal Kumar、Charlotte Baglioni、Rob Tuytel）；GlobalFire 项目脚本派生",
+      "tool": "tools/art/fetch_polyhaven_env.py（1K JPG）+ tools/art/env_process_ground.py（Kuwahara 笔触化 + 红警2 调色 + 高度入 alpha）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_disp_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_disp_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_disp_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_disp_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_04/aerial_rocks_04_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_04/aerial_rocks_04_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_04/aerial_rocks_04_disp_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_disp_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写下载 / 调色 / 减面 / 斜视角烘焙脚本；无 AI 生成像素或模型）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "https://api.polyhaven.com（CC0 资源）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Rocky Terrain 02",
+          "url": "https://polyhaven.com/a/rocky_terrain_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Amal Kumar"
+          ]
+        },
+        {
+          "name": "Leafy Grass",
+          "url": "https://polyhaven.com/a/leafy_grass",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Charlotte Baglioni"
+          ]
+        },
+        {
+          "name": "Dirt Aerial 03",
+          "url": "https://polyhaven.com/a/dirt_aerial_03",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Coast Sand 01",
+          "url": "https://polyhaven.com/a/coast_sand_01",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Aerial Rocks 04",
+          "url": "https://polyhaven.com/a/aerial_rocks_04",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Red Laterite Soil Stones",
+          "url": "https://polyhaven.com/a/red_laterite_soil_stones",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Amal Kumar"
+          ]
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "经典模式地表 6 层（草地 A/B、泥地、沙滩、碎石、矿渍）。 Poly Haven 资源页与 https://polyhaven.com/license 均标注 CC0（2026-12-24 核实）；原始下载不入库，sha256 见 art/environment/polyhaven/manifest.json，可用 tools/art/fetch_polyhaven_env.py 复现。stage=wip：授权可商用，待 CEO 环境美术签收后改 licensed-final / shippable=true。"
+    },
+    {
+      "id": "manual:polyhaven-env:props",
+      "category": "environment-mesh",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Environment/Resources/Env/Props/*"
+      ],
+      "author": "Poly Haven（Amal Kumar、Dario Barresi、Greg Zaal、Jack Mavar、James Ray Cock、Jenelle van Heerden、Kless Gyzen、MP、Rico Cilliers、Rob Tuytel、Serhii Khromov）；GlobalFire 项目脚本派生",
+      "tool": "Blender 4.3.2 + tools/art/blender/env/gf_env_export.py（减面 / 原点归底 / FBX）+ tools/art/env_build_props.py",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_cliff_01/namaqualand_cliff_01_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_01/namaqualand_cliff_01_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_01/namaqualand_cliff_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_01/namaqualand_cliff_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_face_02/rock_face_02_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_02/rock_face_02_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_02/rock_face_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_02/rock_face_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_moss_set_01/rock_moss_set_01_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_rough_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_tree_trunk/dead_tree_trunk_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_stump_01/tree_stump_01_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_tyre/old_tyre_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_01/wooden_crate_01_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier/concrete_road_barrier_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_nor_gl_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写下载 / 调色 / 减面 / 斜视角烘焙脚本；无 AI 生成像素或模型）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "https://api.polyhaven.com（CC0 资源）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Namaqualand Cliff 01",
+          "url": "https://polyhaven.com/a/namaqualand_cliff_01",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden",
+            "Rico Cilliers"
+          ]
+        },
+        {
+          "name": "Rock Face 02",
+          "url": "https://polyhaven.com/a/rock_face_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Dario Barresi",
+            "Rico Cilliers"
+          ]
+        },
+        {
+          "name": "Namaqualand Boulder 02",
+          "url": "https://polyhaven.com/a/namaqualand_boulder_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Greg Zaal",
+            "Rico Cilliers"
+          ]
+        },
+        {
+          "name": "Boulder 01",
+          "url": "https://polyhaven.com/a/boulder_01",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rico Cilliers"
+          ]
+        },
+        {
+          "name": "Rock Moss Set 01",
+          "url": "https://polyhaven.com/a/rock_moss_set_01",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Kless Gyzen"
+          ]
+        },
+        {
+          "name": "Dead Tree Trunk",
+          "url": "https://polyhaven.com/a/dead_tree_trunk",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Tree Stump 01",
+          "url": "https://polyhaven.com/a/tree_stump_01",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Old Tyre",
+          "url": "https://polyhaven.com/a/old_tyre",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "MP"
+          ]
+        },
+        {
+          "name": "Barrel 03",
+          "url": "https://polyhaven.com/a/barrel_03",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Serhii Khromov"
+          ]
+        },
+        {
+          "name": "Wooden Crate 01",
+          "url": "https://polyhaven.com/a/wooden_crate_01",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "James Ray Cock"
+          ]
+        },
+        {
+          "name": "Old Military Crate",
+          "url": "https://polyhaven.com/a/old_military_crate",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Jack Mavar"
+          ]
+        },
+        {
+          "name": "Concrete Road Barrier",
+          "url": "https://polyhaven.com/a/concrete_road_barrier",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Amal Kumar"
+          ]
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "悬崖岩体、散石、枯木、杂物（减面 3D，贴图缩至 256–1024）。 Poly Haven 资源页与 https://polyhaven.com/license 均标注 CC0（2026-12-24 核实）；原始下载不入库，sha256 见 art/environment/polyhaven/manifest.json，可用 tools/art/fetch_polyhaven_env.py 复现。stage=wip：授权可商用，待 CEO 环境美术签收后改 licensed-final / shippable=true。"
+    },
+    {
+      "id": "manual:polyhaven-env:sky",
+      "category": "environment-texture",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Environment/Resources/Env/Sky/*",
+        "art/environment/sky_ambient.json"
+      ],
+      "author": "Poly Haven（Greg Zaal、Jarod Guest）；GlobalFire 项目脚本派生",
+      "tool": "Blender 4.3.2 + tools/art/blender/env/gf_env_sky.py（色调映射 512×256 + 余弦积分三色环境光）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写下载 / 调色 / 减面 / 斜视角烘焙脚本；无 AI 生成像素或模型）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "https://api.polyhaven.com（CC0 资源）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+          "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Greg Zaal",
+            "Jarod Guest"
+          ]
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "水面天空反射图与经典模式三色环境光参数。 Poly Haven 资源页与 https://polyhaven.com/license 均标注 CC0（2026-12-24 核实）；原始下载不入库，sha256 见 art/environment/polyhaven/manifest.json，可用 tools/art/fetch_polyhaven_env.py 复现。stage=wip：授权可商用，待 CEO 环境美术签收后改 licensed-final / shippable=true。"
+    },
+    {
+      "id": "manual:polyhaven-env:sprites",
+      "category": "environment-sprite",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/Environment/Resources/Env/Sprites/*"
+      ],
+      "author": "Poly Haven（Rico Cilliers、Rob Tuytel）；GlobalFire 项目脚本派生",
+      "tool": "Blender 4.3.2 Cycles + tools/art/blender/env/gf_env_export.py（30°/45° 正交：固有色×AO / 精灵切线空间法线）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jacaranda_tree/jacaranda_tree_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_02/island_tree_02_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_nor_gl_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写下载 / 调色 / 减面 / 斜视角烘焙脚本；无 AI 生成像素或模型）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "https://api.polyhaven.com（CC0 资源）"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Jacaranda Tree",
+          "url": "https://polyhaven.com/a/jacaranda_tree",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rico Cilliers",
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Island Tree 02",
+          "url": "https://polyhaven.com/a/island_tree_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rico Cilliers",
+            "Rob Tuytel"
+          ]
+        },
+        {
+          "name": "Tree Small 02",
+          "url": "https://polyhaven.com/a/tree_small_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license",
+          "authors": [
+            "Rico Cilliers"
+          ]
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "树木斜视角预渲染精灵。 Poly Haven 资源页与 https://polyhaven.com/license 均标注 CC0（2026-12-24 核实）；原始下载不入库，sha256 见 art/environment/polyhaven/manifest.json，可用 tools/art/fetch_polyhaven_env.py 复现。stage=wip：授权可商用，待 CEO 环境美术签收后改 licensed-final / shippable=true。"
+    },
+    {
       "id": "master:_template",
       "category": "blender-master",
       "stage": "template",
