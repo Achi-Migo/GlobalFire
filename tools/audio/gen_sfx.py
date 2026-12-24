@@ -245,8 +245,104 @@ def gen_bgm_loop(rng: random.Random) -> list[float]:
         out[i] = (bass + pad) * 0.48
     return out
 
+# ---- GF-P1-15: classic-mode EVA cue tones (project-owned, procedural, no voice samples) ----
+
+def _radio_band(samples: list[float]) -> list[float]:
+    """Narrow 'command radio' band (approx. 300 Hz - 3.4 kHz)."""
+    return lowpass(highpass(samples, 300.0), 3400.0)
+
+
+def _eva_cue(rng: random.Random, notes: list[tuple[float, float, float]], dur: float,
+             wobble: float = 0.0, square: float = 0.25) -> list[float]:
+    """Radio squelch + sequence of (start_s, freq_hz, length_s) tones."""
+    n = int(dur * SAMPLE_RATE)
+    noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    out = [0.0] * n
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        s = noise[i] * 0.35 * math.exp(-t * 60.0)  # squelch click
+        for start, freq, length in notes:
+            lt = t - start
+            if 0.0 <= lt < length:
+                env = min(1.0, lt / 0.008) * min(1.0, (length - lt) / 0.03)
+                f = freq * (1.0 + wobble * math.sin(2.0 * math.pi * 9.0 * lt))
+                ph = 2.0 * math.pi * f * lt
+                tone = math.sin(ph) * 0.6 + (1.0 if math.sin(ph) >= 0 else -1.0) * square * 0.5
+                s += tone * env * 0.7
+        out[i] = s
+    return _radio_band(out)
+
+
+def gen_eva_construction_complete(rng: random.Random) -> list[float]:
+    return _eva_cue(rng, [(0.04, 523.25, 0.12), (0.17, 659.25, 0.12), (0.30, 783.99, 0.26)], 0.62)
+
+
+def gen_eva_unit_ready(rng: random.Random) -> list[float]:
+    return _eva_cue(rng, [(0.04, 659.25, 0.10), (0.16, 987.77, 0.22)], 0.44)
+
+
+def gen_eva_low_power(rng: random.Random) -> list[float]:
+    dur = 0.9
+    n = int(dur * SAMPLE_RATE)
+    noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    out = [0.0] * n
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        f = 620.0 * math.exp(-t * 1.9) + 70.0
+        phase += 2.0 * math.pi * f / SAMPLE_RATE
+        buzz = (1.0 if math.sin(phase * 3.0) >= 0 else -1.0) * 0.18
+        env = min(1.0, t / 0.01) * math.exp(-t * 1.6)
+        out[i] = (math.sin(phase) * 0.6 + buzz) * env + noise[i] * 0.3 * math.exp(-t * 60.0)
+    return _radio_band(out)
+
+
+def gen_eva_harvester_under_attack(rng: random.Random) -> list[float]:
+    return _eva_cue(rng, [(0.04, 698.46, 0.12), (0.18, 554.37, 0.12), (0.32, 698.46, 0.12), (0.46, 554.37, 0.16)],
+                    0.68, wobble=0.01)
+
+
+def gen_eva_base_under_attack(rng: random.Random) -> list[float]:
+    return _eva_cue(rng, [(0.04, 880.0, 0.11), (0.17, 659.25, 0.11), (0.30, 880.0, 0.11), (0.43, 659.25, 0.11),
+                          (0.56, 880.0, 0.18)], 0.80, wobble=0.02, square=0.35)
+
+
+def gen_eva_building_lost(rng: random.Random) -> list[float]:
+    cue = _eva_cue(rng, [(0.04, 587.33, 0.14), (0.20, 466.16, 0.14), (0.36, 349.23, 0.34)], 0.78)
+    for i in range(len(cue)):
+        t = i / SAMPLE_RATE
+        cue[i] += math.sin(2.0 * math.pi * 55.0 * t) * 0.25 * math.exp(-max(0.0, t - 0.36) * 6.0) * (1.0 if t >= 0.36 else 0.0)
+    return cue
+
+
+EVA_SPECS = [
+    ("eva_construction_complete.wav", gen_eva_construction_complete),
+    ("eva_unit_ready.wav", gen_eva_unit_ready),
+    ("eva_low_power.wav", gen_eva_low_power),
+    ("eva_harvester_under_attack.wav", gen_eva_harvester_under_attack),
+    ("eva_base_under_attack.wav", gen_eva_base_under_attack),
+    ("eva_building_lost.wav", gen_eva_building_lost),
+]
+
 
 def main() -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--only", choices=("all", "base", "eva"), default="all",
+                    help="base = original 9 assets (seed 20261222); eva = GF-P1-15 EVA cues (seed 20261224)")
+    args = ap.parse_args()
+    if args.only in ("all", "base"):
+        _main_base()
+    if args.only in ("all", "eva"):
+        rng = random.Random(20261224)
+        for name, fn in EVA_SPECS:
+            samples = fn(rng)
+            path = write_wav(name, samples)
+            print(f"generated {path.name} ({len(samples)} samples, {path.stat().st_size} bytes)")
+    return 0
+
+
+def _main_base() -> int:
     rng = random.Random(20261222)
     specs = [
         ("sfx_rifle.wav", gen_rifle),

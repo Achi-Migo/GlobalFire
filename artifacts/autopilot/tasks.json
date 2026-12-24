@@ -645,7 +645,7 @@
       "sprint": 3,
       "track": "gameplay",
       "title": "经典模式音效与 EVA 提示事件接线",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-12",
         "GF-P1-14",

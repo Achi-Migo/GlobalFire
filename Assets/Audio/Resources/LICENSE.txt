@@ -10,3 +10,9 @@ modules (math, wave, struct, random) with zero third-party samples or recordings
 
 Permission is granted for unrestricted commercial and non-commercial use,
 modification, and redistribution within the GlobalFire project.
+
+GF-P1-15 addendum: eva_construction_complete.wav, eva_unit_ready.wav, eva_low_power.wav,
+eva_harvester_under_attack.wav, eva_base_under_attack.wav, eva_building_lost.wav were generated
+by tools/audio/gen_sfx.py --only eva (deterministic seed 20261224) with the same pure procedural
+synthesis (tones, square layers, band-limited noise; no voice recordings or third-party samples)
+and are covered by the same grant above.

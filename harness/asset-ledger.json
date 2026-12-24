@@ -661,5 +661,53 @@
     "shippable": true,
     "status": "original",
     "notes": "HD-2D 16 方向双层（车身+炮塔）管线验证样例贴图。"
+  },
+  {
+    "path": "Assets/Audio/Resources/eva_construction_complete.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/eva_unit_ready.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/eva_low_power.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/eva_harvester_under_attack.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/eva_base_under_attack.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Audio/Resources/eva_building_lost.wav",
+    "source": "Procedural synthesis via tools/audio/gen_sfx.py --only eva (seed 20261224)",
+    "license": "project-owned-procedural",
+    "shippable": true,
+    "status": "original",
+    "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
   }
 ]

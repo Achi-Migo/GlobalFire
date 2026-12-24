@@ -23,7 +23,7 @@
 | GF-P1-12 | 3 | 基地建设遭遇战 AI | done | 2026-12-24 08:33 |
 | GF-P1-13 | 3 | 经典遭遇战地图 | done | 2026-12-24 08:37 |
 | GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | done | 2026-12-24 08:51 |
-| GF-P1-15 | 3 | 经典模式音效与提示事件 | pending | — |
+| GF-P1-15 | 3 | 经典模式音效与提示事件 | done | 2026-12-24 08:56 |
 | GF-P1-16 | 4 | HD-2D 8 方向动画资产规格与清单 | pending | — |
 | GF-P1-17 | 4 | 原创 8 方向动画资源接入，替换 D4Pack | pending | — |
 | GF-P1-18 | 4 | URP 地形 / 水体 / 光照 / 特效打磨 | pending | — |
@@ -441,3 +441,30 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 - 重试次数：0 / 3
 - 决策：UnitRuntime.cs 无需改动（新增状态集中在两套系统内并随经典状态段序列化）。驻军步兵在逻辑上停在建筑坐标；表现层隐藏驻军步兵与老兵军衔图标留给 HUD/表现任务。现有“有目标即停止移动”的移动逻辑未改动，因此有武器的坦克只在实际移动时碾压。驻军暂无网络指令入口（GameWorld.EvacuateGarrison 为逻辑 API），接入指令层留给后续整合。
+
+### GF-P1-15 · 经典模式音效与 EVA 提示事件接线
+
+- 状态：done
+- 完成时间：2026-12-24 08:56 IST
+- 提交：见本节所在提交（feat(audio): GF-P1-15 …）
+- 改动文件：
+  - `Assets/Scripts/Presentation/Audio/EvaAlertDetector.cs`（新增，+ .meta guid=5c1b68cc5d8540f1b6221e91c1a0b200）— 纯表现层检测器：只比较相邻两帧 PresentationFrame 的本方单位/建筑与电力字段，产出 建造完成 / 单位就绪 / 电力不足（上升沿）/ 矿车遇袭 / 基地遇袭（10 s 冷却）/ 建筑丢失；仅经典建造模式生效，每帧每种最多一条
+  - `Assets/Scripts/Presentation/Audio/AudioService.cs` — EvaClipFor 映射、PlayEva（UI 总线、EVA 同时只播一条）、ConsumeEvaAlerts
+  - `Assets/Scripts/UI/UguiHudView.cs` — SyncView 每帧把帧差提示交给 AudioService（6 行接线）
+  - `tools/audio/gen_sfx.py` — 新增 6 个 EVA 提示音合成函数与 `--only {all,base,eva}`；EVA 用独立种子 20261224，原 9 个音频重新生成后逐字节不变
+  - `Assets/Audio/Resources/eva_{construction_complete,unit_ready,low_power,harvester_under_attack,base_under_attack,building_lost}.wav`（新增，各带 .meta）— 原创程序化提示音（纯音调 + 无线电带通，无人声、无第三方采样）
+  - `Assets/Audio/Resources/LICENSE.txt`、`harness/asset-ledger.json` — 登记 6 个新音频（project-owned-procedural，original，shippable）
+  - `Assets/Tests/EditMode/Phase2UiAndAudioTests.cs` — 新增 3 项：真实经典对局帧差检测全部 6 种提示（含冷却、上升沿、敌方变化不触发）、原创模式无提示、EVA 映射唯一且资源可加载 + 串行播放/静音
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | EditMode 324 项通过（321 + 新增 3）；PlayMode 8 项通过（Reports/ci-20261224-032420） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 tools/audio/gen_sfx.py --only all`（额外） | 0 | 15 个 wav 生成；git 显示原 9 个无变化 |
+
+- 重试次数：0 / 3
+- 决策：提示由帧差推导而非新增模拟事件，避免改动逻辑层并满足“AudioService 只消费帧/事件数据”；出售/收起建筑也会被识别为“建筑丢失”（帧数据无法区分），留给后续需要时再加显式事件。提示音是程序化音调而非 EVA 人声；是否需要配音属于音效基调的主观决定，待人工确认（不阻塞）。`tools/check_asset_ledger.py` 仍只报 ENV-02 既有项。

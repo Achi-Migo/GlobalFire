@@ -295,6 +295,41 @@ namespace GlobalFire.Presentation.Audio
 
         public void ClearActiveVoices() => _activeVoices.Clear();
 
+        // ---- 经典模式 EVA 提示（GF-P1-15）：只消费 EvaAlertDetector 从帧数据得出的提示 ----
+        public const string EvaCategory = "eva";
+
+        /// <summary>EVA 提示 → 原创程序化音效（tools/audio/gen_sfx.py 生成）。</summary>
+        public static string EvaClipFor(EvaAlertKind kind) => kind switch
+        {
+            EvaAlertKind.ConstructionComplete => "eva_construction_complete",
+            EvaAlertKind.UnitReady => "eva_unit_ready",
+            EvaAlertKind.LowPower => "eva_low_power",
+            EvaAlertKind.HarvesterUnderAttack => "eva_harvester_under_attack",
+            EvaAlertKind.BaseUnderAttack => "eva_base_under_attack",
+            EvaAlertKind.BuildingLost => "eva_building_lost",
+            _ => null
+        };
+
+        /// <summary>播放一条 EVA 提示（UI 总线，非空间化；EVA 同一时刻只播一条）。</summary>
+        public bool PlayEva(EvaAlertKind kind, float volumeScale = 1f, float durationOverride = -1f)
+        {
+            var clip = EvaClipFor(kind);
+            if (clip == null) return false;
+            PruneExpired(Now());
+            if (GetCategoryCountRaw(EvaCategory) >= 1) return false;
+            return PlayInternal(AudioBus.UI, EvaCategory, clip, volumeScale, durationOverride);
+        }
+
+        /// <summary>按顺序消费本帧 EVA 提示，返回实际播放数量（被限流的提示丢弃）。</summary>
+        public int ConsumeEvaAlerts(IReadOnlyList<EvaAlert> alerts, float volumeScale = 1f)
+        {
+            if (alerts == null) return 0;
+            int played = 0;
+            for (int i = 0; i < alerts.Count; i++)
+                if (PlayEva(alerts[i].Kind, volumeScale)) played++;
+            return played;
+        }
+
         bool PlayInternal(AudioBus bus, string category, string clipName, float volumeScale, float durationOverride)
         {
             if (string.IsNullOrEmpty(category)) return false;

@@ -479,5 +479,137 @@ namespace GlobalFire.Tests
                 Object.DestroyImmediate(go);
             }
         }
+        // ---- GF-P1-15：经典模式 EVA 提示事件与音效映射 ----
+
+        static readonly EvaAlertKind[] AllEvaKinds =
+        {
+            EvaAlertKind.ConstructionComplete, EvaAlertKind.UnitReady, EvaAlertKind.LowPower,
+            EvaAlertKind.HarvesterUnderAttack, EvaAlertKind.BaseUnderAttack, EvaAlertKind.BuildingLost
+        };
+
+        static System.Collections.Generic.List<EvaAlertKind> Kinds(System.Collections.Generic.List<EvaAlert> a)
+        {
+            var k = new System.Collections.Generic.List<EvaAlertKind>();
+            foreach (var x in a) k.Add(x.Kind);
+            return k;
+        }
+
+        [Test]
+        public void 经典模式EVA提示由帧差检测()
+        {
+            var w = new GameWorld(Data, 15, GameModeIds.ClassicRa2);
+            w.AddPlayer(0, "allies", "P0");
+            w.AddPlayer(1, "soviets", "P1");
+            w.Combat.Spawn("ra2_gi", 1, new Vector2(600f, 900f));
+            var frame = new PresentationFrame();
+            var det = new EvaAlertDetector();
+            var outA = new System.Collections.Generic.List<EvaAlert>();
+            float now = 0f;
+
+            int Step(float dt = 0.1f)
+            {
+                now += dt;
+                outA.Clear();
+                frame.Capture(w, 0);
+                return det.Detect(frame, now, outA);
+            }
+
+            Assert.AreEqual(0, Step(), "首帧只建立基线");
+
+            var plant = w.Combat.Spawn("ra2_allied_power_plant", 0, new Vector2(-100f, -100f));
+            Step();
+            CollectionAssert.AreEqual(new[] { EvaAlertKind.ConstructionComplete }, Kinds(outA));
+
+            w.Combat.Spawn("ra2_gi", 0, new Vector2(-80f, -100f));
+            Step(1.5f);
+            CollectionAssert.AreEqual(new[] { EvaAlertKind.UnitReady }, Kinds(outA));
+
+            plant.ApplyDamage(50f);
+            Step();
+            CollectionAssert.AreEqual(new[] { EvaAlertKind.BaseUnderAttack }, Kinds(outA));
+            plant.ApplyDamage(50f);
+            Assert.AreEqual(0, Step(), "遇袭提示有冷却");
+            plant.ApplyDamage(50f);
+            Step(det.UnderAttackCooldown + 0.5f);
+            CollectionAssert.AreEqual(new[] { EvaAlertKind.BaseUnderAttack }, Kinds(outA));
+
+            var miner = w.Combat.Spawn("ra2_chrono_miner", 0, new Vector2(-60f, -100f));
+            w.Combat.Spawn("ra2_allied_war_factory", 0, new Vector2(-140f, -100f));
+            Step(1.5f);
+            CollectionAssert.AreEquivalent(new[] { EvaAlertKind.UnitReady, EvaAlertKind.ConstructionComplete }, Kinds(outA));
+            miner.ApplyDamage(30f);
+            Step();
+            CollectionAssert.AreEqual(new[] { EvaAlertKind.HarvesterUnderAttack }, Kinds(outA));
+
+            // 发电厂被毁：建筑丢失 + 电力不足（战车工厂仍耗电）
+            plant.ApplyDamage(plant.Hp + 1f);
+            Step(1.5f);
+            CollectionAssert.AreEquivalent(new[] { EvaAlertKind.BuildingLost, EvaAlertKind.LowPower }, Kinds(outA));
+            Assert.AreEqual(0, Step(1.5f), "低电只在上升沿提示一次");
+
+            // 敌方单位变化不触发本方提示
+            w.Combat.Spawn("ra2_soviet_barracks", 1, new Vector2(600f, 880f));
+            Assert.AreEqual(0, Step(1.5f));
+        }
+
+        [Test]
+        public void 原创模式不产生EVA提示()
+        {
+            var w = new GameWorld(Data, 16, GameModeIds.GlobalFireOriginal);
+            w.AddPlayer(0, "russia", "P0");
+            w.AddPlayer(1, "italy", "P1");
+            var frame = new PresentationFrame();
+            var det = new EvaAlertDetector();
+            var outA = new System.Collections.Generic.List<EvaAlert>();
+            frame.Capture(w, 0);
+            Assert.AreEqual(0, det.Detect(frame, 0f, outA));
+            w.Combat.Spawn("tank", 0, Vector2.zero);
+            frame.Capture(w, 0);
+            Assert.AreEqual(0, det.Detect(frame, 2f, outA));
+            Assert.AreEqual(0, outA.Count);
+        }
+
+        [Test]
+        public void EVA提示音效映射与串行播放()
+        {
+            var go = new GameObject("Phase2_Eva");
+            try
+            {
+                var svc = go.AddComponent<AudioService>();
+                svc.HeadlessMode = true;
+                float t = 100f;
+                svc.SetClockForTest(() => t);
+                svc.ClearActiveVoices();
+
+                var clips = new System.Collections.Generic.HashSet<string>();
+                foreach (var k in AllEvaKinds)
+                {
+                    var clip = AudioService.EvaClipFor(k);
+                    Assert.IsNotEmpty(clip, k.ToString());
+                    Assert.IsTrue(clips.Add(clip), $"{k} 音效不得复用");
+                    Assert.IsNotNull(Resources.Load<AudioClip>(clip), $"缺少原创 EVA 音效资源: {clip}");
+                }
+
+                Assert.IsTrue(svc.PlayEva(EvaAlertKind.UnitReady, 1f, 0.5f));
+                Assert.IsFalse(svc.PlayEva(EvaAlertKind.LowPower, 1f, 0.5f), "EVA 同一时刻只播一条");
+                Assert.AreEqual(1, svc.GetCategoryActiveCount(AudioService.EvaCategory));
+                t += 0.6f;
+                var batch = new System.Collections.Generic.List<EvaAlert>
+                {
+                    new EvaAlert { Kind = EvaAlertKind.BaseUnderAttack },
+                    new EvaAlert { Kind = EvaAlertKind.BuildingLost }
+                };
+                Assert.AreEqual(1, svc.ConsumeEvaAlerts(batch));
+
+                t += 5f;
+                svc.SetMuted(AudioBus.UI, true);
+                Assert.IsFalse(svc.PlayEva(EvaAlertKind.ConstructionComplete), "UI 总线静音时不播放");
+                svc.SetMuted(AudioBus.UI, false);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
     }
 }

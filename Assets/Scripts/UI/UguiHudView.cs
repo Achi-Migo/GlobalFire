@@ -238,6 +238,8 @@ namespace GlobalFire.UI
         GameObject _resultBtnsGo;
 
         bool _audioEventsBound;
+        readonly EvaAlertDetector _evaDetector = new();
+        readonly List<EvaAlert> _evaAlerts = new(8);
         Action<UnitDied> _onUnitDiedSfx;
         Action<StructureCaptured> _onCapturedSfx;
         Action<CardActivated> _onCardSfx;
@@ -433,6 +435,10 @@ namespace GlobalFire.UI
             PollKeybindCapture();
             if (AudioService.Instance != null && Camera.main != null)
                 AudioService.Instance.SyncListenerFocusFromCamera(Camera.main);
+            // 经典模式 EVA 提示：由帧差得出，交给音频服务（GF-P1-15）
+            _evaAlerts.Clear();
+            if (frame != null && _evaDetector.Detect(frame, Time.unscaledTime, _evaAlerts) > 0)
+                AudioService.Instance?.ConsumeEvaAlerts(_evaAlerts);
 
             int ctrlHash = ComputeUiStateHash(frame);
             bool langChanged = !string.Equals(_lastLang, Loc.CurrentLanguage, StringComparison.Ordinal);
