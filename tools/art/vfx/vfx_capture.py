@@ -24,7 +24,7 @@ SIZE = "1280x720"
 def inner(mode, out, shots):
     out.mkdir(parents=True, exist_ok=True)
     log = out / "player.log"
-    env = dict(os.environ, GFVFXPROOF=mode)
+    env = dict(os.environ, GFVFXPROOF=mode)  # pass GFVFXLEGACY=1 in the environment for the pre-VFX baseline
     if mode == "seq":
         env["GFVFXSEQ_DIR"] = str((out / "frames").resolve())
     w, h = SIZE.split("x")

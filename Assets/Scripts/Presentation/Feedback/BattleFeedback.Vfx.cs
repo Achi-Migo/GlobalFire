@@ -68,6 +68,8 @@ namespace GlobalFire.Presentation
 
         void InitVfx()
         {
+            // Capture-only A/B switch: GFVFXLEGACY=1 keeps the pre-particle mesh FX for before/after review.
+            if (System.Environment.GetEnvironmentVariable("GFVFXLEGACY") == "1") return;
             _vfx = new VfxParticles(_fxRoot);
         }
 
