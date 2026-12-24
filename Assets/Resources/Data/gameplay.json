@@ -31,5 +31,18 @@
   "harvesterReplaceDelay": 30.0,
   "engineerCaptureRange": 6.0,
   "c4Range": 6.0,
-  "shroudCellSize": 16.0
+  "shroudCellSize": 16.0,
+  "veteranXpRatio": 1.0,
+  "eliteXpRatio": 2.0,
+  "veteranDamageMultiplier": 1.1,
+  "eliteDamageMultiplier": 1.25,
+  "veteranArmorMultiplier": 0.75,
+  "eliteArmorMultiplier": 0.6,
+  "veteranReloadMultiplier": 0.9,
+  "eliteReloadMultiplier": 0.75,
+  "eliteSelfHealPerSecond": 4.0,
+  "crushRadius": 2.0,
+  "garrisonEnterRange": 6.0,
+  "garrisonRangeBonus": 4.0,
+  "garrisonEjectSpacing": 2.5
 }

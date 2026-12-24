@@ -189,6 +189,7 @@ namespace GlobalFire.Combat
             {
                 var other = _aliveUnits[i];
                 if (other.IsDead || other.OwnerId == self.OwnerId) continue;
+                if (IsUntargetable(other)) continue;
                 var delta = other.Position - self.Position;
                 var distSq = delta.sqrMagnitude;
                 if (distSq > maxRangeSq) continue;
@@ -212,6 +213,15 @@ namespace GlobalFire.Combat
 
         /// <summary>classic_ra2：双方都声明红警2 弹头/护甲时按 counters.json classic_ra2 结算。GF-P1-08。</summary>
         public bool ClassicCountersEnabled { get; set; }
+
+        /// <summary>classic_ra2 老兵晋升（GF-P1-14）；为 null 或未启用时倍率恒为 1。</summary>
+        public VeterancySystem Veterancy { get; set; }
+        /// <summary>classic_ra2 驻军（GF-P1-14）：驻军步兵不可被选为目标。</summary>
+        public GarrisonSystem Garrison { get; set; }
+
+        bool IsUntargetable(UnitRuntime u) =>
+            (Garrison != null && Garrison.IsGarrisoned(u.Id)) ||
+            (u.OwnerId < 0 && GarrisonSystem.IsGarrisonable(u));
 
         /// <summary>克制倍率：经典矩阵优先（仅 ClassicCountersEnabled 且双方数据齐全），否则旧 rifle/ap/he 矩阵。</summary>
         public float CounterMultiplier(UnitDef attacker, UnitDef victim)
@@ -266,6 +276,8 @@ namespace GlobalFire.Combat
             if (_unitBuffs.TryGetValue(attacker.Id, out var buff) && clock.Now < buff.Until && buff.DamageMultiplier > 0f)
                 mult *= buff.DamageMultiplier;
 
+            if (Veterancy != null) mult *= Veterancy.DamageMultiplier(attacker);
+
             return mult;
         }
 
@@ -277,6 +289,8 @@ namespace GlobalFire.Combat
 
             if (_unitBuffs.TryGetValue(attacker.Id, out var buff) && clock.Now < buff.Until && buff.ReloadMultiplier > 0f)
                 mult *= buff.ReloadMultiplier;
+
+            if (Veterancy != null) mult *= Veterancy.ReloadMultiplier(attacker);
 
             return mult;
         }
@@ -324,7 +338,7 @@ namespace GlobalFire.Combat
                 {
                     var other = _aliveUnits[i];
                     if (other == victim || other.IsDead ||
-                        other.OwnerId == attacker.OwnerId || other.IsBuilding)
+                        other.OwnerId == attacker.OwnerId || other.IsBuilding || IsUntargetable(other))
                         continue;
                     if ((other.Position - victim.Position).sqrMagnitude > splashSq) continue;
                     var splashAmt = amt * splashRatio;
@@ -336,9 +350,11 @@ namespace GlobalFire.Combat
 
         void ApplyHitWithGrace(UnitRuntime victim, float amount, int killerId, GameClock clock)
         {
+            if (Veterancy != null) amount *= Veterancy.ArmorMultiplier(victim);
             victim.ApplyDamage(amount);
             if (victim.IsDead)
             {
+                Veterancy?.AwardKill(FindById(killerId), victim);
                 EventBus.Publish(new UnitDied
                 {
                     UnitId = victim.Id,

@@ -40,6 +40,14 @@ namespace GlobalFire.Core
         public string producer;
         /// <summary>经典特殊能力：capture（工程师占领/修理建筑）、c4（谭雅爆破建筑）。</summary>
         public string ability;
+        /// <summary>可被履带载具碾压（步兵）。GF-P1-14。</summary>
+        public bool crushable;
+        /// <summary>移动时碾压敌方 crushable 步兵（履带载具）。GF-P1-14。</summary>
+        public bool crusher;
+        /// <summary>可进驻可驻军建筑（步兵）。GF-P1-14。</summary>
+        public bool canGarrison;
+        /// <summary>可驻军容量（民用建筑）；0 表示不可驻军。GF-P1-14。</summary>
+        public int garrisonCapacity;
 
         public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
         public string DisplayDesc => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, string.Empty) : string.Empty;
@@ -226,6 +234,30 @@ namespace GlobalFire.Core
         public float c4Range = 6f;
         /// <summary>黑幕/迷雾格边长（米）。GF-P1-09。</summary>
         public float shroudCellSize = 16f;
+
+        // ---- GF-P1-14 老兵晋升 / 碾压 / 驻军 ----
+        /// <summary>累计击杀造价 ≥ 自身造价 × 该倍数 → 老兵。</summary>
+        public float veteranXpRatio = 1f;
+        /// <summary>累计击杀造价 ≥ 自身造价 × 该倍数 → 精英。</summary>
+        public float eliteXpRatio = 2f;
+        public float veteranDamageMultiplier = 1.1f;
+        public float eliteDamageMultiplier = 1.25f;
+        /// <summary>受到伤害倍率（&lt;1 为护甲提升）。</summary>
+        public float veteranArmorMultiplier = 0.75f;
+        public float eliteArmorMultiplier = 0.6f;
+        /// <summary>攻击间隔倍率（&lt;1 为射速提升）。</summary>
+        public float veteranReloadMultiplier = 0.9f;
+        public float eliteReloadMultiplier = 0.75f;
+        /// <summary>精英每秒自愈生命值。</summary>
+        public float eliteSelfHealPerSecond = 4f;
+        /// <summary>履带载具碾压半径（米）。</summary>
+        public float crushRadius = 2f;
+        /// <summary>步兵与可驻军建筑占地矩形间隙 ≤ 该值即进驻（米）。</summary>
+        public float garrisonEnterRange = 6f;
+        /// <summary>驻军步兵射程加成（米）。</summary>
+        public float garrisonRangeBonus = 4f;
+        /// <summary>撤出驻军时的排布间距（米）。</summary>
+        public float garrisonEjectSpacing = 2.5f;
     }
 
     /// <summary>对局模式 id 常量（gamemodes.json）。</summary>

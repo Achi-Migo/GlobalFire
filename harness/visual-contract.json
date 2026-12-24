@@ -1197,6 +1197,29 @@
       ],
       "remasterStatus": "pending_golden_slice",
       "sideBySideEvidence": null
+    },
+    {
+      "id": "ra2_civilian_building",
+      "gameUnitId": "ra2_civilian_building",
+      "ra2Archetype": "红警2 经典模式 民用建筑（可驻军 Civilian Building）——占位登记",
+      "placeholderArt": true,
+      "artStatus": "fallback_placeholder_non_shippable",
+      "originalAnchor": {
+        "path": "harness/visual-anchors/ra2_originals/prism_tower.png",
+        "sha256": "fd3e366bd0867f0e7485d45163476c8fafc32027e5fb3886cd92260121c3a6f9"
+      },
+      "immutableSilhouetteTraits": [
+        "[占位 / 非商用] GF-P1-14 新增经典模式可驻军中立建筑；当前复用既有回退表现，Sprint 4 HD-2D 原创 8 方向资源量产后补全原版轮廓特征"
+      ],
+      "allowedUpgrades": [
+        "Sprint 4 HD-2D 原创重绘（8 方向 + 法线 + 阴影通道）"
+      ],
+      "forbiddenChanges": [
+        "禁止将占位/回退美术带入正式商用包（Sprint 4 原创资源替换并经 QA 与 CEO 验收前不可发版）",
+        "禁止丢失建筑/单位功能语义可读性"
+      ],
+      "remasterStatus": "pending_golden_slice",
+      "sideBySideEvidence": null
     }
   ],
   "agentSquads": [

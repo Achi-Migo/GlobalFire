@@ -317,5 +317,7 @@
   "unit.ra2_allied_service_depot.name": "盟军维修厂",
   "unit.ra2_allied_service_depot.desc": "修理己方载具。",
   "unit.ra2_soviet_service_depot.name": "苏军维修厂",
-  "unit.ra2_soviet_service_depot.desc": "修理己方载具。"
+  "unit.ra2_soviet_service_depot.desc": "修理己方载具。",
+  "unit.ra2_civilian_building.name": "民用建筑",
+  "unit.ra2_civilian_building.desc": "中立建筑，可由步兵进驻并向外射击。"
 }

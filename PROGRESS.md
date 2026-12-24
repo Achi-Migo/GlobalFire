@@ -22,7 +22,7 @@
 | GF-P1-11 | 2 | 全歼胜利条件 | done | 2026-12-24 08:28 |
 | GF-P1-12 | 3 | 基地建设遭遇战 AI | done | 2026-12-24 08:33 |
 | GF-P1-13 | 3 | 经典遭遇战地图 | done | 2026-12-24 08:37 |
-| GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | pending | — |
+| GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | done | 2026-12-24 08:51 |
 | GF-P1-15 | 3 | 经典模式音效与提示事件 | pending | — |
 | GF-P1-16 | 4 | HD-2D 8 方向动画资产规格与清单 | pending | — |
 | GF-P1-17 | 4 | 原创 8 方向动画资源接入，替换 D4Pack | pending | — |
@@ -412,3 +412,32 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 - 重试次数：0 / 3
 - 决策：GameBootstrap.SetupStandardWorld 仍按旧流程生成 HQ/采矿车/坦克（不在本任务目标文件内，且 PlayMode RuntimeSceneTests 断言“初始单位 ≥4”）；运行时切换为 SpawnClassicStart 的接线留给垂直切片整合任务。MapBuilder.PlayerSpawn 保持代码常量，由测试保证与 maps.json 一致。
+
+### GF-P1-14 · 老兵晋升、碾压与驻军
+
+- 状态：done
+- 完成时间：2026-12-24 08:51 IST
+- 提交：见本节所在提交（feat(combat): GF-P1-14 …）
+- 改动文件：
+  - `Assets/Scripts/Combat/VeterancySystem.cs`（新增，+ .meta guid=f34c3f5f47f64390bdc420a4776eb776）— 经验=击杀目标造价累计；≥ 自身造价×veteranXpRatio/eliteXpRatio 晋升老兵/精英（发布 UnitPromoted 事件）；伤害/受伤/攻击间隔倍率与精英自愈；履带碾压（crusher × crushable，半径 crushRadius）计入击杀经验；按单位 id 排序序列化
+  - `Assets/Scripts/Combat/GarrisonSystem.cs`（新增，+ .meta guid=bd1933f6f1d24ca9996981375ef79676）— 可驻军步兵进驻可驻军建筑（容量 garrisonCapacity），建筑归属转驻军方；驻军不可被选为目标/不吃溅射；建筑被毁、被他方占领或下令撤出时逐出，空置后恢复原归属（中立 -1）；按建筑 id 排序序列化
+  - `Assets/Scripts/Combat/CombatSystem.cs` — 接入 Veterancy（伤害/射速/受伤倍率、击杀结算）与 Garrison（驻军与未驻军中立建筑不被自动索敌、不吃溅射）
+  - `Assets/Scripts/GameWorld.cs` — 构建并按 classicCombatEnabled 启用两套系统；主循环：驻军步兵以 射程+garrisonRangeBonus 从建筑内射击、步兵右键可驻军建筑进驻、移动后碾压（含采矿车）、精英自愈与驻军清理；谭雅 C4 击杀计经验；新增 EvacuateGarrison；状态追加进 Save/LoadClassicEconomyState（旧快照无此段时保持空），因而纳入 WorldSnapshot 与 WorldChecksum
+  - `Assets/Scripts/Core/GameData.cs` — UnitDef 新增 crushable / crusher / canGarrison / garrisonCapacity；GameplaySettings 新增 13 项老兵/碾压/驻军数值
+  - `Assets/Data/{gameplay,units,buildings,power}.json` 与 `Assets/Resources/Data/` 同名文件（逐字节一致）— 数值；步兵 crushable（飞行兵除外）、GI/动员兵/防空步兵 canGarrison、MCV/灰熊/犀牛/天启/两种矿车 crusher；新增中立可驻军建筑 ra2_civilian_building（hiddenFromSidebar，不可建造，容量 5，电力 0/0）
+  - `Assets/Resources/Loc/zh-CN.json`、`en-US.json` — ra2_civilian_building 名称/描述
+  - `harness/visual-contract.json` — ra2_civilian_building 按既定做法登记为占位/不可商用美术
+  - `Assets/Tests/EditMode/Ra2VeterancyCrushGarrisonTests.cs`（新增，+ .meta guid=634ff3a388e6450d9a7d9dc8cb43c8e1）— 10 项：数据字段、击杀晋升、老兵/精英伤害护甲射速、精英自愈、碾压（敌死/己方与飞行兵不碾/计经验）、原创模式无效、进驻并以加成射程开火且不可被选中、容量/敌占/载具限制与撤出恢复中立与建筑被毁逐出、快照与校验和、同种子确定性
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS（ENV-01 既有 WARN） |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（46 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 结果 PASS；EditMode 321 项通过（311 + 新增 10）；PlayMode 8 项通过；覆盖率 67.64%（Reports/ci-20261224-031642） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 决策：UnitRuntime.cs 无需改动（新增状态集中在两套系统内并随经典状态段序列化）。驻军步兵在逻辑上停在建筑坐标；表现层隐藏驻军步兵与老兵军衔图标留给 HUD/表现任务。现有“有目标即停止移动”的移动逻辑未改动，因此有武器的坦克只在实际移动时碾压。驻军暂无网络指令入口（GameWorld.EvacuateGarrison 为逻辑 API），接入指令层留给后续整合。

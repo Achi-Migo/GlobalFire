@@ -317,5 +317,7 @@
   "unit.ra2_allied_service_depot.name": "Allied Service Depot",
   "unit.ra2_allied_service_depot.desc": "Repairs friendly vehicles.",
   "unit.ra2_soviet_service_depot.name": "Soviet Service Depot",
-  "unit.ra2_soviet_service_depot.desc": "Repairs friendly vehicles."
+  "unit.ra2_soviet_service_depot.desc": "Repairs friendly vehicles.",
+  "unit.ra2_civilian_building.name": "Civilian Building",
+  "unit.ra2_civilian_building.desc": "Neutral structure. Infantry can garrison it and fire from inside."
 }

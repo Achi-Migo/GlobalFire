@@ -153,6 +153,13 @@
       "powerOutput": 0,
       "powerDrain": 25,
       "category": "production"
+    },
+    {
+      "defId": "ra2_civilian_building",
+      "side": "both",
+      "powerOutput": 0,
+      "powerDrain": 0,
+      "category": "base"
     }
   ]
 }

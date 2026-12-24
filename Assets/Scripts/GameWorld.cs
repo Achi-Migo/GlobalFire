@@ -51,6 +51,10 @@ namespace GlobalFire
         public ConstructionSystem Construction { get; }
         /// <summary>红警2 经典黑幕/迷雾。GF-P1-09。</summary>
         public ShroudSystem Shroud { get; }
+        /// <summary>红警2 经典老兵晋升与碾压。GF-P1-14。</summary>
+        public VeterancySystem Veterancy { get; }
+        /// <summary>红警2 经典驻军。GF-P1-14。</summary>
+        public GarrisonSystem Garrison { get; }
 
         public List<PlayerState> Players { get; } = new();
         public DeterministicRandom ServerRng { get; }
@@ -143,6 +147,8 @@ namespace GlobalFire
             Harvesters = new HarvesterSystem(data);
             Construction = new ConstructionSystem(data);
             Shroud = new ShroudSystem(data);
+            Veterancy = new VeterancySystem(data);
+            Garrison = new GarrisonSystem();
 
             Mode = data.ResolveGameMode(gameModeId);
             Power.Enabled = Mode.classicPowerEnabled;
@@ -151,6 +157,10 @@ namespace GlobalFire
             Construction.Enabled = Mode.classicConstructionEnabled;
             Combat.ClassicCountersEnabled = Mode.classicCombatEnabled;
             Shroud.Enabled = Mode.shroudEnabled;
+            Veterancy.Enabled = Mode.classicCombatEnabled;
+            Garrison.Enabled = Mode.classicCombatEnabled;
+            Combat.Veterancy = Veterancy;
+            Combat.Garrison = Garrison;
             Economy.PointIncomeEnabled = Mode.pointIncomeEnabled;
             Cards.Enabled = Mode.cardsEnabled;
             Intel.Enabled = Mode.intelEnabled;
@@ -640,6 +650,7 @@ namespace GlobalFire
             _paths.Remove(unitId);
             _pathTargets.Remove(unitId);
             _minerUpdatedTick.Remove(unitId);
+            Veterancy.Forget(unitId);
         }
 
         // --------------------- 主循环 ---------------------
@@ -667,7 +678,9 @@ namespace GlobalFire
                 // classic_ra2：采矿车走红警2 矿区循环
                 if (Harvesters.Enabled && Harvesters.IsHarvester(u))
                 {
+                    var hPrev = u.Position;
                     Harvesters.Update(this, u, dt);
+                    if (u.Def.crusher && u.Position != hPrev) Veterancy.TryCrush(u, alive, Garrison);
                     continue;
                 }
 
@@ -685,6 +698,10 @@ namespace GlobalFire
                     }
                     continue;
                 }
+
+                // classic_ra2：驻军步兵从建筑内向外射击；步兵进驻可驻军建筑（GF-P1-14）
+                if (Garrison.IsGarrisoned(u.Id)) { StepGarrisoned(u); continue; }
+                if (Garrison.Enabled && u.Def.canGarrison && StepGarrisonEnter(u, dt)) continue;
 
                 // classic_ra2：工程师占领/修理建筑、谭雅 C4 爆破（GF-P1-08）
                 if (Mode.classicCombatEnabled && !string.IsNullOrEmpty(u.Def.ability) && StepClassicAbility(u, dt))
@@ -756,7 +773,14 @@ namespace GlobalFire
                 }
 
                 u.Velocity = u.IsBuilding ? Vector2.zero : (u.Position - prevPos) / dt;
+
+                // classic_ra2：履带载具碾压步兵（GF-P1-14）
+                if (u.Def.crusher && u.Position != prevPos) Veterancy.TryCrush(u, alive, Garrison);
             }
+
+            // 1.5 精英自愈、驻军清理/逐出（GF-P1-14）
+            Veterancy.Tick(alive, dt);
+            Garrison.Tick(Combat.FindById, GarrisonHalfExtents, Data.Gameplay.garrisonEjectSpacing);
 
             // 2. 经济与占点（classic_ra2：矿石再生、精炼厂赠车/补车）
             Ore.Tick(dt);
@@ -817,10 +841,81 @@ namespace GlobalFire
             {
                 t.ApplyDamage(t.Hp + 1f);
                 EventBus.Publish(new UnitDied { UnitId = t.Id, OwnerId = t.OwnerId, DefId = t.DefId, KillerId = u.Id });
+                Veterancy.AwardKill(u, t);
                 u.TargetUnitId = -1;
                 u.HasMoveOrder = false;
             }
             return true;
+        }
+
+        /// <summary>驻军步兵：固定在建筑位置，以 射程 + garrisonRangeBonus 向外索敌射击。GF-P1-14。</summary>
+        void StepGarrisoned(UnitRuntime u)
+        {
+            var b = Combat.FindById(Garrison.BuildingOf(u.Id));
+            u.Velocity = Vector2.zero;
+            if (b == null || b.IsDead) return;   // 由 Garrison.Tick 逐出
+            u.Position = b.Position;
+            u.HasMoveOrder = false;
+            u.HasAttackMoveOrder = false;
+            if (u.Def.damage <= 0f) return;
+            float range = u.Def.range + Data.Gameplay.garrisonRangeBonus;
+            float r2 = range * range;
+            if (u.TargetUnitId >= 0)
+            {
+                var t0 = Combat.FindById(u.TargetUnitId);
+                if (t0 == null || t0.IsDead || t0.OwnerId == u.OwnerId || (t0.Position - u.Position).sqrMagnitude > r2)
+                    u.TargetUnitId = -1;
+            }
+            if (u.TargetUnitId < 0)
+            {
+                var found = Combat.SelectTarget(u, range);
+                if (found != null) u.TargetUnitId = found.Id;
+            }
+            if (u.TargetUnitId >= 0 && u.CanAttack(Clock))
+            {
+                var t = Combat.FindById(u.TargetUnitId);
+                if (t != null && !t.IsDead) Combat.PerformAttack(u, t, Clock);
+            }
+        }
+
+        /// <summary>
+        /// 步兵进驻：目标为可驻军建筑（中立或己方占据）时移动至间隙 ≤ garrisonEnterRange 后进入；
+        /// 己方/中立但已满员则取消该指令。敌方占据的建筑走正常攻击逻辑。返回 true 表示本帧已处理。GF-P1-14。
+        /// </summary>
+        bool StepGarrisonEnter(UnitRuntime u, float dt)
+        {
+            if (u.TargetUnitId < 0) return false;
+            var b = Combat.FindById(u.TargetUnitId);
+            if (b == null || b.IsDead || !GarrisonSystem.IsGarrisonable(b)) return false;
+            if (b.OwnerId >= 0 && b.OwnerId != u.OwnerId) return false;
+            if (!Garrison.CanEnter(u, b))
+            {
+                u.TargetUnitId = -1;
+                return true;
+            }
+            if (BuildingGap(u.Position, b) > Data.Gameplay.garrisonEnterRange)
+            {
+                var prev = u.Position;
+                MoveStep(u, b.Position, 0.5f);
+                u.Velocity = (u.Position - prev) / dt;
+                return true;
+            }
+            Garrison.Enter(u, b);
+            return true;
+        }
+
+        /// <summary>下令撤出驻军（classic_ra2）。返回逐出数量。GF-P1-14。</summary>
+        public int EvacuateGarrison(int buildingId)
+        {
+            var b = Combat.FindById(buildingId);
+            return Garrison.Evacuate(buildingId, Combat.FindById,
+                b != null ? GarrisonHalfExtents(b) : Vector2.zero, Data.Gameplay.garrisonEjectSpacing);
+        }
+
+        Vector2 GarrisonHalfExtents(UnitRuntime b)
+        {
+            float cell = Data.Construction.cellWorldSize > 0f ? Data.Construction.cellWorldSize : MapBuilder.NavCellSize;
+            return PlacementRules.ClassicHalfExtents(b.Def, cell);
         }
 
         /// <summary>点到建筑占地矩形的间隙（矩形内为负）。</summary>
@@ -978,6 +1073,8 @@ namespace GlobalFire
                 Harvesters.Write(bw);
                 Construction.Write(bw);
                 Shroud.Write(bw);
+                Veterancy.Write(bw);
+                Garrison.Write(bw);
             }
             return ms.ToArray();
         }
@@ -991,6 +1088,9 @@ namespace GlobalFire
             Harvesters.Read(br);
             Construction.Read(br);
             Shroud.Read(br);
+            // GF-P1-14：旧快照无老兵/驻军段时保持空状态
+            if (ms.Position < ms.Length) Veterancy.Read(br);
+            if (ms.Position < ms.Length) Garrison.Read(br);
         }
 
         /// <summary>矿区/采矿车状态 FNV-1a 摘要（纳入 WorldChecksum）。</summary>

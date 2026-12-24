@@ -603,7 +603,7 @@
       "sprint": 3,
       "track": "gameplay",
       "title": "老兵晋升、碾压与驻军",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-08"
       ],
