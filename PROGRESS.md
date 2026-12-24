@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | --- |
 | GF-P1-01 | 1 | 游戏模式开关：隔离原创 8 国/卡牌/信标 | done | 2026-12-24 07:36 |
 | GF-P1-02 | 1 | 盟军/苏军阵营与电力数据结构 | done | 2026-12-24 07:45 |
-| GF-P1-03 | 1 | 真实电力经济 | pending | — |
+| GF-P1-03 | 1 | 真实电力经济 | done | 2026-12-24 07:55 |
 | GF-P1-04 | 1 | 矿区闭环 | pending | — |
 | GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | pending | — |
 | GF-P1-06 | 1 | Sprint 1 集成验收 | pending | — |
@@ -108,3 +108,31 @@
 
 - 重试次数：0 / 3
 - 备注：偏离目标文件清单之处：阵营条目通过 `gameMode` 字段与原创 8 国分表加载（避免既有“8 国”断言与选阵营 UI 被破坏）。power.json 中的 `ra2_*` 建筑 defId 将由 GF-P1-03/05 在 units.json 中落地。
+
+### GF-P1-03 · 真实电力经济：发电厂、耗电、低电减速、雷达断电
+
+- 状态：done
+- 完成时间：2026-12-24 07:55 IST
+- 提交：见本节所在提交（feat(power): GF-P1-03 …）
+- 改动文件：
+  - `Assets/Scripts/Economy/PowerSystem.cs`（+ .meta guid=ba1ea570efd4452a8f3c64eb92e22afa）— 新增：按存活建筑 + power.json 统计发电/耗电；低电判定、生产曲线倍率、雷达/防御供电判定；状态完全由存活单位推导（确定性，无需额外快照字段）
+  - `Assets/Data/gamemodes.json`、`Assets/Resources/Data/gamemodes.json` — 新增 `classicPowerEnabled`（classic_ra2=true，globalfire_original=false）
+  - `Assets/Scripts/Core/GameData.cs` — `GameModeDef.classicPowerEnabled`
+  - `Assets/Scripts/GameWorld.cs` — `Power`；每帧开始刷新；生产队列按曲线减速；耗电防御低电停火
+  - `Assets/Scripts/Net/WorldChecksum.cs` — 计入电力开关与每位玩家的发电/耗电
+  - `Assets/Scripts/Presentation/Contracts/PresentationFrame.cs` — `PowerOutput/PowerDrain/ClassicPower/LowPower/RadarOnline`（在既有快照桥内采集，未新增 Presentation→GameWorld 引用文件）
+  - `Assets/Scripts/UI/HudModel.cs` — 经典模式电力条按发电/耗电计算（原创模式仍按人口上限，行为不变）
+  - `Assets/Tests/EditMode/Ra2PowerTests.cs`（+ .meta guid=be3e78fa870c43c69ad156f3b00fa676）— 5 项：数据加载、供电充足、不足（减速/雷达断电/防御停摆/表现帧/HUD）→ 恢复、原创模式不受影响、校验和与快照恢复一致
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `./ci.sh --fast`（第 1 次） | 1 | EditMode 252 通过 / 1 失败：`电力状态进入校验和且快照恢复一致`（测试世界中玩家 1 无单位 → 全灭判负、对局结束后 Step 不再推进；属测试搭建问题） |
+  | `./ci.sh --fast`（第 2 次，测试为玩家 1 补建筑） | 0 | 架构门禁 PASS；EditMode 253 项通过；PlayMode 8 项通过 |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS |
+  | `python3 -m tools.harness selftest` | 0 | PASS |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+
+- 重试次数：1 / 3
+- 备注：红警2 建筑的单位定义尚未进入 units.json（GF-P1-05 落地），测试按 power.json 的 defId 克隆现有建筑定义临时注入。实际 classic_ra2 对局在 GF-P1-05 之前没有耗电建筑，电力条显示满格。侧边栏小地图断电黑屏的视觉呈现留给 GF-P1-09/19（状态已写入 PresentationFrame.RadarOnline）。

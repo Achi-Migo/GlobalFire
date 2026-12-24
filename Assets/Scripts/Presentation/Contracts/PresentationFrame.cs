@@ -73,6 +73,9 @@ namespace GlobalFire.Presentation
         public float Time, Score, EnemyScore, WinScore, ActiveIntelExpiresAt;
         public string EndReason, LocalFactionId, ActiveIntelCardId;
         public bool IsOver, ActiveIntelIsFake, ActiveIntelVerified;
+        /// <summary>红警2 经典电力（classic_ra2）：本方发电/耗电、低电、雷达是否供电。</summary>
+        public int PowerOutput, PowerDrain;
+        public bool ClassicPower, LowPower, RadarOnline;
 
         public float GetPlayerScore(int playerId)
         {
@@ -98,6 +101,12 @@ namespace GlobalFire.Presentation
             var pState = w.FindPlayer(player);
             UnitCap = pState?.UnitCap ?? 60;
             LocalFactionId = pState?.FactionId ?? "china";
+            ClassicPower = w.Power.Enabled;
+            var power = w.Power.Compute(player, w.Combat.AliveUnits);
+            PowerOutput = power.Output;
+            PowerDrain = power.Drain;
+            LowPower = w.Power.IsLowPower(power);
+            RadarOnline = w.Power.IsRadarPowered(power);
 
             units.Clear();
             points.Clear();

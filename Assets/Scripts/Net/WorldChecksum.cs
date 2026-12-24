@@ -552,6 +552,18 @@ namespace GlobalFire.Net
             h.Float(world.BeaconWinScore);
             h.String(world.GameModeId);
 
+            // 红警2 经典电力（由存活建筑推导，按玩家顺序计入）
+            h.Bool(world.Power.Enabled);
+            if (world.Power.Enabled)
+            {
+                for (int pi = 0; pi < world.Players.Count; pi++)
+                {
+                    var ps = world.Power.Compute(world.Players[pi].Id, world.Combat.AliveUnits);
+                    h.Int(ps.Output);
+                    h.Int(ps.Drain);
+                }
+            }
+
             // 导航栅格状态
             h.Bool(world.Nav != null);
             if (world.Nav != null)

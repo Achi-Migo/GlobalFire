@@ -44,6 +44,7 @@ namespace GlobalFire
         public EconomySystem Economy { get; }
         public IntelSystem Intel { get; }
         public CardSystem Cards { get; }
+        public PowerSystem Power { get; }
 
         public List<PlayerState> Players { get; } = new();
         public DeterministicRandom ServerRng { get; }
@@ -131,8 +132,10 @@ namespace GlobalFire
             Economy = new EconomySystem(data);
             Intel = new IntelSystem(data, ServerRng, Combat);
             Cards = new CardSystem(data, ServerRng, Combat, Economy);
+            Power = new PowerSystem(data);
 
             Mode = data.ResolveGameMode(gameModeId);
+            Power.Enabled = Mode.classicPowerEnabled;
             Cards.Enabled = Mode.cardsEnabled;
             Intel.Enabled = Mode.intelEnabled;
             Economy.BeaconScoringEnabled = Mode.beaconScoringEnabled;
@@ -600,7 +603,8 @@ namespace GlobalFire
 
             var dt = Clock.FixedStep;
 
-            // 0. 推进生产队列（按 buildTime 倒计时产出）
+            // 0. 刷新电力（classic_ra2）；推进生产队列（按 buildTime 倒计时产出）
+            Power.Refresh(Combat.AliveUnits);
             StepProductionQueues(dt);
             StepRepairs(dt);
 
@@ -648,7 +652,7 @@ namespace GlobalFire
                             u.TargetUnitId = found.Id;
                     }
 
-                    if (u.TargetUnitId >= 0 && u.CanAttack(Clock))
+                    if (u.TargetUnitId >= 0 && u.CanAttack(Clock) && !Power.IsDefenseOffline(u))
                     {
                         var target = Combat.FindById(u.TargetUnitId);
                         if (target != null && !target.IsDead)
@@ -721,7 +725,7 @@ namespace GlobalFire
                     continue;
 
                 var head = queue[0];
-                head.RemainingTime = Mathf.Max(0f, head.RemainingTime - dt);
+                head.RemainingTime = Mathf.Max(0f, head.RemainingTime - dt * Power.ProductionMultiplier(p.Id));
                 if (head.RemainingTime <= 1e-4f)
                 {
                     if (Combat.CountAlive(p.Id) < p.UnitCap)

@@ -48,6 +48,12 @@ namespace GlobalFire.UI
         public int BeaconsOwned;
         public int BeaconsTotal;
         public int UnitCap;
+        /// <summary>红警2 经典电力（来自 PresentationFrame，仅 classic_ra2 生效）。</summary>
+        public int PowerOutput;
+        public int PowerDrain;
+        public bool ClassicPower;
+        public bool LowPower;
+        public bool RadarOnline = true;
         public float WinScore = 1000f;
         public string LocalFactionId = "china";
         public string ActiveIntelCardId = "";
@@ -298,7 +304,9 @@ namespace GlobalFire.UI
 
         public int EffectiveDisplayCredits => Mathf.Max(0, Resources);
 
-        public float PowerRatio => UnitCap > 0
+        public float PowerRatio => ClassicPower
+            ? (PowerDrain <= 0 ? 1f : Mathf.Clamp01((float)PowerOutput / PowerDrain))
+            : UnitCap > 0
             ? Mathf.Clamp01(1f - (float)AliveUnits / Mathf.Max(1, UnitCap) * 0.55f)
             : 0.88f;
 
@@ -346,6 +354,11 @@ namespace GlobalFire.UI
                       || BeaconsOwned != beaconsOwned
                       || BeaconsTotal != beaconsTotal
                       || UnitCap != f.UnitCap
+                      || ClassicPower != f.ClassicPower
+                      || PowerOutput != f.PowerOutput
+                      || PowerDrain != f.PowerDrain
+                      || LowPower != f.LowPower
+                      || RadarOnline != f.RadarOnline
                       || Mathf.Abs(WinScore - f.WinScore) > 0.01f
                       || !string.Equals(LocalFactionId, newFaction, StringComparison.Ordinal)
                       || !string.Equals(ActiveIntelCardId, newIntelCard, StringComparison.Ordinal)
@@ -367,6 +380,11 @@ namespace GlobalFire.UI
             BeaconsOwned = beaconsOwned;
             BeaconsTotal = beaconsTotal;
             UnitCap = f.UnitCap;
+            ClassicPower = f.ClassicPower;
+            PowerOutput = f.PowerOutput;
+            PowerDrain = f.PowerDrain;
+            LowPower = f.LowPower;
+            RadarOnline = f.RadarOnline;
             WinScore = f.WinScore;
             LocalFactionId = newFaction;
             ActiveIntelCardId = newIntelCard;

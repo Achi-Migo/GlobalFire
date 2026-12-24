@@ -201,6 +201,8 @@ namespace GlobalFire.Core
         public bool intelEnabled;
         public bool beaconScoringEnabled;
         public bool factionAbilitiesEnabled;
+        /// <summary>红警2 经典电力（power.json）：发电/耗电、低电减速、雷达/防御断电。</summary>
+        public bool classicPowerEnabled;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef

@@ -150,7 +150,7 @@
       "sprint": 1,
       "track": "gameplay",
       "title": "真实电力经济：发电厂、耗电、低电减速、雷达断电",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-02"
       ],

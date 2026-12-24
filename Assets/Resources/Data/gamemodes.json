@@ -7,7 +7,8 @@
       "cardsEnabled": false,
       "intelEnabled": false,
       "beaconScoringEnabled": false,
-      "factionAbilitiesEnabled": false
+      "factionAbilitiesEnabled": false,
+      "classicPowerEnabled": true
     },
     {
       "id": "globalfire_original",
@@ -15,7 +16,8 @@
       "cardsEnabled": true,
       "intelEnabled": true,
       "beaconScoringEnabled": true,
-      "factionAbilitiesEnabled": true
+      "factionAbilitiesEnabled": true,
+      "classicPowerEnabled": false
     }
   ]
 }
