@@ -7,6 +7,8 @@
   3. URP 12.1.15 Shader 契约验证（三 Pass、SRP Batcher CBUFFER、Shader 属性与 C# 绑定对齐）
   4. C# 脚本语法平衡性与 `AGENTS.md` 红线检查（零 `UnityEngine.Random`、零 `GameWorld` 越界）
   5. Unity `.meta` 完整性与 GUID 唯一性校验（覆盖全部新增 `Assets/` 目录与文件）
+  6. 红警2 经典 HD-2D 资产清单（tools/art/hd2d_ra2_asset_manifest.json）覆盖与规格校验（GF-P1-16）
+  7. 方向 × 帧序列图集打包冒烟（GF-P1-16）
 """
 import json
 import math
@@ -186,6 +188,121 @@ def test_meta_files_and_guids() -> str:
     return f"PASS ({len(created_assets)}/15 assets have valid unique-GUID .meta files)"
 
 
+MANIFEST = ROOT / "tools/art/hd2d_ra2_asset_manifest.json"
+SPEC_DOC = ROOT / "docs/hd2d-ra2-asset-spec.md"
+CLASSIC = "classic_ra2"
+ALLOWED_SIDES = {"allies", "soviets", "both"}
+
+
+def _next_pot(n: int) -> int:
+    n = max(1, int(n))
+    return 1 << (n - 1).bit_length()
+
+
+def _sequence_atlas_dims(dirs: int, frames: int, cell: int):
+    """与 atlas_packer.pack_sequence_atlas 相同的布局公式。"""
+    total = dirs * frames
+    cols = min(total, _next_pot(math.ceil(math.sqrt(total))))
+    rows = int(math.ceil(total / cols))
+    return _next_pot(cols * cell), _next_pot(rows * cell)
+
+
+def test_ra2_asset_manifest() -> str:
+    """GF-P1-16：红警2 经典资产清单覆盖全部 classic_ra2 定义，规格/命名/预算合法，无越界阵营与不可商用来源。"""
+    assert_true(MANIFEST.is_file(), f"缺少资产清单 {MANIFEST.relative_to(ROOT)}")
+    assert_true(SPEC_DOC.is_file(), f"缺少规格文档 {SPEC_DOC.relative_to(ROOT)}")
+    raw = MANIFEST.read_text(encoding="utf-8")
+    assert_true("yuri" not in raw.lower(), "清单不得出现第三阵营")
+    m = json.loads(raw)
+    rules = m["rules"]
+    naming = m["naming"]
+    for tok in ("{channel}", "{anim}", "{dir:02}", "{frame:02}"):
+        assert_true(tok in naming["frame"], f"帧命名缺少 {tok}")
+    for tok in ("{defId}", "{part}", "{anim}", "{Channel}"):
+        assert_true(tok in naming["atlas"], f"图集命名缺少 {tok}")
+    assert_true(set(m["channels"]) == {"albedo", "normal", "mste"}, "通道必须为 albedo/normal/mste")
+    assert_true(m["teamColor"]["channel"] == "mste.B", "阵营色遮罩必须在 MSTE.B")
+    assert_true(any("D4Pack" in s for s in m["forbiddenSources"]), "必须禁止 D4Pack 作为交付素材")
+
+    units = json.loads((ROOT / "Assets/Data/units.json").read_text(encoding="utf-8"))
+    btab = json.loads((ROOT / "Assets/Data/buildings.json").read_text(encoding="utf-8"))
+    expected = {u["id"] for u in units if u.get("gameMode") == CLASSIC}
+    expected |= {b["id"] for b in btab["buildings"]}
+    assets = {a["defId"]: a for a in m["assets"]}
+    assert_true(len(assets) == len(m["assets"]), "清单存在重复 defId")
+    missing = sorted(expected - set(assets))
+    extra = sorted(set(assets) - expected)
+    assert_true(not missing, f"清单缺少定义: {missing}")
+    assert_true(not extra, f"清单含未知定义: {extra}")
+
+    max_atlas = int(rules["maxAtlasSize"])
+    frames_total = 0
+    atlases = 0
+    for did, a in assets.items():
+        kind = a["kind"]
+        assert_true(kind in ("infantry", "vehicle", "building"), f"{did} kind 非法: {kind}")
+        assert_true(a["side"] in ALLOWED_SIDES, f"{did} side 非法: {a['side']}")
+        assert_true(a.get("status") in ("spec_only", "produced"), f"{did} status 非法: {a.get('status')}")
+        assert_true(a.get("shippable") is False or a.get("status") == "produced",
+                    f"{did} 未产出（spec_only）时 shippable 必须为 false")
+        parts = {p["part"]: p for p in a["parts"]}
+        if kind == "infantry":
+            assert_true(set(parts) == {"body"}, f"{did} 步兵只能有 body 部件")
+        elif kind == "vehicle":
+            assert_true("hull" in parts and set(parts) <= {"hull", "turret"}, f"{did} 载具部件必须为 hull(+turret)")
+        else:
+            assert_true("building" in parts and set(parts) <= {"building", "turret"}, f"{did} 建筑部件必须为 building(+turret)")
+        names = set()
+        for part in a["parts"]:
+            dirs = int(part["dirs"])
+            if part["part"] == "body":
+                assert_true(dirs == rules["infantryDirs"], f"{did} 步兵方向数必须为 {rules['infantryDirs']}")
+            elif part["part"] in ("hull", "turret"):
+                assert_true(dirs in rules["vehicleDirs"], f"{did}/{part['part']} 方向数必须为 {rules['vehicleDirs']}")
+            else:
+                assert_true(dirs == rules["buildingDirs"], f"{did} 建筑方向数必须为 {rules['buildingDirs']}")
+            cell = int(part["frameSize"])
+            assert_true(cell & (cell - 1) == 0 and 64 <= cell <= 512, f"{did}/{part['part']} frameSize 必须为 64..512 的 2 的幂")
+            assert_true(float(part["orthoScale"]) > 0, f"{did} orthoScale 必须 > 0")
+            seen = set()
+            for an in part["anims"]:
+                nm = an["name"]
+                assert_true(re.fullmatch(r"[a-z][a-z_]*", nm) is not None, f"{did} 动画名非法: {nm}")
+                assert_true(nm not in seen, f"{did}/{part['part']} 动画重复: {nm}")
+                seen.add(nm)
+                assert_true(int(an["frames"]) >= 1 and float(an["fps"]) > 0, f"{did}/{nm} 帧数/帧率非法")
+                w, h = _sequence_atlas_dims(dirs, int(an["frames"]), cell)
+                assert_true(w <= max_atlas and h <= max_atlas, f"{did}/{part['part']}/{nm} 图集 {w}x{h} 超过 {max_atlas}")
+                frames_total += dirs * int(an["frames"])
+                atlases += 1
+            names |= seen
+        for req in rules["requiredAnims"][kind]:
+            assert_true(req in names, f"{did} 缺少必需动画 {req}")
+    return f"PASS ({len(assets)} classic defs covered, {atlases} sequence atlases, {frames_total} frames/channel, all <= {max_atlas}px)"
+
+
+def test_sequence_packer_smoke() -> str:
+    """GF-P1-16：方向 × 帧序列打包冒烟（步兵 8 向行走、建筑建造序列、载具 16 向移动）+ 门禁。"""
+    packer = ROOT / "tools/art/atlas_packer.py"
+    cases = [("ra2_gi", "body", "walk", 8, 6, 128), ("ra2_allied_power_plant", "building", "build_up", 1, 12, 256),
+             ("ra2_rhino", "hull", "move", 16, 2, 256)]
+    with tempfile.TemporaryDirectory(prefix="gf_hd2d_seq_") as tmp:
+        for unit, part, anim, dirs, frames, cell in cases:
+            out_dir = Path(tmp) / f"{unit}_{part}_{anim}"
+            cmd = [sys.executable, "-B", str(packer), "--smoke-test", "--unit", unit, "--part", part,
+                   "--anim", anim, "--frames", str(frames), "--dirs", str(dirs), "--cell-size", str(cell),
+                   "--out-dir", str(out_dir)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            assert_true(res.returncode == 0, f"seq smoke {unit}/{anim} failed: {res.stderr}\n{res.stdout}")
+            meta = json.loads((out_dir / f"{unit}_{part}_{anim}_meta.json").read_text(encoding="utf-8"))
+            assert_true((meta["atlasWidth"], meta["atlasHeight"]) == _sequence_atlas_dims(dirs, frames, cell),
+                        f"{unit}/{anim} 图集尺寸与布局公式不一致")
+            assert_true(meta["directions"] == dirs and meta["frames"] == frames, f"{unit}/{anim} meta 方向/帧数错误")
+            for ch in ("Albedo", "Normal", "MSTE"):
+                assert_true((out_dir / f"{unit}_{part}_{anim}_{ch}.png").is_file(), f"缺少 {unit}_{part}_{anim}_{ch}.png")
+    return f"PASS ({len(cases)} sequence atlases packed, naming + layout + policy green)"
+
+
 def main() -> int:
     tests = [
         ("1. Python Toolchain Compile", test_python_compile),
@@ -194,6 +311,8 @@ def main() -> int:
         ("4. URP 12.1.15 Shader & Property Contract", test_shader_contract),
         ("5. C# Syntax, Math Parity & AGENTS.md Redlines", test_csharp_and_redlines),
         ("6. Unity .meta & GUID Completeness", test_meta_files_and_guids),
+        ("7. RA2 HD-2D Asset Manifest Coverage & Spec", test_ra2_asset_manifest),
+        ("8. Direction x Frame Sequence Packer Smoke", test_sequence_packer_smoke),
     ]
     failed = 0
     for name, fn in tests:

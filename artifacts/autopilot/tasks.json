@@ -686,7 +686,7 @@
       "sprint": 4,
       "track": "art_hd2d",
       "title": "HD-2D 8 方向动画精灵管线：盟军/苏军核心单位与建筑帧规格与清单",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-07"
       ],

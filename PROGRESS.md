@@ -24,7 +24,7 @@
 | GF-P1-13 | 3 | 经典遭遇战地图 | done | 2026-12-24 08:37 |
 | GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | done | 2026-12-24 08:51 |
 | GF-P1-15 | 3 | 经典模式音效与提示事件 | done | 2026-12-24 08:56 |
-| GF-P1-16 | 4 | HD-2D 8 方向动画资产规格与清单 | pending | — |
+| GF-P1-16 | 4 | HD-2D 8 方向动画资产规格与清单 | done | 2026-12-24 09:01 |
 | GF-P1-17 | 4 | 原创 8 方向动画资源接入，替换 D4Pack | pending | — |
 | GF-P1-18 | 4 | URP 地形 / 水体 / 光照 / 特效打磨 | pending | — |
 | GF-P1-19 | 4 | 侧边栏与 HUD 视觉升级 | pending | — |
@@ -468,3 +468,28 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 - 重试次数：0 / 3
 - 决策：提示由帧差推导而非新增模拟事件，避免改动逻辑层并满足“AudioService 只消费帧/事件数据”；出售/收起建筑也会被识别为“建筑丢失”（帧数据无法区分），留给后续需要时再加显式事件。提示音是程序化音调而非 EVA 人声；是否需要配音属于音效基调的主观决定，待人工确认（不阻塞）。`tools/check_asset_ledger.py` 仍只报 ENV-02 既有项。
+
+### GF-P1-16 · HD-2D 8 方向动画精灵管线：盟军/苏军核心单位与建筑帧规格与清单
+
+- 状态：done
+- 完成时间：2026-12-24 09:01 IST
+- 提交：见本节所在提交（feat(art): GF-P1-16 …）
+- 改动文件：
+  - `tools/art/hd2d_ra2_asset_manifest.json`（新增）— 36 个 classic_ra2 定义（16 单位 + 20 建筑，含 ra2_civilian_building）的逐项规格：类别、部件（body / hull / turret / building）、方向（步兵 8、载具 16、建筑 1）、单帧尺寸、正交尺度、动画序列（帧数 / fps / 循环）；通道（Albedo / Normal / MSTE，阵营色遮罩 = MSTE.B）、锚点、命名模板、图集布局、禁用来源（D4Pack、红警2 提取素材）；全部 status=spec_only、shippable=false；共 163 段序列图集，每通道 2908 帧
+  - `docs/hd2d-ra2-asset-spec.md`（新增）— 规格文档：授权红线、相机与锚点、通道与阵营色、各类资产规格表、命名、序列图集布局、管线命令、规模与验收
+  - `tools/art/atlas_packer.py` — 新增 `--anim/--frames/--cell-size` 方向×帧序列打包（pack_sequence_atlas：共享包围盒防抖、POT、meta 含 pivot / frameAspect / 布局）与序列冒烟；原有单帧多方向行为不变
+  - `tools/art/blender_hd2d_baker.py` — 新增 `--anim/--frames/--frame-start/--cell-size` 与 body 部件；序列模式按规格命名输出，并在 `--pack` 时调用序列打包；不带 `--anim` 时行为不变
+  - `tools/art/verify_hd2d_pipeline.py` — 新增第 7 项（清单覆盖全部 classic 定义、规格/命名/方向/必需动画/图集上限/无第三阵营/禁用 D4Pack）与第 8 项（3 种序列打包冒烟 + 布局公式一致）
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/atlas_packer.py --smoke-test --out-dir /tmp/gf_smoke_atlas` | 0 | 3 张图集通过 texture-policy 门禁 |
+  | `python3 -B tools/art/verify_hd2d_pipeline.py` | 0 | 8/8 通过（第 7 项：36 定义 / 163 图集 / 2908 帧；第 8 项：3 个序列图集） |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（46 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 决策：本任务不需要 Unity（requires_unity=false），所以没跑 ci.sh；未改动 Assets/。序列图集单元可以不是正方形（撑满 POT 以满足透明占比门禁），由 meta.frameAspect 还原比例。帧数和尺寸是工程默认值，最终美术节奏属于主观决定，在 GF-P1-17 的人工美术签收时一并确认。

@@ -1,0 +1,1832 @@
+{
+  "$schema": "globalfire.hd2d_ra2_asset_manifest.v1",
+  "task": "GF-P1-16",
+  "description": "红警2 经典模式（盟军/苏军）HD-2D 原创商用资产规格与清单。仅为规格；资源由原创 3D 母版经 blender_hd2d_baker.py 烘焙，atlas_packer.py 打包。",
+  "spec_doc": "docs/hd2d-ra2-asset-spec.md",
+  "camera": {
+    "projection": "orthographic",
+    "pitchDeg": 56,
+    "sliceModePitchDeg": 38,
+    "direction0": "north (+Z), clockwise",
+    "pivot": "model origin = ground contact point = frame center"
+  },
+  "channels": {
+    "albedo": "RGBA8 基础色，无烘焙阴影/光照",
+    "normal": "RGB8 法线（URP ForwardLit 实时受光）",
+    "mste": "RGBA8 R=Metallic G=Smoothness B=TeamMask A=Emissive"
+  },
+  "teamColor": {
+    "channel": "mste.B",
+    "rule": "阵营色区域 B=255，其余 0；着色器以玩家色乘 albedo 亮度替换，albedo 中阵营色区域保持中性灰"
+  },
+  "anchor": {
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "rule": "所有方向与所有帧共享同一包围盒裁切（atlas_packer compute_shared_tight_bbox），保证锚点不抖动"
+  },
+  "naming": {
+    "frame": "{channel}_{anim}_d{dir:02}_f{frame:02}.png",
+    "legacyFrame": "{channel}_{dir:02}.png",
+    "atlas": "{defId}_{part}_{anim}_{Channel}.png",
+    "atlasMeta": "{defId}_{part}_{anim}_meta.json",
+    "outputDir": "Assets/Art/Units/{defId}/"
+  },
+  "atlasLayout": "per {defId}/{part}/{anim}: cell index = dir * frames + frame, row-major from top-left; cols = power of two closest to sqrt(cells); atlas width/height rounded up to power of two (<= 4096); cells may be non-square, frameAspect in meta restores the original aspect",
+  "rules": {
+    "infantryDirs": 8,
+    "vehicleDirs": [
+      8,
+      16
+    ],
+    "buildingDirs": 1,
+    "maxAtlasSize": 4096,
+    "requiredAnims": {
+      "infantry": [
+        "idle",
+        "die"
+      ],
+      "vehicle": [
+        "idle"
+      ],
+      "building": [
+        "idle",
+        "damaged",
+        "destroyed"
+      ]
+    }
+  },
+  "forbiddenSources": [
+    "Assets/Art/Units/D4Pack（素材包重抠图，仅样板间占位，不可商用）",
+    "红警2原版提取素材（SHP/VXL/MIX 及其截图或描摹）",
+    "任何授权不明的第三方素材"
+  ],
+  "excludedFactions": [
+    "third faction is out of scope for Phase 1 (only allies / soviets / both)"
+  ],
+  "assets": [
+    {
+      "defId": "ra2_mcv",
+      "kind": "vehicle",
+      "side": "both",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            },
+            {
+              "name": "deploy",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_gi",
+      "kind": "infantry",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "deploy",
+              "frames": 6,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "deployed_fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_rocketeer",
+      "kind": "infantry",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "fly",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_engineer",
+      "kind": "infantry",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_tanya",
+      "kind": "infantry",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_grizzly",
+      "kind": "vehicle",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_ifv",
+      "kind": "vehicle",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_chrono_miner",
+      "kind": "vehicle",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            },
+            {
+              "name": "harvest",
+              "frames": 4,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_mirage",
+      "kind": "vehicle",
+      "side": "allies",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_conscript",
+      "kind": "infantry",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_flak_trooper",
+      "kind": "infantry",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_engineer",
+      "kind": "infantry",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "body",
+          "dirs": 8,
+          "frameSize": 128,
+          "orthoScale": 1.6,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "walk",
+              "frames": 6,
+              "fps": 12,
+              "loop": true
+            },
+            {
+              "name": "die",
+              "frames": 8,
+              "fps": 12,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_rhino",
+      "kind": "vehicle",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_apocalypse",
+      "kind": "vehicle",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_war_miner",
+      "kind": "vehicle",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            },
+            {
+              "name": "harvest",
+              "frames": 4,
+              "fps": 10,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_v3",
+      "kind": "vehicle",
+      "side": "soviets",
+      "parts": [
+        {
+          "part": "hull",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "move",
+              "frames": 2,
+              "fps": 10,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_construction_yard",
+      "kind": "building",
+      "side": "both",
+      "footprint": [
+        4,
+        4
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 9.6,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_power_plant",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_tesla_reactor",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_barracks",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_barracks",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_refinery",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_refinery",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_war_factory",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_war_factory",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_radar",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_radar",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_battle_lab",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_battle_lab",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_pillbox",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 2.4,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_prism_tower",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 2.4,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_sentry_gun",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 2.4,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        },
+        {
+          "part": "turret",
+          "dirs": 16,
+          "frameSize": 256,
+          "orthoScale": 4.2,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 3,
+              "fps": 15,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_tesla_coil",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 2.4,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "fire",
+              "frames": 4,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_allied_service_depot",
+      "kind": "building",
+      "side": "allies",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_soviet_service_depot",
+      "kind": "building",
+      "side": "soviets",
+      "footprint": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 512,
+          "orthoScale": 7.2,
+          "anims": [
+            {
+              "name": "build_up",
+              "frames": 12,
+              "fps": 12,
+              "loop": false
+            },
+            {
+              "name": "idle",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 4,
+              "fps": 6,
+              "loop": true
+            },
+            {
+              "name": "offline",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    },
+    {
+      "defId": "ra2_civilian_building",
+      "kind": "building",
+      "side": "both",
+      "footprint": [
+        2,
+        2
+      ],
+      "parts": [
+        {
+          "part": "building",
+          "dirs": 1,
+          "frameSize": 256,
+          "orthoScale": 4.8,
+          "anims": [
+            {
+              "name": "idle",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "garrisoned",
+              "frames": 2,
+              "fps": 4,
+              "loop": true
+            },
+            {
+              "name": "damaged",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            },
+            {
+              "name": "destroyed",
+              "frames": 1,
+              "fps": 1,
+              "loop": true
+            }
+          ]
+        }
+      ],
+      "status": "spec_only",
+      "shippable": false,
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+    }
+  ]
+}

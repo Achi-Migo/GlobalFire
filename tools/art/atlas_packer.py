@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_POLICY = ROOT / "harness" / "texture-policy.json"
@@ -202,6 +202,139 @@ def pack_atlas(
     return meta
 
 
+def next_pot(n: int) -> int:
+    n = max(1, int(n))
+    return 1 << (n - 1).bit_length()
+
+
+def sequence_frame_name(channel: str, anim: str, d: int, f: int) -> str:
+    """GF-P1-16 序列帧命名：{channel}_{anim}_d{dir:02}_f{frame:02}.png（见 docs/hd2d-ra2-asset-spec.md）。"""
+    return f"{channel}_{anim}_d{d:02d}_f{f:02d}.png"
+
+
+def pack_sequence_atlas(
+    input_dir: Path,
+    out_dir: Path,
+    unit: str,
+    part: str,
+    anim: str,
+    num_dirs: int,
+    num_frames: int,
+    cell_size: int = 128,
+    padding_px: int = 2,
+    max_atlas: int = 4096,
+) -> Dict[str, object]:
+    """方向 × 帧序列图集（GF-P1-16）：单元序号 index = dir * frames + frame，自左上角按行优先排布；
+    列数取接近正方形的 2 的幂，宽高向上取 2 的幂并撑满单元格（单元可非正方形，frameAspect 记录原始宽高比）。
+
+    所有方向与帧共享同一紧致包围盒，保证锚点（帧中心 = 地面接触点）不抖动。
+    """
+    if num_dirs < 1 or num_frames < 1:
+        raise ValueError("dirs / frames 必须 >= 1")
+    total = num_dirs * num_frames
+    cols = min(total, next_pot(math.ceil(math.sqrt(total))))
+    rows = int(math.ceil(total / cols))
+    atlas_w = next_pot(cols * cell_size)
+    atlas_h = next_pot(rows * cell_size)
+    if atlas_w > max_atlas or atlas_h > max_atlas:
+        raise ValueError(f"序列图集 {atlas_w}x{atlas_h} 超过上限 {max_atlas}，请降低 cell_size 或拆分动画")
+    cell_w = atlas_w // cols
+    cell_h = atlas_h // rows
+    inner_w = max(8, cell_w - padding_px * 2)
+    inner_h = max(8, cell_h - padding_px * 2)
+
+    albedo, normal, mste = {}, {}, {}
+    for d in range(num_dirs):
+        for f in range(num_frames):
+            a_path = input_dir / sequence_frame_name("albedo", anim, d, f)
+            if not a_path.is_file():
+                raise FileNotFoundError(f"缺少序列帧: {a_path}")
+            a_img = Image.open(a_path).convert("RGBA")
+            albedo[(d, f)] = a_img
+            n_path = input_dir / sequence_frame_name("normal", anim, d, f)
+            normal[(d, f)] = Image.open(n_path).convert("RGB") if n_path.is_file()                 else Image.new("RGB", a_img.size, (128, 128, 255))
+            m_path = input_dir / sequence_frame_name("mste", anim, d, f)
+            if m_path.is_file():
+                mste[(d, f)] = Image.open(m_path).convert("RGBA")
+            else:
+                m_arr = np.zeros((a_img.size[1], a_img.size[0], 4), dtype=np.uint8)
+                m_arr[:, :, 0] = 90
+                m_arr[:, :, 1] = 148
+                mste[(d, f)] = Image.fromarray(m_arr, mode="RGBA")
+
+    bbox = compute_shared_tight_bbox(list(albedo.values()))
+    atlas_albedo = Image.new("RGBA", (atlas_w, atlas_h), (0, 0, 0, 0))
+    atlas_normal = Image.new("RGB", (atlas_w, atlas_h), (128, 128, 255))
+    atlas_mste = Image.new("RGBA", (atlas_w, atlas_h), (0, 0, 0, 1))
+    for (d, f), a_img in albedo.items():
+        idx = d * num_frames + f
+        dst = ((idx % cols) * cell_w + padding_px, (idx // cols) * cell_h + padding_px)
+        atlas_albedo.paste(a_img.crop(bbox).resize((inner_w, inner_h), Image.Resampling.LANCZOS), dst)
+        atlas_normal.paste(normal[(d, f)].crop(bbox).resize((inner_w, inner_h), Image.Resampling.BILINEAR), dst)
+        atlas_mste.paste(mste[(d, f)].crop(bbox).resize((inner_w, inner_h), Image.Resampling.BILINEAR), dst)
+
+    a_np = np.asarray(atlas_albedo).copy()
+    a_np[0, :, 3] = 0
+    a_np[-1, :, 3] = 0
+    a_np[:, 0, 3] = 0
+    a_np[:, -1, 3] = 0
+    atlas_albedo = Image.fromarray(a_np, mode="RGBA")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    prefix = f"{unit}_{part}_{anim}"
+    outs = {
+        "albedo": out_dir / f"{prefix}_Albedo.png",
+        "normal": out_dir / f"{prefix}_Normal.png",
+        "mste": out_dir / f"{prefix}_MSTE.png",
+    }
+    atlas_albedo.save(outs["albedo"], format="PNG", optimize=True)
+    atlas_normal.save(outs["normal"], format="PNG", optimize=True)
+    atlas_mste.save(outs["mste"], format="PNG", optimize=True)
+    transparent_ratio = float((a_np[:, :, 3] == 0).sum()) / float(a_np[:, :, 3].size)
+    meta = {
+        "unit": unit,
+        "part": part,
+        "anim": anim,
+        "directions": num_dirs,
+        "frames": num_frames,
+        "layout": "index=dir*frames+frame,row-major,top-left",
+        "cols": cols,
+        "rows": rows,
+        "atlasWidth": atlas_w,
+        "atlasHeight": atlas_h,
+        "cellWidth": cell_w,
+        "cellHeight": cell_h,
+        "paddingPx": padding_px,
+        "pivot": [0.5, 0.5],
+        "opaqueCoverage": round(1.0 - transparent_ratio, 4),
+        "frameAspect": round((bbox[2] - bbox[0]) / float(max(1, bbox[3] - bbox[1])), 4),
+        "files": {k: v.name for k, v in outs.items()},
+        "sha256": {k: hashlib.sha256(v.read_bytes()).hexdigest()[:16] for k, v in outs.items()},
+    }
+    (out_dir / f"{prefix}_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return meta
+
+
+def generate_synthetic_sequence_frames(frame_dir: Path, anim: str, num_dirs: int, num_frames: int, size: int = 256) -> None:
+    """序列冒烟：每帧复用合成坦克方向帧并按帧号做小幅位移（模拟履带/后坐），按序列命名落盘。"""
+    frame_dir.mkdir(parents=True, exist_ok=True)
+    for f in range(num_frames):
+        tmp = frame_dir / f"_f{f:02d}"
+        generate_synthetic_tank_frames(tmp, num_dirs=num_dirs, size=size)
+        shift = (f % 3) - 1
+        for d in range(num_dirs):
+            for ch in ("albedo", "normal", "mste"):
+                src = tmp / f"{ch}_{d:02d}.png"
+                img = Image.open(src)
+                if shift:
+                    img = ImageChops.offset(img, shift, 0)
+                img.save(frame_dir / sequence_frame_name(ch, anim, d, f))
+                src.unlink()
+        for rest in tmp.glob("*"):
+            rest.unlink()
+        tmp.rmdir()
+
+
 def validate_against_policy(paths: List[Path], policy_path: Path = DEFAULT_POLICY) -> List[str]:
     """按 GlobalFire `harness/texture-policy.json` 校验输出贴图。"""
     if policy_path.is_file():
@@ -316,7 +449,39 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--padding", type=int, default=4, help="单元格内边距像素")
     p.add_argument("--validate", action="store_true", help="打包后按 texture-policy.json 执行校验")
     p.add_argument("--smoke-test", action="store_true", help="生成测试坦克多方向帧 -> 打包 -> 门禁校验")
+    p.add_argument("--anim", default="", help="GF-P1-16：动画名（idle/walk/fire/die/build_up…）；指定后按 方向×帧 序列打包")
+    p.add_argument("--frames", type=int, default=1, help="序列帧数（配合 --anim）")
+    p.add_argument("--cell-size", type=int, default=128, help="序列图集单帧单元边长（像素，配合 --anim）")
     args = p.parse_args(argv)
+
+    if args.anim:
+        if args.smoke_test:
+            tmp_frames = args.out_dir / "_smoke_seq_frames"
+            generate_synthetic_sequence_frames(tmp_frames, args.anim, args.dirs, args.frames, size=256)
+            src_dir = tmp_frames
+        else:
+            if not args.input_dir:
+                p.error("非 --smoke-test 模式下必须指定 --input-dir")
+            src_dir = args.input_dir
+        meta = pack_sequence_atlas(src_dir, args.out_dir, args.unit, args.part, args.anim,
+                                   args.dirs, args.frames, cell_size=args.cell_size)
+        if args.smoke_test:
+            for f in src_dir.glob("*.png"):
+                f.unlink()
+            src_dir.rmdir()
+            args.validate = True
+        print(f"[Atlas Packer] 生成 {args.unit}_{args.part}_{args.anim} ({meta['atlasWidth']}x{meta['atlasHeight']}, "
+              f"{meta['directions']} dirs x {meta['frames']} frames, opaque={meta['opaqueCoverage']:.1%})")
+        if args.validate:
+            files = [args.out_dir / name for name in meta["files"].values()]
+            errs = validate_against_policy(files)
+            if errs:
+                print("[Atlas Packer] 门禁校验失败:", file=sys.stderr)
+                for e in errs:
+                    print(f"  - {e}", file=sys.stderr)
+                return 1
+            print(f"[Atlas Packer] 全部 {len(files)} 张序列图集通过 texture-policy.json 三项门禁校验")
+        return 0
 
     if args.smoke_test:
         tmp_frames = args.out_dir / "_smoke_frames"

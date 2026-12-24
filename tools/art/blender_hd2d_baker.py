@@ -10,6 +10,13 @@
     blender --background tank_d4.blend --python tools/art/blender_hd2d_baker.py -- \
         --unit tank --part hull --dirs 16 --pitch 56 --size 256 \
         --out build/hd2d_frames/tank_hull --pack Assets/Art/Units/tank
+
+GF-P1-16 序列帧（红警2 经典资产规格，见 docs/hd2d-ra2-asset-spec.md 与 tools/art/hd2d_ra2_asset_manifest.json）：
+    blender --background gi.blend --python tools/art/blender_hd2d_baker.py -- \
+        --unit ra2_gi --part body --dirs 8 --size 128 --ortho-scale 1.6 \
+        --anim walk --frames 6 --frame-start 1 --out build/hd2d_frames/ra2_gi_body \
+        --pack Assets/Art/Units/ra2_gi --cell-size 128
+  输出命名：{channel}_{anim}_d{dir:02}_f{frame:02}.png；打包为 {defId}_{part}_{anim}_{Albedo|Normal|MSTE}.png。
 """
 import argparse
 import math
@@ -28,8 +35,8 @@ def parse_args():
 
     p = argparse.ArgumentParser(description="GlobalFire HD-2D Blender Multi-Direction Baker")
     p.add_argument("--unit", required=True, help="单位 defId，例如 tank / hq / tesla")
-    p.add_argument("--part", default="hull", choices=["hull", "turret", "building"],
-                   help="拆件类型：hull（车身）、turret（炮塔）或 building（静态建筑）")
+    p.add_argument("--part", default="hull", choices=["hull", "turret", "building", "body"],
+                   help="拆件类型：hull（车身）、turret（炮塔）、building（建筑）或 body（步兵整体）")
     p.add_argument("--dirs", type=int, default=16, choices=[1, 4, 8, 16],
                    help="方向数：建筑=1/4，步兵=8，载具车身/炮塔=16")
     p.add_argument("--pitch", type=float, default=56.0,
@@ -41,7 +48,31 @@ def parse_args():
     p.add_argument("--out", required=True, help="单帧输出目录")
     p.add_argument("--pack", default="", help="可选：渲染完成后自动调用 atlas_packer.py 输出图集到此目录")
     p.add_argument("--atlas-size", type=int, default=1024, help="打包后的 POT 图集尺寸")
+    p.add_argument("--anim", default="", help="GF-P1-16：动画名（idle/walk/fire/die/build_up…）；为空时保持旧的单帧多方向输出")
+    p.add_argument("--frames", type=int, default=1, help="动画帧数（配合 --anim）")
+    p.add_argument("--frame-start", type=int, default=1, help="该动画在 .blend 时间轴上的起始帧（配合 --anim）")
+    p.add_argument("--cell-size", type=int, default=128, help="序列图集单元边长（配合 --anim 与 --pack）")
     return p.parse_args(argv)
+
+
+def frame_targets(args):
+    """返回 [(timeline_frame, dir_idx, anim_frame, legacy_index)]；序列模式按 帧 → 方向 顺序渲染。"""
+    out = []
+    frames = max(1, args.frames) if args.anim else 1
+    for f in range(frames):
+        for d in range(args.dirs):
+            if args.anim:
+                out.append((args.frame_start + f, d, f, None))
+            else:
+                out.append((d, d, 0, d))
+    return out
+
+
+def output_name(prefix: str, args, d: int, f: int) -> str:
+    """单帧文件名：序列模式 {channel}_{anim}_d{dir:02}_f{frame:02}.png，否则 {channel}_{dir:02}.png。"""
+    if args.anim:
+        return f"{prefix}{args.anim}_d{d:02d}_f{f:02d}.png"
+    return f"{prefix}{d:02d}.png"
 
 
 def run_blender_bake(args):
@@ -160,20 +191,21 @@ def run_blender_bake(args):
 
     # 5. 逐方向旋转烘培（顺时针：0 = 北 +Z，符合 Unity FacingAngle 约定）
     step_deg = 360.0 / float(args.dirs)
-    for idx in range(args.dirs):
+    for timeline_frame, idx, anim_frame, _ in frame_targets(args):
         angle_deg = idx * step_deg
         pivot.rotation_euler = (0.0, 0.0, -math.radians(angle_deg))
-        scene.frame_set(idx)
+        scene.frame_set(timeline_frame)
         bpy.ops.render.render(write_still=False)
 
-        # 规范化 Blender 自动追加的四位帧号文件名（例如 albedo_0000.png -> albedo_00.png）
+        # 规范化 Blender 自动追加的四位帧号文件名（例如 albedo_0000.png -> albedo_00.png / albedo_walk_d00_f00.png）
         for prefix in ("albedo_", "normal_", "emit_"):
-            src = out_dir / f"{prefix}{idx:04d}.png"
-            dst = out_dir / f"{prefix}{idx:02d}.png"
+            src = out_dir / f"{prefix}{timeline_frame:04d}.png"
+            dst = out_dir / output_name(prefix, args, idx, anim_frame)
             if src.exists():
                 src.replace(dst)
 
-    print(f"[GF Baker] 完成 {args.unit}/{args.part} 共 {args.dirs} 方向渲染 -> {out_dir}")
+    label = f"{args.anim} x{args.frames} 帧 " if args.anim else ""
+    print(f"[GF Baker] 完成 {args.unit}/{args.part} {label}共 {args.dirs} 方向渲染 -> {out_dir}")
 
     if args.pack:
         packer = Path(__file__).resolve().parent / "atlas_packer.py"
@@ -187,6 +219,8 @@ def run_blender_bake(args):
             "--atlas-size", str(args.atlas_size),
             "--validate",
         ]
+        if args.anim:
+            cmd += ["--anim", args.anim, "--frames", str(args.frames), "--cell-size", str(args.cell_size)]
         subprocess.run(cmd, check=True)
 
 
