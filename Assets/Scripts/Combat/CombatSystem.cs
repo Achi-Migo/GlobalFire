@@ -198,7 +198,7 @@ namespace GlobalFire.Combat
 
                 if (other.TargetUnitId == self.Id) score += g.targetAttackingSelfWeight;
 
-                var multOnMe = _data.Counters.Multiplier(other.Def.Weapon, self.Def.ArmorType);
+                var multOnMe = CounterMultiplier(other.Def, self.Def);
                 score += multOnMe * g.targetCounterWeight;
 
                 if (other.Def.ArmorType == ArmorType.Building) score -= g.targetBuildingPenalty;
@@ -210,9 +210,20 @@ namespace GlobalFire.Combat
             return best;
         }
 
+        /// <summary>classic_ra2：双方都声明红警2 弹头/护甲时按 counters.json classic_ra2 结算。GF-P1-08。</summary>
+        public bool ClassicCountersEnabled { get; set; }
+
+        /// <summary>克制倍率：经典矩阵优先（仅 ClassicCountersEnabled 且双方数据齐全），否则旧 rifle/ap/he 矩阵。</summary>
+        public float CounterMultiplier(UnitDef attacker, UnitDef victim)
+        {
+            if (ClassicCountersEnabled && _data.Counters.TryClassic(attacker.warhead, victim.ra2Armor, out var m))
+                return m;
+            return _data.Counters.Multiplier(attacker.Weapon, victim.ArmorType);
+        }
+
         public float ComputeDamage(UnitRuntime attacker, UnitRuntime victim)
         {
-            var mult = _data.Counters.Multiplier(attacker.Def.Weapon, victim.Def.ArmorType);
+            var mult = CounterMultiplier(attacker.Def, victim.Def);
             var raw = attacker.Def.damage * mult;
 
             if (victim.IsBuilding && victim.OwnerId >= 0 &&

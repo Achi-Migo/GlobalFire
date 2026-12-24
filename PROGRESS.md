@@ -16,7 +16,7 @@
 | GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | done | 2026-12-24 08:02 |
 | GF-P1-06 | 1 | Sprint 1 集成验收 | done | 2026-12-24 08:05 |
 | GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | done | 2026-12-24 08:11 |
-| GF-P1-08 | 2 | 战斗克制与工程师占领 | pending | — |
+| GF-P1-08 | 2 | 战斗克制与工程师占领 | done | 2026-12-24 08:15 |
 | GF-P1-09 | 2 | 黑幕与雷达电力联动 | pending | — |
 | GF-P1-10 | 2 | 经典四页签侧边栏 | pending | — |
 | GF-P1-11 | 2 | 全歼胜利条件 | pending | — |
@@ -253,3 +253,31 @@
 
 - 重试次数：1 / 3（第 1 次额外的 `./ci.sh --fast` 失败：游戏内 SimpleJson 不支持数组，counters.json 中的 `"armors": [...]` 让 DataManager 加载异常“期望字符串，位置 278”，连带 44 项 EditMode / 4 项 PlayMode 失败；改为纯对象结构（护甲集合取自各弹头行的键）后通过）
 - 备注：数值为参考公开红警2 规则文档整理的设计参考值（未复制任何 GPL 代码或素材），平衡留待对局验证。超时空采矿车/武装采矿车已入名册，但采矿逻辑仍只认 gameplay.json harvesterDefId（miner），接线放在后续任务。
+
+### GF-P1-08 · 战斗接入克制矩阵、工程师占领、谭雅/特殊单位基础能力
+
+- 状态：done
+- 完成时间：2026-12-24 08:15 IST
+- 提交：见本节所在提交（feat(combat): GF-P1-08 …）
+- 改动文件：
+  - `Assets/Scripts/Core/GameData.cs` — UnitDef 增加 ra2Armor / warhead / producer / ability；GameplaySettings 增加 engineerCaptureRange、c4Range；GameModeDef.classicCombatEnabled；CounterTable.classic + TryClassic
+  - `Assets/Scripts/Core/DataManager.cs` — counters.json `classic_ra2` 节解析为弹头→护甲→倍率（倍率越界报错），取代 GF-P1-07 的跳过逻辑
+  - `Assets/Scripts/Combat/CombatSystem.cs` — `ClassicCountersEnabled` 与 `CounterMultiplier`：经典模式且双方都声明红警2 弹头/护甲时按经典矩阵，否则沿用旧 rifle/ap/he 矩阵；ComputeDamage 与 SelectTarget 共用
+  - `Assets/Scripts/Units/UnitRuntime.cs` — OwnerId 改为 private set + `ChangeOwner`（占领用）
+  - `Assets/Scripts/GameWorld.cs` — 按模式开启经典克制；Step 中 `StepClassicAbility`：工程师（ability=capture）贴近敌方建筑即占领、贴近己方受损建筑即修满，进入后消耗；谭雅（ability=c4）仅在显式攻击指令下贴近敌方建筑即爆破（发布 UnitDied，KillerId=谭雅）
+  - `Assets/Data/gamemodes.json`、`gameplay.json`、`units.json`（两份同步）— classicCombatEnabled（经典 true / 原创 false）；engineerCaptureRange=6、c4Range=6；两种工程师 ability=capture、谭雅 ability=c4
+  - `tools/autopilot/validate_ra2_data.py` — 校验 ability 取值
+  - `Assets/Tests/EditMode/Ra2CombatCountersTests.cs`（+ .meta guid=3203793ea38b436786490ab556e734d8）— 8 项：矩阵加载、典型克制（AP 克坦克 / SA 克步兵 / HE 克建筑）、原创模式旧矩阵不变、经典模式旧单位回退、工程师占领（耗电随归属转移）、工程师修理、谭雅指令 C4 与自动索敌不爆破、原创模式工程师不占领
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 282 项通过（274 + 新增 8）；PlayMode 8 项通过；覆盖率 66.54%（Reports/ci-20261224-024419） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 备注：C4 为即时爆破（未做引爆倒计时，因此无需新增快照字段）；占领无动画/事件。中立建筑（据点/油井）仍走原有占点逻辑，不在本任务范围。

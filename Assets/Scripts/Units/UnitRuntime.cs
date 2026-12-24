@@ -18,7 +18,15 @@ namespace GlobalFire.Units
         public int Id { get; private set; }
         public string DefId { get; }
         public UnitDef Def { get; }
-        public int OwnerId { get; }
+        public int OwnerId { get; private set; }
+
+        /// <summary>变更归属（classic_ra2 工程师占领建筑）。GF-P1-08。</summary>
+        public void ChangeOwner(int ownerId)
+        {
+            OwnerId = ownerId;
+            TargetUnitId = -1;
+            Repairing = false;
+        }
 
         public float Hp { get; private set; }
         public float MaxHp { get; private set; }

@@ -310,8 +310,28 @@ namespace GlobalFire.Core
                     continue;
                 }
 
-                // classic_ra2 护甲×弹头矩阵（GF-P1-07 数据，由 tools/autopilot/validate_ra2_data.py 校验；GF-P1-08 接入战斗），旧版解析跳过
-                if (kv.Key == GameModeIds.ClassicRa2) continue;
+                // classic_ra2 护甲×弹头矩阵（GF-P1-07 数据；GF-P1-08 接入战斗）：弹头 → 红警2 护甲 → 倍率
+                if (kv.Key == GameModeIds.ClassicRa2)
+                {
+                    table.classic = new Dictionary<string, Dictionary<string, float>>();
+                    foreach (var whKv in dictVal)
+                    {
+                        if (whKv.Value is not Dictionary<string, object> whRow)
+                        {
+                            LoadErrors.Add($"{file} classic_ra2 弹头 '{whKv.Key}' 必须为对象");
+                            continue;
+                        }
+                        var classicRow = new Dictionary<string, float>();
+                        foreach (var a in whRow)
+                        {
+                            float m = Convert.ToSingle(a.Value);
+                            if (m <= 0f || m > 2f) LoadErrors.Add($"{file} classic_ra2 {whKv.Key}×{a.Key} 倍率越界: {m}");
+                            classicRow[a.Key] = m;
+                        }
+                        table.classic[whKv.Key] = classicRow;
+                    }
+                    continue;
+                }
 
                 if (kv.Key == "default")
                 {

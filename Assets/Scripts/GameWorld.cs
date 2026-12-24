@@ -146,6 +146,7 @@ namespace GlobalFire
             Ore.Enabled = Mode.oreEconomyEnabled;
             Harvesters.Enabled = Mode.oreEconomyEnabled;
             Construction.Enabled = Mode.classicConstructionEnabled;
+            Combat.ClassicCountersEnabled = Mode.classicCombatEnabled;
             Economy.PointIncomeEnabled = Mode.pointIncomeEnabled;
             Cards.Enabled = Mode.cardsEnabled;
             Intel.Enabled = Mode.intelEnabled;
@@ -680,6 +681,10 @@ namespace GlobalFire
                     continue;
                 }
 
+                // classic_ra2：工程师占领/修理建筑、谭雅 C4 爆破（GF-P1-08）
+                if (Mode.classicCombatEnabled && !string.IsNullOrEmpty(u.Def.ability) && StepClassicAbility(u, dt))
+                    continue;
+
                 // 索敌与攻击：有伤害的防御建筑在自身射程内开火，不使用 4 倍视野索敌
                 if (u.Def.damage > 0)
                 {
@@ -765,6 +770,58 @@ namespace GlobalFire
             Intel.PruneExpired(Clock);
 
             EventBus.Publish(new TickAdvanced { Tick = Clock.Tick });
+        }
+
+        /// <summary>
+        /// 经典特殊能力（数据驱动 UnitDef.ability）：
+        /// capture — 工程师对敌方建筑：间隙 ≤ engineerCaptureRange 时占领（归属转移）；对己方受损建筑：修满。工程师进入后消耗。
+        /// c4 — 谭雅在显式攻击指令下对敌方建筑：间隙 ≤ c4Range 时立即爆破（简化：无引爆延时，无需额外快照状态）。
+        /// 返回 true 表示本帧已处理该单位。
+        /// </summary>
+        bool StepClassicAbility(UnitRuntime u, float dt)
+        {
+            if (u.TargetUnitId < 0) return false;
+            var t = Combat.FindById(u.TargetUnitId);
+            if (t == null || t.IsDead || !t.IsBuilding) return false;
+            bool capture = u.Def.ability == "capture";
+            bool c4 = u.Def.ability == "c4";
+            if (!capture && !c4) return false;
+            if (c4 && (!u.HasMoveOrder || t.OwnerId == u.OwnerId)) return false;
+            if (capture && t.OwnerId == u.OwnerId && t.Hp >= t.MaxHp - 0.01f) return false;
+
+            float range = capture ? Data.Gameplay.engineerCaptureRange : Data.Gameplay.c4Range;
+            var prev = u.Position;
+            if (BuildingGap(u.Position, t) > range)
+            {
+                MoveStep(u, t.Position, 0.5f);
+                u.Velocity = (u.Position - prev) / dt;
+                return true;
+            }
+
+            u.Velocity = Vector2.zero;
+            if (capture)
+            {
+                if (t.OwnerId == u.OwnerId) t.Heal(t.MaxHp - t.Hp);
+                else t.ChangeOwner(u.OwnerId);
+                u.ApplyDamage(u.Hp + 1f);   // 工程师进入建筑后消耗（非战损，不发布 UnitDied）
+            }
+            else
+            {
+                t.ApplyDamage(t.Hp + 1f);
+                EventBus.Publish(new UnitDied { UnitId = t.Id, OwnerId = t.OwnerId, DefId = t.DefId, KillerId = u.Id });
+                u.TargetUnitId = -1;
+                u.HasMoveOrder = false;
+            }
+            return true;
+        }
+
+        /// <summary>点到建筑占地矩形的间隙（矩形内为负）。</summary>
+        float BuildingGap(Vector2 p, UnitRuntime b)
+        {
+            float cell = Data.Construction.cellWorldSize > 0f ? Data.Construction.cellWorldSize : MapBuilder.NavCellSize;
+            var h = PlacementRules.ClassicHalfExtents(b.Def, cell);
+            var d = p - b.Position;
+            return Mathf.Max(Mathf.Abs(d.x) - h.x, Mathf.Abs(d.y) - h.y);
         }
 
         void StepProductionQueues(float dt)

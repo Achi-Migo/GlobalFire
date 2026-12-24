@@ -233,6 +233,8 @@ def check_classic_roster(parsed: dict, power: dict) -> list[str]:
             errs.append(f"单位 {uid} 有伤害但 warhead 非法: {u.get('warhead')}")
         if (u.get("damage") or 0) == 0 and u.get("warhead"):
             errs.append(f"单位 {uid} 无伤害却声明 warhead")
+        if u.get("ability", "") not in ("", "capture", "c4"):
+            errs.append(f"单位 {uid} ability 非法: {u.get('ability')}")
         check_refs(uid, side, u.get("requires") or [], u.get("producer"), "unit")
         cat = u.get("category")
         if side in sides_seen and cat in sides_seen[side]:

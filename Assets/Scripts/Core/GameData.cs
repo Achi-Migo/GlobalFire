@@ -32,6 +32,14 @@ namespace GlobalFire.Core
         public string gameMode;
         /// <summary>前置建筑：每项须拥有一座存活建筑；单项内用 "|" 分隔可替代项。GF-P1-05。</summary>
         public string[] requires;
+        /// <summary>红警2 护甲类型（counters.json classic_ra2 的列）。GF-P1-07/08。</summary>
+        public string ra2Armor;
+        /// <summary>红警2 弹头（counters.json classic_ra2 的行）。</summary>
+        public string warhead;
+        /// <summary>生产建筑 id（"|" 分隔可替代项）。</summary>
+        public string producer;
+        /// <summary>经典特殊能力：capture（工程师占领/修理建筑）、c4（谭雅爆破建筑）。</summary>
+        public string ability;
 
         public string DisplayName => !string.IsNullOrEmpty(nameKey) ? Loc.GetOr(nameKey, name) : name;
         public string DisplayDesc => !string.IsNullOrEmpty(descKey) ? Loc.GetOr(descKey, string.Empty) : string.Empty;
@@ -212,6 +220,10 @@ namespace GlobalFire.Core
         public int freeHarvesterPerRefinery = 1;
         /// <summary>采矿车全灭且仍有精炼厂时补车延迟（秒）。</summary>
         public float harvesterReplaceDelay = 30f;
+        /// <summary>工程师与目标建筑占地矩形的间隙 ≤ 该值即占领/修理（米）。GF-P1-08。</summary>
+        public float engineerCaptureRange = 6f;
+        /// <summary>谭雅与目标建筑占地矩形的间隙 ≤ 该值即安放 C4 爆破（米）。</summary>
+        public float c4Range = 6f;
     }
 
     /// <summary>对局模式 id 常量（gamemodes.json）。</summary>
@@ -241,6 +253,8 @@ namespace GlobalFire.Core
         public bool pointIncomeEnabled;
         /// <summary>红警2 经典建造：MCV 展开、计时建造队列、放置邻接、科技前置（buildings.json）。</summary>
         public bool classicConstructionEnabled;
+        /// <summary>红警2 经典战斗：护甲×弹头矩阵（counters.json classic_ra2）、工程师占领、谭雅 C4。GF-P1-08。</summary>
+        public bool classicCombatEnabled;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef
@@ -352,6 +366,15 @@ namespace GlobalFire.Core
     {
         public Dictionary<WeaponType, Dictionary<ArmorType, float>> matrix;
         public Dictionary<ArmorType, float> fallback;
+        /// <summary>classic_ra2 矩阵：弹头 → 红警2 护甲 → 倍率（GF-P1-07 数据）。</summary>
+        public Dictionary<string, Dictionary<string, float>> classic;
+
+        public bool TryClassic(string warhead, string ra2Armor, out float m)
+        {
+            m = 1f;
+            return !string.IsNullOrEmpty(warhead) && !string.IsNullOrEmpty(ra2Armor) &&
+                   classic != null && classic.TryGetValue(warhead, out var row) && row.TryGetValue(ra2Armor, out m);
+        }
 
         public float Multiplier(WeaponType w, ArmorType a)
         {

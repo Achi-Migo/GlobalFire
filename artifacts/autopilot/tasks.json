@@ -361,7 +361,7 @@
       "sprint": 2,
       "track": "gameplay",
       "title": "战斗接入克制矩阵、工程师占领、谭雅/特殊单位基础能力",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-07"
       ],

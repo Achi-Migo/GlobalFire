@@ -28,5 +28,7 @@
   "harvestArriveDist": 1.5,
   "refineryDockDist": 14.0,
   "freeHarvesterPerRefinery": 1,
-  "harvesterReplaceDelay": 30.0
+  "harvesterReplaceDelay": 30.0,
+  "engineerCaptureRange": 6.0,
+  "c4Range": 6.0
 }

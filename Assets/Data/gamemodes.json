@@ -11,7 +11,8 @@
       "classicPowerEnabled": true,
       "oreEconomyEnabled": true,
       "pointIncomeEnabled": false,
-      "classicConstructionEnabled": true
+      "classicConstructionEnabled": true,
+      "classicCombatEnabled": true
     },
     {
       "id": "globalfire_original",
@@ -23,7 +24,8 @@
       "classicPowerEnabled": false,
       "oreEconomyEnabled": false,
       "pointIncomeEnabled": true,
-      "classicConstructionEnabled": false
+      "classicConstructionEnabled": false,
+      "classicCombatEnabled": false
     }
   ]
 }
