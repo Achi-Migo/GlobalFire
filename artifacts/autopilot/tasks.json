@@ -37,7 +37,8 @@
     "1": "模式隔离与核心经济：电力 / 矿区 / 建造",
     "2": "盟军/苏军名册、战斗克制、黑幕、四页签侧边栏、全歼胜利",
     "3": "基地建设 AI、遭遇战地图、老兵/碾压/驻军、音效",
-    "4": "HD-2D 8 方向管线、URP 视觉、UI 打磨、QA 总验收"
+    "4": "HD-2D 8 方向管线、URP 视觉、UI 打磨、QA 总验收",
+    "5": "phase-2-art：正式美术（原创母版量产与运行时多动作，前置见 docs/art/）"
   },
   "execution_policy": {
     "select": "按列表顺序选择第一个 status=pending 且 depends_on 全部为 done 的任务，置为 in_progress",
@@ -889,6 +890,87 @@
         "Phase 1 验收报告",
         "全量 CI 结果",
         "人工签收记录（或 BLOCKERS.md 待办）"
+      ]
+    },
+    {
+      "id": "GF-P2-ART-01",
+      "sprint": 5,
+      "track": "art_hd2d",
+      "title": "运行时按状态切换序列动画并读取挂点（phase-2-art）",
+      "status": "pending",
+      "depends_on": [
+        "GF-P1-17"
+      ],
+      "requires_unity": true,
+      "manual_gate": null,
+      "goal": "让 UnitSpriteDef 为每个图层登记多段序列（idle/move/fire/deploy/die/build_up/damaged/destroyed），由 PresentationFrame 状态驱动切换；读取 Assets/Art/Units/<defId>/<defId>_rig.json 的挂点用于炮口闪光/烟雾定位。管线已烘焙全部动画（docs/art/pipeline.md §5）。",
+      "target_files": [
+        "Assets/Scripts/Presentation/Units/UnitSpriteDef.cs",
+        "Assets/Scripts/Presentation/Units/UnitSpriteRig.cs",
+        "tools/art/art_pipeline.py",
+        "Assets/Tests/EditMode/ (new tests)"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "需要 Blender 与原创 3D 母版；缺少 Blender/母版或需外部素材授权时写入 BLOCKERS.md 并标 blocked",
+        "新图集须通过 texture_gate（POT、透明边缘、体积）"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/art/audit_deliverables.py",
+        "./ci.sh --fast",
+        "GFARTPROOF=1 python3 -m tools.harness capture --scene center --size 1920x1080"
+      ],
+      "deliverables": [
+        "多动作 UnitSpriteDef + 状态切换",
+        "挂点读取",
+        "EditMode 测试"
+      ]
+    },
+    {
+      "id": "GF-P2-ART-02",
+      "sprint": 5,
+      "track": "art_hd2d",
+      "title": "正式美术量产：P0 核心循环 8 个定义母版交付、烘焙、签收（phase-2-art）",
+      "status": "blocked",
+      "depends_on": [
+        "GF-P1-17"
+      ],
+      "requires_unity": true,
+      "manual_gate": "producer_choice_budget_repo_storage_and_art_signoff",
+      "goal": "按 docs/art/production-brief.md 的顺序交付原创母版（P0：ra2_mcv、ra2_construction_yard、ra2_allied_power_plant、ra2_tesla_reactor、ra2_allied_refinery、ra2_soviet_refinery、ra2_chrono_miner、ra2_war_miner），art_pipeline.py bake --wire 接入，validate_art 无错误，人工签收后 provenance stage=final。需要先决定生产方、预算与仓库存储方式（BLOCKERS.md ART-PREP）。",
+      "target_files": [
+        "art/masters/<defId>/",
+        "Assets/Art/Units/<defId>/",
+        "Assets/Resources/HD2D/Defs/<defId>.asset",
+        "art/provenance.json",
+        "harness/asset-ledger.json"
+      ],
+      "constraints": [
+        "严禁引入 Yuri 阵营（代码、数据、资源、本地化均不得出现）",
+        "GlobalFire.Presentation 只读 PresentationFrame，禁止引用 UnityEngine.Random 或 GameWorld",
+        "Assets/ 下新增/修改的文件与目录必须同步 .meta，guid 为全局唯一的 32 位小写十六进制",
+        "Assets/Data/ 与 Assets/Resources/Data/ 必须逐字节同步",
+        "玩法随机只能使用 GlobalFire.Core.DeterministicRandom；数值必须来自 JSON，禁止写死（.githooks/check_gates.py 红线）",
+        "最小化改动，不修改无关文件；不推送 GitHub",
+        "需要 Blender 与原创 3D 母版；缺少 Blender/母版或需外部素材授权时写入 BLOCKERS.md 并标 blocked",
+        "新图集须通过 texture_gate（POT、透明边缘、体积）",
+        "禁止复制或描摹 RA2/Westwood/EA 的任何模型、精灵、图标、音频，也不得把它们作为 AI 生成输入"
+      ],
+      "acceptance_commands": [
+        "python3 -B tools/art/art_pipeline.py bake --def <defId> --wire",
+        "python3 -B tools/art/validate_art.py --def <defId>",
+        "python3 -B tools/art/audit_deliverables.py",
+        "./ci.sh --fast"
+      ],
+      "deliverables": [
+        "8 个原创母版 + 图集",
+        "provenance 完整条目",
+        "签收记录"
       ]
     }
   ]

@@ -831,54 +831,6 @@
     "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
   },
   {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_hull_move_Albedo.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_hull_move_Normal.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_hull_move_MSTE.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_turret_idle_Albedo.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_turret_idle_Normal.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_turret_idle_MSTE.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
     "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_hull_move_Albedo.png",
     "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
     "license": "project-owned-procedural",
@@ -1232,30 +1184,6 @@
   },
   {
     "path": "Assets/Art/Units/HD2D_RA2/ra2_construction_yard/ra2_construction_yard_building_idle_MSTE.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Albedo.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Normal.png",
-    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
-    "license": "project-owned-procedural",
-    "shippable": false,
-    "status": "original",
-    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
-  },
-  {
-    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_MSTE.png",
     "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
     "license": "project-owned-procedural",
     "shippable": false,
@@ -1741,5 +1669,197 @@
     "shippable": false,
     "status": "original",
     "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_idle_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_hull_move_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_fire_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_turret_idle_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_grizzly/ra2_grizzly_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_grizzly；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_build_up_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_damaged_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_destroyed_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Albedo.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_MSTE.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Normal.png",
+    "source": "Blender 4.3.2 烘焙自 art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend（greybox）via tools/art/art_pipeline.py",
+    "license": "project-owned-greybox",
+    "shippable": false,
+    "status": "placeholder",
+    "notes": "正式美术管线产物（greybox）；来源与授权见 art/provenance.json formal:ra2_allied_power_plant；美术签收前不可发布。"
   }
 ]

@@ -11,7 +11,8 @@
 | --- | --- | --- | --- |
 | ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:33 |
 | ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:34 |
-| GF-P1-17 后续（正式美术：原创 3D 母版完整动作集） | manual_art_signoff | 未关闭（任务已 done，占位通过） | 2026-12-24 10:06 |
+| GF-P1-17 后续（正式美术：原创 3D 母版完整动作集） | manual_art_signoff | 未关闭（任务已 done，占位通过；前置管线已就绪，见 ART-PREP） | 2026-12-24 10:06；更新 2026-12-24 |
+| ART-PREP（正式美术前置：生产方 / 预算 / 存储 / 签收 / 运行时多动作） | asset_license + manual_art_signoff + other | 待人工决定（自动化前置已完成） | 2026-12-24 |
 | GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | 已解除（用户 10:01 IST 决定；任务 done） | 2026-12-24 09:48；解除 2026-12-24 05:27 |
 | GF-P1-20（Phase 1 QA 总验收门） | hardware_perf + manual_art_signoff（含 golden 锁定图重新批准） | blocked（自动化部分已完成） | 2026-12-24 05:48 |
 
@@ -114,6 +115,31 @@
 - 需要的人工操作：①对 `Assets/Art/Units/HD2D_RA2/` 的代理图集做美术签收（可接受为占位 / 需替换）；②提供或批准原创 3D 母版，再用 `blender_hd2d_baker.py --anim` 按 `tools/art/hd2d_ra2_asset_manifest.json` 产出完整动作集；③签收后把台账 shippable 和清单 status 改为 produced。
 - 影响：占位通过后 GF-P1-18 / GF-P1-20 可继续；正式美术替换前，台账 shippable=false、清单 status=spec_only 保持不变，不得对外发版。
 - 未关闭事项（正式美术）：①提供或批准原创 3D 母版；②用 `blender_hd2d_baker.py --anim` 产出完整动作集（idle / fire / deploy / die、建筑 build / damaged 等）替换代理图集；③正式签收后再把 shippable 与清单 status 改为 produced。
+- 2026-12-24 更新：②的工具已由 `tools/art/art_pipeline.py`（母版 → 图集 → Unity，见 docs/art/pipeline.md）取代；灰熊坦克与盟军发电厂已换成灰模母版烘焙的图集（仍是占位，shippable=false）。①③仍未完成，见下方 ART-PREP。
+
+### ART-PREP · 正式美术前置：自动化部分已完成，以下事项需要人工
+
+- 类型：asset_license（生产方与授权）+ manual_art_signoff + other（仓库存储、运行时功能）
+- 记录时间：2026-12-24 IST
+- 已完成（详见 PROGRESS.md「正式美术前置」与 `docs/art/`）：美术方向写入视觉契约 rev 3.0-r1；美术圣经；36 份规格单；Blender 4.3.2 母版模板与 36 个灰模母版生成器；母版 → 图集 → Unity 一键管线（确定性）；`validate_art.py` 接入 audit_deliverables [F]；`art/provenance.json` + schema；灰熊坦克 + 盟军发电厂端到端示范与实机截图；生产简报。
+- 需要人工决定 / 操作：
+  1. **生产方**：内部美术 / 外包 / AI 3D 工具 + 人工清理（选项与授权条款见 `docs/art/production-brief.md` §7）。未做任何采购或注册。
+  2. **预算**：约 1,100 人工小时（不含概念与返工）；AI 工具付费档每月 $20–$120 不等。
+  3. **仓库存储**：提交后跟踪约 100 MiB，已到项目自设的 100 MiB 软上限（GitHub 硬限制为单文件 100 MB、仓库建议 1 GB 以内）；36 套正式图集按预算约 108 MiB，正式 .blend 更大，且每次重烘都会让历史变大 → 建议 Git LFS（有配额费用）或独立美术仓库（brief §8）。在此之前只入库了模板 + 2 个示范母版，其余 34 个灰模母版生成到被忽略的 `build/art/masters/`。
+  4. **美术签收**：概念选型与每批次签收（brief §4）；签收后才能把 provenance `stage` 改为 final、清单改为 produced / shippable。
+  5. **Hyper3D Rodin 条款**：官方 Copyright License 页这次没能抓取到；如选 Rodin，下单前必须人工核对。
+- 程序侧待办（非人工，已登记 artifacts/autopilot/tasks.json phase-2-art）：`UnitSpriteDef` 每层只能播放一段动画（idle/fire/die/build_up/damaged/destroyed 已烘焙但未按状态切换）；`<defId>_rig.json` 挂点尚未被运行时读取。
+- 已知占位问题（不影响正式管线）：
+  - GF-P1-17 程序化占位图集的 MSTE 被旧 `atlas_packer` 量化（Pillow 缩放 RGBA 时按 alpha=1/255 预乘），金属度/光滑度/阵营色丢失，所以占位单位游戏内没有阵营色。打包器已修复（`resize_data`）；按“占位不动”的要求没有重新生成占位图集，需要时用 `gen_ra2_procedural_sprites.py --only … && wire_ra2_hd2d_assets.py` 重生成。
+  - ra2_prism_tower、ra2_tesla_coil、ra2_rocketeer、ra2_flak_trooper 的清单 orthoScale 已调大（原值会裁掉顶部），现有占位图集仍按旧值生成、顶部被裁。
+  - 侧边栏建造图标 `Assets/Resources/HD2D/Cameos` 是从 D4Pack 截取的占位，不可商用，需要随正式美术重做。
+- 复现 / 查看：
+
+  ```bash
+  python3 -B tools/art/art_pipeline.py bake --def ra2_grizzly --wire
+  python3 -B tools/art/validate_art.py
+  GFARTPROOF=1 python3 -m tools.harness capture --scene center --size 1920x1080
+  ```
 
 ### GF-P1-19 · 经典侧边栏与 HUD 视觉升级：验收命令 harness capture 的 3 个场景在经典模式下必然失败（既有问题，非本任务引入）
 

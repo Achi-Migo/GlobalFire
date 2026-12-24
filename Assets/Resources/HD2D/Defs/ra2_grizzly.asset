@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: ra2_grizzly
   m_EditorClassIdentifier: 
   DefId: ra2_grizzly
-  WorldSize: {x: 32.288, y: 29.334}
+  WorldSize: {x: 32.484, y: 29.531}
   GroundOffset: 0.25
   HasTurret: 1
   Hull:
-    Albedo: {fileID: 2800000, guid: ba4c0a3ff539ff0d67407077004f8c0f, type: 3}
-    Normal: {fileID: 2800000, guid: fc66e186a70286a9cf0c141a69c5d23e, type: 3}
-    Mste: {fileID: 2800000, guid: a448ab76259fe15e3d9310a262932293, type: 3}
+    Albedo: {fileID: 2800000, guid: 4587d1ba92b54b1c4aed7027cf6fca40, type: 3}
+    Normal: {fileID: 2800000, guid: 9088c9f1163193b11c93862057f73d93, type: 3}
+    Mste: {fileID: 2800000, guid: a89c8ad17b0a0bff91a1097fe3d399bf, type: 3}
     Cols: 8
     Rows: 4
     Directions: 16
@@ -27,16 +27,16 @@ MonoBehaviour:
     Frames: 2
     Fps: 10
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 1.28}
+    PivotShift: {x: -0.098, y: 1.181}
   Turret:
-    Albedo: {fileID: 2800000, guid: 95a466cc3ebf5d55e6fa08c58fa6a354, type: 3}
-    Normal: {fileID: 2800000, guid: bf217bb67302d8a7e10bcb4201ab6435, type: 3}
-    Mste: {fileID: 2800000, guid: fceae6e790385a8d228a766e8e3cf26a, type: 3}
+    Albedo: {fileID: 2800000, guid: 3219f42cbcd4199c7ab8bfa2c90c8833, type: 3}
+    Normal: {fileID: 2800000, guid: db68ee4b58a183015a060072bb6c6e18, type: 3}
+    Mste: {fileID: 2800000, guid: 86da854c4bfbd551d4315fb5b128dcd5, type: 3}
     Cols: 4
     Rows: 4
     Directions: 16
     LocalOffset: {x: 0, y: 0, z: -0.05}
     Frames: 1
     Fps: 0
-    SizeScale: {x: 0.5488, y: 0.5302}
+    SizeScale: {x: 0.5576, y: 0.54}
     PivotShift: {x: 0.0, y: 4.43}

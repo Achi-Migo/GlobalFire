@@ -105,6 +105,15 @@ namespace GlobalFire.Runtime
                 foreach (var u in World.Combat.Units)
                     if (!u.IsDead && u.OwnerId == 1) u.ApplyDamage(u.Hp + 1f);
             }
+            if (classic && _scene == "center" && Environment.GetEnvironmentVariable("GFARTPROOF") == "1")
+            {
+                // Capture-only formal-art pipeline proof (docs/art/pipeline.md §6), off unless GFARTPROOF=1:
+                // the two formal-pipeline defs (left) beside procedural-placeholder counterparts (right) at the map centre.
+                World.Combat.Spawn("ra2_allied_power_plant", 0, new Vector2(-48f, 30f));
+                World.Combat.Spawn("ra2_tesla_reactor", 0, new Vector2(48f, 30f));
+                World.Combat.Spawn("ra2_grizzly", 0, new Vector2(-30f, -36f));
+                World.Combat.Spawn("ra2_rhino", 0, new Vector2(30f, -36f));
+            }
         }
 
         IEnumerator VisualRun()

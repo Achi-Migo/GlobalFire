@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: ra2_allied_power_plant
   m_EditorClassIdentifier: 
   DefId: ra2_allied_power_plant
-  WorldSize: {x: 23.85, y: 28.575}
+  WorldSize: {x: 24.3, y: 28.8}
   GroundOffset: 0.25
   HasTurret: 0
   Hull:
-    Albedo: {fileID: 2800000, guid: fde64f98c5cfdc54abea07b45e96dba0, type: 3}
-    Normal: {fileID: 2800000, guid: 43bbf8df40f1df03baf642f4f4edbce5, type: 3}
-    Mste: {fileID: 2800000, guid: 4785d653bc311df5f81636f9e254768a, type: 3}
+    Albedo: {fileID: 2800000, guid: 50af8e74fdc47d42b91fca300ca54a03, type: 3}
+    Normal: {fileID: 2800000, guid: 6875e866c8a8bbe28134b7ac775fd51e, type: 3}
+    Mste: {fileID: 2800000, guid: c9385b55ed1682c98c5b9faa8ce93959, type: 3}
     Cols: 2
     Rows: 2
     Directions: 1
@@ -27,7 +27,7 @@ MonoBehaviour:
     Frames: 4
     Fps: 6
     SizeScale: {x: 1, y: 1}
-    PivotShift: {x: 0.0, y: 4.162}
+    PivotShift: {x: 0.0, y: 4.275}
   Turret:
     Albedo: {fileID: 0}
     Normal: {fileID: 0}

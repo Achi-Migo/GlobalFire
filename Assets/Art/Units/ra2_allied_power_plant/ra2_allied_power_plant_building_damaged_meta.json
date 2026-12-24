@@ -1,0 +1,56 @@
+{
+  "unit": "ra2_allied_power_plant",
+  "part": "building",
+  "anim": "damaged",
+  "directions": 1,
+  "frames": 4,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 512,
+  "atlasHeight": 512,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.8717,
+  "frameAspect": 0.8438,
+  "files": {
+    "albedo": "ra2_allied_power_plant_building_damaged_Albedo.png",
+    "normal": "ra2_allied_power_plant_building_damaged_Normal.png",
+    "mste": "ra2_allied_power_plant_building_damaged_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "52520857713c92b2",
+    "normal": "2ba39047b687ad90",
+    "mste": "766cef5340a4cd41"
+  },
+  "fps": 6,
+  "loop": true,
+  "worldSize": [
+    24.3,
+    28.8
+  ],
+  "pivotShift": [
+    0.0,
+    4.275
+  ],
+  "frameSize": 256,
+  "orthoScale": 4.8,
+  "bboxPx": [
+    74,
+    45,
+    182,
+    173
+  ],
+  "source": {
+    "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
+    "stage": "greybox",
+    "blender": "4.3.2",
+    "samples": 16,
+    "pipeline": "tools/art/art_pipeline.py"
+  }
+}

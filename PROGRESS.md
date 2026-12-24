@@ -612,3 +612,34 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
   | `python3 -m tools.harness golden-check` | 0 | PASS（基线完整性） |
 
 - 状态：blocked。真机 60 FPS、主观美术/手感签收、golden 锁定图重新批准属于人工关卡，没有标为通过。
+
+### 正式美术前置（phase-2-art 准备，2026-12-24 12:30 IST）
+
+- 背景：用户要求完成正式美术的所有前置动作和条件；GF-P1-17 程序化图集只作占位。美术方向：原创设计、唤起红警 2 的轮廓/比例/可读性/配色（盟军蓝灰钢、苏军红褐装甲），禁止复制或描摹 RA2/Westwood/EA 资源，无 Yuri。
+- 新增：
+  - 文档 `docs/art/`：`README.md`、`art-bible.md`（相机实测、尺度、配色/阵营色、光照、MSTE/法线、可读性、受损、阴影、动画、命名）、`pipeline.md`、`production-brief.md`（交付/验收/顺序/工时/生产方选项与授权条款）、`specs/`（36 份逐定义规格单 + 索引，机器可读 `art/spec_sheets.json`）。
+  - Blender 4.3.2（apt，Debian 4.3.2+dfsg-2）脚本：`tools/art/blender/gf_master_lib.py`、`gf_make_master_template.py`、`gf_make_greybox_master.py`、`gf_bake_master.py`；入口 `tools/art/art_pipeline.py`（template / greybox / bake --wire）；`tools/art/art_greybox_spec.py`、`art_def_notes.py`、`gen_art_specs.py`、`gen_provenance.py`、`validate_art.py`。
+  - 母版：`art/masters/_template/gf_master_template.blend`、`art/masters/ra2_grizzly/`、`art/masters/ra2_allied_power_plant/`（灰模）；其余 34 个灰模母版生成到被忽略的 `build/art/masters/`（`.gitignore` 加 `/build/`）。
+  - 来源登记：`art/provenance.json`（121 条，0 条未登记）+ `art/provenance.schema.json`。
+  - 示范图集：`Assets/Art/Units/ra2_grizzly/`（hull idle/move、turret idle/fire）、`Assets/Art/Units/ra2_allied_power_plant/`（build_up/idle/damaged/destroyed），含 `_rig.json` 与全部 .meta。
+- 修改：`harness/visual-contract.json`（新增 `revisions[3.0-r1]` 与 `doctrine.unitArtDirection`，取代 12-20 的科幻化方向；version 与 unitsImmutable 不变）；`tools/art/audit_deliverables.py`（新增 [F] 正式美术校验，缺 PIL/numpy 时 SKIP，只有错误才 FAIL）；`tools/art/atlas_packer.py`（修复 MSTE 缩放时被 alpha 预乘量化成 0/255 的问题，新增 `resize_data`）；`tools/art/blender_hd2d_baker.py`（方向旋转符号修正，旧值东西镜像）；`tools/art/hd2d_ra2_asset_manifest.json`（两示范定义 formalArt；prism_tower / tesla_coil / rocketeer / flak_trooper 的 orthoScale 调大避免裁切）；两个 Def asset 指向新图集（GUID 不变）；`harness/asset-ledger.json`；`Assets/Scripts/Runtime/VisualRun.cs`（仅截图用：`GFARTPROOF=1` 时 center 场景放 4 个对照单位，默认关闭）；删除两示范定义被取代的 GF-P1-17 程序化图集（可确定性重建，见 docs/art/pipeline.md §6）。
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/art_pipeline.py greybox --all --out build/art/masters` | 0 | 36/36 灰模母版 |
+  | 36 个定义冒烟烘焙（1/4 尺寸、4 spp、输出到 /tmp） | 0 | 36/36 成功 |
+  | `python3 -B tools/art/art_pipeline.py bake --def ra2_grizzly --wire` | 0 | 12 张图集，约 47 s |
+  | `python3 -B tools/art/art_pipeline.py bake --def ra2_allied_power_plant --wire` | 0 | 12 张图集，约 12 s |
+  | 重复烘焙 ra2_grizzly 到 /tmp 对比 | 0 | 17/17 文件逐字节一致（确定性） |
+  | `python3 -B tools/art/validate_art.py` | 0 | PASS：errors 0，warnings 7（阵营色轻微溢出 0.7–1.7%、灰熊 5.63 MiB 超 4 MiB 预算、仓库体积预警），36 个定义标记为占位/灰模 |
+  | `python3 -B tools/art/verify_hd2d_pipeline.py` | 0 | 8/8 |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | A–F 全部 PASS |
+  | `python3 -m tools.harness visual-check` / `selftest` | 0 / 0 | PASS / 11 项 PASS |
+  | `python3 -m tools.harness check` | 1 | 既有 ENV-01：H02 证据在本机 Reports/ 已不存在（与本次无关） |
+  | `./ci.sh --fast` | 0 | 8 PASS / 3 跳过；EditMode 333、PlayMode 8、覆盖率 67.95%（Reports/ci-20261224-065514） |
+  | `Unity -batchmode -executeMethod GlobalFire.EditorTools.CiPipeline.BuildLinuxOnly` | 0 | BUILD_RESULT: PASS |
+  | `GFARTPROOF=1 python3 -m tools.harness capture --run artproof --scene center --size 1920x1080` | 0 | PASS；灰熊坦克（车体 + 阵营色炮塔）与盟军发电厂以新图集出现在游戏中，旁边是程序化占位的犀牛与磁能反应炉。截图在仓库外：/workspace/globalfire-review/formal_art_pipeline_proof.png |
+  | `python3 -m tools.harness build`（完整 ci） | 1 | 只有 golden 画面门禁失败（既有 GF-P1-20 问题：锁定图是原创模式开局），其余 12 项 PASS |
+
+- 未完成 / 需要人工：见 BLOCKERS.md「ART-PREP」（生产方、预算、仓库存储、美术签收、Rodin 条款核对）；运行时多动作与挂点读取已登记为 `GF-P2-ART-01`，量产首批为 `GF-P2-ART-02`（blocked，等人工）。

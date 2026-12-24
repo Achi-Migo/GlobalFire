@@ -181,7 +181,7 @@
           "part": "body",
           "dirs": 8,
           "frameSize": 128,
-          "orthoScale": 1.6,
+          "orthoScale": 2.0,
           "anims": [
             {
               "name": "idle",
@@ -220,7 +220,10 @@
           "body": "fly"
         },
         "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
-      }
+      },
+      "specNotes": [
+        "2026-12-24 正式美术前置：body orthoScale 改为 2.0（原值在 56° 俯角下会裁掉塔顶/飞行高度/武器，见 docs/art/art-bible.md §3）"
+      ]
     },
     {
       "defId": "ra2_allied_engineer",
@@ -372,7 +375,29 @@
           "hull": "move",
           "turret": "idle"
         },
-        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出",
+        "removed": "2026-12-24：已由正式美术管线灰模图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
+      },
+      "formalArt": {
+        "stage": "greybox",
+        "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
+        "atlasDir": "Assets/Art/Units/ra2_grizzly",
+        "rig": "Assets/Art/Units/ra2_grizzly/ra2_grizzly_rig.json",
+        "wired": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "bakedAnims": {
+          "hull": [
+            "idle",
+            "move"
+          ],
+          "turret": [
+            "idle",
+            "fire"
+          ]
+        },
+        "pipeline": "tools/art/art_pipeline.py"
       }
     },
     {
@@ -596,7 +621,7 @@
           "part": "body",
           "dirs": 8,
           "frameSize": 128,
-          "orthoScale": 1.6,
+          "orthoScale": 1.8,
           "anims": [
             {
               "name": "idle",
@@ -635,7 +660,10 @@
           "body": "walk"
         },
         "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
-      }
+      },
+      "specNotes": [
+        "2026-12-24 正式美术前置：body orthoScale 改为 1.8（原值在 56° 俯角下会裁掉塔顶/飞行高度/武器，见 docs/art/art-bible.md §3）"
+      ]
     },
     {
       "defId": "ra2_soviet_engineer",
@@ -998,7 +1026,26 @@
         "anims": {
           "building": "idle"
         },
-        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出",
+        "removed": "2026-12-24：已由正式美术管线灰模图集（formalArt）取代并删除以控制仓库体积；可用 gen_ra2_procedural_sprites.py --only <defId> --report r.json + wire_ra2_hd2d_assets.py --report r.json 确定性重建"
+      },
+      "formalArt": {
+        "stage": "greybox",
+        "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
+        "atlasDir": "Assets/Art/Units/ra2_allied_power_plant",
+        "rig": "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_rig.json",
+        "wired": {
+          "building": "idle"
+        },
+        "bakedAnims": {
+          "building": [
+            "build_up",
+            "idle",
+            "damaged",
+            "destroyed"
+          ]
+        },
+        "pipeline": "tools/art/art_pipeline.py"
       }
     },
     {
@@ -1734,7 +1781,7 @@
           "part": "building",
           "dirs": 1,
           "frameSize": 256,
-          "orthoScale": 2.4,
+          "orthoScale": 4.2,
           "anims": [
             {
               "name": "build_up",
@@ -1800,7 +1847,10 @@
           "turret": "idle"
         },
         "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
-      }
+      },
+      "specNotes": [
+        "2026-12-24 正式美术前置：building orthoScale 改为 4.2（原值在 56° 俯角下会裁掉塔顶/飞行高度/武器，见 docs/art/art-bible.md §3）"
+      ]
     },
     {
       "defId": "ra2_sentry_gun",
@@ -1896,7 +1946,7 @@
           "part": "building",
           "dirs": 1,
           "frameSize": 256,
-          "orthoScale": 2.4,
+          "orthoScale": 4.2,
           "anims": [
             {
               "name": "build_up",
@@ -1947,7 +1997,10 @@
           "building": "idle"
         },
         "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
-      }
+      },
+      "specNotes": [
+        "2026-12-24 正式美术前置：building orthoScale 改为 4.2（原值在 56° 俯角下会裁掉塔顶/飞行高度/武器，见 docs/art/art-bible.md §3）"
+      ]
     },
     {
       "defId": "ra2_allied_service_depot",
