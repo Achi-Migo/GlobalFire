@@ -148,7 +148,7 @@ def pack_atlas(
 
         a_crop = albedo_frames[idx].crop(bbox).resize((inner_w, inner_h), Image.Resampling.LANCZOS)
         n_crop = normal_frames[idx].crop(bbox).resize((inner_w, inner_h), Image.Resampling.BILINEAR)
-        m_crop = mste_frames[idx].crop(bbox).resize((inner_w, inner_h), Image.Resampling.BILINEAR)
+        m_crop = resize_data(mste_frames[idx].crop(bbox), (inner_w, inner_h))
 
         atlas_albedo.paste(a_crop, (dst_x, dst_y))
         atlas_normal.paste(n_crop, (dst_x, dst_y))
@@ -200,6 +200,14 @@ def pack_atlas(
     }
     out_meta.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return meta
+
+
+def resize_data(img: Image.Image, size: Tuple[int, int]) -> Image.Image:
+    """按通道独立缩放数据贴图（MSTE）。
+
+    Pillow 缩放 RGBA 时会先按 alpha 预乘；MSTE 的 A 是自发光（背景 A=1/255），预乘会把
+    金属度/光滑度/阵营色量化成 0 或 255。数据通道之间没有 alpha 关系，所以逐通道缩放。"""
+    return Image.merge(img.mode, [b.resize(size, Image.Resampling.BILINEAR) for b in img.split()])
 
 
 def next_pot(n: int) -> int:
@@ -274,7 +282,7 @@ def pack_sequence_atlas(
         dst = ((idx % cols) * cell_w + padding_px, (idx // cols) * cell_h + padding_px)
         atlas_albedo.paste(a_img.crop(bbox).resize((inner_w, inner_h), Image.Resampling.LANCZOS), dst)
         atlas_normal.paste(normal[(d, f)].crop(bbox).resize((inner_w, inner_h), Image.Resampling.BILINEAR), dst)
-        atlas_mste.paste(mste[(d, f)].crop(bbox).resize((inner_w, inner_h), Image.Resampling.BILINEAR), dst)
+        atlas_mste.paste(resize_data(mste[(d, f)].crop(bbox), (inner_w, inner_h)), dst)
 
     a_np = np.asarray(atlas_albedo).copy()
     a_np[0, :, 3] = 0

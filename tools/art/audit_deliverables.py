@@ -13,6 +13,7 @@
       —— 唯一例外：快照桥 PresentationFrame.cs 的 Capture/Publish(GameWorld ...) 入参（见 --strict-bridge）
   [D] Assets/ 下每个非 .meta 文件与每个非空目录都有配对 .meta；每个 .meta 含合法 32 位小写十六进制 guid；GUID 全局唯一；无孤立 .meta
   [E] Assets/Data/ 与 Assets/Resources/Data/ 文件列表与内容逐字节一致
+  [F] 正式美术交付校验（子进程调用 tools/art/validate_art.py；占位/灰模只标记不失败；缺 PIL/numpy 时 SKIP）
 
 退出码: 0 = 全部通过（含 SKIP），1 = 任一失败。
 """
@@ -371,6 +372,27 @@ def check_data_sync(root: Path, rep: Report) -> None:
 
 
 # ------------------------------------------------- [H] clean-clone harness check
+def check_formal_art(root: Path, rep: Report) -> None:
+    """[F] 非破坏性：只有“已交付的正式图集损坏 / 可发布资产缺来源登记”才 FAIL；占位与灰模仅作为说明列出。"""
+    script = root / "tools/art/validate_art.py"
+    if not script.is_file():
+        rep.add("F", "正式美术交付校验", "SKIP", ["tools/art/validate_art.py 不存在"])
+        return
+    import subprocess
+    probe = subprocess.run([sys.executable, "-c", "import PIL, numpy"], capture_output=True)
+    if probe.returncode != 0:
+        rep.add("F", "正式美术交付校验", "SKIP", ["缺少 Pillow / numpy，跳过（pip install pillow numpy）"])
+        return
+    r = subprocess.run([sys.executable, "-B", str(script)], capture_output=True, text=True, cwd=root)
+    lines = [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
+    head = next((ln for ln in lines if ln.startswith("GlobalFire art validation")), "")
+    tail = next((ln for ln in reversed(lines) if ln.startswith("ART_VALIDATION")), f"exit={r.returncode}")
+    errs = [ln[2:] for ln in lines if ln.startswith("✘")]
+    notes = [head.replace("GlobalFire art validation", "").strip(), tail] + [ln[2:] for ln in lines if ln.startswith(("!", "⚑"))]
+    rep.add("F", "正式美术交付校验（validate_art.py，占位/灰模仅标记）", "FAIL" if r.returncode != 0 else "PASS",
+            errs + notes if r.returncode != 0 else notes)
+
+
 def harness_check_clean_clone(root: Path) -> int:
     """与 `python3 -m tools.harness check` 相同的静态检查，但对 harness/tasks.json 中
     指向被 .gitignore 忽略、只存在于原开发机的 Reports/ 证据文件仅给出警告（干净克隆中不可能存在）。
@@ -436,6 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     check_presentation(root, rep, args.strict_bridge)
     check_meta(root, rep)
     check_data_sync(root, rep)
+    check_formal_art(root, rep)
 
     print(f"GlobalFire autopilot audit  root={root}")
     for key, name, status, details in rep.rows:

@@ -24,3 +24,6 @@ tools/ivt/*.mdb
 # Python
 __pycache__/
 *.py[cod]
+
+# 正式美术管线中间产物（可由 tools/art/art_pipeline.py 重建）
+/build/

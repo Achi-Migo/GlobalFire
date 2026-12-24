@@ -190,10 +190,13 @@ def run_blender_bake(args):
     tree.links.new(albedo_alpha.outputs["Image"], comp.inputs["Image"])
 
     # 5. 逐方向旋转烘培（顺时针：0 = 北 +Z，符合 Unity FacingAngle 约定）
+    #    模型俯视顺时针转 angle 等价于相机枢轴逆时针转 angle（+angle）。旧版用 -angle 会把东/西方向镜像（2026-12-24 修正，
+    #    与 gen_ra2_procedural_sprites.py / tools/art/blender/gf_bake_master.py 一致：方向 4 = 朝东 = 画面向右）。
+    #    新的正式母版请使用 tools/art/art_pipeline.py（读取 AOV 通道，输出完整 MSTE）。
     step_deg = 360.0 / float(args.dirs)
     for timeline_frame, idx, anim_frame, _ in frame_targets(args):
         angle_deg = idx * step_deg
-        pivot.rotation_euler = (0.0, 0.0, -math.radians(angle_deg))
+        pivot.rotation_euler = (0.0, 0.0, math.radians(angle_deg))
         scene.frame_set(timeline_frame)
         bpy.ops.render.render(write_still=False)
 
