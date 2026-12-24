@@ -27,9 +27,10 @@ def main():
     out = Path(argv[argv.index("--out") + 1])
     prov = json.loads(argv[argv.index("--provenance") + 1]) if "--provenance" in argv else {}
     did = spec["defId"]
-    if did not in BUILDERS:
+    builder = argv[argv.index("--builder") + 1] if "--builder" in argv else BUILDERS.get(did)
+    if "--builder" not in argv and did not in BUILDERS:
         raise SystemExit(f"[GF Master] 没有 {did} 的正式母版脚本（Phase A 只有 6 个样张：{sorted(BUILDERS)}）")
-    mod = __import__(BUILDERS[did])
+    mod = __import__(builder)   # Phase A3：--builder gf_ai_mesh（AI 图生3D 网格，art/ai3d/<defId>/ai3d.json）
     M = gf_kit.Master(spec, stage="wip")
     info = mod.build(M) or {}
     prov = dict(prov)

@@ -184,8 +184,38 @@ FORMAL_BUILDERS = {"ra2_grizzly": "gf_tanks.py", "ra2_rhino": "gf_tanks.py", "ra
 XAI_TERMS = "https://x.ai/legal/terms-of-service"
 
 
+def ai3d_config(did: str) -> dict | None:
+    """Phase A3：art/ai3d/<defId>/ai3d.json 存在时，正式母版由 AI 图生3D 网格构建（gf_ai_mesh.py）。"""
+    p = ROOT / "art/ai3d" / did / "ai3d.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+
+
+def ai3d_provenance(did: str, c: dict) -> dict:
+    base = f"art/ai3d/{did}/"
+    return {
+        "author": "GlobalFire 项目（AI 概念图 + AI 图生3D + AI 代理编写的 Blender 清理/拆件/阵营色脚本，无人工手绘/外包）",
+        "tool": f"Blender {blender_version()} + tools/art/blender/masters/gf_ai_mesh.py；3D：{c['tool']}",
+        "sourceFiles": FORMAL_SCRIPTS + ["tools/art/blender/masters/gf_ai_mesh.py", base + "ai3d.json", base + c["glb"], base + c["concept"]],
+        "aiTools": {"used": True, "tools": [
+            {"name": "Grok Bot GenerateImage（AI 概念图，图生3D 的输入）", "plan": "SuperGrok / Grok Bot 订阅", "termsUrl": XAI_TERMS,
+             "termsCheckedAt": "2026-12-24", "inputs": [base + "ai3d.json conceptPrompt（文字提示词，无参考图）"]},
+            {"name": c["tool"], "plan": "免费：Hugging Face ZeroGPU 公共 Space 匿名调用（无账号/无付费）", "termsUrl": c["space"],
+             "license": c["license"], "termsCheckedAt": "2026-12-24", "inputs": [base + c["concept"]],
+             "params": c.get("params", {}), "generatedAt": c.get("date")},
+            {"name": "Grok Bot 代理（编写导入/清理/拆件/动画脚本）", "plan": "SuperGrok / Grok Bot 订阅", "termsUrl": XAI_TERMS,
+             "termsCheckedAt": "2026-12-24", "inputs": ["docs/art/art-bible.md", f"docs/art/specs/{did}.md"]}]},
+        "thirdPartyInputs": [f"{c['space']}（Space 代码 + {c['license']}）"],
+        "notes": "Phase A3 试验（wip）：AI 概念图 -> TRELLIS 图生3D（MIT）-> Blender 清理/拆件/阵营色遮罩 -> 斜视角烘焙（paint-style ai3d）。"
+                 "原创设计，未使用红警2/Westwood/EA 素材，概念图只用文字提示生成。待用户签收母版风格后转 final。"
+                 "AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。",
+    }
+
+
 def formal_provenance(did: str) -> dict:
     """正式母版的来源信息（写进母版场景属性 gf_provenance，烘焙 --wire 时带到 formal:<defId> 条目）。"""
+    c = ai3d_config(did)
+    if c:
+        return ai3d_provenance(did, c)
     kit = json.loads((ROOT / "art/materials/cc0/kit.json").read_text(encoding="utf-8"))
     concept = f"art/concepts/{did}_concept.jpg"
     return {
@@ -209,7 +239,7 @@ def cmd_master(a) -> int:
     import art_greybox_spec as gs
     ids = sorted(FORMAL_BUILDERS) if a.all else [a.def_id]
     for did in ids:
-        if did not in FORMAL_BUILDERS:
+        if did not in FORMAL_BUILDERS and not ai3d_config(did):
             raise SystemExit(f"{did} 还没有正式母版脚本（Phase A：{sorted(FORMAL_BUILDERS)}）")
         spec_path = BUILD / "specs" / f"{did}_greybox.json"
         spec_path.parent.mkdir(parents=True, exist_ok=True)
@@ -217,19 +247,23 @@ def cmd_master(a) -> int:
         out = (MASTERS / did / f"{did}_master.blend") if not a.out else Path(a.out) / did / f"{did}_master.blend"
         prov = formal_provenance(did)
         run_blender(["--background", "--factory-startup", "--python", str(TOOLS / "blender/masters/gf_build_master.py"),
-                     "--", "--spec", str(spec_path), "--out", str(out), "--provenance", json.dumps(prov, ensure_ascii=False)],
+                     "--", "--spec", str(spec_path), "--out", str(out), "--provenance", json.dumps(prov, ensure_ascii=False)]
+                    + (["--builder", "gf_ai_mesh"] if ai3d_config(did) else []),
                     BUILD / "logs" / f"master_{did}.log")
         print(f"[GF Art] master {did} -> {rel(out)} ({out.stat().st_size} bytes)")
         if not a.out:
             e = master_entry(did, out, "wip")
             e.update({k: prov[k] for k in ("author", "tool", "sourceFiles", "aiTools", "thirdPartyInputs", "notes")})
+            if ai3d_config(did):   # A3：母版引用的处理后贴图（albedo/team/emit）随母版登记
+                e["paths"] = list(e.get("paths", [])) + [f"art/masters/{did}/textures/*.png"]
             upsert_provenance(e)
     return 0
 
 
 # ------------------------------------------------------------------ bake
 
-def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int, px_per_m: float | None = None) -> None:
+def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int, px_per_m: float | None = None,
+                   paint_style: str = "a2") -> None:
     """Blender 原始通道 -> 交付约定单帧：albedo RGBA（直通 alpha）、normal RGB（背景 128,128,255）、
     MSTE RGBA（R=M G=S B=Team A=Emissive，背景 A=1），shadow L（阴影不透明度，仅评审/接触阴影参考，不进精灵）。"""
     frames.mkdir(parents=True, exist_ok=True)
@@ -256,7 +290,7 @@ def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int, 
                 import paint_post
                 aop = raw / f"ao_{sfx}"
                 ao = np.asarray(Image.open(aop).convert("L")) if aop.is_file() else None
-                alb, nrm, ms = paint_post.paint(alb, nrm, ao, alpha, ms, px_per_m)
+                alb, nrm, ms = paint_post.paint(alb, nrm, ao, alpha, ms, px_per_m, st=paint_post.STYLES[paint_style])
             Image.fromarray(alb, "RGBA").save(frames / f"albedo_{sfx}")
             Image.fromarray(nrm, "RGB").save(frames / f"normal_{sfx}")
             Image.fromarray(ms, "RGBA").save(frames / f"mste_{sfx}")
@@ -309,7 +343,8 @@ def bake_def(did: str, a) -> dict:
         fdir = frames_root / pname
         for an in part["anims"]:
             compose_frames(raw / pname, fdir, an["name"], part["dirs"], an["frames"],
-                           px_per_m=None if a.no_paint else size / float(part["orthoScale"]))
+                           px_per_m=None if a.no_paint else size / float(part["orthoScale"]),
+                           paint_style=getattr(a, "paint_style", "a2"))
         all_albedo = [Image.open(p).convert("RGBA") for p in sorted(fdir.glob("albedo_*.png"))]
         # 同部件全部动画共用一个非对称紧致裁切（与 GF-P1-17 程序化代理同一算法），枢轴偏移由 pivotShift 补偿：
         # 切换动画时锚点不跳，且炮塔等偏心部件不会因对称裁切浪费大量透明像素
@@ -531,6 +566,8 @@ def main(argv=None) -> int:
     b.add_argument("--scale", type=float, default=1.0, help="单帧尺寸缩放（冒烟用；正式交付必须 1.0）")
     b.add_argument("--no-shadow", action="store_true")
     b.add_argument("--no-paint", action="store_true", help="跳过 Phase A2 手绘后处理（tools/art/paint_post.py），只做通道整理")
+    b.add_argument("--paint-style", dest="paint_style", default="a2", choices=["a2", "ai3d"],
+                   help="手绘后处理预设：a2（程序化母版，默认）/ ai3d（Phase A3 AI 图生3D 母版，轻量）")
     b.add_argument("--wire", action="store_true", help="写 .meta / Def 资产 / 台账 / 来源登记 / 清单")
     a = ap.parse_args(argv)
     return {"template": cmd_template, "greybox": cmd_greybox, "master": cmd_master, "bake": cmd_bake}[a.cmd](a)

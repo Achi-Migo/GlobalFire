@@ -16,35 +16,35 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.1691,
-  "frameAspect": 1.6748,
+  "opaqueCoverage": 0.1689,
+  "frameAspect": 1.6639,
   "files": {
     "albedo": "ra2_grizzly_turret_idle_Albedo.png",
     "normal": "ra2_grizzly_turret_idle_Normal.png",
     "mste": "ra2_grizzly_turret_idle_MSTE.png"
   },
   "sha256": {
-    "albedo": "c53b2d9b81303578",
-    "normal": "74b88646d911ce17",
-    "mste": "f0bc41e46322d5bb"
+    "albedo": "9fdaa8c592b1db3d",
+    "normal": "db6eefa0fab6fea7",
+    "mste": "6040be7d03caee6d"
   },
   "fps": 1,
   "loop": true,
   "worldSize": [
-    40.556,
-    24.216
+    38.981,
+    23.428
   ],
   "pivotShift": [
     0.0,
-    6.595
+    9.548
   ],
   "frameSize": 256,
   "orthoScale": 4.2,
   "bboxPx": [
-    25,
-    33,
-    231,
-    156
+    29,
+    20,
+    227,
+    139
   ],
   "source": {
     "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",

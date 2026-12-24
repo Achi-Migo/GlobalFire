@@ -38,6 +38,13 @@ STYLE = {
 }
 
 
+# Phase A3：AI 图生3D 母版（TRELLIS 贴图里已经带了概念图的手绘明暗与笔触），只做轻量后处理：
+# 弱化主光/缝隙/锐化与色阶（避免把 AI 贴图噪点放大成白斑），保留 AO、描边和金属/光滑度压低。
+STYLE_AI3D = dict(STYLE, id="ai3d-light-a3", AO_STRENGTH=0.55, FORM=0.35, CAVITY=0.5, SATURATION=1.08,
+                  PALETTE_LEVELS=0, SHARPEN=(1.0, 50, 2))
+STYLES = {STYLE["id"]: STYLE, "a2": STYLE, STYLE_AI3D["id"]: STYLE_AI3D, "ai3d": STYLE_AI3D}
+
+
 def _srgb2lin(c):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 

@@ -1,0 +1,46 @@
+{
+  "tool": "Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
+  "space": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+  "license": "MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)",
+  "params": {
+    "seed": 7,
+    "ss_guidance_strength": 7.5,
+    "ss_sampling_steps": 12,
+    "slat_guidance_strength": 3,
+    "slat_sampling_steps": 12,
+    "mesh_simplify": 0.9,
+    "texture_size": 2048
+  },
+  "access": "anonymous Gradio API (gradio_client 2.7.2), no account/token",
+  "date": "2026-12-24",
+  "glb": "ra2_allied_power_plant_trellis.glb",
+  "concept": "ra2_allied_power_plant_concept_a3.jpg",
+  "rotZDeg": 180,
+  "fill": 0.95,
+  "metallic": 0.15,
+  "smoothness": 0.3,
+  "team": {
+    "hue": [
+      0.55,
+      0.72
+    ],
+    "minSat": 0.35,
+    "minVal": 0.12,
+    "dilate": 1
+  },
+  "emit": {
+    "hue": [
+      0.06,
+      0.17
+    ],
+    "minSat": 0.45,
+    "minVal": 0.55
+  },
+  "emitStrength": 2,
+  "emitColor": "#FFC04D",
+  "genSeconds": 89.8,
+  "albedoGamma": 0.75,
+  "conceptTool": "Grok Bot GenerateImage (text prompt only, no reference images; 3 variants generated, variant 1 chosen)",
+  "conceptPrompt": "Concept art of a fictional Allied power plant building for an RTS base: square concrete and blue-grey steel compound with two squat cooling stacks venting light steam, a large central turbine hall with ribbed roof, glowing warm-yellow windows, pipes and transformers, a blue team-colour band along the roof edge. Original design for a retro late-1990s isometric real-time-strategy game, chunky exaggerated proportions, heavy hand-painted pre-rendered sprite look, painterly texture with worn edges, grime and strong form shading, warm key light from upper left, cool fill. Single object centered, fully visible, isolated on a plain flat light-grey background, no ground, no shadow plane, no text, no logos, no people. 3/4 view from front-left above, about 30 degrees down.",
+  "conceptTermsUrl": "https://x.ai/legal/terms-of-service"
+}

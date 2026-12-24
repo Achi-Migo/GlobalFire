@@ -16,35 +16,35 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.5636,
-  "frameAspect": 1.0522,
+  "opaqueCoverage": 0.6231,
+  "frameAspect": 1.2747,
   "files": {
     "albedo": "ra2_allied_power_plant_building_damaged_Albedo.png",
     "normal": "ra2_allied_power_plant_building_damaged_Normal.png",
     "mste": "ra2_allied_power_plant_building_damaged_MSTE.png"
   },
   "sha256": {
-    "albedo": "cdbfbb258184646b",
-    "normal": "b37f175c6b3bd42d",
-    "mste": "3610a1637f4033ee"
+    "albedo": "a4e355d0de3dccc0",
+    "normal": "92f5509cf63b55ff",
+    "mste": "1a97882e11652c3e"
   },
   "fps": 6,
   "loop": true,
   "worldSize": [
-    33.84,
-    32.16
+    27.84,
+    21.84
   ],
   "pivotShift": [
-    0.12,
-    7.2
+    0.0,
+    3.96
   ],
   "frameSize": 320,
   "orthoScale": 6.4,
   "bboxPx": [
-    90,
-    63,
-    231,
-    197
+    102,
+    98,
+    218,
+    189
   ],
   "source": {
     "master": "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",

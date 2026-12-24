@@ -37,22 +37,52 @@
       "paths": [
         "Assets/Art/Units/ra2_allied_power_plant/ra2_allied_power_plant_*"
       ],
-      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "author": "GlobalFire 项目（AI 概念图 + AI 图生3D + AI 代理编写的 Blender 清理/拆件/阵营色脚本，无人工手绘/外包）",
       "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
       "sourceFiles": [
         "art/masters/ra2_allied_power_plant/ra2_allied_power_plant_master.blend",
         "tools/art/blender/masters/gf_build_master.py",
         "tools/art/blender/masters/gf_kit.py",
-        "tools/art/blender/masters/gf_buildings.py",
-        "art/materials/cc0/kit.json",
-        "art/concepts/ra2_allied_power_plant_concept.jpg"
+        "tools/art/blender/masters/gf_ai_mesh.py",
+        "art/ai3d/ra2_allied_power_plant/ai3d.json",
+        "art/ai3d/ra2_allied_power_plant/ra2_allied_power_plant_trellis.glb",
+        "art/ai3d/ra2_allied_power_plant/ra2_allied_power_plant_concept_a3.jpg"
       ],
       "license": "project-owned",
       "aiTools": {
         "used": true,
         "tools": [
           {
-            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "name": "Grok Bot GenerateImage（AI 概念图，图生3D 的输入）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_allied_power_plant/ai3d.json conceptPrompt（文字提示词，无参考图）"
+            ]
+          },
+          {
+            "name": "Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
+            "plan": "免费：Hugging Face ZeroGPU 公共 Space 匿名调用（无账号/无付费）",
+            "termsUrl": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+            "license": "MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_allied_power_plant/ra2_allied_power_plant_concept_a3.jpg"
+            ],
+            "params": {
+              "seed": 7,
+              "ss_guidance_strength": 7.5,
+              "ss_sampling_steps": 12,
+              "slat_guidance_strength": 3,
+              "slat_sampling_steps": 12,
+              "mesh_simplify": 0.9,
+              "texture_size": 2048
+            },
+            "generatedAt": "2026-12-24"
+          },
+          {
+            "name": "Grok Bot 代理（编写导入/清理/拆件/动画脚本）",
             "plan": "SuperGrok / Grok Bot 订阅",
             "termsUrl": "https://x.ai/legal/terms-of-service",
             "termsCheckedAt": "2026-12-24",
@@ -60,32 +90,17 @@
               "docs/art/art-bible.md",
               "docs/art/specs/ra2_allied_power_plant.md"
             ]
-          },
-          {
-            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
-            "plan": "SuperGrok / Grok Bot 订阅",
-            "termsUrl": "https://x.ai/legal/terms-of-service",
-            "termsCheckedAt": "2026-12-24",
-            "inputs": [
-              "art/concepts/README.md（文字提示词，无参考图）"
-            ]
           }
         ]
       },
       "thirdPartyInputs": [
-        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+        "https://huggingface.co/spaces/trellis-community/TRELLIS（Space 代码 + MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)）"
       ],
       "date": "2026-12-24",
       "shippable": false,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+      "notes": "Phase A3 试验（wip）：AI 概念图 -> TRELLIS 图生3D（MIT）-> Blender 清理/拆件/阵营色遮罩 -> 斜视角烘焙（paint-style ai3d）。原创设计，未使用红警2/Westwood/EA 素材，概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     },
     {
       "id": "formal:ra2_conscript",
@@ -208,22 +223,52 @@
       "paths": [
         "Assets/Art/Units/ra2_grizzly/ra2_grizzly_*"
       ],
-      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+      "author": "GlobalFire 项目（AI 概念图 + AI 图生3D + AI 代理编写的 Blender 清理/拆件/阵营色脚本，无人工手绘/外包）",
       "tool": "Blender 4.3.2 + tools/art/art_pipeline.py",
       "sourceFiles": [
         "art/masters/ra2_grizzly/ra2_grizzly_master.blend",
         "tools/art/blender/masters/gf_build_master.py",
         "tools/art/blender/masters/gf_kit.py",
-        "tools/art/blender/masters/gf_tanks.py",
-        "art/materials/cc0/kit.json",
-        "art/concepts/ra2_grizzly_concept.jpg"
+        "tools/art/blender/masters/gf_ai_mesh.py",
+        "art/ai3d/ra2_grizzly/ai3d.json",
+        "art/ai3d/ra2_grizzly/ra2_grizzly_trellis.glb",
+        "art/ai3d/ra2_grizzly/ra2_grizzly_concept_a3.jpg"
       ],
       "license": "project-owned",
       "aiTools": {
         "used": true,
         "tools": [
           {
-            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "name": "Grok Bot GenerateImage（AI 概念图，图生3D 的输入）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_grizzly/ai3d.json conceptPrompt（文字提示词，无参考图）"
+            ]
+          },
+          {
+            "name": "Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
+            "plan": "免费：Hugging Face ZeroGPU 公共 Space 匿名调用（无账号/无付费）",
+            "termsUrl": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+            "license": "MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_grizzly/ra2_grizzly_concept_a3.jpg"
+            ],
+            "params": {
+              "seed": 7,
+              "ss_guidance_strength": 7.5,
+              "ss_sampling_steps": 12,
+              "slat_guidance_strength": 3,
+              "slat_sampling_steps": 12,
+              "mesh_simplify": 0.9,
+              "texture_size": 2048
+            },
+            "generatedAt": "2026-12-24"
+          },
+          {
+            "name": "Grok Bot 代理（编写导入/清理/拆件/动画脚本）",
             "plan": "SuperGrok / Grok Bot 订阅",
             "termsUrl": "https://x.ai/legal/terms-of-service",
             "termsCheckedAt": "2026-12-24",
@@ -231,32 +276,17 @@
               "docs/art/art-bible.md",
               "docs/art/specs/ra2_grizzly.md"
             ]
-          },
-          {
-            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
-            "plan": "SuperGrok / Grok Bot 订阅",
-            "termsUrl": "https://x.ai/legal/terms-of-service",
-            "termsCheckedAt": "2026-12-24",
-            "inputs": [
-              "art/concepts/README.md（文字提示词，无参考图）"
-            ]
           }
         ]
       },
       "thirdPartyInputs": [
-        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+        "https://huggingface.co/spaces/trellis-community/TRELLIS（Space 代码 + MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)）"
       ],
       "date": "2026-12-24",
       "shippable": false,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+      "notes": "Phase A3 试验（wip）：AI 概念图 -> TRELLIS 图生3D（MIT）-> Blender 清理/拆件/阵营色遮罩 -> 斜视角烘焙（paint-style ai3d）。原创设计，未使用红警2/Westwood/EA 素材，概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     },
     {
       "id": "formal:ra2_rhino",
@@ -4693,23 +4723,54 @@
       "category": "blender-master",
       "stage": "wip",
       "paths": [
-        "art/masters/ra2_allied_power_plant/*.blend"
+        "art/masters/ra2_allied_power_plant/*.blend",
+        "art/masters/ra2_allied_power_plant/textures/*.png"
       ],
-      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
-      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_buildings.py",
+      "author": "GlobalFire 项目（AI 概念图 + AI 图生3D + AI 代理编写的 Blender 清理/拆件/阵营色脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_ai_mesh.py；3D：Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
       "sourceFiles": [
         "tools/art/blender/masters/gf_build_master.py",
         "tools/art/blender/masters/gf_kit.py",
-        "tools/art/blender/masters/gf_buildings.py",
-        "art/materials/cc0/kit.json",
-        "art/concepts/ra2_allied_power_plant_concept.jpg"
+        "tools/art/blender/masters/gf_ai_mesh.py",
+        "art/ai3d/ra2_allied_power_plant/ai3d.json",
+        "art/ai3d/ra2_allied_power_plant/ra2_allied_power_plant_trellis.glb",
+        "art/ai3d/ra2_allied_power_plant/ra2_allied_power_plant_concept_a3.jpg"
       ],
       "license": "project-owned",
       "aiTools": {
         "used": true,
         "tools": [
           {
-            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "name": "Grok Bot GenerateImage（AI 概念图，图生3D 的输入）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_allied_power_plant/ai3d.json conceptPrompt（文字提示词，无参考图）"
+            ]
+          },
+          {
+            "name": "Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
+            "plan": "免费：Hugging Face ZeroGPU 公共 Space 匿名调用（无账号/无付费）",
+            "termsUrl": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+            "license": "MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_allied_power_plant/ra2_allied_power_plant_concept_a3.jpg"
+            ],
+            "params": {
+              "seed": 7,
+              "ss_guidance_strength": 7.5,
+              "ss_sampling_steps": 12,
+              "slat_guidance_strength": 3,
+              "slat_sampling_steps": 12,
+              "mesh_simplify": 0.9,
+              "texture_size": 2048
+            },
+            "generatedAt": "2026-12-24"
+          },
+          {
+            "name": "Grok Bot 代理（编写导入/清理/拆件/动画脚本）",
             "plan": "SuperGrok / Grok Bot 订阅",
             "termsUrl": "https://x.ai/legal/terms-of-service",
             "termsCheckedAt": "2026-12-24",
@@ -4717,32 +4778,17 @@
               "docs/art/art-bible.md",
               "docs/art/specs/ra2_allied_power_plant.md"
             ]
-          },
-          {
-            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
-            "plan": "SuperGrok / Grok Bot 订阅",
-            "termsUrl": "https://x.ai/legal/terms-of-service",
-            "termsCheckedAt": "2026-12-24",
-            "inputs": [
-              "art/concepts/README.md（文字提示词，无参考图）"
-            ]
           }
         ]
       },
       "thirdPartyInputs": [
-        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+        "https://huggingface.co/spaces/trellis-community/TRELLIS（Space 代码 + MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)）"
       ],
       "date": "2026-12-24",
       "shippable": false,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+      "notes": "Phase A3 试验（wip）：AI 概念图 -> TRELLIS 图生3D（MIT）-> Blender 清理/拆件/阵营色遮罩 -> 斜视角烘焙（paint-style ai3d）。原创设计，未使用红警2/Westwood/EA 素材，概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     },
     {
       "id": "master:ra2_conscript",
@@ -4861,23 +4907,54 @@
       "category": "blender-master",
       "stage": "wip",
       "paths": [
-        "art/masters/ra2_grizzly/*.blend"
+        "art/masters/ra2_grizzly/*.blend",
+        "art/masters/ra2_grizzly/textures/*.png"
       ],
-      "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
-      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_tanks.py",
+      "author": "GlobalFire 项目（AI 概念图 + AI 图生3D + AI 代理编写的 Blender 清理/拆件/阵营色脚本，无人工手绘/外包）",
+      "tool": "Blender 4.3.2 + tools/art/blender/masters/gf_ai_mesh.py；3D：Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
       "sourceFiles": [
         "tools/art/blender/masters/gf_build_master.py",
         "tools/art/blender/masters/gf_kit.py",
-        "tools/art/blender/masters/gf_tanks.py",
-        "art/materials/cc0/kit.json",
-        "art/concepts/ra2_grizzly_concept.jpg"
+        "tools/art/blender/masters/gf_ai_mesh.py",
+        "art/ai3d/ra2_grizzly/ai3d.json",
+        "art/ai3d/ra2_grizzly/ra2_grizzly_trellis.glb",
+        "art/ai3d/ra2_grizzly/ra2_grizzly_concept_a3.jpg"
       ],
       "license": "project-owned",
       "aiTools": {
         "used": true,
         "tools": [
           {
-            "name": "Grok Bot 代理（编写建模/动画脚本）",
+            "name": "Grok Bot GenerateImage（AI 概念图，图生3D 的输入）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_grizzly/ai3d.json conceptPrompt（文字提示词，无参考图）"
+            ]
+          },
+          {
+            "name": "Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
+            "plan": "免费：Hugging Face ZeroGPU 公共 Space 匿名调用（无账号/无付费）",
+            "termsUrl": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+            "license": "MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "art/ai3d/ra2_grizzly/ra2_grizzly_concept_a3.jpg"
+            ],
+            "params": {
+              "seed": 7,
+              "ss_guidance_strength": 7.5,
+              "ss_sampling_steps": 12,
+              "slat_guidance_strength": 3,
+              "slat_sampling_steps": 12,
+              "mesh_simplify": 0.9,
+              "texture_size": 2048
+            },
+            "generatedAt": "2026-12-24"
+          },
+          {
+            "name": "Grok Bot 代理（编写导入/清理/拆件/动画脚本）",
             "plan": "SuperGrok / Grok Bot 订阅",
             "termsUrl": "https://x.ai/legal/terms-of-service",
             "termsCheckedAt": "2026-12-24",
@@ -4885,32 +4962,17 @@
               "docs/art/art-bible.md",
               "docs/art/specs/ra2_grizzly.md"
             ]
-          },
-          {
-            "name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）",
-            "plan": "SuperGrok / Grok Bot 订阅",
-            "termsUrl": "https://x.ai/legal/terms-of-service",
-            "termsCheckedAt": "2026-12-24",
-            "inputs": [
-              "art/concepts/README.md（文字提示词，无参考图）"
-            ]
           }
         ]
       },
       "thirdPartyInputs": [
-        "https://polyhaven.com/a/blue_metal_plate（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/metal_plate_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/rusty_metal_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://polyhaven.com/a/corrugated_iron_02（CC0 1.0 Universal (Poly Haven)）",
-        "https://ambientcg.com/a/Rubber004（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/Concrete034（CC0 1.0 Universal (ambientCG)）",
-        "https://ambientcg.com/a/DiamondPlate008C（CC0 1.0 Universal (ambientCG)）"
+        "https://huggingface.co/spaces/trellis-community/TRELLIS（Space 代码 + MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)）"
       ],
       "date": "2026-12-24",
       "shippable": false,
       "approvedBy": null,
       "approvedAt": null,
-      "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+      "notes": "Phase A3 试验（wip）：AI 概念图 -> TRELLIS 图生3D（MIT）-> Blender 清理/拆件/阵营色遮罩 -> 斜视角烘焙（paint-style ai3d）。原创设计，未使用红警2/Westwood/EA 素材，概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
     },
     {
       "id": "master:ra2_rhino",

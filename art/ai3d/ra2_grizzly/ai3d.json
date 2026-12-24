@@ -1,0 +1,43 @@
+{
+  "tool": "Microsoft TRELLIS (TRELLIS-image-large) via Hugging Face Space trellis-community/TRELLIS",
+  "space": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+  "license": "MIT (code + model weights, https://github.com/microsoft/TRELLIS/blob/main/LICENSE)",
+  "params": {
+    "seed": 7,
+    "ss_guidance_strength": 7.5,
+    "ss_sampling_steps": 12,
+    "slat_guidance_strength": 3,
+    "slat_sampling_steps": 12,
+    "mesh_simplify": 0.9,
+    "texture_size": 2048
+  },
+  "access": "anonymous Gradio API (gradio_client 2.7.2), no account/token",
+  "date": "2026-12-24",
+  "glb": "ra2_grizzly_trellis.glb",
+  "concept": "ra2_grizzly_concept_a3.jpg",
+  "rotZDeg": 90,
+  "targetLength": 2.3,
+  "zCut": 0.015,
+  "turretBand": [
+    0.03,
+    0.11
+  ],
+  "barrelStart": 0.19,
+  "barrelMinZ": 0.06,
+  "metallic": 0.35,
+  "smoothness": 0.42,
+  "team": {
+    "hue": [
+      0.55,
+      0.72
+    ],
+    "minSat": 0.35,
+    "minVal": 0.12,
+    "dilate": 1
+  },
+  "genSeconds": 71.4,
+  "albedoGamma": 0.75,
+  "conceptTool": "Grok Bot GenerateImage (text prompt only, no reference images; 3 variants generated, variant 1 chosen)",
+  "conceptPrompt": "Concept art of a fictional Allied medium battle tank: blue-grey painted steel hull, wide tracks with chunky road wheels and side skirts, a squat rounded cast turret centered on the hull with a single long thick cannon and muzzle brake, a commander hatch and small machine gun, a royal-blue team-colour stripe panel on the turret roof and front fenders. Original design for a retro late-1990s isometric real-time-strategy game, chunky exaggerated proportions, heavy hand-painted pre-rendered sprite look, painterly texture with worn edges, grime and strong form shading, warm key light from upper left, cool fill. Single object centered, fully visible, isolated on a plain flat light-grey background, no ground, no shadow plane, no text, no logos, no people. 3/4 view from front-left above, about 30 degrees down.",
+  "conceptTermsUrl": "https://x.ai/legal/terms-of-service"
+}

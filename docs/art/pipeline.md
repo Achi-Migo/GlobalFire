@@ -127,3 +127,12 @@ python3 -B tools/art/audit_deliverables.py
 - 取景：清单里步兵 orthoScale ×1.5 / 单帧 192，建筑 orthoScale ×4/3 / 单帧 ×1.25（斜视角下物体在画面里更高）；载具不变 256 / 4.2。规格单由 `gen_art_specs.py` 重新生成。
 - 展示场景：harness `showcase` 场景（classic_ra2，六个样板放在地图中心，盟军在画面左、苏军在画面右），也是美术 golden 的候选场景；`center` + `GFARTPROOF=1` 保持同样内容。
 - 概念图：`art/concepts/<defId>_concept_a2.jpg`（AI 生成，斜视角，仅文字提示词，无参考图）。
+
+## 10. Phase A3：AI 图生3D 母版（2026-12-24 试验，灰熊坦克 + 盟军发电厂）
+
+- 路线：AI 概念图（文字提示）→ Microsoft TRELLIS（MIT，HF Space 匿名）→ GLB → `masters/gf_ai_mesh.py` 清理 → 斜视角烘焙。源文件与授权见 `art/ai3d/README.md`。
+- `gf_ai_mesh.py`：按 `art/ai3d/<defId>/ai3d.json` 转正面到 +Y、缩放到规格（载具按车体长、建筑按占地 95%）、原点落地；保留 GLB 贴图作 Albedo（全局 gamma 0.75 提亮），按色相把蓝色涂装提成 TeamMask（遮罩下改中性灰，材质内二值化），建筑暖黄窗灯提成自发光；处理后贴图写 `art/masters/<defId>/textures/`。
+  - 载具：面中心高于 `zCut` 的面切成炮塔，炮塔里 `y > barrelStart` 的面再切成炮管并用 PCA 压平（TRELLIS 把炮管抬高了约 24°），炮塔中心移到 x=y=0，车体切口用暗色椭圆盘封口。hull move 只有 1.2 cm 颠簸（履带是贴图，不滚动）。turret fire = 炮管后坐 + 炮口焰。
+  - 建筑：build_up 为整体 Z 向升起；idle/damaged 为窗灯脉动/闪烁 + 焦痕；destroyed 压到 30% 高度、焦黑、关阵营色和灯。
+- 命令：`art_pipeline.py master --def <id>`（有 ai3d.json 时自动用 gf_ai_mesh）；`bake --def <id> --wire --paint-style ai3d`（轻量后处理预设 `paint_post.STYLE_AI3D`：主光 0.35、缝隙 0.5、无色阶、弱锐化，保留 AO/描边；A2 默认预设不变）。两次烘焙图集逐字节一致（已验证）。
+- 已知限制：每个模型一次性生成，拆件靠高度阈值，需要逐个调 ai3d.json；匿名 ZeroGPU 额度只够 2–3 次生成；步兵需要骨骼绑定和动作，这条路线还不能直接出步兵动画。

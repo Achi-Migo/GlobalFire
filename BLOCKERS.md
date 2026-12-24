@@ -16,7 +16,8 @@
 | GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | 已解除（用户 10:01 IST 决定；任务 done） | 2026-12-24 09:48；解除 2026-12-24 05:27 |
 | GF-P1-20（Phase 1 QA 总验收门） | hardware_perf + manual_art_signoff（含 golden 锁定图重新批准） | blocked（自动化部分已完成） | 2026-12-24 05:48 |
 | ART-PHASE-A（Phase A 风格母版 6 个样板 + golden 候选） | manual_art_signoff | 已被 ART-PHASE-A2 取代（用户 13:45 IST 否决） | 2026-12-24 13:27 IST（07:57 UTC） |
-| ART-PHASE-A2（红警2 式斜视角 + 厚重手绘质感，6 个样板重做 + showcase golden 候选） | manual_art_signoff | 等待用户批准 A2 母版与 golden（已本地提交，未推送） | 2026-12-24 14:32 IST（09:02 UTC） |
+| ART-PHASE-A2（红警2 式斜视角 + 厚重手绘质感，6 个样板重做 + showcase golden 候选） | manual_art_signoff | 用户否决（“太丑了”），由 ART-PHASE-A3 接替 | 2026-12-24 14:32 IST（09:02 UTC） |
+| ART-PHASE-A3（AI 图生3D 试验：灰熊坦克 + 盟军发电厂） | manual_art_signoff / other | 等待用户审阅 A3 方向；匿名 ZeroGPU 额度不足以量产（已本地提交，未推送） | 2026-12-24 17:00 IST（11:30 UTC） |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -248,4 +249,27 @@
 
 - 原因：锁定图（approvedBy=ceo，2026-12-23）拍的是原创模式开局，Phase 1 把默认模式改成了经典红警2（MCV 开局、经典侧边栏、新图集、地图舞台），画面变化是预期内的；重新锁定需要填写批准人，不能由自动化代批。差异图副本：/workspace/globalfire-review/golden-drift/。
 - 需要的人工操作：①在目标硬件上验证 60 FPS（本机为 llvmpipe 软件渲染，perf 场景 22.34 fps，仅供参考）；②主观美术 / HUD / 手感签收；③决定 golden 处理方式：把经典模式新渲染用 `golden lock --approve-by <批准人>` 锁定为新基线，或让 golden 门禁固定按原创模式渲染；④人工试玩一局完整经典对局（MCV → 全歼）。
+
+### ART-PHASE-A3 · AI 图生3D 试验（灰熊坦克 + 盟军发电厂）待审阅；免费额度阻塞量产
+
+- 类型：manual_art_signoff（审美）+ other（外部服务额度）
+- 记录时间：2026-12-24 17:00 IST（11:30 UTC）
+- 状态：等待人工。A3 已接入游戏（另外 4 个样板仍是 A2），本地提交，未推送，未锁 golden。
+- 需要用户做的：
+  1. 审阅 `/workspace/globalfire-review/phaseA3/`：`a_concepts/`、`b_raw3d/`、`c_grizzly_A2_vs_A3_native_2x.png`、`c_power_plant_A2_vs_A3_native_2x.png`、`c_power_plant_A3_states_atlases.png`、`d_ingame/`（`classic_1280x720_showcase_A3.png`、`crop2x_A2_left_vs_A3_right.png`）。决定是否按这条路线做剩下 34 个。
+  2. 额度：TRELLIS 匿名跑了 2 次后，TRELLIS.2 被拒。是否提供免费 Hugging Face 账号 token（或付费 PRO / 本地 GPU）由用户决定；自动化不注册、不登录、不付费。
+- 复现命令：
+
+  ```bash
+  cd /workspace/gf-a3 && ./venv/bin/python gen3d.py microsoft/TRELLIS.2 concepts/grizzly_v1.jpg grizzly_trellis2
+  ```
+
+- 完整报错（原样）：
+
+  ```text
+  gradio_client.exceptions.AppError: You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens
+  gradio_client.exceptions.AppError: The requested GPU duration (360s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU
+  ```
+
+- 授权核对：TRELLIS MIT（可商用）；Hunyuan3D-2.1 社区许可不适用于欧盟/英国/韩国、MAU > 100 万需另行申请（全球发行有风险，未采用）；Stable Fast 3D 许可页 401 未核实。
 

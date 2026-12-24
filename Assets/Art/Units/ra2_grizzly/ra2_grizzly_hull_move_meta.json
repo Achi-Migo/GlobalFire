@@ -16,35 +16,35 @@
     0.5,
     0.5
   ],
-  "opaqueCoverage": 0.5163,
-  "frameAspect": 1.6415,
+  "opaqueCoverage": 0.5037,
+  "frameAspect": 1.5926,
   "files": {
     "albedo": "ra2_grizzly_hull_move_Albedo.png",
     "normal": "ra2_grizzly_hull_move_Normal.png",
     "mste": "ra2_grizzly_hull_move_MSTE.png"
   },
   "sha256": {
-    "albedo": "f12492fa9607f8db",
-    "normal": "55a7de2004109540",
-    "mste": "8296a21d73baed46"
+    "albedo": "b5ec78aded97ca27",
+    "normal": "0436e2a8fc8db1c8",
+    "mste": "73da49a598b940cc"
   },
   "fps": 10,
   "loop": true,
   "worldSize": [
-    34.256,
-    20.869
+    33.863,
+    21.263
   ],
   "pivotShift": [
     0.0,
-    2.559
+    3.938
   ],
   "frameSize": 256,
   "orthoScale": 4.2,
   "bboxPx": [
-    41,
-    62,
-    215,
-    168
+    42,
+    54,
+    214,
+    162
   ],
   "source": {
     "master": "art/masters/ra2_grizzly/ra2_grizzly_master.blend",

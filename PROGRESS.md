@@ -719,3 +719,31 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 - 未运行：完整 `./ci.sh`（golden 画面门禁在斜视角下必然对旧锁定图失败，属待批准事项）。
 - 审阅材料（仓库外）：`/workspace/globalfire-review/phaseA2/`（联系表原尺寸 / 2x、A vs A2 对比、游戏内截图、概念图、golden-candidates/）。
 - 未完成 / 需要人工：等待用户批准 A2 母版和 showcase golden 候选（见 BLOCKERS.md「ART-PHASE-A2」）。没有执行 golden lock，也没有推送。
+
+## ART-PHASE-A3 · AI 图生3D 试验（灰熊坦克 + 盟军发电厂）· 2026-12-24 17:00 IST（11:30 UTC）
+
+- 背景：用户否决 A2（“太丑了”），脚本拼几何体到顶；本轮只试 2 个定义，验证 “AI 概念图 → 图生3D → Blender 清理 → 斜视角烘焙” 路线。
+- 改动文件：
+  - 新增 `tools/art/blender/masters/gf_ai_mesh.py`（GLB 导入、朝向/尺度/原点、炮塔/炮管拆分与压平、色相提取阵营色与窗灯、动画、挂点）。
+  - `tools/art/blender/masters/gf_build_master.py`：`--builder` 参数。
+  - `tools/art/art_pipeline.py`：`ai3d_config` / `ai3d_provenance`，master 遇到 `art/ai3d/<id>/ai3d.json` 自动走 gf_ai_mesh 并登记贴图；bake 新增 `--paint-style {a2,ai3d}`。
+  - `tools/art/paint_post.py`：新增 `STYLE_AI3D` 预设（A2 预设不变）。
+  - `.gitattributes`：`art/**/*.glb` 走 LFS。
+  - 新增 `art/ai3d/{ra2_grizzly,ra2_allied_power_plant}/`（概念图、TRELLIS GLB、ai3d.json）+ `art/ai3d/README.md`；`art/masters/<id>/textures/`（处理后 albedo/team/emit）；两个母版 .blend 换成 A3（A2 母版在 8b6e84b，可用 git 取回）。
+  - 重新烘焙接入 `Assets/Art/Units/{ra2_grizzly,ra2_allied_power_plant}/`、`Assets/Resources/HD2D/Defs/*.asset`、`harness/asset-ledger.json`、`art/provenance.json`。
+  - 文档：`docs/art/pipeline.md` §10。
+- 验证：
+  | 命令 | 退出码 | 结果 |
+  | --- | --- | --- |
+  | TRELLIS（trellis-community/TRELLIS，匿名）× 2 | 0 | 灰熊 71.4 s、发电厂 89.8 s，GLB 5.5 / 6.8 MB |
+  | TRELLIS.2（microsoft/TRELLIS.2，匿名）× 2 | 失败 | ZeroGPU 额度用完 / GPU 时长超限（原文见 BLOCKERS） |
+  | `art_pipeline.py master --def <id>` × 2 | 0 | 57k / 98k 三角面 |
+  | `art_pipeline.py bake --def <id> --wire --paint-style ai3d` × 2 | 0 | 12 + 12 图集；重复烘焙逐字节一致 |
+  | `python3 -B tools/art/gen_provenance.py` | 0 | 187 条，0 未登记 |
+  | `python3 -B tools/art/validate_art.py` | 0 | ART_VALIDATION: PASS（errors=0，warnings=25：预算/透明占比/废墟无阵营色/遮罩边缘中间值，软门禁） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `flock /tmp/gf-unity.lock ./ci.sh --fast`（Reports/ci-20261224-112239） | 0 | 8 PASS / 3 SKIP；EditMode 337/0、PlayMode 8/0、Texture 门禁 PASS |
+  | Unity `CiPipeline.BuildLinuxOnly` | 0 | BUILD_RESULT: PASS |
+  | `GFSTYLE=0 python3 -m tools.harness capture --run a3-showcase-s0b --scene showcase --size 1280x720` | 0 | 1/1 PASS |
+- 审阅材料（仓库外）：`/workspace/globalfire-review/phaseA3/`（a_concepts、b_raw3d、c_* 对比、d_ingame）。
+- 未完成 / 需要人工：用户审阅 A3 方向（见 BLOCKERS.md「ART-PHASE-A3」）。没有 golden lock，没有推送。
