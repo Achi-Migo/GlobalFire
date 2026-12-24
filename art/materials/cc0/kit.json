@@ -1,0 +1,258 @@
+{
+  "description": "GlobalFire 正式美术 CC0 材质包（只含 CC0，无需署名；无付费/无账号）",
+  "downloaded": "2026-12-24",
+  "materials": [
+    {
+      "kit": "painted_steel",
+      "source": "polyhaven",
+      "assetId": "blue_metal_plate",
+      "assetPage": "https://polyhaven.com/a/blue_metal_plate",
+      "use": "盟军漆面钢（去饱和后按阵营着色；取法线/粗糙度/划痕明暗）",
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "licenseUrl": "https://polyhaven.com/license",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/painted_steel/painted_steel_color_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+          "bytes": 395923,
+          "sha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/painted_steel/painted_steel_normal_gl_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+          "bytes": 238025,
+          "sha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/painted_steel/painted_steel_roughness_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg",
+          "bytes": 402450,
+          "sha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46"
+        }
+      ]
+    },
+    {
+      "kit": "worn_steel",
+      "source": "polyhaven",
+      "assetId": "metal_plate_02",
+      "assetPage": "https://polyhaven.com/a/metal_plate_02",
+      "use": "裸钢/炮管/机械件",
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "licenseUrl": "https://polyhaven.com/license",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/worn_steel/worn_steel_color_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg",
+          "bytes": 625917,
+          "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c"
+        },
+        {
+          "role": "metallic",
+          "path": "art/materials/cc0/worn_steel/worn_steel_metallic_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_metal_1k.jpg",
+          "bytes": 551170,
+          "sha256": "fb1b120a2be5887dfeebed7a198a8151b292e963713d914b74ed7669434afb41"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/worn_steel/worn_steel_normal_gl_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
+          "bytes": 183264,
+          "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/worn_steel/worn_steel_roughness_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg",
+          "bytes": 911772,
+          "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1"
+        }
+      ]
+    },
+    {
+      "kit": "soviet_armor",
+      "source": "polyhaven",
+      "assetId": "rusty_metal_02",
+      "assetPage": "https://polyhaven.com/a/rusty_metal_02",
+      "use": "苏军红褐装甲（锈点、剥落漆）",
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "licenseUrl": "https://polyhaven.com/license",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/soviet_armor/soviet_armor_color_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+          "bytes": 564932,
+          "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/soviet_armor/soviet_armor_normal_gl_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+          "bytes": 403156,
+          "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/soviet_armor/soviet_armor_roughness_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_rough_1k.jpg",
+          "bytes": 135023,
+          "sha256": "178deb5896232f0498555676e55a3be1d6d197e2211d8d17cb8386a868bfd54a"
+        }
+      ]
+    },
+    {
+      "kit": "corrugated",
+      "source": "polyhaven",
+      "assetId": "corrugated_iron_02",
+      "assetPage": "https://polyhaven.com/a/corrugated_iron_02",
+      "use": "建筑波纹钢板屋面/墙板",
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "licenseUrl": "https://polyhaven.com/license",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/corrugated/corrugated_color_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_diff_1k.jpg",
+          "bytes": 568492,
+          "sha256": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93"
+        },
+        {
+          "role": "metallic",
+          "path": "art/materials/cc0/corrugated/corrugated_metallic_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_metal_1k.jpg",
+          "bytes": 137627,
+          "sha256": "1fa893891c41df69b2ef1864b0640c9ffa23aa7b33cb98800fd2b97217afd8dc"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/corrugated/corrugated_normal_gl_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_nor_gl_1k.jpg",
+          "bytes": 489773,
+          "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/corrugated/corrugated_roughness_1k.jpg",
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_rough_1k.jpg",
+          "bytes": 793854,
+          "sha256": "56ec8d8b04bac56b5d85ee2f35256b7b00d8c7a0ef13e6791cdabc5c05ed2f4b"
+        }
+      ]
+    },
+    {
+      "kit": "rubber",
+      "source": "ambientcg",
+      "assetId": "Rubber004",
+      "assetPage": "https://ambientcg.com/a/Rubber004",
+      "use": "履带/轮胎橡胶",
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/rubber/rubber_color_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip#Rubber004_1K-JPG_Color.jpg",
+          "bytes": 1150755,
+          "sha256": "95f9182e8564db9a8c6510cd0c9e0656beec0e5a0212cc177e2abf8eb03820b9"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/rubber/rubber_normal_gl_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip#Rubber004_1K-JPG_NormalGL.jpg",
+          "bytes": 2145653,
+          "sha256": "a22ee35f51fa7bd971f703e8309b533420f965337c989f5e2cdfe1c822892d47"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/rubber/rubber_roughness_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip#Rubber004_1K-JPG_Roughness.jpg",
+          "bytes": 759617,
+          "sha256": "fd8171577db5a593e981ebd3fe487515aea9d20be28e1a6d2cd1e5475eb13e69"
+        }
+      ]
+    },
+    {
+      "kit": "concrete",
+      "source": "ambientcg",
+      "assetId": "Concrete034",
+      "assetPage": "https://ambientcg.com/a/Concrete034",
+      "use": "建筑地基/混凝土墙体",
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/concrete/concrete_color_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Color.jpg",
+          "bytes": 269501,
+          "sha256": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/concrete/concrete_normal_gl_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_NormalGL.jpg",
+          "bytes": 821681,
+          "sha256": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/concrete/concrete_roughness_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Roughness.jpg",
+          "bytes": 217708,
+          "sha256": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511"
+        }
+      ]
+    },
+    {
+      "kit": "diamond_plate",
+      "source": "ambientcg",
+      "assetId": "DiamondPlate008C",
+      "assetPage": "https://ambientcg.com/a/DiamondPlate008C",
+      "use": "防滑钢板（车体顶板/建筑平台）",
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "resolution": "1k",
+      "files": [
+        {
+          "role": "color",
+          "path": "art/materials/cc0/diamond_plate/diamond_plate_color_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Color.jpg",
+          "bytes": 918111,
+          "sha256": "177996bff1b8338d105932583d69e70f401f8722a065440f5ec1a19a2b33b297"
+        },
+        {
+          "role": "metallic",
+          "path": "art/materials/cc0/diamond_plate/diamond_plate_metallic_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Metalness.jpg",
+          "bytes": 729547,
+          "sha256": "90d3767317e99a31639739e882c2d5d6f0662bcb75130fe5147f5a82df27c035"
+        },
+        {
+          "role": "normal_gl",
+          "path": "art/materials/cc0/diamond_plate/diamond_plate_normal_gl_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_NormalGL.jpg",
+          "bytes": 1470657,
+          "sha256": "361fc9d4647e5c4df2f0a630169aa750d3071021c82fac51bdc9651508b8864a"
+        },
+        {
+          "role": "roughness",
+          "path": "art/materials/cc0/diamond_plate/diamond_plate_roughness_1k.jpg",
+          "sourceUrl": "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Roughness.jpg",
+          "bytes": 617100,
+          "sha256": "5a6bf45f5bec95e0473dc34001f77ef7bc376282709b591128bc389e81685362"
+        }
+      ]
+    }
+  ]
+}

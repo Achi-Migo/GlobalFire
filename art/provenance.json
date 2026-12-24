@@ -3095,6 +3095,240 @@
       "approvedBy": null,
       "approvedAt": null,
       "notes": "灰模母版：尺度/占地/枢轴/炮塔拆分/挂点/占位动画，供美术在其上建模；交付正式母版时更新本条目（stage=wip/final、author、aiTools）。"
+    },
+    {
+      "id": "manual:cc0:painted_steel",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/painted_steel/*"
+      ],
+      "author": "Poly Haven",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "blue_metal_plate",
+          "url": "https://polyhaven.com/a/blue_metal_plate",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "盟军漆面钢（去饱和后按阵营着色；取法线/粗糙度/划痕明暗）；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/blue_metal_plate 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:worn_steel",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/worn_steel/*"
+      ],
+      "author": "Poly Haven",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_metal_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "metal_plate_02",
+          "url": "https://polyhaven.com/a/metal_plate_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "裸钢/炮管/机械件；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/metal_plate_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:soviet_armor",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/soviet_armor/*"
+      ],
+      "author": "Poly Haven",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_rough_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "rusty_metal_02",
+          "url": "https://polyhaven.com/a/rusty_metal_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "苏军红褐装甲（锈点、剥落漆）；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/rusty_metal_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:corrugated",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/corrugated/*"
+      ],
+      "author": "Poly Haven",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_metal_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_rough_1k.jpg"
+      ],
+      "license": "CC0 1.0 Universal (Poly Haven)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "corrugated_iron_02",
+          "url": "https://polyhaven.com/a/corrugated_iron_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "建筑波纹钢板屋面/墙板；许可证页 https://polyhaven.com/license 与资产页 https://polyhaven.com/a/corrugated_iron_02 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:rubber",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/rubber/*"
+      ],
+      "author": "ambientCG (Lennart Demes)",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip#Rubber004_1K-JPG_Color.jpg",
+        "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip#Rubber004_1K-JPG_NormalGL.jpg",
+        "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip#Rubber004_1K-JPG_Roughness.jpg"
+      ],
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Rubber004",
+          "url": "https://ambientcg.com/a/Rubber004",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://docs.ambientcg.com/license/"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "履带/轮胎橡胶；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/Rubber004 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:concrete",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/concrete/*"
+      ],
+      "author": "ambientCG (Lennart Demes)",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Color.jpg",
+        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_NormalGL.jpg",
+        "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip#Concrete034_1K-JPG_Roughness.jpg"
+      ],
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Concrete034",
+          "url": "https://ambientcg.com/a/Concrete034",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://docs.ambientcg.com/license/"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "建筑地基/混凝土墙体；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/Concrete034 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
+    },
+    {
+      "id": "manual:cc0:diamond_plate",
+      "category": "source-texture",
+      "stage": "licensed-final",
+      "paths": [
+        "art/materials/cc0/diamond_plate/*"
+      ],
+      "author": "ambientCG (Lennart Demes)",
+      "tool": "tools/art/fetch_cc0_kit.py（公开 API 下载，1K JPG）",
+      "sourceFiles": [
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Color.jpg",
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Metalness.jpg",
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_NormalGL.jpg",
+        "https://ambientcg.com/get?file=DiamondPlate008C_1K-JPG.zip#DiamondPlate008C_1K-JPG_Roughness.jpg"
+      ],
+      "license": "CC0 1.0 Universal (ambientCG)",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "DiamondPlate008C",
+          "url": "https://ambientcg.com/a/DiamondPlate008C",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://docs.ambientcg.com/license/"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "防滑钢板（车体顶板/建筑平台）；许可证页 https://docs.ambientcg.com/license/ 与资产页 https://ambientcg.com/a/DiamondPlate008C 均标注 CC0（2026-12-24 核实）；sha256 见 art/materials/cc0/kit.json。"
     }
   ]
 }
