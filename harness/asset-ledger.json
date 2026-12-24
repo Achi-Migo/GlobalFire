@@ -2173,5 +2173,229 @@
     "shippable": false,
     "status": "original",
     "notes": "正式美术管线产物（wip）；来源与授权见 art/provenance.json formal:ra2_tesla_reactor；美术签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_btn_disabled.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_btn_hover.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_btn_normal.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_btn_pressed.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_cameo_bezel.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_cameo_bezel_armed.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_cameo_bezel_ready.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_frame_outer.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_hazard.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_led.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_led_gloss.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_lock.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_marquee.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_nameplate.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_scanlines.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_screw.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_seam.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_steel_tile.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_tab_active.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_tab_disabled.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_tab_hover.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_tab_normal.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_vent.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_well_blue.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_well_dark.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_well_lcd.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Art/UI/Resources/HudSkin/hud_white.png",
+    "source": "tools/art/ui/gen_hud_skin.py 程序化生成（numpy 高度场 + 光照；磨损层取自 Poly Haven CC0 metal_plate_02 = art/materials/cc0/worn_steel）",
+    "license": "project-owned",
+    "shippable": false,
+    "status": "original",
+    "notes": "经典侧边栏/HUD 原创金属皮肤（wip）；来源与授权见 art/provenance.json manual:ui:hudskin；UI 风格签收前不可发布。"
+  },
+  {
+    "path": "Assets/Fonts/Resources/ChakraPetch-Bold.ttf",
+    "source": "Google Fonts Chakra Petch Bold（Cadson Demak，github.com/m4rc1e/Chakra-Petch；本机 /usr/share/fonts 副本，sha256 fb428d38d46b0a9ccb72165157d320c784d9c2e3e84148a06fd5eee325ba1798）",
+    "license": "SIL-OFL-1.1",
+    "shippable": true,
+    "status": "original",
+    "notes": "侧边栏 LED/LCD 数字读数（资金、价格、热键，仅 ASCII）；中文仍用 Noto Sans SC。许可证全文见 Assets/Fonts/ChakraPetch-OFL.txt。"
   }
 ]

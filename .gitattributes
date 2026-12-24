@@ -12,3 +12,5 @@ art/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
 art/**/*.webp filter=lfs diff=lfs merge=lfs -text
 # 正式美术烘焙图集（Assets/Art/Units/<defId>/，defId 以 ra2_ 开头）；HD2D_RA2/ 等旧占位图集不受影响
 Assets/Art/Units/ra2_*/*.png filter=lfs diff=lfs merge=lfs -text
+# 经典侧边栏/HUD 原创皮肤贴图（tools/art/ui/gen_hud_skin.py 生成）
+Assets/Art/UI/**/*.png filter=lfs diff=lfs merge=lfs -text

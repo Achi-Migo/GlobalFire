@@ -5023,6 +5023,81 @@
       "approvedBy": null,
       "approvedAt": null,
       "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。"
+    },
+    {
+      "id": "manual:ui:hudskin",
+      "category": "ui-skin",
+      "stage": "wip",
+      "paths": [
+        "Assets/Art/UI/Resources/HudSkin/*.png"
+      ],
+      "author": "GlobalFire 项目（AI 代理编写的程序化生成脚本，无人工手绘/外包）",
+      "tool": "Python 3 + numpy + Pillow：tools/art/ui/gen_hud_skin.py（固定种子 20261224，可逐字节复现）",
+      "sourceFiles": [
+        "tools/art/ui/gen_hud_skin.py",
+        "art/materials/cc0/worn_steel/worn_steel_color_1k.jpg"
+      ],
+      "license": "project-owned",
+      "aiTools": {
+        "used": true,
+        "tools": [
+          {
+            "name": "Grok Bot 代理（编写程序化贴图生成脚本，无图像生成模型参与）",
+            "plan": "SuperGrok / Grok Bot 订阅",
+            "termsUrl": "https://x.ai/legal/terms-of-service",
+            "termsCheckedAt": "2026-12-24",
+            "inputs": [
+              "AGENTS.md",
+              "harness/visual-contract.json uiContract",
+              "docs/art/art-bible.md"
+            ]
+          }
+        ]
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "metal_plate_02（Poly Haven，仅取明度高频作磨损/污渍层）",
+          "url": "https://polyhaven.com/a/metal_plate_02",
+          "license": "CC0-1.0",
+          "licenseUrl": "https://polyhaven.com/license"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "经典侧边栏/HUD 原创金属指挥台皮肤：拉丝钢平铺底板、9 宫格倒角外框、CRT/LCD 凹槽、四态按键与页签、建造格钢框、LED 灯格、科技锁斜纹与挂锁、冲孔格栅、铭牌、框选角括号。未使用、未描摹任何红警2/Westwood/EA 素材、字体或标志。待用户签收 UI 风格后转 final。"
+    },
+    {
+      "id": "manual:font:chakra-petch",
+      "category": "font",
+      "stage": "licensed-final",
+      "paths": [
+        "Assets/Fonts/Resources/ChakraPetch-Bold.ttf"
+      ],
+      "author": "Cadson Demak（The Chakra Petch Project Authors）",
+      "tool": "原样复制（Google Fonts 发行版静态 TTF）",
+      "sourceFiles": [
+        "https://github.com/google/fonts/tree/main/ofl/chakrapetch"
+      ],
+      "license": "SIL-OFL-1.1",
+      "aiTools": {
+        "used": false,
+        "tools": []
+      },
+      "thirdPartyInputs": [
+        {
+          "name": "Chakra Petch Bold",
+          "url": "https://fonts.google.com/specimen/Chakra+Petch",
+          "license": "OFL-1.1",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/OFL.txt"
+        }
+      ],
+      "date": "2026-12-24",
+      "shippable": true,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "侧边栏 LED/LCD 数字读数字体（仅 ASCII：资金、价格、热键）。OFL 全文随附 Assets/Fonts/ChakraPetch-OFL.txt；sha256 fb428d38d46b0a9ccb72165157d320c784d9c2e3e84148a06fd5eee325ba1798。"
     }
   ]
 }
