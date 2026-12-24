@@ -565,7 +565,7 @@
       "sprint": 3,
       "track": "ai_map",
       "title": "经典遭遇战地图：出生点 MCV、矿区/宝石矿分布、对称性",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-04"
       ],

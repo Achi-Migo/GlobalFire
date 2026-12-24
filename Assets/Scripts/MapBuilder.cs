@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using GlobalFire.Core;
 using GlobalFire.Economy;
 using GlobalFire.Nav;
 
@@ -54,26 +55,49 @@ namespace GlobalFire
             return eco.Points;
         }
 
-        /// <summary>建造落位空间初筛（边界与静态障碍检查，供逻辑与 UI 预览复用）。</summary>
-        /// <summary>classic_ra2 矿区：每方基地附近一片矿石，中线两侧各一片宝石矿（180° 对称）。</summary>
+        /// <summary>classic_ra2 当前遭遇战地图（maps.json defaultClassicMapId）；原创模式返回 null。GF-P1-13。</summary>
+        public static MapDef ClassicMap(GameWorld world) =>
+            world != null && world.Ore.Enabled ? world.Data?.Maps?.DefaultClassic : null;
+
+        /// <summary>classic_ra2 矿区：按 maps.json 的主矿区 / 分矿 / 宝石矿生成矿格（(2r+1)² 格，间距 oreSpacing）。</summary>
         public static void BuildOreFields(GameWorld world)
         {
-            var ore = world.Ore;
-            for (int side = 0; side < 2; side++)
-            {
-                var s = side == 0 ? 1f : -1f;
-                AddOrePatch(ore, new Vector2(s * -300f, s * -700f), gem: false);
-                AddOrePatch(ore, new Vector2(s * 360f, s * -40f), gem: true);
-            }
+            var map = ClassicMap(world);
+            if (map?.orePatches == null) return;
+            foreach (var p in map.orePatches)
+                AddOrePatch(world.Ore, p.Position, p.radius, map.oreSpacing, p.gem);
         }
 
-        static void AddOrePatch(OreFieldSystem ore, Vector2 center, bool gem)
+        static void AddOrePatch(OreFieldSystem ore, Vector2 center, int radius, float spacing, bool gem)
         {
-            const float spacing = 8f;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+                for (int dx = -radius; dx <= radius; dx++)
                     ore.AddCell(center + new Vector2(dx * spacing, dy * spacing), gem);
         }
+
+        /// <summary>
+        /// classic_ra2 开局：在 maps.json 各出生点生成开局单位（红警2：每方一辆 MCV）。
+        /// 只为已加入的玩家生成；返回生成数量。
+        /// </summary>
+        public static int SpawnClassicStart(GameWorld world)
+        {
+            var map = ClassicMap(world);
+            if (map == null) return 0;
+            int n = 0;
+            foreach (var p in world.Players)
+            {
+                var s = map.Spawn(p.Id);
+                if (s?.startUnits == null) continue;
+                for (int i = 0; i < s.startUnits.Length; i++)
+                {
+                    world.Combat.Spawn(s.startUnits[i], p.Id, s.Position + new Vector2(i * 24f, 0f), p.HpBonus);
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /// <summary>建造落位空间初筛（边界与静态障碍检查，供逻辑与 UI 预览复用）。</summary>
 
         public static bool IsBuildSpotClear(Vector2 pos)
         {
@@ -164,7 +188,10 @@ namespace GlobalFire
         }
 
         /// <summary>建立与该地图匹配的导航栅格（含障碍）。</summary>
-        public static NavigationGrid BuildNav()
+        public static NavigationGrid BuildNav() => BuildNav(null);
+
+        /// <summary>建立导航栅格；给定经典地图时额外阻挡其不可通行地形（水面/悬崖）。</summary>
+        public static NavigationGrid BuildNav(MapDef map)
         {
             var half = Half;      // 1024
             var cells = Mathf.RoundToInt(MapSize / NavCellSize);   // 256
@@ -183,6 +210,11 @@ namespace GlobalFire
             foreach (var (center, size) in Obstacles)
                 grid.BlockRect(center, size);
 
+            if (map?.terrain != null)
+                foreach (var r in map.terrain)
+                    if (r != null && !r.passable)
+                        grid.BlockRect(new Vector2(r.x, r.y), new Vector2(r.w, r.h));
+
             return grid;
         }
 
@@ -193,7 +225,7 @@ namespace GlobalFire
             var issues = ValidateLayout(points);
             if (issues.Count > 0)
                 throw new System.InvalidOperationException("地图布局非法: " + string.Join("; ", issues));
-            nav = BuildNav();
+            nav = BuildNav(ClassicMap(world));
             world.EnableNavigation(nav);
             return points;
         }

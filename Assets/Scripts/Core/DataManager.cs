@@ -26,6 +26,8 @@ namespace GlobalFire.Core
         public BuildingTable Construction { get; private set; } = new();
         /// <summary>classic_ra2 遭遇战 AI 参数（ai.json，GF-P1-12）。</summary>
         public AiTable Ai { get; private set; } = new();
+        /// <summary>遭遇战地图（maps.json，GF-P1-13）。</summary>
+        public MapTable Maps { get; private set; } = new();
         public Dictionary<string, CardDef> Cards { get; } = new();
         public CounterTable Counters { get; private set; } = new();
 
@@ -102,6 +104,7 @@ namespace GlobalFire.Core
                 LoadPower();
                 LoadBuildings();
                 LoadAi();
+                LoadMaps();
 
                 GameModes.Clear();
                 DefaultGameModeId = null;
@@ -192,6 +195,48 @@ namespace GlobalFire.Core
                 if (b.powerOutput < 0 || b.powerDrain < 0) LoadErrors.Add($"power.json '{b.defId}' 电力数值不得为负");
                 if (b.side != "allies" && b.side != "soviets" && b.side != "both")
                     LoadErrors.Add($"power.json '{b.defId}' side 非法: '{b.side}'");
+            }
+        }
+
+        static readonly string[] TerrainTypes = { "grass", "dirt", "water", "cliff" };
+
+        void LoadMaps()
+        {
+            var raw = ReadRaw("maps.json").Trim();
+            var parsed = string.IsNullOrEmpty(raw) ? null : JsonUtility.FromJson<MapTable>(raw);
+            if (parsed?.maps == null || parsed.maps.Length == 0)
+            {
+                LoadErrors.Add("maps.json 为空或解析失败");
+                Maps = new MapTable();
+                return;
+            }
+            Maps = parsed;
+            if (parsed.DefaultClassic == null)
+                LoadErrors.Add($"maps.json defaultClassicMapId '{parsed.defaultClassicMapId}' 未定义");
+            var ids = new HashSet<string>();
+            foreach (var m in parsed.maps)
+            {
+                if (m == null || string.IsNullOrEmpty(m.id)) { LoadErrors.Add("maps.json 存在空 id"); continue; }
+                if (!ids.Add(m.id)) LoadErrors.Add($"maps.json 存在重复 id: '{m.id}'");
+                if (m.spawns == null || m.spawns.Length < 2) LoadErrors.Add($"maps.json '{m.id}' 出生点不足 2 个");
+                if (m.oreSpacing <= 0f) LoadErrors.Add($"maps.json '{m.id}' oreSpacing 必须 > 0");
+                if (m.spawns != null)
+                    foreach (var s in m.spawns)
+                    {
+                        if (s?.startUnits == null) continue;
+                        foreach (var u in s.startUnits)
+                            if (string.IsNullOrEmpty(u) || !Units.ContainsKey(u))
+                                LoadErrors.Add($"maps.json '{m.id}' 出生点 {s.player} 引用未知单位: '{u}'");
+                    }
+                if (m.orePatches != null)
+                    foreach (var p in m.orePatches)
+                        if (p == null || p.radius < 0) LoadErrors.Add($"maps.json '{m.id}' 矿区半径非法");
+                if (System.Array.IndexOf(TerrainTypes, m.defaultTerrain) < 0)
+                    LoadErrors.Add($"maps.json '{m.id}' defaultTerrain 非法: '{m.defaultTerrain}'");
+                if (m.terrain != null)
+                    foreach (var r in m.terrain)
+                        if (r == null || System.Array.IndexOf(TerrainTypes, r.type) < 0 || r.w <= 0f || r.h <= 0f)
+                            LoadErrors.Add($"maps.json '{m.id}' 地形区域非法: '{r?.type}'");
             }
         }
 

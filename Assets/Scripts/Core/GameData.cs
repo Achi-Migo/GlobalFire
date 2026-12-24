@@ -355,6 +355,101 @@ namespace GlobalFire.Core
         public int FootprintH => footprint != null && footprint.Length >= 2 ? footprint[1] : 1;
     }
 
+    /// <summary>maps.json 出生点：玩家编号、坐标与开局单位（红警2：一辆 MCV）。GF-P1-13。</summary>
+    [Serializable]
+    public class MapSpawnDef
+    {
+        public int player;
+        public float x;
+        public float y;
+        public string[] startUnits;
+        public Vector2 Position => new Vector2(x, y);
+    }
+
+    /// <summary>maps.json 矿区：中心、半径（格，(2r+1)² 个矿格）与是否宝石矿。</summary>
+    [Serializable]
+    public class MapOrePatchDef
+    {
+        public float x;
+        public float y;
+        public int radius = 1;
+        public bool gem;
+        public Vector2 Position => new Vector2(x, y);
+    }
+
+    /// <summary>maps.json 地形区域（矩形，中心+尺寸）：grass / dirt / water / cliff，供 HD-2D 地形表现与寻路阻挡。</summary>
+    [Serializable]
+    public class MapTerrainRegion
+    {
+        public string type;
+        public float x;
+        public float y;
+        public float w;
+        public float h;
+        public bool passable = true;
+        public bool Contains(Vector2 p) => Mathf.Abs(p.x - x) <= w * 0.5f && Mathf.Abs(p.y - y) <= h * 0.5f;
+    }
+
+    /// <summary>maps.json 单张遭遇战地图。</summary>
+    [Serializable]
+    public class MapDef
+    {
+        public string id;
+        public string name;
+        public string gameMode;
+        public string symmetry;
+        public float oreSpacing = 8f;
+        public string defaultTerrain = "grass";
+        public MapSpawnDef[] spawns;
+        public MapOrePatchDef[] orePatches;
+        public MapTerrainRegion[] terrain;
+
+        public MapSpawnDef Spawn(int player)
+        {
+            if (spawns == null) return null;
+            foreach (var s in spawns)
+                if (s != null && s.player == player) return s;
+            return null;
+        }
+
+        /// <summary>坐标处地形类型：后写的区域覆盖先写的区域，均未命中时为 defaultTerrain。</summary>
+        public string TerrainAt(Vector2 p)
+        {
+            string t = defaultTerrain;
+            if (terrain != null)
+                foreach (var r in terrain)
+                    if (r != null && r.Contains(p)) t = r.type;
+            return t;
+        }
+
+        public bool IsPassable(Vector2 p)
+        {
+            bool ok = true;
+            if (terrain != null)
+                foreach (var r in terrain)
+                    if (r != null && r.Contains(p)) ok = r.passable;
+            return ok;
+        }
+    }
+
+    /// <summary>maps.json 根对象。</summary>
+    [Serializable]
+    public class MapTable
+    {
+        public string defaultClassicMapId;
+        public MapDef[] maps;
+
+        public MapDef Find(string id)
+        {
+            if (maps == null || string.IsNullOrEmpty(id)) return null;
+            foreach (var m in maps)
+                if (m != null && m.id == id) return m;
+            return null;
+        }
+
+        public MapDef DefaultClassic => Find(defaultClassicMapId);
+    }
+
     /// <summary>ai.json 难度档（GF-P1-12）。</summary>
     [Serializable]
     public class AiDifficultyDef

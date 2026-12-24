@@ -1,0 +1,183 @@
+{
+  "defaultClassicMapId": "ra2_twin_valley",
+  "maps": [
+    {
+      "id": "ra2_twin_valley",
+      "name": "Twin Valley",
+      "gameMode": "classic_ra2",
+      "symmetry": "rotate180",
+      "oreSpacing": 8.0,
+      "defaultTerrain": "grass",
+      "spawns": [
+        {
+          "player": 0,
+          "x": -60.0,
+          "y": -700.0,
+          "startUnits": [
+            "ra2_mcv"
+          ]
+        },
+        {
+          "player": 1,
+          "x": 60.0,
+          "y": 700.0,
+          "startUnits": [
+            "ra2_mcv"
+          ]
+        }
+      ],
+      "orePatches": [
+        {
+          "x": -300.0,
+          "y": -700.0,
+          "radius": 2,
+          "gem": false
+        },
+        {
+          "x": 300.0,
+          "y": 700.0,
+          "radius": 2,
+          "gem": false
+        },
+        {
+          "x": -480.0,
+          "y": -420.0,
+          "radius": 1,
+          "gem": false
+        },
+        {
+          "x": 480.0,
+          "y": 420.0,
+          "radius": 1,
+          "gem": false
+        },
+        {
+          "x": 360.0,
+          "y": -40.0,
+          "radius": 1,
+          "gem": true
+        },
+        {
+          "x": -360.0,
+          "y": 40.0,
+          "radius": 1,
+          "gem": true
+        }
+      ],
+      "terrain": [
+        {
+          "type": "dirt",
+          "x": -300.0,
+          "y": -700.0,
+          "w": 96.0,
+          "h": 96.0,
+          "passable": true
+        },
+        {
+          "type": "dirt",
+          "x": 300.0,
+          "y": 700.0,
+          "w": 96.0,
+          "h": 96.0,
+          "passable": true
+        },
+        {
+          "type": "dirt",
+          "x": -480.0,
+          "y": -420.0,
+          "w": 64.0,
+          "h": 64.0,
+          "passable": true
+        },
+        {
+          "type": "dirt",
+          "x": 480.0,
+          "y": 420.0,
+          "w": 64.0,
+          "h": 64.0,
+          "passable": true
+        },
+        {
+          "type": "dirt",
+          "x": 360.0,
+          "y": -40.0,
+          "w": 64.0,
+          "h": 64.0,
+          "passable": true
+        },
+        {
+          "type": "dirt",
+          "x": -360.0,
+          "y": 40.0,
+          "w": 64.0,
+          "h": 64.0,
+          "passable": true
+        },
+        {
+          "type": "cliff",
+          "x": -260.0,
+          "y": 260.0,
+          "w": 180.0,
+          "h": 120.0,
+          "passable": false
+        },
+        {
+          "type": "cliff",
+          "x": 260.0,
+          "y": -260.0,
+          "w": 180.0,
+          "h": 120.0,
+          "passable": false
+        },
+        {
+          "type": "cliff",
+          "x": 300.0,
+          "y": 300.0,
+          "w": 140.0,
+          "h": 140.0,
+          "passable": false
+        },
+        {
+          "type": "cliff",
+          "x": -300.0,
+          "y": -300.0,
+          "w": 140.0,
+          "h": 140.0,
+          "passable": false
+        },
+        {
+          "type": "cliff",
+          "x": -200.0,
+          "y": 40.0,
+          "w": 120.0,
+          "h": 160.0,
+          "passable": false
+        },
+        {
+          "type": "cliff",
+          "x": 200.0,
+          "y": -40.0,
+          "w": 120.0,
+          "h": 160.0,
+          "passable": false
+        },
+        {
+          "type": "water",
+          "x": -880.0,
+          "y": 880.0,
+          "w": 200.0,
+          "h": 200.0,
+          "passable": false
+        },
+        {
+          "type": "water",
+          "x": 880.0,
+          "y": -880.0,
+          "w": 200.0,
+          "h": 200.0,
+          "passable": false
+        }
+      ]
+    }
+  ]
+}

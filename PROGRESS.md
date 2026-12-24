@@ -21,7 +21,7 @@
 | GF-P1-10 | 2 | 经典四页签侧边栏 | done | 2026-12-24 08:25 |
 | GF-P1-11 | 2 | 全歼胜利条件 | done | 2026-12-24 08:28 |
 | GF-P1-12 | 3 | 基地建设遭遇战 AI | done | 2026-12-24 08:33 |
-| GF-P1-13 | 3 | 经典遭遇战地图 | pending | — |
+| GF-P1-13 | 3 | 经典遭遇战地图 | done | 2026-12-24 08:37 |
 | GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | pending | — |
 | GF-P1-15 | 3 | 经典模式音效与提示事件 | pending | — |
 | GF-P1-16 | 4 | HD-2D 8 方向动画资产规格与清单 | pending | — |
@@ -387,3 +387,28 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 - 重试次数：0 / 3
 - 备注：MatchSessionRunner 仍按 SkirmishAiDirector.DecisionIntervalTicks（原硬编码 45/20/12）调度，ai.json 中的决策周期取相同数值；AI 宿主侧状态（下次进攻 tick）不进快照，指令本身走确定性指令流。采矿车沿用 gameplay.harvesterDefId（miner）。
+
+### GF-P1-13 · 经典遭遇战地图：出生点 MCV、矿区/宝石矿分布、对称性
+
+- 状态：done
+- 完成时间：2026-12-24 08:37 IST
+- 提交：见本节所在提交（feat(map): GF-P1-13 …）
+- 改动文件：
+  - `Assets/Data/maps.json`、`Assets/Resources/Data/maps.json`（新增，逐字节一致；.meta guid=026b583f0dab43808a07d98d9b923801 / b716cf71bec34c90a392f189d10a3432）— 1v1 地图 ra2_twin_valley（rotate180）：双方出生点各一辆 ra2_mcv；主矿区 5×5、分矿 3×3、中线两侧宝石矿 3×3；地形区域 grass（默认）/ dirt（矿区）/ cliff（与 MapBuilder.Obstacles 一致）/ water（两角水面，不可通行）
+  - `Assets/Scripts/Core/GameData.cs` — MapSpawnDef / MapOrePatchDef / MapTerrainRegion / MapDef（Spawn、TerrainAt、IsPassable）/ MapTable
+  - `Assets/Scripts/Core/DataManager.cs` — `Maps` 与 LoadMaps（默认地图存在、出生点 ≥2、开局单位 id 存在、矿区半径、地形类型合法）
+  - `Assets/Scripts/MapBuilder.cs` — 经典矿区改为读 maps.json（去掉写死坐标）；新增 ClassicMap、SpawnClassicStart（按出生点生成开局单位）；BuildNav(MapDef) 额外阻挡不可通行地形，BuildWithNav 在经典模式下使用
+  - `Assets/Tests/EditMode/Ra2MapTests.cs`（新增，+ .meta guid=fdab91d7fbc349e4ba32f90f048ccf70）— 6 项：数据加载、出生点各一辆 MCV 且可展开、矿区/宝石矿按数据生成（原创模式无矿格）、180° 对称与资源距离公平、地形类型数据、出生点与各矿区寻路可达
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `./ci.sh --fast` | 0 | 架构门禁 PASS；EditMode 311 项通过（305 + 新增 6）；PlayMode 8 项通过；覆盖率 67.11%（Reports/ci-20261224-030548） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `python3 -B tools/autopilot/validate_ra2_data.py`（额外） | 0 | RA2_DATA_RESULT: PASS |
+
+- 重试次数：0 / 3
+- 决策：GameBootstrap.SetupStandardWorld 仍按旧流程生成 HQ/采矿车/坦克（不在本任务目标文件内，且 PlayMode RuntimeSceneTests 断言“初始单位 ≥4”）；运行时切换为 SpawnClassicStart 的接线留给垂直切片整合任务。MapBuilder.PlayerSpawn 保持代码常量，由测试保证与 maps.json 一致。
