@@ -260,13 +260,22 @@ def check_global(prov, res: Result):
         res.warn(f"规格单同步检查失败：{ex}")
     try:
         out = subprocess.run(["git", "ls-files", "-z"], capture_output=True, cwd=ROOT).stdout.split(b"\0")
-        tracked = sum((ROOT / f.decode()).stat().st_size for f in out if f and (ROOT / f.decode()).is_file())
+        # Git LFS 跟踪的文件不占 Git 对象库，只计非 LFS 体积（见 docs/art/pipeline.md §7）
+        lfs = subprocess.run(["git", "lfs", "ls-files", "-n"], capture_output=True, text=True, cwd=ROOT)
+        lfs_set = set(lfs.stdout.splitlines()) if lfs.returncode == 0 else set()
+        files = [f.decode() for f in out if f]
+        tracked = sum((ROOT / f).stat().st_size for f in files if f not in lfs_set and (ROOT / f).is_file())
+        lfs_bytes = sum((ROOT / f).stat().st_size for f in files if f in lfs_set and (ROOT / f).is_file())
+        atlas_attr = subprocess.run(["git", "check-attr", "filter", "--", "Assets/Art/Units/ra2_probe/x.png"],
+                                    capture_output=True, text=True, cwd=ROOT).stdout
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
-        projected = sum(d["budget"]["maxMiBTotal"] for d in spec["defs"].values())
+        projected = 0.0 if "filter: lfs" in atlas_attr else sum(d["budget"]["maxMiBTotal"] for d in spec["defs"].values())
         mib = tracked / 1048576
         if mib + projected > REPO_LIMIT_MIB:
-            res.warn(f"仓库体积：当前跟踪 {mib:.1f} MiB + 36 定义正式图集预算 {projected:.1f} MiB > {REPO_LIMIT_MIB:.0f} MiB 项目软上限；"
+            res.warn(f"仓库体积：当前非 LFS 跟踪 {mib:.1f} MiB + 36 定义正式图集预算 {projected:.1f} MiB > {REPO_LIMIT_MIB:.0f} MiB 项目软上限；"
                      f"量产前需决定 Git LFS / 独立美术仓库（见 docs/art/production-brief.md §8）")
+        elif lfs_bytes:
+            print(f"  i 仓库体积：非 LFS 跟踪 {mib:.1f} MiB；LFS 跟踪 {lfs_bytes / 1048576:.1f} MiB（GitHub 免费额度 10 GiB 存储 + 10 GiB/月带宽）")
     except Exception as ex:  # noqa: BLE001
         res.warn(f"仓库体积估算失败：{ex}")
 

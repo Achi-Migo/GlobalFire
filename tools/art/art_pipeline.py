@@ -171,6 +171,62 @@ def cmd_greybox(a) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ master（正式母版：程序化/参数化建模，Phase A 风格样张）
+
+FORMAL_SCRIPTS = ["tools/art/blender/masters/gf_build_master.py", "tools/art/blender/masters/gf_kit.py"]
+FORMAL_BUILDERS = {"ra2_grizzly": "gf_tanks.py", "ra2_rhino": "gf_tanks.py", "ra2_gi": "gf_infantry.py",
+                   "ra2_conscript": "gf_infantry.py", "ra2_allied_power_plant": "gf_buildings.py",
+                   "ra2_tesla_reactor": "gf_buildings.py"}
+
+
+# 2026-12-24 核对：消费者条款 §4“You Own Your User Content”（输入与输出归用户），同时授予服务方广泛使用许可；
+# 使用输出或其品牌时有“取得许可并注明由该服务生成”的要求（见条款与 Brand Guidelines），正式发布前需复核。
+XAI_TERMS = "https://x.ai/legal/terms-of-service"
+
+
+def formal_provenance(did: str) -> dict:
+    """正式母版的来源信息（写进母版场景属性 gf_provenance，烘焙 --wire 时带到 formal:<defId> 条目）。"""
+    kit = json.loads((ROOT / "art/materials/cc0/kit.json").read_text(encoding="utf-8"))
+    concept = f"art/concepts/{did}_concept.jpg"
+    return {
+        "author": "GlobalFire 项目（AI 代理编写的参数化 Blender 建模脚本，无人工手绘/外包）",
+        "tool": f"Blender {blender_version()} + tools/art/blender/masters/{FORMAL_BUILDERS[did]}",
+        "sourceFiles": FORMAL_SCRIPTS + [f"tools/art/blender/masters/{FORMAL_BUILDERS[did]}", "art/materials/cc0/kit.json"]
+                       + ([concept] if (ROOT / concept).is_file() else []),
+        "aiTools": {"used": True, "tools": [
+            {"name": "Grok Bot 代理（编写建模/动画脚本）", "plan": "SuperGrok / Grok Bot 订阅", "termsUrl": XAI_TERMS, "termsCheckedAt": "2026-12-24",
+             "inputs": ["docs/art/art-bible.md", f"docs/art/specs/{did}.md"]},
+            {"name": "Grok Bot GenerateImage（AI 概念图，仅作造型参考，不进游戏）", "plan": "SuperGrok / Grok Bot 订阅", "termsUrl": XAI_TERMS,
+             "termsCheckedAt": "2026-12-24", "inputs": [f"art/concepts/README.md（文字提示词，无参考图）"]}]},
+        "thirdPartyInputs": [f"{m['assetPage']}（{m['license']}）" for m in kit["materials"]],
+        "notes": "Phase A 风格样张（wip）：参数化建模 + CC0 材质（Poly Haven / ambientCG）+ 规格单动画；"
+                 "原创设计，未使用红警2/Westwood/EA 素材，AI 概念图只用文字提示生成。待用户签收母版风格后转 final。"
+                 "AI 条款：x.ai 消费者条款 §4 输出归用户，但服务方获广泛许可、并有注明 AI 生成的要求，发布前复核。",
+    }
+
+
+def cmd_master(a) -> int:
+    import art_greybox_spec as gs
+    ids = sorted(FORMAL_BUILDERS) if a.all else [a.def_id]
+    for did in ids:
+        if did not in FORMAL_BUILDERS:
+            raise SystemExit(f"{did} 还没有正式母版脚本（Phase A：{sorted(FORMAL_BUILDERS)}）")
+        spec_path = BUILD / "specs" / f"{did}_greybox.json"
+        spec_path.parent.mkdir(parents=True, exist_ok=True)
+        spec_path.write_text(json.dumps(gs.build_spec(did), ensure_ascii=False) + "\n", encoding="utf-8")
+        out = (MASTERS / did / f"{did}_master.blend") if not a.out else Path(a.out) / did / f"{did}_master.blend"
+        prov = formal_provenance(did)
+        run_blender(["--background", "--factory-startup", "--python", str(TOOLS / "blender/masters/gf_build_master.py"),
+                     "--", "--spec", str(spec_path), "--out", str(out), "--provenance", json.dumps(prov, ensure_ascii=False)],
+                    BUILD / "logs" / f"master_{did}.log")
+        print(f"[GF Art] master {did} -> {rel(out)} ({out.stat().st_size} bytes)")
+        if not a.out:
+            e = master_entry(did, out, "wip")
+            e.update({k: prov[k] for k in ("author", "tool", "sourceFiles", "aiTools", "thirdPartyInputs", "notes")})
+            upsert_provenance(e)
+    return 0
+
+
 # ------------------------------------------------------------------ bake
 
 def compose_frames(raw: Path, frames: Path, anim: str, dirs: int, nframes: int) -> None:
@@ -395,24 +451,25 @@ MonoBehaviour:
     LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # 来源登记（art/provenance.json）
     prov = json.loads(PROVENANCE.read_text(encoding="utf-8"))
+    mprov = res["info"].get("provenance") or {}
     entries = [e for e in prov["entries"] if e.get("id") != f"formal:{did}"]
     entries.append({
         "id": f"formal:{did}",
         "category": "unit-sprite-atlas",
         "stage": stage,
         "paths": [f"{rel(out_dir)}/{did}_*"],
-        "author": "GlobalFire 项目（灰模由 tools/art/art_greybox_spec.py 程序化生成）" if stage == "greybox" else "待填写（美术交付者）",
+        "author": "GlobalFire 项目（灰模由 tools/art/art_greybox_spec.py 程序化生成）" if stage == "greybox" else mprov.get("author", "待填写（美术交付者）"),
         "tool": f"Blender {res['info'].get('blender')} + {TOOL_ID}",
         "sourceFiles": [rel(master), "tools/art/art_greybox_spec.py", "tools/art/gen_ra2_procedural_sprites.py"]
-        if stage == "greybox" else [rel(master)],
+        if stage == "greybox" else [rel(master)] + mprov.get("sourceFiles", []),
         "license": "project-owned",
-        "aiTools": {"used": False, "tools": []},
-        "thirdPartyInputs": [],
+        "aiTools": mprov.get("aiTools") or {"used": False, "tools": []},
+        "thirdPartyInputs": mprov.get("thirdPartyInputs", []),
         "date": today(),
         "shippable": False,
         "approvedBy": None,
         "approvedAt": None,
-        "notes": "灰模烘焙用于验证正式美术管线，非最终美术。" if stage == "greybox" else "",
+        "notes": "灰模烘焙用于验证正式美术管线，非最终美术。" if stage == "greybox" else mprov.get("notes", ""),
     })
     entries.sort(key=lambda e: e["id"])
     prov["entries"] = entries
@@ -447,6 +504,11 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("template", help="生成母版模板 .blend")
     t.add_argument("--out", default="")
+    fm = sub.add_parser("master", help="生成正式母版 .blend（Phase A 风格样张：参数化建模 + CC0 材质）")
+    fmx = fm.add_mutually_exclusive_group(required=True)
+    fmx.add_argument("--def", dest="def_id")
+    fmx.add_argument("--all", action="store_true", help="全部已有正式母版脚本的定义")
+    fm.add_argument("--out", default="", help="输出根目录（默认 art/masters）")
     g = sub.add_parser("greybox", help="生成灰模母版 .blend")
     gx = g.add_mutually_exclusive_group(required=True)
     gx.add_argument("--def", dest="def_id")
@@ -463,7 +525,7 @@ def main(argv=None) -> int:
     b.add_argument("--no-shadow", action="store_true")
     b.add_argument("--wire", action="store_true", help="写 .meta / Def 资产 / 台账 / 来源登记 / 清单")
     a = ap.parse_args(argv)
-    return {"template": cmd_template, "greybox": cmd_greybox, "bake": cmd_bake}[a.cmd](a)
+    return {"template": cmd_template, "greybox": cmd_greybox, "master": cmd_master, "bake": cmd_bake}[a.cmd](a)
 
 
 if __name__ == "__main__":

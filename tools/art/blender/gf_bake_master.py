@@ -67,7 +67,8 @@ def main():
     root, cam, sun = gl.build_rig(scene)
     gl.ensure_view_layer_passes(scene)
     info = {"defId": spec["defId"], "blender": bpy.app.version_string, "samples": samples, "scale": scale,
-            "master": bpy.data.filepath, "stage": scene.get("gf_stage", "unknown"), "parts": {}}
+            "master": bpy.data.filepath, "stage": scene.get("gf_stage", "unknown"), "parts": {},
+            "provenance": gl.get_scene_json(scene, "gf_provenance", None)}
     part_cols = {p: bpy.data.collections.get(c) for p, c in gl.PART_COLLECTIONS.items()}
     atts = [o for o in bpy.data.objects if o.name.startswith("ATT_")]
     for part in spec["parts"]:
