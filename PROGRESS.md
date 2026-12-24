@@ -25,7 +25,7 @@
 | GF-P1-14 | 3 | 老兵 / 碾压 / 驻军 | done | 2026-12-24 08:51 |
 | GF-P1-15 | 3 | 经典模式音效与提示事件 | done | 2026-12-24 08:56 |
 | GF-P1-16 | 4 | HD-2D 8 方向动画资产规格与清单 | done | 2026-12-24 09:01 |
-| GF-P1-17 | 4 | 原创 8 方向动画资源接入，替换 D4Pack | blocked | 2026-12-24 09:21 |
+| GF-P1-17 | 4 | 原创 8 方向动画资源接入，替换 D4Pack | done（占位美术） | 2026-12-24 10:06 |
 | GF-P1-18 | 4 | URP 地形 / 水体 / 光照 / 特效打磨 | pending | — |
 | GF-P1-19 | 4 | 侧边栏与 HUD 视觉升级 | pending | — |
 | GF-P1-20 | 4 | Phase 1 QA 总验收门 | pending | — |
@@ -496,8 +496,8 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 ### GF-P1-17 · 生成并接入原创 8 方向动画 HD-2D 单位资源，替换 D4Pack 映射
 
-- 状态：blocked（自动化部分完成；人工关卡 asset_source_or_license / 美术签收，见 BLOCKERS.md）
-- 记录时间：2026-12-24 09:21 IST
+- 状态：done（用户 2026-12-24 10:01 IST 批准作为占位美术通过；正式美术后续替换）
+- 记录时间：2026-12-24 09:21 IST（自动化部分，提交 1525d4a）；2026-12-24 10:06 IST 改为 done
 - 提交：见本节所在提交（feat(art): GF-P1-17 …）
 - 改动文件：
   - `tools/art/gen_ra2_procedural_sprites.py`（新增）— numpy 正交光线投射（盒体 / 竖直圆柱 / 椭球，56° 俯角，2× 超采样），按资产清单为 36 个定义各渲染 1 段主动作：步兵 walk/fly（8 方向 × 6 帧）、载具 hull move（16 × 2）+ turret idle（16 × 1）、建筑 idle（4 帧或 1 帧）；法线为视空间，MSTE.B 为阵营色遮罩，MSTE.A 背景为 1；每个部件用非对称紧致包围盒，输出世界尺寸与枢轴偏移
@@ -525,3 +525,22 @@ fileFormatVersion:）— 5 项：ai.json 加载、首个决策展开 MCV、6000 
 
 - 重试次数：1 / 3（首次 verify_hd2d_pipeline 第 3 项失败：texture_gate 透明占比超 72%，涉及 MSTE 背景 alpha=0、炮塔与车身共用裁切框、步兵对称裁切。修复：MSTE 背景 alpha 置 1；每个部件用非对称紧致裁切并加 SizeScale / PivotShift；炮塔造型加粗、炮管缩短；防空炮兵发射筒加粗。复跑全部通过）
 - 决策：本机没有 Blender 母版，所以用纯代码渲染原创代理图集，先让经典模式全部走 HD-2D 管线（不再回退占位网格，也不使用 D4Pack）；完整动作集和美术签收属于人工关卡，任务标 blocked。动画计时只在表现层，不影响逻辑确定性。
+
+#### GF-P1-17 补记：人工签收结论（2026-12-24 10:06 IST）
+
+- 用户 2026-12-24 10:01 IST 批准作为占位美术通过；正式美术后续替换。任务状态 blocked → done。
+- 未改动任何代码 / 资源（图集仍为提交 1525d4a 的程序化代理图集，台账 shippable=false、清单 status=spec_only 保持不变，因为这不是正式美术签收）。
+- 未关闭事项（仍记在 BLOCKERS.md）：用原创 3D 母版经 `blender_hd2d_baker.py --anim` 产出完整动作集并替换代理图集。
+- 状态变更时复跑（代码自 1525d4a 起未变）：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/harness/texture_gate.py --warn-only` | 0 | 仅 3 项既有 harness/visual-anchors 体积超限（warn-only） |
+  | `python3 -B tools/art/verify_hd2d_pipeline.py` | 0 | 8/8 通过 |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS（ENV-01 既有 WARN） |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（46 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS（725 文件 / 880 meta） |
+
+  `./ci.sh --fast` 未在本次状态变更时重跑（无代码变化），沿用 1525d4a 的实测结果：exit 0，EditMode 327 / PlayMode 8 通过（Reports/ci-20261224-034903）。
+

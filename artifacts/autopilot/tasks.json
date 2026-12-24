@@ -727,7 +727,7 @@
       "sprint": 4,
       "track": "art_hd2d",
       "title": "生成/接入原创 8 方向动画 HD-2D 单位资源并替换 D4Pack 映射",
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "GF-P1-16"
       ],

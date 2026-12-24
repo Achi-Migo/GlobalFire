@@ -11,6 +11,7 @@
 | --- | --- | --- | --- |
 | ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:33 |
 | ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:34 |
+| GF-P1-17 后续（正式美术：原创 3D 母版完整动作集） | manual_art_signoff | 未关闭（任务已 done，占位通过） | 2026-12-24 10:06 |
 | GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | blocked（WIP 已存入 git stash） | 2026-12-24 09:48 |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
@@ -98,8 +99,8 @@
 ### GF-P1-17 · 原创 HD-2D 单位/建筑图集：需要人工美术签收与正式母版
 
 - 类型：asset_source_or_license（人工美术签收）
-- 记录时间：2026-12-24 09:21 IST
-- 任务状态：blocked（可自动完成的部分已提交）
+- 记录时间：2026-12-24 09:21 IST；更新 2026-12-24 10:06 IST
+- 任务状态：done —— 用户 2026-12-24 10:01 IST 批准作为占位美术通过；正式美术后续替换。下方“正式美术”事项仍未关闭。
 - 已完成：36 个经典模式定义（16 单位 + 20 建筑）的原创程序化代理图集（Albedo / Normal / MSTE，步兵 8 方向 × 6 帧行走或飞行，载具 16 方向 × 2 帧行驶 + 16 方向独立炮塔，建筑 idle 循环），已接入 `UnitSpriteCatalog.asset` 和 `UnitSpriteRig` 帧动画；经典模式单位不再回退占位网格，也不使用 D4Pack。全部素材由 `tools/art/gen_ra2_procedural_sprites.py` 纯代码渲染，无第三方输入；台账登记为 project-owned-procedural、original、shippable=false。
 - 阻塞原因：任务的人工关卡 asset_source_or_license。代理图集只是由几何体拼出的造型，每个部件只有 1 段主动作（规格中的 idle / fire / deploy / die 等其余动作、建筑 build / damaged 等未产出）；本机没有 Blender 原创 3D 母版。美术风格是否达标属于主观判断，不能由自动化代替。
 - 复现 / 查看：
@@ -110,7 +111,8 @@
   ```
 
 - 需要的人工操作：①对 `Assets/Art/Units/HD2D_RA2/` 的代理图集做美术签收（可接受为占位 / 需替换）；②提供或批准原创 3D 母版，再用 `blender_hd2d_baker.py --anim` 按 `tools/art/hd2d_ra2_asset_manifest.json` 产出完整动作集；③签收后把台账 shippable 和清单 status 改为 produced。
-- 影响：依赖本任务的后续任务（经典模式动作状态机接入、最终视觉验收）暂停。
+- 影响：占位通过后 GF-P1-18 / GF-P1-20 可继续；正式美术替换前，台账 shippable=false、清单 status=spec_only 保持不变，不得对外发版。
+- 未关闭事项（正式美术）：①提供或批准原创 3D 母版；②用 `blender_hd2d_baker.py --anim` 产出完整动作集（idle / fire / deploy / die、建筑 build / damaged 等）替换代理图集；③正式签收后再把 shippable 与清单 status 改为 produced。
 
 ### GF-P1-19 · 经典侧边栏与 HUD 视觉升级：验收命令 harness capture 的 3 个场景在经典模式下必然失败（既有问题，非本任务引入）
 
