@@ -319,7 +319,7 @@
       "sprint": 2,
       "track": "gameplay",
       "title": "盟军/苏军核心兵种表与护甲-弹头克制矩阵",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GF-P1-06"
       ],

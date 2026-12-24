@@ -310,6 +310,9 @@ namespace GlobalFire.Core
                     continue;
                 }
 
+                // classic_ra2 护甲×弹头矩阵（GF-P1-07 数据，由 tools/autopilot/validate_ra2_data.py 校验；GF-P1-08 接入战斗），旧版解析跳过
+                if (kv.Key == GameModeIds.ClassicRa2) continue;
+
                 if (kv.Key == "default")
                 {
                     var def = new Dictionary<ArmorType, float>();

@@ -15,7 +15,7 @@
 | GF-P1-04 | 1 | 矿区闭环 | done | 2026-12-24 07:47 |
 | GF-P1-05 | 1 | MCV / 建造队列 / 放置 / 出售 / 科技前置 | done | 2026-12-24 08:02 |
 | GF-P1-06 | 1 | Sprint 1 集成验收 | done | 2026-12-24 08:05 |
-| GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | pending | — |
+| GF-P1-07 | 2 | 盟军/苏军核心兵种与克制矩阵 | done | 2026-12-24 08:11 |
 | GF-P1-08 | 2 | 战斗克制与工程师占领 | pending | — |
 | GF-P1-09 | 2 | 黑幕与雷达电力联动 | pending | — |
 | GF-P1-10 | 2 | 经典四页签侧边栏 | pending | — |
@@ -225,3 +225,31 @@
 
 - 重试次数：1 / 3（第 1 次两项集成测试在“生产基地车”断言失败：测试初始资金 6000 不足以覆盖全部建筑 + 基地车 3000；改为红警2 遭遇战常用的 10000 后通过。属于测试参数问题，未改玩法代码）
 - 备注：经典模式快速 CI 记录：EditMode 274 / PlayMode 8。
+
+### GF-P1-07 · 盟军/苏军核心兵种表与护甲-弹头克制矩阵
+
+- 状态：done
+- 完成时间：2026-12-24 08:11 IST
+- 提交：见本节所在提交（feat(data): GF-P1-07 …）
+- 改动文件：
+  - `Assets/Data/units.json`、`Assets/Resources/Data/units.json` — 追加 15 个 classic_ra2 兵种（盟军：美国大兵、火箭飞行兵、工程师、谭雅、灰熊坦克、IFV、超时空采矿车、幻影坦克；苏军：动员兵、防空步兵、工程师、犀牛坦克、天启坦克、武装采矿车、V3 火箭发射车），每条含 faction(=阵营)、producer（兵营/战车工厂 id）、requires（producer + 科技前置）、ra2Armor、warhead；旧字段 armor/weapon 按映射给出粗粒度值（none/flak→light，plate/light→medium，medium/heavy→heavy；SA→rifle，AP/Prism/Tesla→ap，HE/Flak→he），使现有战斗在 GF-P1-08 接入矩阵前仍可运行；基地车补 producer/ra2Armor
+  - `Assets/Data/buildings.json`、`Assets/Resources/Data/buildings.json` — 全部建筑补 ra2Armor（防御 concrete，其余 steel）与 warhead（碉堡/哨戒炮 SA、光棱塔 Prism、磁暴线圈 Tesla）；新增盟军/苏军维修厂（前置战车工厂）
+  - `Assets/Data/power.json`、`Assets/Resources/Data/power.json` — 维修厂电力条目（耗电 25，保持与 buildings.json 集合一致）
+  - `Assets/Data/counters.json`、`Assets/Resources/Data/counters.json` — 新增 `classic_ra2` 节：6 种弹头（SA/AP/HE/Flak/Prism/Tesla）× 9 种护甲（none/flak/plate/light/medium/heavy/wood/steel/concrete）。原 rifle/ap/he 矩阵逐字未改
+  - `Assets/Scripts/Core/DataManager.cs` — ReadCounters 跳过 `classic_ra2` 节（3 行；否则旧解析把它当未知武器报错）。这是唯一的代码改动，为保持数据可加载所必需
+  - `Assets/Resources/Loc/zh-CN.json`、`en-US.json` — 17 个新定义的 name/desc
+  - `harness/visual-contract.json` — 17 个新定义按决策 (a) 登记为占位（fallback_placeholder_non_shippable / pending_golden_slice），锚点复用既有原版锚点（犀牛/灰熊/天启/IFV/采矿车/步兵），哈希按文件实算
+  - `tools/autopilot/validate_ra2_data.py` — 新增 check_classic_roster：faction/side、producer（须为兵营/战车工厂且列在 requires 中）、requires（引用存在、单项前置不得跨阵营）、ra2Armor、warhead（有伤害必须合法、无伤害不得声明）、矩阵覆盖全部护甲且倍率在 (0,2]、buildings.json 与 power.json 集合一致、两阵营均有步兵/载具/采矿车
+- 实测命令与结果：
+
+  | 命令 | 退出码 | 结果摘要 |
+  | --- | --- | --- |
+  | `python3 -B tools/autopilot/validate_ra2_data.py` | 0 | RA2_DATA_RESULT: PASS（另在临时副本中故意改坏 warhead/producer，确认能报 FAIL） |
+  | `python3 -B tools/art/audit_deliverables.py --harness-check` | 0 | HARNESS_CHECK_CLEAN_CLONE: PASS |
+  | `python3 -m tools.harness visual-check` | 0 | PASS（45 类单位契约） |
+  | `python3 -m tools.harness selftest` | 0 | PASS（11 项） |
+  | `python3 -B tools/art/audit_deliverables.py` | 0 | AUDIT_RESULT: PASS |
+  | `./ci.sh --fast`（额外，因改了 C# 与数据加载） | 0 | 架构门禁 PASS；EditMode 274；PlayMode 8；覆盖率 66.43%（Reports/ci-20261224-024003） |
+
+- 重试次数：1 / 3（第 1 次额外的 `./ci.sh --fast` 失败：游戏内 SimpleJson 不支持数组，counters.json 中的 `"armors": [...]` 让 DataManager 加载异常“期望字符串，位置 278”，连带 44 项 EditMode / 4 项 PlayMode 失败；改为纯对象结构（护甲集合取自各弹头行的键）后通过）
+- 备注：数值为参考公开红警2 规则文档整理的设计参考值（未复制任何 GPL 代码或素材），平衡留待对局验证。超时空采矿车/武装采矿车已入名册，但采矿逻辑仍只认 gameplay.json harvesterDefId（miner），接线放在后续任务。

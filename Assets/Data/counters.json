@@ -1,4 +1,10 @@
 {"rifle":{"light":1.0,"medium":0.75,"heavy":0.5,"building":0.4},
  "ap":{"light":0.8,"medium":1.5,"heavy":0.9,"building":0.6},
  "he":{"light":1.2,"medium":0.9,"heavy":0.5,"building":1.8},
- "default":{"light":1.0,"medium":1.0,"heavy":1.0,"building":1.0}}
+ "default":{"light":1.0,"medium":1.0,"heavy":1.0,"building":1.0},
+ "classic_ra2":{"SA":{"none":1.0,"flak":0.8,"plate":0.6,"light":0.5,"medium":0.25,"heavy":0.25,"wood":0.3,"steel":0.2,"concrete":0.1},
+   "AP":{"none":0.25,"flak":0.25,"plate":0.4,"light":0.75,"medium":0.9,"heavy":1.0,"wood":0.6,"steel":0.7,"concrete":0.4},
+   "HE":{"none":0.9,"flak":0.9,"plate":0.8,"light":0.7,"medium":0.6,"heavy":0.5,"wood":1.0,"steel":0.9,"concrete":0.8},
+   "Flak":{"none":0.5,"flak":1.0,"plate":0.25,"light":0.5,"medium":0.25,"heavy":0.25,"wood":0.25,"steel":0.25,"concrete":0.1},
+   "Prism":{"none":1.0,"flak":1.0,"plate":0.8,"light":1.0,"medium":1.0,"heavy":1.0,"wood":0.6,"steel":0.6,"concrete":0.4},
+   "Tesla":{"none":1.0,"flak":1.0,"plate":1.0,"light":1.0,"medium":1.0,"heavy":1.0,"wood":0.6,"steel":0.6,"concrete":0.4}}}

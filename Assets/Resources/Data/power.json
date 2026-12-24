@@ -139,6 +139,20 @@
       "powerOutput": 0,
       "powerDrain": 75,
       "category": "defense"
+    },
+    {
+      "defId": "ra2_allied_service_depot",
+      "side": "allies",
+      "powerOutput": 0,
+      "powerDrain": 25,
+      "category": "production"
+    },
+    {
+      "defId": "ra2_soviet_service_depot",
+      "side": "soviets",
+      "powerOutput": 0,
+      "powerDrain": 25,
+      "category": "production"
     }
   ]
 }
