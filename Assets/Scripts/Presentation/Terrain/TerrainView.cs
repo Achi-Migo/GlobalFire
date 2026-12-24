@@ -761,6 +761,11 @@ namespace GlobalFire.Presentation
 
             UpdatePostProcessingForWeather();
             ApplyCaptureStyleVisual();
+            if (_classicEnv != null)
+            {
+                if (_puddleRoot) _puddleRoot.gameObject.SetActive(false);
+                ApplyClassicEnvironmentLighting();
+            }
 
             if (_rainFx)
             {
@@ -876,7 +881,7 @@ namespace GlobalFire.Presentation
             StepClassicWater();
 
             var f = BattleView.Frame;
-            if (f == null) return;
+            if (f == null || _classicEnv != null) return;
             foreach (var p in f.Points)
             {
                 if (!_markers.TryGetValue(p.Id, out var m))
@@ -942,6 +947,10 @@ namespace GlobalFire.Presentation
         static readonly Color ClassicGem = new Color32(112, 206, 236, 255);
 
         Transform _classicRoot;
+        ClassicEnvironment _classicEnv;
+        /// <summary>经典模式 Poly Haven 环境（地表混合 / 水面 / 3D 悬崖 / 装饰 / 晶簇）是否已启用；资源缺失时为 false 并回退旧舞台。</summary>
+        public bool ClassicEnvironmentActive => _classicEnv != null;
+        public ClassicEnvironment ClassicEnv => _classicEnv;
         Material _classicDirtMat, _classicDirtBlendMat, _classicDirtEdgeMat, _classicShoreMat, _classicWaterMat, _classicOreMat, _classicGemMat;
         float _waterClock;
 
@@ -1015,6 +1024,17 @@ namespace GlobalFire.Presentation
             _classicRoot = go.transform;
             ClassicMapId = map.id;
 
+            _classicEnv?.Dispose();
+            _classicEnv = ClassicEnvironment.TryBuild(map, _classicRoot, _textures.PuddleRippleNormal);
+            if (_classicEnv != null)
+            {
+                HideOriginalModeStage();
+                ApplyClassicEnvironmentLighting();
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-gfenvcam") >= 0 && !GetComponent<EnvReviewCamera>())
+                    gameObject.AddComponent<EnvReviewCamera>();
+                return;
+            }
+
             var pieces = new List<ClassicStagePiece>(256);
             LayoutClassicStage(map, pieces);
             for (int i = 0; i < pieces.Count; i++)
@@ -1034,6 +1054,70 @@ namespace GlobalFire.Presentation
             {
                 _sunLight.shadows = LightShadows.Soft;
                 _sunLight.shadowStrength = Mathf.Max(_sunLight.shadowStrength, 0.78f);
+            }
+        }
+
+        /// <summary>经典模式不显示原创模式的桌面舞台（毛毡地面、三路道路、HQ 停机坪、围墙、旧障碍体块、积水洼、据点标记）。</summary>
+        void HideOriginalModeStage()
+        {
+            for (int i = 0; i < _root.childCount; i++)
+            {
+                var c = _root.GetChild(i);
+                if (c == _classicRoot || c.name == "WeatherRain" || c.name == "PostProcessVolume") continue;
+                c.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>
+        /// 经典模式晴天光照：暖色主光 + 由 Poly Haven HDRI（kloofendal_48d_partly_cloudy_puresky）余弦积分得到的三色环境光
+        /// （tools/art/blender/env/gf_env_sky.py → art/environment/sky_ambient.json），环境专用调色参数，轻微色彩分级。
+        /// 雨天 / 雷暴等天气保持天气预设本身的光照。
+        /// </summary>
+        void ApplyClassicEnvironmentLighting()
+        {
+            // x 饱和度增量, y 亮部暖色, z 暗部冷色, w 对比度增量（只作用于环境着色器，单位保持原色以便跳出地面）
+            Shader.SetGlobalVector("_GFEnvGrade", new Vector4(-0.06f, 0.60f, 0.70f, 0.10f));
+            if (_classicEnv == null || _weather.RainIntensity > 0.05f) return;
+            EnsureSunLight();
+            if (_sunLight)
+            {
+                _sunLight.color = new Color(1.0f, 0.93f, 0.80f);
+                _sunLight.intensity = 1.32f;
+                _sunLight.shadows = LightShadows.Soft;
+                _sunLight.shadowStrength = 0.80f;
+            }
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            // HDRI 积分（归一化）：sky (0.884, 0.927, 1.000) / equator (0.247, 0.278, 0.360) / ground (0.314, 0.366, 0.217)
+            RenderSettings.ambientSkyColor = new Color(0.884f, 0.927f, 1.000f) * 0.62f;
+            RenderSettings.ambientEquatorColor = new Color(0.247f, 0.278f, 0.360f) * 1.45f;
+            RenderSettings.ambientGroundColor = new Color(0.314f, 0.366f, 0.217f) * 0.85f;
+            RenderSettings.fog = false;
+            ApplyClassicColorGrade();
+        }
+
+        object _colorAdjust;
+
+        void ApplyClassicColorGrade()
+        {
+            if (!_postVolumeProfile) return;
+            try
+            {
+                if (_colorAdjust == null)
+                {
+                    var caType = Type.GetType("UnityEngine.Rendering.Universal.ColorAdjustments, Unity.RenderPipelines.Universal.Runtime");
+                    var addMethod = _postVolumeProfile.GetType().GetMethod("Add", new[] { typeof(Type), typeof(bool) });
+                    if (caType == null || addMethod == null) return;
+                    _colorAdjust = addMethod.Invoke(_postVolumeProfile, new object[] { caType, true });
+                    if (_colorAdjust is ScriptableObject so) _ownedVolumeComponents.Add(so);
+                }
+                SetVolumeParam(_colorAdjust, "postExposure", 0.06f);
+                SetVolumeParam(_colorAdjust, "contrast", 10f);
+                SetVolumeParam(_colorAdjust, "saturation", 6f);
+                SetVolumeParam(_vignetteComponent, "intensity", 0.20f);
+            }
+            catch (Exception)
+            {
+                // 无 URP Volume 运行时安全跳过
             }
         }
 
@@ -1080,6 +1164,7 @@ namespace GlobalFire.Presentation
 
         void StepClassicWater()
         {
+            _classicEnv?.Step(Time.unscaledDeltaTime);
             if (!_classicWaterMat) return;
             _waterClock += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             var offset = new Vector2(_waterClock * 0.021f, _waterClock * 0.013f);
@@ -1112,6 +1197,8 @@ namespace GlobalFire.Presentation
 
         void OnDestroy()
         {
+            _classicEnv?.Dispose();
+            _classicEnv = null;
             _textures?.Dispose();
             _textures = null;
 
