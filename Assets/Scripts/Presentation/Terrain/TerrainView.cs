@@ -736,7 +736,9 @@ namespace GlobalFire.Presentation
             {
                 _sunLight.color = _weather.SunColor;
                 _sunLight.intensity = _weather.SunIntensity;
-                _sunLight.transform.rotation = Quaternion.Euler(_weather.SunEuler);
+                // 斜视角预设把太阳偏航整体旋转，保持主光在屏幕左上（CameraProjection.SunYawOffset；旧投影为 0）
+                var sun = _weather.SunEuler;
+                _sunLight.transform.rotation = Quaternion.Euler(sun.x, sun.y + CameraProjection.Active.SunYawOffset, sun.z);
                 _sunLight.shadows = LightShadows.Soft;
                 _sunLight.shadowStrength = 0.78f;
             }

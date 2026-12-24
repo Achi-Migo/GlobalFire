@@ -16,7 +16,8 @@
       "shroudEnabled": true,
       "annihilationVictoryEnabled": true,
       "annihilationExcludedDefIds": [],
-      "startingCredits": 10000
+      "startingCredits": 10000,
+      "cameraProjection": "ra2_dimetric"
     },
     {
       "id": "globalfire_original",
@@ -33,7 +34,8 @@
       "shroudEnabled": false,
       "annihilationVictoryEnabled": false,
       "annihilationExcludedDefIds": [],
-      "startingCredits": 800
+      "startingCredits": 800,
+      "cameraProjection": "legacy_topdown"
     }
   ]
 }

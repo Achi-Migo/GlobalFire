@@ -3,18 +3,19 @@ using UnityEngine;
 
 namespace GlobalFire.UI
 {
-    /// <summary>正交战术桌；平移、缩放和小地图复用一个地面焦点。</summary>
+    /// <summary>正交战术桌；平移、缩放和小地图复用一个地面焦点。投影角度来自 <see cref="CameraProjection.Active"/>
+    /// （classic_ra2 = 红警2式 2:1 斜视角 pitch 30°/yaw 45°；原创模式 = 旧 56° 近俯视），与 Blender 烘焙相机一致。</summary>
     [RequireComponent(typeof(Camera))]
     public class RtsCamera : MonoBehaviour
     {
         public float MoveSpeed = 310f;
         public float MinHeight = 56f, MaxHeight = 1250f, ZoomStep = 1.16f;
         public Vector2 Bounds = new(MapBuilder.Half, MapBuilder.Half);
-        const float Pitch = 56f;
         const float SlicePitch = 38f;
         const float MinPerspHalfView = 24f, MaxPerspHalfView = 480f;
-        static readonly float Tilt = Mathf.Sin(Pitch * Mathf.Deg2Rad);
-        static readonly Quaternion Rotation = Quaternion.Euler(Pitch, 0, 0);
+        static CameraProjectionPreset Projection => CameraProjection.Active;
+        static float Tilt => Projection.GroundTilt;
+        static Quaternion Rotation => Projection.Rotation;
         static readonly Plane Ground = new(Vector3.up, Vector3.zero);
         Camera _cam;
         Vector2 _center, _dragOrigin;
@@ -41,7 +42,7 @@ namespace GlobalFire.UI
             set => InputConfig.CameraPanSensitivity = Mathf.Clamp(value, 0.2f, 4f);
         }
 
-        public Vector2 CurrentFocus => _center + Vector2.up * HudLift;
+        public Vector2 CurrentFocus => _center + Projection.GroundUp * HudLift;
 
         void Awake()
         {
@@ -49,7 +50,7 @@ namespace GlobalFire.UI
         }
 
         static int Style => GlobalFire.Runtime.GameBootstrap.CaptureStyle;
-        static float BaseSize => Style == 1 ? 118f : 136f;
+        static float BaseSize => Style == 1 ? Projection.OrthoSizeHd : Projection.OrthoSize;
         static float DefaultPerspHalfView => Style == 4 ? 72f : Style == 3 ? 78f : 104f;
         static float ActivePerspPitch => Style == 4 ? SlicePitch : Style == 3 ? 42f : 52f;
 
@@ -108,7 +109,7 @@ namespace GlobalFire.UI
             }
             _focused = true;
             _dragging = _overview = false;
-            _center = point - Vector2.up * HudLift;
+            _center = point - Projection.GroundUp * HudLift;
             Apply();
         }
 
@@ -157,7 +158,8 @@ namespace GlobalFire.UI
             float viewExtent = Cam.orthographic ? Cam.orthographicSize : ActivePerspHalfView;
             float speed = baseSpeed * sens * (viewExtent / 155f);
             if (boost) speed *= 1.8f;
-            _center += axis.normalized * (speed * Mathf.Min(0.08f, deltaTime));
+            // 屏幕方向 -> 地面方向（斜视角 yaw 45° 时“上”= 东北）
+            _center += Projection.ScreenToGround(axis.normalized) * (speed * Mathf.Min(0.08f, deltaTime));
             Apply();
         }
 
@@ -185,9 +187,9 @@ namespace GlobalFire.UI
                     _overview = true;
                     _dragging = false;
                     if (Cam.orthographic)
-                        Cam.orthographicSize = Mathf.Min(MaxHeight, Mathf.Max(Bounds.x / Cam.aspect, Bounds.y * Tilt) * 1.12f);
+                        Cam.orthographicSize = Mathf.Min(MaxHeight, Mathf.Max(Bounds.x * Projection.FootprintSpan / Cam.aspect, Bounds.y * Projection.FootprintSpan * Tilt) * 1.12f);
                     else
-                        _perspHalfView = Mathf.Min(MaxPerspHalfView, Mathf.Max(Bounds.x / Cam.aspect, Bounds.y * Mathf.Sin(ActivePerspPitch * Mathf.Deg2Rad)) * 1.12f);
+                        _perspHalfView = Mathf.Min(MaxPerspHalfView, Mathf.Max(Bounds.x * Projection.FootprintSpan / Cam.aspect, Bounds.y * Projection.FootprintSpan * Mathf.Sin(ActivePerspPitch * Mathf.Deg2Rad)) * 1.12f);
                     _center = Vector2.zero;
                     Apply();
                 }
@@ -301,9 +303,9 @@ namespace GlobalFire.UI
                 float halfView = ActivePerspHalfView;
                 float pitch = ActivePerspPitch;
                 float distScale = Style == 4 ? 1.0f : Style == 3 ? 1.15f : 1.35f;
-                var rot = Quaternion.Euler(pitch, 0f, 0f);
+                var rot = Quaternion.Euler(pitch, Projection.Yaw, 0f);
                 float pdist = halfView / Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * distScale;
-                if (Style == 4)
+                if (Style == 4 && !Projection.IsRotated)
                 {
                     float tilt = Mathf.Sin(pitch * Mathf.Deg2Rad);
                     float xBound = Mathf.Max(0f, Bounds.x - halfView * Cam.aspect);
@@ -314,11 +316,24 @@ namespace GlobalFire.UI
                 transform.SetPositionAndRotation(g - rot * Vector3.forward * pdist, rot);
                 return;
             }
-            float x = Mathf.Max(0f, Bounds.x - Cam.orthographicSize * Cam.aspect);
-            float z = Mathf.Max(0f, Bounds.y - Cam.orthographicSize / Tilt);
-            _center = new Vector2(Mathf.Clamp(_center.x, -x, x), Mathf.Clamp(_center.y, -z, z));
+            if (Projection.IsRotated)
+            {
+                // 斜视角（菱形地图）：焦点限制在地图方块内即可，画面四角露出的地图外区域与红警2一样留黑。
+                _center = new Vector2(Mathf.Clamp(_center.x, -Bounds.x, Bounds.x), Mathf.Clamp(_center.y, -Bounds.y, Bounds.y));
+            }
+            else
+            {
+                float x = Mathf.Max(0f, Bounds.x - Cam.orthographicSize * Cam.aspect);
+                float z = Mathf.Max(0f, Bounds.y - Cam.orthographicSize / Tilt);
+                _center = new Vector2(Mathf.Clamp(_center.x, -x, x), Mathf.Clamp(_center.y, -z, z));
+            }
             var ground = new Vector3(_center.x, 0f, _center.y);
-            float distance = 90f + Cam.orthographicSize * 0.95f;
+            // 低俯角时画面底边的地面离相机更近：距离按 cot(pitch) 拉开，保证底边地面在近裁剪面之外、顶边在阴影距离内。
+            float distance = Projection.IsRotated
+                ? 30f + Cam.orthographicSize / Mathf.Tan(Projection.Pitch * Mathf.Deg2Rad)
+                : 90f + Cam.orthographicSize * 0.95f;
+            if (Projection.IsRotated)
+                Cam.farClipPlane = Mathf.Max(3500f, distance + Cam.orthographicSize * 2.2f / Mathf.Tan(Projection.Pitch * Mathf.Deg2Rad) + 200f);
             transform.SetPositionAndRotation(ground - Rotation * Vector3.forward * distance, Rotation);
         }
     }

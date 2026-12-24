@@ -11,6 +11,9 @@ namespace GlobalFire.Presentation
         static readonly int TeamColorId = Shader.PropertyToID("_TeamColor");
         static readonly int HitFlashId = Shader.PropertyToID("_HitFlash");
         static readonly int DamageLevelId = Shader.PropertyToID("_DamageLevel");
+        static readonly int GroundLiftId = Shader.PropertyToID("_GroundLift");
+        // 车身四边形底边低于地面时整体朝相机平移的距离（世界单位，屏幕位置不变）；车身与炮塔共用。
+        float groundLift;
 
         MeshFilter hullFilter;
         MeshRenderer hullRenderer;
@@ -255,11 +258,12 @@ namespace GlobalFire.Presentation
         {
             Quaternion rot = cam != null
                 ? cam.transform.rotation
-                : Quaternion.Euler(56f, 0f, 0f);
+                : CameraProjection.Active.Rotation;
             if (hullTransform != null)
             {
                 hullTransform.rotation = rot;
                 PlaceBillboard(hullTransform, hullBasePos, hullShift, rot);
+                groundLift = ComputeGroundLift(hullTransform.position.y, rot);
             }
             if (turretTransform != null && turretRenderer != null && turretRenderer.enabled)
             {
@@ -277,10 +281,23 @@ namespace GlobalFire.Presentation
                 return;
             }
             Quaternion toLocal = Quaternion.Inverse(transform.rotation) * worldRot;
-            node.localPosition = basePos + toLocal * new Vector3(shift.x, shift.y, 0f);
+            // PivotShift 是“地面枢轴 → 裁切框中心”的偏移，而共享四边形的原点在底边（y 0..1）：
+            // 减去半个四边形高度，让裁切框中心（而不是底边）落在枢轴 + shift 上。旧资源（shift = 0）仍按底边锚定。
+            // 修正前精灵整体被抬高半个高度，看起来离地悬空（低俯角下更明显）。
+            float centerToBottom = node.localScale.y * 0.5f;
+            node.localPosition = basePos + toLocal * new Vector3(shift.x, shift.y - centerToBottom, 0f);
         }
 
-        static void ApplyLayerProps(
+        // 四边形原点在底边中点；底边低于地面多少，就沿指向相机的方向推多远，使底边回到地面高度。
+        internal static float ComputeGroundLift(float quadBottomY, Quaternion billboardRot)
+        {
+            const float groundY = 0.02f;
+            float toCamY = -(billboardRot * Vector3.forward).y;
+            if (toCamY < 0.05f || quadBottomY >= groundY) return 0f;
+            return (groundY - quadBottomY) / toCamY;
+        }
+
+        void ApplyLayerProps(
             MeshRenderer renderer,
             MaterialPropertyBlock block,
             Vector4 frameUv,
@@ -289,6 +306,7 @@ namespace GlobalFire.Presentation
             float damage)
         {
             block.Clear();
+            block.SetFloat(GroundLiftId, groundLift);
             block.SetVector(FrameUvId, frameUv);
             block.SetColor(TeamColorId, teamColor);
             block.SetFloat(HitFlashId, flash);

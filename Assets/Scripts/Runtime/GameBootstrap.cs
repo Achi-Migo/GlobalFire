@@ -286,6 +286,7 @@ namespace GlobalFire.Runtime
                 _runner.SimHz = normalized.SimHz;
 
             World = new GameWorld(data, normalized.Seed, normalized.GameModeId);
+            CameraProjection.Select(World.Mode?.cameraProjection);
             bool p0Ai = _moveProbe == null && _netMode == NetMode.None && _runner.Player0AiAssist;
             bool p1Ai = _moveProbe == null && _netMode == NetMode.None;
             World.AddPlayer(0, normalized.P0FactionId, "PlayerA", isAi: p0Ai);

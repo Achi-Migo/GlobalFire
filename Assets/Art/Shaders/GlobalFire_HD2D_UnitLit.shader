@@ -23,6 +23,7 @@ Shader "GlobalFire/HD2D/UnitLit"
         _HitFlash ("Hit Flash", Range(0, 1)) = 0.0
         _DamageLevel ("Damage Level", Range(0, 1)) = 0.0
         _Cutoff ("Alpha Cutoff", Range(0.01, 0.99)) = 0.5
+        [HideInInspector] _GroundLift ("Ground Lift (set per renderer)", Float) = 0.0
     }
 
     SubShader
@@ -59,11 +60,32 @@ Shader "GlobalFire/HD2D/UnitLit"
             half   _HitFlash;
             half   _DamageLevel;
             half   _Cutoff;
+            float  _GroundLift;
         CBUFFER_END
 
         inline float2 ComputeAtlasUV(float2 rawUV)
         {
             return rawUV * _FrameUV.xy + _FrameUV.zw;
+        }
+
+        // 正对相机的 billboard 以地面枢轴为中心，下半部分（占地前沿）会插到地面以下被地形深度遮挡；
+        // 低俯角（红警2式 30° 斜视角）时更明显。整块四边形沿“指向相机”的方向平移 _GroundLift（UnitSpriteRig 按车身
+        // 四边形底边算出、车身与炮塔共用同一个值）：正交下屏幕位置不变，只改深度；整体平移保持车身/炮塔的前后关系。
+        inline float3 LiftBelowGround(float3 positionWS)
+        {
+            float3 toCam = unity_OrthoParams.w > 0.5 ? UNITY_MATRIX_V[2].xyz : normalize(_WorldSpaceCameraPos - positionWS);
+            return positionWS + toCam * _GroundLift;
+        }
+
+        // 投影用“立牌”：相机朝向的 billboard 是后仰的（俯角越低越斜），直接投影会让影子离开脚底、单位像悬空。
+        // 投影 pass 里把四边形绕地面线立直（去掉四边形“上”轴的水平分量），高度取精灵在平面内的高度，
+        // 影子因此从地面枢轴（y = 0）长出。只依赖四边形自身的朝向，与相机预设无关；地面以下部分仍在地下，不投影。
+        inline float3 StandUpForShadow(float3 positionWS)
+        {
+            float3 up = normalize(TransformObjectToWorldDir(float3(0, 1, 0)));
+            if (up.y < 0.2) return positionWS;
+            float b = positionWS.y / up.y;
+            return float3(positionWS.x - b * up.x, b, positionWS.z - b * up.z);
         }
         ENDHLSL
 
@@ -124,12 +146,12 @@ Shader "GlobalFire/HD2D/UnitLit"
                 VertexPositionInputs posInputs = GetVertexPositionInputs(input.positionOS.xyz);
                 VertexNormalInputs normInputs = GetVertexNormalInputs(input.normalOS, input.tangentOS);
 
-                output.positionCS = posInputs.positionCS;
+                output.positionCS = TransformWorldToHClip(LiftBelowGround(posInputs.positionWS));
                 output.positionWS = posInputs.positionWS;
                 output.normalWS = normInputs.normalWS;
                 output.tangentWS = half4(normInputs.tangentWS, input.tangentOS.w * GetOddNegativeScale());
                 output.uv = ComputeAtlasUV(input.uv);
-                output.fogCoord = ComputeFogFactor(posInputs.positionCS.z);
+                output.fogCoord = ComputeFogFactor(output.positionCS.z);
                 output.shadowCoord = GetShadowCoord(posInputs);
                 return output;
             }
@@ -247,7 +269,7 @@ Shader "GlobalFire/HD2D/UnitLit"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
 
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 positionWS = StandUpForShadow(TransformObjectToWorld(input.positionOS.xyz));
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
 
                 #if _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -315,7 +337,7 @@ Shader "GlobalFire/HD2D/UnitLit"
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(LiftBelowGround(TransformObjectToWorld(input.positionOS.xyz)));
                 output.uv = ComputeAtlasUV(input.uv);
                 return output;
             }

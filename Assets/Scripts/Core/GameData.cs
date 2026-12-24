@@ -297,6 +297,8 @@ namespace GlobalFire.Core
         public string[] annihilationExcludedDefIds;
         /// <summary>开局资金（gamemodes.json）；0 / 缺省时沿用原创模式的 800。classic_ra2 取红警2 遭遇战默认 10000。</summary>
         public int startingCredits;
+        /// <summary>相机投影预设（CameraProjection）：classic_ra2 = "ra2_dimetric"（红警2式 2:1 斜视角）；缺省 = 旧 56° 近俯视。</summary>
+        public string cameraProjection;
 
         /// <summary>未加载 gamemodes.json 的轻量 DataManager 回退：保持旧行为（全部开启）。</summary>
         public static GameModeDef LegacyOriginal() => new GameModeDef

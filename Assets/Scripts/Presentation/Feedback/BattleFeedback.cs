@@ -409,7 +409,7 @@ namespace GlobalFire.Presentation
 
             var pos = new Vector3(target.Position.x, lift, target.Position.y);
             var cam = Camera.main;
-            Quaternion facing = cam != null ? cam.transform.rotation : Quaternion.Euler(56f, 0f, 0f);
+            Quaternion facing = cam != null ? cam.transform.rotation : CameraProjection.Active.Rotation;
 
             _hpRoot.position = pos;
             _hpRoot.rotation = facing;
