@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f21, type: 3}
+  m_Name: ra2_sentry_gun
+  m_EditorClassIdentifier: 
+  DefId: ra2_sentry_gun
+  WorldSize: {x: 11.925, y: 12.15}
+  GroundOffset: 0.25
+  HasTurret: 1
+  Hull:
+    Albedo: {fileID: 2800000, guid: ef249f7fa18a129d8d419f0c19a6f051, type: 3}
+    Normal: {fileID: 2800000, guid: 8c29805addbaa520adb0242868f24f0c, type: 3}
+    Mste: {fileID: 2800000, guid: fa189f1f97d4faac70693782bbb01d44, type: 3}
+    Cols: 2
+    Rows: 2
+    Directions: 1
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 4
+    Fps: 6
+    SizeScale: {x: 1, y: 1}
+    PivotShift: {x: 0.0, y: 1.012}
+  Turret:
+    Albedo: {fileID: 2800000, guid: 660b3092d034efbbbfeacf5f5f9d4471, type: 3}
+    Normal: {fileID: 2800000, guid: 0fdf1ae89080fbb79a3eed2049e502c7, type: 3}
+    Mste: {fileID: 2800000, guid: 695c07f8bfb524bf7c47e17c434df356, type: 3}
+    Cols: 4
+    Rows: 4
+    Directions: 16
+    LocalOffset: {x: 0, y: 0, z: -0.05}
+    Frames: 1
+    Fps: 0
+    SizeScale: {x: 0.7925, y: 0.7037}
+    PivotShift: {x: 0.0, y: 4.837}

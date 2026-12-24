@@ -709,5 +709,1037 @@
     "shippable": true,
     "status": "original",
     "notes": "GF-P1-15 经典模式 EVA 提示音（纯音调 + 无线电带通，无人声、零第三方采样），许可全文见 Assets/Audio/Resources/LICENSE.txt。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mcv/ra2_mcv_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mcv/ra2_mcv_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mcv/ra2_mcv_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_gi/ra2_gi_body_walk_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_gi/ra2_gi_body_walk_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_gi/ra2_gi_body_walk_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rocketeer/ra2_rocketeer_body_fly_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:fly，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rocketeer/ra2_rocketeer_body_fly_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:fly，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rocketeer/ra2_rocketeer_body_fly_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:fly，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_engineer/ra2_allied_engineer_body_walk_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_engineer/ra2_allied_engineer_body_walk_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_engineer/ra2_allied_engineer_body_walk_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tanya/ra2_tanya_body_walk_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tanya/ra2_tanya_body_walk_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tanya/ra2_tanya_body_walk_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly/ra2_grizzly_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv/ra2_ifv_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_chrono_miner/ra2_chrono_miner_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_chrono_miner/ra2_chrono_miner_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_chrono_miner/ra2_chrono_miner_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage/ra2_mirage_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage/ra2_mirage_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage/ra2_mirage_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage/ra2_mirage_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage/ra2_mirage_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage/ra2_mirage_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_conscript/ra2_conscript_body_walk_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_conscript/ra2_conscript_body_walk_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_conscript/ra2_conscript_body_walk_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_flak_trooper/ra2_flak_trooper_body_walk_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_flak_trooper/ra2_flak_trooper_body_walk_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_flak_trooper/ra2_flak_trooper_body_walk_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_engineer/ra2_soviet_engineer_body_walk_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_engineer/ra2_soviet_engineer_body_walk_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_engineer/ra2_soviet_engineer_body_walk_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（body:walk，8 方向 x 6 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino/ra2_rhino_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino/ra2_rhino_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino/ra2_rhino_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino/ra2_rhino_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino/ra2_rhino_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino/ra2_rhino_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/ra2_apocalypse_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/ra2_apocalypse_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/ra2_apocalypse_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/ra2_apocalypse_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/ra2_apocalypse_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse/ra2_apocalypse_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_war_miner/ra2_war_miner_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_war_miner/ra2_war_miner_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_war_miner/ra2_war_miner_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_v3/ra2_v3_hull_move_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_v3/ra2_v3_hull_move_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_v3/ra2_v3_hull_move_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（hull:move，16 方向 x 2 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_construction_yard/ra2_construction_yard_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_construction_yard/ra2_construction_yard_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_construction_yard/ra2_construction_yard_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant/ra2_allied_power_plant_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor/ra2_tesla_reactor_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_barracks/ra2_allied_barracks_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_barracks/ra2_allied_barracks_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_barracks/ra2_allied_barracks_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_barracks/ra2_soviet_barracks_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_barracks/ra2_soviet_barracks_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_barracks/ra2_soviet_barracks_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_refinery/ra2_allied_refinery_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_refinery/ra2_allied_refinery_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_refinery/ra2_allied_refinery_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_refinery/ra2_soviet_refinery_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_refinery/ra2_soviet_refinery_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_refinery/ra2_soviet_refinery_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_war_factory/ra2_allied_war_factory_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_war_factory/ra2_allied_war_factory_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_war_factory/ra2_allied_war_factory_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_war_factory/ra2_soviet_war_factory_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_war_factory/ra2_soviet_war_factory_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_war_factory/ra2_soviet_war_factory_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_radar/ra2_allied_radar_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_radar/ra2_allied_radar_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_radar/ra2_allied_radar_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_radar/ra2_soviet_radar_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_radar/ra2_soviet_radar_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_radar/ra2_soviet_radar_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_battle_lab/ra2_allied_battle_lab_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_battle_lab/ra2_allied_battle_lab_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_battle_lab/ra2_allied_battle_lab_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_battle_lab/ra2_soviet_battle_lab_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_battle_lab/ra2_soviet_battle_lab_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_battle_lab/ra2_soviet_battle_lab_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_pillbox/ra2_pillbox_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_pillbox/ra2_pillbox_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_pillbox/ra2_pillbox_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/ra2_prism_tower_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/ra2_prism_tower_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/ra2_prism_tower_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/ra2_prism_tower_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/ra2_prism_tower_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower/ra2_prism_tower_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/ra2_sentry_gun_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/ra2_sentry_gun_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/ra2_sentry_gun_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/ra2_sentry_gun_turret_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/ra2_sentry_gun_turret_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun/ra2_sentry_gun_turret_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（turret:idle，16 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_coil/ra2_tesla_coil_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_coil/ra2_tesla_coil_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_coil/ra2_tesla_coil_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_service_depot/ra2_allied_service_depot_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_service_depot/ra2_allied_service_depot_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_service_depot/ra2_allied_service_depot_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_service_depot/ra2_soviet_service_depot_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_service_depot/ra2_soviet_service_depot_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_service_depot/ra2_soviet_service_depot_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 4 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_civilian_building/ra2_civilian_building_building_idle_Albedo.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_civilian_building/ra2_civilian_building_building_idle_Normal.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
+  },
+  {
+    "path": "Assets/Art/Units/HD2D_RA2/ra2_civilian_building/ra2_civilian_building_building_idle_MSTE.png",
+    "source": "Procedural original render via tools/art/gen_ra2_procedural_sprites.py (numpy ray caster, no third-party input)",
+    "license": "project-owned-procedural",
+    "shippable": false,
+    "status": "original",
+    "notes": "GF-P1-17 原创程序化代理图集（building:idle，1 方向 x 1 帧）；美术主观验收前不可发布，见 BLOCKERS.md。"
   }
 ]

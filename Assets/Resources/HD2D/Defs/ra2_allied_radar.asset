@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f21, type: 3}
+  m_Name: ra2_allied_radar
+  m_EditorClassIdentifier: 
+  DefId: ra2_allied_radar
+  WorldSize: {x: 23.85, y: 28.8}
+  GroundOffset: 0.25
+  HasTurret: 0
+  Hull:
+    Albedo: {fileID: 2800000, guid: a3867bde44d4888b35018c7e4e5a1025, type: 3}
+    Normal: {fileID: 2800000, guid: 5c6eff33c11c9f85fc53de857acecbd9, type: 3}
+    Mste: {fileID: 2800000, guid: 8ba7dc8b690913fae4a514d3ac9873ca, type: 3}
+    Cols: 2
+    Rows: 2
+    Directions: 1
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 4
+    Fps: 6
+    SizeScale: {x: 1, y: 1}
+    PivotShift: {x: 0.0, y: 4.275}
+  Turret:
+    Albedo: {fileID: 0}
+    Normal: {fileID: 0}
+    Mste: {fileID: 0}
+    Cols: 1
+    Rows: 1
+    Directions: 1
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 1
+    Fps: 0
+    SizeScale: {x: 0, y: 0}
+    PivotShift: {x: 0, y: 0}

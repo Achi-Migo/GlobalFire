@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_flak_trooper",
+  "part": "body",
+  "anim": "walk",
+  "directions": 8,
+  "frames": 6,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 6,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 128,
+  "cellHeight": 170,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.3385,
+  "frameAspect": 0.8438,
+  "files": {
+    "albedo": "ra2_flak_trooper_body_walk_Albedo.png",
+    "normal": "ra2_flak_trooper_body_walk_Normal.png",
+    "mste": "ra2_flak_trooper_body_walk_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "9a88cc1577378891",
+    "normal": "a161728302f0cf64",
+    "mste": "408ecf5a84dbd55b"
+  }
+}

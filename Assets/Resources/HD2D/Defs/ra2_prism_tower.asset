@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f21, type: 3}
+  m_Name: ra2_prism_tower
+  m_EditorClassIdentifier: 
+  DefId: ra2_prism_tower
+  WorldSize: {x: 11.925, y: 19.462}
+  GroundOffset: 0.25
+  HasTurret: 1
+  Hull:
+    Albedo: {fileID: 2800000, guid: e609d259b790ca03263c6e67e796ea4b, type: 3}
+    Normal: {fileID: 2800000, guid: 601cdeb701639c517a5e03ecfd918ebf, type: 3}
+    Mste: {fileID: 2800000, guid: 4fd681c33c0baba2d48a1151ca8ffaf5, type: 3}
+    Cols: 2
+    Rows: 2
+    Directions: 1
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 4
+    Fps: 6
+    SizeScale: {x: 1, y: 1}
+    PivotShift: {x: 0.0, y: 4.669}
+  Turret:
+    Albedo: {fileID: 2800000, guid: cc79721563044453f369588476dcf4b7, type: 3}
+    Normal: {fileID: 2800000, guid: a039cb0483f61f040466ed86a38dd174, type: 3}
+    Mste: {fileID: 2800000, guid: 75654f578ce18e305cefbae7bdfef243, type: 3}
+    Cols: 4
+    Rows: 4
+    Directions: 16
+    LocalOffset: {x: 0, y: 0, z: -0.05}
+    Frames: 1
+    Fps: 0
+    SizeScale: {x: 0.7925, y: 0.4393}
+    PivotShift: {x: 0.0, y: 4.837}

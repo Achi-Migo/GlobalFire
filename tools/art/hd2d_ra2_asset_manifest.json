@@ -100,7 +100,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_mcv",
+        "anims": {
+          "hull": "move"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_gi",
@@ -154,7 +162,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_gi",
+        "anims": {
+          "body": "walk"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_rocketeer",
@@ -196,7 +212,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_rocketeer",
+        "anims": {
+          "body": "fly"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_engineer",
@@ -232,7 +256,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_engineer",
+        "anims": {
+          "body": "walk"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_tanya",
@@ -274,7 +306,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_tanya",
+        "anims": {
+          "body": "walk"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_grizzly",
@@ -324,7 +364,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_grizzly",
+        "anims": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_ifv",
@@ -374,7 +423,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_ifv",
+        "anims": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_chrono_miner",
@@ -410,7 +468,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_chrono_miner",
+        "anims": {
+          "hull": "move"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_mirage",
@@ -460,7 +526,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_mirage",
+        "anims": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_conscript",
@@ -502,7 +577,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_conscript",
+        "anims": {
+          "body": "walk"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_flak_trooper",
@@ -544,7 +627,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_flak_trooper",
+        "anims": {
+          "body": "walk"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_engineer",
@@ -580,7 +671,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_engineer",
+        "anims": {
+          "body": "walk"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_rhino",
@@ -630,7 +729,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_rhino",
+        "anims": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_apocalypse",
@@ -680,7 +788,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_apocalypse",
+        "anims": {
+          "hull": "move",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_war_miner",
@@ -722,7 +839,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_war_miner",
+        "anims": {
+          "hull": "move"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_v3",
@@ -758,7 +883,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_v3",
+        "anims": {
+          "hull": "move"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_construction_yard",
@@ -804,7 +937,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_construction_yard",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_power_plant",
@@ -850,7 +991,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_power_plant",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_tesla_reactor",
@@ -896,7 +1045,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_reactor",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_barracks",
@@ -948,7 +1105,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_barracks",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_barracks",
@@ -1000,7 +1165,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_barracks",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_refinery",
@@ -1052,7 +1225,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_refinery",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_refinery",
@@ -1104,7 +1285,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_refinery",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_war_factory",
@@ -1156,7 +1345,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_war_factory",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_war_factory",
@@ -1208,7 +1405,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_war_factory",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_radar",
@@ -1260,7 +1465,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_radar",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_radar",
@@ -1312,7 +1525,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_radar",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_battle_lab",
@@ -1364,7 +1585,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_battle_lab",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_battle_lab",
@@ -1416,7 +1645,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_battle_lab",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_pillbox",
@@ -1474,7 +1711,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_pillbox",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_prism_tower",
@@ -1546,7 +1791,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_prism_tower",
+        "anims": {
+          "building": "idle",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_sentry_gun",
@@ -1618,7 +1872,16 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_sentry_gun",
+        "anims": {
+          "building": "idle",
+          "turret": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_tesla_coil",
@@ -1676,7 +1939,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_tesla_coil",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_allied_service_depot",
@@ -1728,7 +1999,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_allied_service_depot",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_soviet_service_depot",
@@ -1780,7 +2059,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_soviet_service_depot",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     },
     {
       "defId": "ra2_civilian_building",
@@ -1826,7 +2113,15 @@
       ],
       "status": "spec_only",
       "shippable": false,
-      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)"
+      "source": "original 3D master -> tools/art/blender_hd2d_baker.py (to be produced)",
+      "proxyAtlas": {
+        "generator": "tools/art/gen_ra2_procedural_sprites.py",
+        "path": "Assets/Art/Units/HD2D_RA2/ra2_civilian_building",
+        "anims": {
+          "building": "idle"
+        },
+        "note": "原创程序化代理（每部件 1 个主动作）；完整动作集仍待 Blender 母版产出"
+      }
     }
   ]
 }

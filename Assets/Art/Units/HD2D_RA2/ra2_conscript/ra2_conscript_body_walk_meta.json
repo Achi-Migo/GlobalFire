@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_conscript",
+  "part": "body",
+  "anim": "walk",
+  "directions": 8,
+  "frames": 6,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 6,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 128,
+  "cellHeight": 170,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.3264,
+  "frameAspect": 0.9333,
+  "files": {
+    "albedo": "ra2_conscript_body_walk_Albedo.png",
+    "normal": "ra2_conscript_body_walk_Normal.png",
+    "mste": "ra2_conscript_body_walk_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "a867bf8a0f3fc9a5",
+    "normal": "ea26914ae335f1ef",
+    "mste": "408ecf5a84dbd55b"
+  }
+}

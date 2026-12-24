@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_v3",
+  "part": "hull",
+  "anim": "move",
+  "directions": 16,
+  "frames": 2,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 4,
+  "atlasWidth": 2048,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.4404,
+  "frameAspect": 1.1007,
+  "files": {
+    "albedo": "ra2_v3_hull_move_Albedo.png",
+    "normal": "ra2_v3_hull_move_Normal.png",
+    "mste": "ra2_v3_hull_move_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "dab5d11a8154e55e",
+    "normal": "0c27bc3befb51506",
+    "mste": "23166b9a98ac9f54"
+  }
+}

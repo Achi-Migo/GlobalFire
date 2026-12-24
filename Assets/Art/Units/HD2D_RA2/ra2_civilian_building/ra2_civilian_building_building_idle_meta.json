@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_civilian_building",
+  "part": "building",
+  "anim": "idle",
+  "directions": 1,
+  "frames": 1,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 1,
+  "rows": 1,
+  "atlasWidth": 256,
+  "atlasHeight": 256,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.921,
+  "frameAspect": 0.906,
+  "files": {
+    "albedo": "ra2_civilian_building_building_idle_Albedo.png",
+    "normal": "ra2_civilian_building_building_idle_Normal.png",
+    "mste": "ra2_civilian_building_building_idle_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "21f64fa6059eb95a",
+    "normal": "f66e4ddd0b55801b",
+    "mste": "238e339499c03749"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_allied_engineer",
+  "part": "body",
+  "anim": "walk",
+  "directions": 8,
+  "frames": 6,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 6,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 128,
+  "cellHeight": 170,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.5218,
+  "frameAspect": 0.5763,
+  "files": {
+    "albedo": "ra2_allied_engineer_body_walk_Albedo.png",
+    "normal": "ra2_allied_engineer_body_walk_Normal.png",
+    "mste": "ra2_allied_engineer_body_walk_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "a1bde24567957175",
+    "normal": "a757995c3d396425",
+    "mste": "408ecf5a84dbd55b"
+  }
+}

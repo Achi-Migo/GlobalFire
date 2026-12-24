@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_chrono_miner",
+  "part": "hull",
+  "anim": "move",
+  "directions": 16,
+  "frames": 2,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 4,
+  "atlasWidth": 2048,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.4363,
+  "frameAspect": 1.0651,
+  "files": {
+    "albedo": "ra2_chrono_miner_hull_move_Albedo.png",
+    "normal": "ra2_chrono_miner_hull_move_Normal.png",
+    "mste": "ra2_chrono_miner_hull_move_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "dffb70e09bc2648a",
+    "normal": "37479570f2a32d6d",
+    "mste": "a761dd697a18341f"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_apocalypse",
+  "part": "turret",
+  "anim": "idle",
+  "directions": 16,
+  "frames": 1,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 4,
+  "rows": 4,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.4178,
+  "frameAspect": 1.1546,
+  "files": {
+    "albedo": "ra2_apocalypse_turret_idle_Albedo.png",
+    "normal": "ra2_apocalypse_turret_idle_Normal.png",
+    "mste": "ra2_apocalypse_turret_idle_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "eabc6c52a65275ee",
+    "normal": "08f70807fb7c6d7c",
+    "mste": "408ecf5a84dbd55b"
+  }
+}

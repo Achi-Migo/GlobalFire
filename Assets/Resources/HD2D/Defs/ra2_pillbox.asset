@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f21, type: 3}
+  m_Name: ra2_pillbox
+  m_EditorClassIdentifier: 
+  DefId: ra2_pillbox
+  WorldSize: {x: 11.925, y: 13.725}
+  GroundOffset: 0.25
+  HasTurret: 0
+  Hull:
+    Albedo: {fileID: 2800000, guid: 3475af69fb0b28899ef272e16551bb71, type: 3}
+    Normal: {fileID: 2800000, guid: d8006dd8361d14583eddcb2b8c8ec67b, type: 3}
+    Mste: {fileID: 2800000, guid: afb0e4def06d5ecdd30b10194546f24b, type: 3}
+    Cols: 2
+    Rows: 2
+    Directions: 1
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 4
+    Fps: 6
+    SizeScale: {x: 1, y: 1}
+    PivotShift: {x: 0.0, y: 1.8}
+  Turret:
+    Albedo: {fileID: 0}
+    Normal: {fileID: 0}
+    Mste: {fileID: 0}
+    Cols: 1
+    Rows: 1
+    Directions: 1
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 1
+    Fps: 0
+    SizeScale: {x: 0, y: 0}
+    PivotShift: {x: 0, y: 0}

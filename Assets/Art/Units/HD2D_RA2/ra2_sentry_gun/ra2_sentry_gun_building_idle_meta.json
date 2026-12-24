@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_sentry_gun",
+  "part": "building",
+  "anim": "idle",
+  "directions": 1,
+  "frames": 4,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 512,
+  "atlasHeight": 512,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.8835,
+  "frameAspect": 0.9815,
+  "files": {
+    "albedo": "ra2_sentry_gun_building_idle_Albedo.png",
+    "normal": "ra2_sentry_gun_building_idle_Normal.png",
+    "mste": "ra2_sentry_gun_building_idle_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "b93a75a1cbe48eaa",
+    "normal": "78885c64f87993dc",
+    "mste": "0b7720031cc0c00b"
+  }
+}

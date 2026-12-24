@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_apocalypse",
+  "part": "hull",
+  "anim": "move",
+  "directions": 16,
+  "frames": 2,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 4,
+  "atlasWidth": 2048,
+  "atlasHeight": 1024,
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.4269,
+  "frameAspect": 1.1209,
+  "files": {
+    "albedo": "ra2_apocalypse_hull_move_Albedo.png",
+    "normal": "ra2_apocalypse_hull_move_Normal.png",
+    "mste": "ra2_apocalypse_hull_move_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "a9b86a473829b158",
+    "normal": "85a8c5906f0077b0",
+    "mste": "23166b9a98ac9f54"
+  }
+}

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f21, type: 3}
+  m_Name: ra2_rhino
+  m_EditorClassIdentifier: 
+  DefId: ra2_rhino
+  WorldSize: {x: 32.288, y: 29.334}
+  GroundOffset: 0.25
+  HasTurret: 1
+  Hull:
+    Albedo: {fileID: 2800000, guid: e29c97cf23bc567435697ffaf7eff938, type: 3}
+    Normal: {fileID: 2800000, guid: 526a51e85503ee17ee15f1abc55ad527, type: 3}
+    Mste: {fileID: 2800000, guid: ae9b459a3ac21fc922cd52e41b53ac9d, type: 3}
+    Cols: 8
+    Rows: 4
+    Directions: 16
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 2
+    Fps: 10
+    SizeScale: {x: 1, y: 1}
+    PivotShift: {x: 0.0, y: 1.28}
+  Turret:
+    Albedo: {fileID: 2800000, guid: f3a89ac56cb69ffb36f811be7b51a539, type: 3}
+    Normal: {fileID: 2800000, guid: a85454babc298422761e3082e0acfb89, type: 3}
+    Mste: {fileID: 2800000, guid: 178fe8d83af280861e70999367d87aef, type: 3}
+    Cols: 4
+    Rows: 4
+    Directions: 16
+    LocalOffset: {x: 0, y: 0, z: -0.05}
+    Frames: 1
+    Fps: 0
+    SizeScale: {x: 0.5488, y: 0.5302}
+    PivotShift: {x: 0.0, y: 4.43}

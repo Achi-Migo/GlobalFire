@@ -34,11 +34,17 @@ namespace GlobalFire.Presentation
         Color activeTeamColor = Color.white;
         float lastHp = -1f;
         float hitFlash;
+        float animTime;
+        Vector3 hullBasePos;
+        Vector3 turretBasePos;
+        Vector2 hullShift;
+        Vector2 turretShift;
 
         public UnitSpriteDef ActiveDef => activeDef;
         public Vector4 LastHullFrameUV { get; private set; } = new Vector4(1f, 1f, 0f, 0f);
         public Vector4 LastTurretFrameUV { get; private set; } = new Vector4(1f, 1f, 0f, 0f);
         public float LastDamageLevel { get; private set; }
+        public int LastHullAnimFrame { get; private set; }
         public bool HasActiveTurret => activeDef != null && activeDef.HasTurret && turretRenderer != null && turretRenderer.enabled;
 
         public void Bind(
@@ -53,10 +59,15 @@ namespace GlobalFire.Presentation
             activeTeamColor = teamColor;
             lastHp = -1f;
             hitFlash = 0f;
+            animTime = 0f;
+            LastHullAnimFrame = 0;
             LastDamageLevel = 0f;
 
-            hullTransform.localPosition = new Vector3(0f, def.GroundOffset, 0f);
-            hullTransform.localScale = new Vector3(def.WorldSize.x, def.WorldSize.y, 1f);
+            hullBasePos = new Vector3(0f, def.GroundOffset, 0f);
+            hullShift = def.Hull.PivotShift;
+            hullTransform.localPosition = hullBasePos;
+            Vector2 hullScale = def.Hull.ResolvedSizeScale;
+            hullTransform.localScale = new Vector3(def.WorldSize.x * hullScale.x, def.WorldSize.y * hullScale.y, 1f);
             hullRenderer.sharedMaterial = hullMaterial;
             hullRenderer.enabled = true;
             BindContactShadow(def);
@@ -64,11 +75,14 @@ namespace GlobalFire.Presentation
             bool useTurret = def.HasTurret && def.Turret.IsValid && turretMaterial != null;
             if (useTurret)
             {
-                turretTransform.localPosition = new Vector3(
+                turretBasePos = new Vector3(
                     def.Turret.LocalOffset.x,
                     def.GroundOffset + def.Turret.LocalOffset.y,
                     def.Turret.LocalOffset.z);
-                turretTransform.localScale = new Vector3(def.WorldSize.x, def.WorldSize.y, 1f);
+                turretShift = def.Turret.PivotShift;
+                turretTransform.localPosition = turretBasePos;
+                Vector2 turretScale = def.Turret.ResolvedSizeScale;
+                turretTransform.localScale = new Vector3(def.WorldSize.x * turretScale.x, def.WorldSize.y * turretScale.y, 1f);
                 turretRenderer.sharedMaterial = turretMaterial;
                 turretRenderer.enabled = true;
             }
@@ -106,8 +120,10 @@ namespace GlobalFire.Presentation
             LastDamageLevel = damageRatio;
 
             float hullAngle = ResolveHullAngle(in view);
+            LastHullAnimFrame = ResolveAnimFrame(in view, in activeDef.Hull, deltaTime);
             LastHullFrameUV = UnitSpriteDef.ComputeFrameUV(
-                hullAngle, activeDef.Hull.Directions, activeDef.Hull.Cols, activeDef.Hull.Rows);
+                hullAngle, activeDef.Hull.Directions, activeDef.Hull.Cols, activeDef.Hull.Rows,
+                LastHullAnimFrame, activeDef.Hull.FrameCount);
             ApplyLayerProps(hullRenderer, hullBlock, LastHullFrameUV, activeTeamColor, hitFlash, damageRatio);
 
             if (HasActiveTurret)
@@ -123,6 +139,8 @@ namespace GlobalFire.Presentation
             activeDef = null;
             lastHp = -1f;
             hitFlash = 0f;
+            animTime = 0f;
+            LastHullAnimFrame = 0;
             LastDamageLevel = 0f;
             LastHullFrameUV = new Vector4(1f, 1f, 0f, 0f);
             LastTurretFrameUV = new Vector4(1f, 1f, 0f, 0f);
@@ -213,6 +231,19 @@ namespace GlobalFire.Presentation
             return sharedShadowMat;
         }
 
+        // 建筑常驻循环；单位仅在移动时循环，静止显示第 0 帧（纯表现层计时，不影响逻辑确定性）。
+        int ResolveAnimFrame(in UnitView view, in SpriteAtlasLayer layer, float deltaTime)
+        {
+            int frames = layer.FrameCount;
+            if (frames <= 1 || layer.Fps <= 0f) { animTime = 0f; return 0; }
+            bool animate = view.IsBuilding || view.Velocity.sqrMagnitude > 0.0001f;
+            if (!animate) { animTime = 0f; return 0; }
+            animTime += Mathf.Max(0f, deltaTime);
+            float period = frames / layer.Fps;
+            if (animTime >= period) animTime %= period;
+            return Mathf.Clamp(Mathf.FloorToInt(animTime * layer.Fps), 0, frames - 1);
+        }
+
         static float ResolveHullAngle(in UnitView view)
         {
             if (!view.IsBuilding && view.Velocity.sqrMagnitude > 0.0001f)
@@ -225,9 +256,28 @@ namespace GlobalFire.Presentation
             Quaternion rot = cam != null
                 ? cam.transform.rotation
                 : Quaternion.Euler(56f, 0f, 0f);
-            if (hullTransform != null) hullTransform.rotation = rot;
+            if (hullTransform != null)
+            {
+                hullTransform.rotation = rot;
+                PlaceBillboard(hullTransform, hullBasePos, hullShift, rot);
+            }
             if (turretTransform != null && turretRenderer != null && turretRenderer.enabled)
+            {
                 turretTransform.rotation = rot;
+                PlaceBillboard(turretTransform, turretBasePos, turretShift, rot);
+            }
+        }
+
+        // 枢轴偏移沿精灵平面（相机右/上）施加，换算回父节点局部空间。
+        void PlaceBillboard(Transform node, Vector3 basePos, Vector2 shift, Quaternion worldRot)
+        {
+            if (shift.x == 0f && shift.y == 0f)
+            {
+                node.localPosition = basePos;
+                return;
+            }
+            Quaternion toLocal = Quaternion.Inverse(transform.rotation) * worldRot;
+            node.localPosition = basePos + toLocal * new Vector3(shift.x, shift.y, 0f);
         }
 
         static void ApplyLayerProps(

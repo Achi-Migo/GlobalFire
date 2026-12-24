@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_soviet_service_depot",
+  "part": "building",
+  "anim": "idle",
+  "directions": 1,
+  "frames": 4,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 2,
+  "rows": 2,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.9473,
+  "frameAspect": 0.9674,
+  "files": {
+    "albedo": "ra2_soviet_service_depot_building_idle_Albedo.png",
+    "normal": "ra2_soviet_service_depot_building_idle_Normal.png",
+    "mste": "ra2_soviet_service_depot_building_idle_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "8177ab097dc5cc58",
+    "normal": "90af3f51edc4381a",
+    "mste": "7a6d563e8b6181d8"
+  }
+}

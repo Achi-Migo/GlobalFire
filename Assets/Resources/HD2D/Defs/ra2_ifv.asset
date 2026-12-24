@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c12a3d84f019e5c6a7b8d9e0f21, type: 3}
+  m_Name: ra2_ifv
+  m_EditorClassIdentifier: 
+  DefId: ra2_ifv
+  WorldSize: {x: 32.288, y: 29.334}
+  GroundOffset: 0.25
+  HasTurret: 1
+  Hull:
+    Albedo: {fileID: 2800000, guid: a99682db37c89cb799d432bff3091d07, type: 3}
+    Normal: {fileID: 2800000, guid: 42856a6222001a1e1933ef7034367a28, type: 3}
+    Mste: {fileID: 2800000, guid: 21a30499c4b523cca44c608174cc7884, type: 3}
+    Cols: 8
+    Rows: 4
+    Directions: 16
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Frames: 2
+    Fps: 10
+    SizeScale: {x: 1, y: 1}
+    PivotShift: {x: 0.0, y: 1.28}
+  Turret:
+    Albedo: {fileID: 2800000, guid: 25b83008ee2cc451058319be20f754b3, type: 3}
+    Normal: {fileID: 2800000, guid: 3bd214e9f54ba37cedf0d681219ce203, type: 3}
+    Mste: {fileID: 2800000, guid: 0f79d0f4da698a861c880537c88c0709, type: 3}
+    Cols: 4
+    Rows: 4
+    Directions: 16
+    LocalOffset: {x: 0, y: 0, z: -0.05}
+    Frames: 1
+    Fps: 0
+    SizeScale: {x: 0.378, y: 0.4363}
+    PivotShift: {x: 0.0, y: 4.43}

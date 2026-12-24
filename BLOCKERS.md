@@ -93,3 +93,20 @@
 
 - 处理：恢复为克隆默认状态（不启用 hooksPath）提交；check_gates 中除 harness check（见 ENV-01）外其余门禁（.meta 配对、Data 同步、架构红线、脚本语法）均未报错；同等检查由每个任务的 audit_deliverables.py 与 ci.sh 架构门禁覆盖。
 - 需要的人工操作：提供 `upload/RA2_Unity_AAA_Ultimate_Pack.zip`（或从资产台账移除该登记）并处理 ENV-01 后，可执行 `git config core.hooksPath .githooks` 重新启用。
+
+### GF-P1-17 · 原创 HD-2D 单位/建筑图集：需要人工美术签收与正式母版
+
+- 类型：asset_source_or_license（人工美术签收）
+- 记录时间：2026-12-24 09:21 IST
+- 任务状态：blocked（可自动完成的部分已提交）
+- 已完成：36 个经典模式定义（16 单位 + 20 建筑）的原创程序化代理图集（Albedo / Normal / MSTE，步兵 8 方向 × 6 帧行走或飞行，载具 16 方向 × 2 帧行驶 + 16 方向独立炮塔，建筑 idle 循环），已接入 `UnitSpriteCatalog.asset` 和 `UnitSpriteRig` 帧动画；经典模式单位不再回退占位网格，也不使用 D4Pack。全部素材由 `tools/art/gen_ra2_procedural_sprites.py` 纯代码渲染，无第三方输入；台账登记为 project-owned-procedural、original、shippable=false。
+- 阻塞原因：任务的人工关卡 asset_source_or_license。代理图集只是由几何体拼出的造型，每个部件只有 1 段主动作（规格中的 idle / fire / deploy / die 等其余动作、建筑 build / damaged 等未产出）；本机没有 Blender 原创 3D 母版。美术风格是否达标属于主观判断，不能由自动化代替。
+- 复现 / 查看：
+
+  ```bash
+  python3 -B tools/art/gen_ra2_procedural_sprites.py --out /tmp/gf_ra2 --only ra2_rhino,ra2_gi --report /tmp/gf_ra2.json
+  python3 -B tools/art/wire_ra2_hd2d_assets.py --report /tmp/gf_ra2_report.json   # 仅在重新生成到 Assets 后运行
+  ```
+
+- 需要的人工操作：①对 `Assets/Art/Units/HD2D_RA2/` 的代理图集做美术签收（可接受为占位 / 需替换）；②提供或批准原创 3D 母版，再用 `blender_hd2d_baker.py --anim` 按 `tools/art/hd2d_ra2_asset_manifest.json` 产出完整动作集；③签收后把台账 shippable 和清单 status 改为 produced。
+- 影响：依赖本任务的后续任务（经典模式动作状态机接入、最终视觉验收）暂停。

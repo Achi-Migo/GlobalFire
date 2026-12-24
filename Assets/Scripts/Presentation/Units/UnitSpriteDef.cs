@@ -13,7 +13,16 @@ namespace GlobalFire.Presentation
         [Min(1)] public int Rows;
         [Min(1)] public int Directions;
         public Vector3 LocalOffset;
+        // 每方向动画帧数（<=0 视为 1，兼容旧资源）；图集索引 = dir * Frames + frame。
+        public int Frames;
+        public float Fps;
+        // 图层四边形相对 WorldSize 的缩放（任一分量 <=0 视为 1）；炮塔等独立裁切图层用它保持像素密度一致。
+        public Vector2 SizeScale;
+        // 精灵平面内（x 右, y 上，世界单位）把地面枢轴对齐单位原点的四边形中心偏移；旧资源为 0。
+        public Vector2 PivotShift;
 
+        public int FrameCount => Frames > 0 ? Frames : 1;
+        public Vector2 ResolvedSizeScale => SizeScale.x > 0f && SizeScale.y > 0f ? SizeScale : Vector2.one;
         public bool IsValid => Albedo != null && Cols > 0 && Rows > 0 && Directions > 0;
     }
 
@@ -46,11 +55,20 @@ namespace GlobalFire.Presentation
         // Atlas rows are packed top-to-bottom (row 0 at top); Unity UV v=0 is at bottom.
         public static Vector4 ComputeFrameUV(float angleDeg, int directions, int cols, int rows)
         {
+            return ComputeFrameUV(angleDeg, directions, cols, rows, 0, 1);
+        }
+
+        // Animated variant: cell index = direction * frames + frame, row-major from the top-left cell.
+        public static Vector4 ComputeFrameUV(float angleDeg, int directions, int cols, int rows, int frame, int frames)
+        {
             int safeCols = Mathf.Max(1, cols);
             int safeRows = Mathf.Max(1, rows);
             int safeDirs = Mathf.Max(1, directions);
 
-            int idx = QuantizeDirection(angleDeg, safeDirs);
+            int safeFrames = Mathf.Max(1, frames);
+            int f = frame % safeFrames;
+            if (f < 0) f += safeFrames;
+            int idx = QuantizeDirection(angleDeg, safeDirs) * safeFrames + f;
             int col = idx % safeCols;
             int row = (idx / safeCols) % safeRows;
 

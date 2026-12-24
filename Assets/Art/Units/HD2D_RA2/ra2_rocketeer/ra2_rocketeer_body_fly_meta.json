@@ -1,0 +1,31 @@
+{
+  "unit": "ra2_rocketeer",
+  "part": "body",
+  "anim": "fly",
+  "directions": 8,
+  "frames": 6,
+  "layout": "index=dir*frames+frame,row-major,top-left",
+  "cols": 8,
+  "rows": 6,
+  "atlasWidth": 1024,
+  "atlasHeight": 1024,
+  "cellWidth": 128,
+  "cellHeight": 170,
+  "paddingPx": 2,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "opaqueCoverage": 0.3315,
+  "frameAspect": 1.0169,
+  "files": {
+    "albedo": "ra2_rocketeer_body_fly_Albedo.png",
+    "normal": "ra2_rocketeer_body_fly_Normal.png",
+    "mste": "ra2_rocketeer_body_fly_MSTE.png"
+  },
+  "sha256": {
+    "albedo": "1b379801d5ded481",
+    "normal": "3a1e256694493d34",
+    "mste": "fdc53fcbac1cc5c8"
+  }
+}

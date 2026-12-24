@@ -223,6 +223,7 @@ def pack_sequence_atlas(
     cell_size: int = 128,
     padding_px: int = 2,
     max_atlas: int = 4096,
+    bbox: Optional[Tuple[int, int, int, int]] = None,
 ) -> Dict[str, object]:
     """方向 × 帧序列图集（GF-P1-16）：单元序号 index = dir * frames + frame，自左上角按行优先排布；
     列数取接近正方形的 2 的幂，宽高向上取 2 的幂并撑满单元格（单元可非正方形，frameAspect 记录原始宽高比）。
@@ -262,7 +263,9 @@ def pack_sequence_atlas(
                 m_arr[:, :, 1] = 148
                 mste[(d, f)] = Image.fromarray(m_arr, mode="RGBA")
 
-    bbox = compute_shared_tight_bbox(list(albedo.values()))
+    # bbox 可由调用方传入（车身与炮塔共用同一裁切，保证叠放对齐）
+    if bbox is None:
+        bbox = compute_shared_tight_bbox(list(albedo.values()))
     atlas_albedo = Image.new("RGBA", (atlas_w, atlas_h), (0, 0, 0, 0))
     atlas_normal = Image.new("RGB", (atlas_w, atlas_h), (128, 128, 255))
     atlas_mste = Image.new("RGBA", (atlas_w, atlas_h), (0, 0, 0, 1))
