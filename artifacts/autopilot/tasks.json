@@ -813,7 +813,7 @@
       "sprint": 4,
       "track": "ui",
       "title": "经典侧边栏与 HUD 视觉升级：小地图黑幕/雷达断电、电力条、来袭指示",
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GF-P1-10",
         "GF-P1-09"

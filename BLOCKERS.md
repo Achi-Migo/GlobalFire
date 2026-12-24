@@ -11,6 +11,7 @@
 | --- | --- | --- | --- |
 | ENV-01（harness check 本地证据） | other | 已绕行（非阻塞） | 2026-12-24 07:33 |
 | ENV-02（Git Hook 本地文件） | other | 已绕行（非阻塞） | 2026-12-24 07:34 |
+| GF-P1-19（经典侧边栏与 HUD 视觉升级） | other（harness 场景契约需人工决定） | blocked（WIP 已存入 git stash） | 2026-12-24 09:48 |
 
 类型取值：`unity_missing` / `license` / `push_permission` / `asset_license` / `manual_art_signoff` / `hardware_perf` / `test_failure_after_3_retries` / `other`
 
@@ -110,3 +111,36 @@
 
 - 需要的人工操作：①对 `Assets/Art/Units/HD2D_RA2/` 的代理图集做美术签收（可接受为占位 / 需替换）；②提供或批准原创 3D 母版，再用 `blender_hd2d_baker.py --anim` 按 `tools/art/hd2d_ra2_asset_manifest.json` 产出完整动作集；③签收后把台账 shippable 和清单 status 改为 produced。
 - 影响：依赖本任务的后续任务（经典模式动作状态机接入、最终视觉验收）暂停。
+
+### GF-P1-19 · 经典侧边栏与 HUD 视觉升级：验收命令 harness capture 的 3 个场景在经典模式下必然失败（既有问题，非本任务引入）
+
+- 类型：other（需要人工决定 harness 视觉场景契约）
+- 记录时间：2026-12-24 09:48 IST
+- 任务状态：blocked；本任务代码已从工作区回滚，完整改动保存在 `git stash`（"GF-P1-19 WIP (blocked: harness capture classic-mode contract)"）
+- 已实现（未提交）：经典侧边栏资金滚动计数、真实电力条（发电亮格 + 耗电刻度 + 正常/临界/低电配色）、小地图黑幕/迷雾与雷达断电黑屏（"雷达离线"）、基地/矿车遇袭闪烁指示与雷达脉冲环、en-US/zh-CN 本地化 3 条、新增 `Assets/Scripts/UI/ClassicSidebarLogic.cs` 与 `Assets/Tests/EditMode/ClassicSidebarHudTests.cs`（3 项测试）。
+- 其余验收命令实测（带本任务改动）：`./ci.sh --fast` exit 0（EditMode 330 通过、PlayMode 8 通过，覆盖率 68.29%，Reports/ci-20261224-040100）；`python3 -B tools/art/audit_deliverables.py --harness-check` exit 0；`python3 -m tools.harness visual-check` exit 0；`python3 -m tools.harness selftest` exit 0（11 项）；`python3 -B tools/art/audit_deliverables.py` exit 0。
+- 阻塞原因：`python3 -m tools.harness capture --run autopilot-ui --size 1280x720` exit 1。base / center / move / perf / production / slice 6 个场景 PASS，input / end / normal 3 个场景 FAIL。这三个场景（`Assets/Scripts/Runtime/VisualRun.cs` + `tools/harness/capture.py`）是按原创模式写死的契约：input 点击生产页第 1 格训练 rifle 并断言 `before=800 after=749`（中国阵营 -15%）；end / normal 等待 120 秒内出现 GAME_ENDED（原创模式靠信标/时间判胜）。GF-P1-01 起默认模式为经典红警2、GF-P1-11 起经典模式只按全歼判胜，所以这些契约在经典模式下不可能满足。
+- 已验证与本任务无关：把本任务改动 stash 后，用 HEAD 1525d4a 重新构建 Linux 播放器（`CiPipeline.BuildLinuxOnly`，BUILD_RESULT: PASS），再跑同样三个场景，失败完全相同（Reports/harness/p19-baseline）。
+- 复现命令：
+
+  ```bash
+  python3 -m tools.harness capture --run autopilot-ui --size 1280x720
+  python3 -m tools.harness capture --run p19-baseline --size 1280x720 --scene input,end,normal   # 不含本任务改动的基线
+  ```
+
+- 完整报错（autopilot-ui，带本任务改动）：
+
+  ```text
+  capture/1280x720/input: TimeoutError: missing VISUAL_ACTION kind=train\b
+    （player.log 仅有 VISUAL_ACTION kind=select id=11 / VISUAL_ACTION kind=move before=800 after=800）
+  FAIL Command '['xvfb-run', '-a', '-s', '-screen 0 1280x720x24 +extension GLX -nolisten tcp', '/usr/bin/python3', '-B', '-m', 'tools.harness.capture', '/workspace/GlobalFire/Reports/harness/autopilot-ui/capture-1280x720-input-2076x8al/shots', 'input', '1280x720', '120']' returned non-zero exit status 1.
+  capture/1280x720/end: 120 秒内未出现 VISUAL_READY scene=end（等待 BattleView.Frame.IsOver）
+  FAIL Command '[... 'tools.harness.capture', '.../capture-1280x720-end-qxhzj7u9/shots', 'end', '1280x720', '120']' returned non-zero exit status 1.
+  capture/1280x720/normal: TimeoutError: missing GAME_ENDED\b.*\btick=[1-9]\d*\b
+  FAIL Command '[... 'tools.harness.capture', '.../capture-1280x720-normal-cj50vpy4/shots', 'normal', '1280x720', '120']' returned non-zero exit status 1.
+  ```
+
+- 已尝试次数：1 / 3（另做 1 次不含本任务改动的基线复现）。没有继续"修复重试"：要让它通过必须改 `VisualRun.cs` / `tools/harness/capture.py` 的场景契约（任务目标文件以外），属于需要人工拍板的取舍。
+- 需要的人工操作（二选一）：①同意让 input / end / normal 这 3 个旧场景显式以原创模式运行（它们本来就是原创模式契约），经典侧边栏由 base / production / slice 覆盖；②同意把这 3 个场景改写为经典模式契约（例如 input 改为训练经典步兵、end / normal 改为脚本化全歼或缩短的经典对局）。
+- 解除后处理：`git stash pop` 恢复本任务改动 → 按决定修改 harness 场景 → 依次复跑本任务全部验收命令 → 通过后标 done 并提交。补丁副本：`/workspace/globalfire-review/GF-P1-19-wip.patch`（仓库外）。
+
